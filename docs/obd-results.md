@@ -1,6 +1,14 @@
 # obd: full results and readings
 
-The README of this repository gives the registered labels and a short reading. This file holds the full tables, the reading of each label, the post hoc analyses as first reported, the notes written after the results, and the notes on the bootstrap. The numbers come from the result files in `obd/results/` and `obd/posthoc/results/`, except where a sentence quotes the registration.
+The README of this repository gives the main labels of this study. This file holds the full tables, the reading of each label, the post hoc analyses as first reported, the notes written after the results, and the notes on the bootstrap. The numbers come from the result files in `obd/results/` and `obd/posthoc/results/`, except where a sentence quotes the registration.
+
+## How the study works
+
+[`obd/PREREGISTRATION.md`](../obd/PREREGISTRATION.md) fixes the propositions, statistics and decision rules. It was committed before any outcome of a confirmatory campaign was computed (`08ab8da`). [`obd/AMENDMENTS.md`](../obd/AMENDMENTS.md) holds readings fixed afterwards, each before any such outcome; a record of an interrupted run; and one correction written after the results, which changes no proposition, rule or result.
+
+H1 asks whether the published prior is the deployed policy; H2 whether the BTS log's propensities are internally consistent; H3 how large the shortfall is under the fixed prior. H4, the primary proposition, matches the two logs' click rates by item, position and period, and reads the gap only where H3 finds one. H5 to H7 are secondary.
+
+`obd/tables.py` sums both logs by ten-minute block. A bootstrap replicate rescales those tables by the blocks' multiplicities, so every frequency, count, coverage and fallback is recomputed. Each result file records the commit that produced it. The write-up is [obd/report.pdf](../obd/report.pdf).
 
 ## Registered results
 
@@ -31,6 +39,8 @@ Every number below comes from one run of commit `11e9340` (`python -m obd.run al
 | H6 SNIPS | 0.950 (0.855 to 1.050), consistent | 0.920 (0.819 to 1.014), consistent | |
 
 No pooled label carries the flag "campaigns differ". No quantity was undefined in any replicate.
+
+Men's, the development campaign, from commit `581b29d` ([`men.json`](../obd/results/men.json)), enters no verdict: IPS ratio 0.891 (0.790 to 1.005); `D` 0.437 against `D0` 0.109; `M` 1.005 (0.997 to 1.013) over 12 cells; `rho` 0.992 (0.853 to 1.114) and `d` 0.100 (-0.010 to 0.190) at 3 hours.
 
 H4 at every width, each with the fallback applied from that width, and the two IPS forms of the aligned target:
 
@@ -102,6 +112,21 @@ python -m obd.figures.make
 
 `python -m obd.figures.make --pdf --out DIR` writes each figure once, as a vector PDF on a white page. The test is skipped where matplotlib is not installed.
 
+## Limits
+
+- Men's, where the published gap was seen, enters no verdict. All is not a clean hold-out from it: all 34 pairs of Beta parameters of Men's occur among the 80 of All (post hoc, from the prior file).
+- The intervals rest on ten-minute blocks. The post hoc analyses do not separate dependence beyond ten minutes from change over the week.
+- The pooled "raises the estimate" rests on a lower end near 0, within two Monte Carlo standard errors of 0 with blocks of 20, 30 and 60 minutes (post hoc).
+- `M` is below 1 on both campaigns, and Section 8 of the registration lists a downward bias of `S` in eligible cells.
+- On Men's the registration quotes an IPS interval of 0.791 to 0.994 from 1,000 replicates of another random stream. The registered stream with 10,000 replicates puts the upper end above 1.
+- H5 is descriptive: it cannot separate BTS learning from clicks of the random bucket from demand shared by both buckets.
+- H7 cannot be read as a difference in the users of the two logs: feature 2 on All and feature 3 on Women's are still compared as written in each file. On Men's all four features were matched. The distances that the registration reports from 10,000 rows per log (0.006 to 0.018) are not reproduced when values are compared as written.
+- Section 8 of the registration says `V_M` is too high if BTS learned from clicks of both buckets or follows demand that both share. A calculation written after the results, with the same click probability for the users of both logs and equal traffic profiles, finds it too low under shared demand. H5 is positive under both mechanisms, so the direction of the bias is not established. The registration is unchanged.
+- Bootstrap replicates of H4 use more fallback than the estimate they surround.
+- A first confirmatory run was cut off by a host restart before it produced output ("Interrupted run" in `obd/AMENDMENTS.md`).
+- Before the registration, three public repositories had already estimated the BTS click rate against targets built from the BTS logs. The registration says no public source measured how much of the gap the target accounts for, and does not list them; a correction in `obd/AMENDMENTS.md` records both, and [the section below](#earlier-public-work-on-the-evaluation-target) summarises what they report.
+- The technical report is not peer-reviewed.
+
 ## Earlier public work on the evaluation target
 
 Added after the results, as a correction (`obd/AMENDMENTS.md`, "Correction"). Before the registration (`08ab8da`, 2026-11-10), three public repositories had estimated the BTS click rate against targets built from the BTS logs, and one of them compared such a target with the published prior. The first paragraph of Section 1 of the registration says that no public source measures how much of the gap the target accounts for, and Section 3 does not list them.
@@ -117,3 +142,7 @@ Added after the results, from a reproduction made outside the repository.
 - The committed results reproduce byte for byte with numpy 2.5.3 and pandas 3.0.5: the development campaign's `obd/results/men.json`, produced at commit `581b29d`, and the confirmatory `all.json`, `women.json` and `pooled.json`, produced at `11e9340`.
 - With a fresh install of pandas 3.1.1, 46 numeric values in `men.json` differ in the last digit, by a relative amount of about 1e-15, all in sums of 1/propensity. The reproduction traced this to pandas 3.0.5, which does not round floats read from CSV correctly. No printed number or label changes.
 - The post hoc `obd/posthoc/results/propensities.json` matches value for value only on data converted with pandas 3.1.1, with numpy 2.5.4.
+
+## Layout
+
+`obd/` holds the study: `data.py` (download, checksums, stop checks), `tables.py`, `estimators.py` (H1 to H7 and the exploratory item), `verdicts.py` (the decision rules) and `run.py` (bootstrap, labels, result files). `obd/posthoc/` holds the post hoc analyses. `obd_rescore/` holds the re-scoring: `setup.sh` and `locks/` (the three environments), `adapters/` (one per published code), `rules.py` (the decision rules) and `run.py` (the run and its result files). MIT licence.

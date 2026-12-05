@@ -2,88 +2,64 @@
 
 [![CI](https://github.com/sHyanorn/ope-checks/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sHyanorn/ope-checks/actions/workflows/ci.yml?query=branch%3Amain)
 
-Pre-registered checks of published off-policy evaluation results. The first study, `obd`, starts from the standard benchmark on the [Open Bandit Dataset](https://research.zozo.com/data.html). On the Men's campaign, the click rate of the Bernoulli Thompson sampling (BTS) policy estimated from the uniform random logs is about 0.89 of the click rate of the BTS logs. The study asks how much of that gap comes from the evaluation target, since the published prior is not the policy that was deployed in the logged week. On the two confirmatory campaigns, All and Women's, IPS of BTS under the published prior pooled over both is 0.974 of the on-policy click rate, with a 95% interval of 0.915 to 1.036. The registered rule labels it, and each campaign alone, "no shortfall shown" (H3). Men's, the campaign with the published gap, is the development campaign and enters no verdict.
+Pre-registered checks of published off-policy evaluation results on the [Open Bandit Dataset](https://research.zozo.com/data.html). Off-policy evaluation estimates the click rate of one recommendation policy, the target, from the logs of another; IPS (inverse propensity scoring) does it by weighting each logged click by the target's probability of the shown item over the logging policy's. In this dataset ZOZOTOWN served the same week, 24 to 30 November 2019, in three campaigns (All, Men's, Women's), with a uniform random policy and with Bernoulli Thompson sampling (BTS). An estimate of BTS made from the random log can therefore be checked against `V_on`, the click rate of the BTS log. Published comparisons evaluate a target built from BTS's published Beta prior, which is not the policy deployed that week (H1 below); `R_IPS`, the IPS of that target on the whole random log, is an unbiased estimate of the target's own value.
+
+Three results:
+
+1. **A published MIPS result does not hold with the target on its own pairs.** Saito and Joachims (ICML 2022) report that "MIPS (w/ SLOPE) outperforms IPS in about 80% of the simulation runs" on All. Their code reproduces it: MIPS (w/ SLOPE) is closer to `V_on` in 120 of 150 runs (0.80, 95% interval 0.73 to 0.86). That code applies the target's probability of one (item, position) pair to another pair for 238 of the 240 pairs ([registration](obd_rescore/PREREGISTRATION.md), Section 2.1). With each probability on its own pair, rows and `V_on` as published, MIPS (w/ SLOPE) is closer to `V_on` in 16 of 500 runs. In the registered primary cell (ten-minute blocks in place of rows, scored against `R_IPS`) it is closer in 91 of 500 (IPS share 0.818, 0.782 to 0.849): label "flips". With the own-pair target the label is "flips" on all 3 campaigns, with rows or blocks, against both references ([`c1.json`](obd_rescore/results/c1.json), [`labels.json`](obd_rescore/results/labels.json)).
+2. **A published BLUE claim is contradicted at the full size of the data.** Jeunen (RecSys 2025) reports on Men's that "BLUE remains unbiased". The published notebook reproduces to within 1.9e-15. On the full data BLUE is 0.00669, IPS 0.00601 and `V_on` 0.00674. Over 2,000 replicates of ten-minute blocks, BLUE minus IPS lies between 0.000107 and 0.000898 (2.5th to 97.5th percentile), away from 0: label "contradicted", with the reward model and the target fixed ([`c2.json`](obd_rescore/results/c2.json), [`replication.json`](obd_rescore/results/replication.json)).
+3. **Under the dependence the logs imply, intervals that resample rows cover less than 95%.** A semi-synthetic study keeps the logged rows and draws clicks with known dependence. With the dependence solved from published statistics of the real logs (scenario M, an upper reading), nominal 95% intervals of the IPS ratio (IPS over `V_on`) that resample rows, as the Open Bandit Pipeline does, cover 0.866 (0.855 to 0.876) on All and 0.846 (0.834 to 0.856) on Women's; ten-minute blocks cover 0.951 on both ([`cells.md`](obd_coverage/results/cells.md), lines 71, 74, 263, 266). With a scenario fitted to direct measurements of the real clicks, rows cover 0.905 on All (under-covers) and 0.922 on Women's (unresolved), which the extension's registration counts against the row result on Women's ([extension](obd_coverage/results/extension/cells.md), lines 7, 327).
+
+Main limit: every result comes from one week of one site's logs, and the labels describe resampling or simulation within that week, not how the comparisons would come out on other data.
 
 ## Results
 
-Registered results from one run of commit `11e9340` (`python -m obd.run all women`, numpy 2.5.3), stored in [`obd/results/`](obd/results/) by commit `d6a1594`. Intervals are the 2.5th and 97.5th percentiles of 10,000 replicates that resample ten-minute blocks.
+`obd_rescore` (results 1 and 2): registration [`78c077a`](obd_rescore/PREREGISTRATION.md), committed before any code of the published comparisons ran on the dataset; results from one run of `d30353f`; every cell, on all three campaigns, in [its README](obd_rescore/README.md).
 
-| | Statistic | All | Women's | Pooled (0.54, 0.46) | Label |
-|---|---|---|---|---|---|
-| H1 | `D` against noise floor `D0` | 0.526 against 0.136 | 0.527 against 0.115 | | inconsistent |
-| H2 | mean `M` of `S` | 0.973 (0.957 to 0.990) | 0.967 (0.955 to 0.980) | | undetermined |
-| H3 | IPS over on-policy | 0.948 (0.867 to 1.033) | 1.004 (0.917 to 1.099) | 0.974 (0.915 to 1.036) | no shortfall shown |
-| H3 | SNIPS over on-policy | 0.948 (0.867 to 1.032) | 1.004 (0.917 to 1.099) | 0.974 (0.914 to 1.036) | no shortfall shown |
-| H4 | `rho` at 3 hours | 1.031 (0.932 to 1.128) | 1.062 (0.974 to 1.158) | 1.045 (0.978 to 1.114) | not distinguishable from the on-policy value |
-| H4 | `d` = `rho` - IPS ratio | 0.083 (-0.019 to 0.182) | 0.058 (-0.031 to 0.147) | 0.072 (0.002 to 0.139) | no change shown on All and Women's; raises the estimate when pooled |
-| H4 | reading | | | | shortfall not established; gap not read |
-| H5 | hour after minus hour before | 0.099 (0.033 to 0.166) | 0.076 (0.022 to 0.130) | | frequencies after a row are associated with clicks in the random log |
-| H6 | IPS of the uniform policy over the random log's click rate | 0.990 (0.918 to 1.070) | 0.956 (0.897 to 1.019) | | consistent |
-| H6 | SNIPS of the same | 0.950 (0.855 to 1.050) | 0.920 (0.819 to 1.014) | | consistent |
+`obd_coverage` (result 3): registration [`f507c89`](obd_coverage/PREREGISTRATION.md), committed before any code; 576 cells of 4,000 simulated data sets each; extension registered later ([`af7e615`](obd_coverage/EXTENSION.md)). Both were written with the results of `obd` known, so with respect to `obd` they are post hoc ([README](obd_coverage/README.md)).
 
-- H2 is undetermined because All has 3 eligible cells, fewer than the five the rule needs, and on Women's `M` lies outside [0.98, 1.02] and inside [0.95, 1.05].
-- H3 shows no shortfall in any confirmatory unit, as the registration expected, so H4 reads no gap.
-- H7 has no rule. The exploratory item gives no verdict: -0.013 (-0.092 to 0.063) on All and 0.050 (-0.033 to 0.132) on Women's.
-- No pooled label carries the flag "campaigns differ". No quantity was undefined in any replicate.
+### `obd`: how much of a gap comes from the evaluation target
 
-Men's, the development campaign, from commit `581b29d` ([`men.json`](obd/results/men.json)), enters no verdict: IPS ratio 0.891 (0.790 to 1.005); `D` 0.437 against `D0` 0.109; `M` 1.005 (0.997 to 1.013) over 12 cells; `rho` 0.992 (0.853 to 1.114) and `d` 0.100 (-0.010 to 0.190) at 3 hours.
+On Men's the standard benchmark's IPS estimate of BTS is about 0.89 of `V_on`. The study asks how much of that gap comes from the target. On the two confirmatory campaigns it found no gap to explain. Registration [`08ab8da`](obd/PREREGISTRATION.md); confirmatory results from one run of `11e9340`, Men's from `581b29d`, in [`obd/results/`](obd/results/), with intervals (2.5th to 97.5th percentile) from 10,000 replicates of ten-minute blocks.
 
-[docs/obd-results.md](docs/obd-results.md) has the full tables, `rho` and `d` at every width, and the reading of each label.
+| | All | Women's | Pooled | Label |
+|---|---|---|---|---|
+| H1: distance of the published prior from the BTS log's hourly choices, against its noise floor | 0.526 against 0.136 | 0.527 against 0.115 | | inconsistent (the prior is not the deployed policy) |
+| H3: IPS ratio under the published prior | 0.948 (0.867 to 1.033) | 1.004 (0.917 to 1.099) | 0.974 (0.915 to 1.036) | no shortfall shown |
+| H4: `rho`, BTS shares times random-log click rates by item, position and 3-hour period, over `V_on` | 1.031 (0.932 to 1.128) | 1.062 (0.974 to 1.158) | 1.045 (0.978 to 1.114) | not distinguishable from the on-policy value |
+| H4: `d` = `rho` minus the IPS ratio | 0.083 (-0.019 to 0.182) | 0.058 (-0.031 to 0.147) | 0.072 (0.002 to 0.139) | no change shown; pooled: raises the estimate |
 
-### Post hoc
+H4, the primary proposition, measures the gap only where H3 finds one. Men's, where the gap was seen, is the development campaign and enters no verdict: IPS ratio 0.891 (0.790 to 1.005) ([`men.json`](obd/results/men.json)). H2, H5 to H7, the SNIPS rows, every width of H4 and the post hoc analyses are in [docs/obd-results.md](docs/obd-results.md) and [`obd/posthoc/`](obd/posthoc/README.md).
 
-Fixed after the results above were known; descriptive, with no verdict, and no registered label changes. Tables: [`obd/posthoc/`](obd/posthoc/README.md).
+## Method
 
-- Resampling unit: on Men's the H3 intervals from rows and from impressions lie below 1, and the one from ten-minute blocks contains 1. On All and Women's all three contain 1.
-- Block length, with lengths committed first (`72df47d`): with blocks of 5, 10, 20, 30, 60 and 180 minutes, every H3 interval contains 1 on All, Women's and the pooled unit.
-- The user feature that amendment 7 left unmatched: each log has one value of it on exactly the rows that the other three features mark. With those two values taken as one, the joint distance of the user features is 0.007 (All) and 0.009 (Women's). The registered H7 numbers stand.
-- H2: `M` is below 1 with an interval that excludes 1 on 27 and 29 November on both confirmatory campaigns, and contains 1 on the other five days. The cause is not identified.
+Each study has a registration; readings fixed later are in amendments files (`obd`, `obd_rescore`), and departures of the code in [`obd_coverage/DEPARTURES.md`](obd_coverage/DEPARTURES.md). Post hoc analyses are labelled and change no registered label; neither later study changes a registered file, result or label of `obd`.
 
-## How it works
+Clicks cluster in time, so `obd` and `obd_rescore` resample ten-minute clock blocks in place of rows. `obd_rescore` runs the published code through adapters, each in its own locked environment. `obd_coverage` compares rows, impressions and blocks of 5 to 180 minutes as resampling units on simulated clicks.
 
-[`obd/PREREGISTRATION.md`](obd/PREREGISTRATION.md) fixes the propositions, statistics and decision rules. It was committed before any outcome of a confirmatory campaign was computed (`08ab8da`). [`obd/AMENDMENTS.md`](obd/AMENDMENTS.md) holds readings fixed afterwards, each before any such outcome; a record of an interrupted run; and one correction written after the results, which changes no proposition, rule or result.
+Code layout: [`obd`, `obd_rescore`](docs/obd-results.md#layout), [`obd_coverage`](obd_coverage/README.md#reproduce). Write-up: the [technical report](obd/report.pdf). MIT licence.
 
-H1 asks whether the published prior is the deployed policy; H2 whether the BTS log's propensities are internally consistent; H3 how large the shortfall is under the fixed prior. H4, the primary proposition, matches the two logs' click rates by item, position and period, and reads the gap only where H3 finds one. H5 to H7 are secondary.
-
-`obd/tables.py` sums both logs by ten-minute block. A bootstrap replicate rescales those tables by the blocks' multiplicities, so every frequency, count, coverage and fallback is recomputed. Each result file records the commit that produced it. The write-up is [obd/report.pdf](obd/report.pdf).
-
-## Run it
+## Reproduce
 
 ```
 pip install -e .
-python -m obd.run men          # development campaign, about 4 minutes
-python -m obd.run all women    # confirmatory campaigns and the pooled unit
-python -m obd.posthoc.run      # post hoc analyses
+python -m obd.run men                 # development campaign, about 4 minutes
+python -m obd.run all women           # confirmatory campaigns and the pooled unit
+python -m obd.posthoc.run             # post hoc analyses
 python -m obd.run --check all women   # only the stop checks, which read no click
+
+obd_rescore/setup.sh ~/.cache/ope-checks/rescore
+~/.cache/ope-checks/rescore/envs/study/bin/python -m obd_rescore.run   # 13 h 25 min with 4 processes
 ```
 
-The first run downloads the dataset archive (413 MB) and the prior file to `~/.cache/ope-checks/obd` (`--data-dir` to change) and verifies their SHA-256. In a reproduction made outside the repository, the committed results reproduce byte for byte with numpy 2.5.3 and pandas 3.0.5; with pandas 3.1.1 some values of the development campaign differ in the last digit, and no printed number or label changes ([details](docs/obd-results.md#reproducing-with-other-pandas-versions)). `pip install -e ".[dev]"` adds `pytest` and `ruff`; the tests use synthetic logs only. `pip install -e ".[figures]"` and `python -m obd.figures.make` redraw the figures.
+The coverage study's commands (about 4 CPU hours, and 8 for the extension) are in [its README](obd_coverage/README.md#reproduce). The first run of `obd` downloads the dataset archive (413 MB) and the prior file to `~/.cache/ope-checks/obd` (`--data-dir` to change) and verifies their SHA-256. In a reproduction made outside the repository, the committed results of `obd` reproduce byte for byte with numpy 2.5.3 and pandas 3.0.5 ([other versions](docs/obd-results.md#reproducing-with-other-pandas-versions)). `pip install -e ".[dev]"` adds `pytest` and `ruff`; the tests use synthetic logs only.
 
 ## Limits
 
-- Men's, where the published gap was seen, enters no verdict. All is not a clean hold-out from it: all 34 pairs of Beta parameters of Men's occur among the 80 of All (post hoc, from the prior file).
-- The intervals rest on ten-minute blocks. The post hoc analyses do not separate dependence beyond ten minutes from change over the week.
-- The pooled "raises the estimate" rests on a lower end near 0, within two Monte Carlo standard errors of 0 with blocks of 20, 30 and 60 minutes (post hoc).
-- `M` is below 1 on both campaigns, and Section 8 of the registration lists a downward bias of `S` in eligible cells.
-- On Men's the registration quotes an IPS interval of 0.791 to 0.994 from 1,000 replicates of another random stream. The registered stream with 10,000 replicates puts the upper end above 1.
-- H5 is descriptive: it cannot separate BTS learning from clicks of the random bucket from demand shared by both buckets.
-- H7 cannot be read as a difference in the users of the two logs: feature 2 on All and feature 3 on Women's are still compared as written in each file. On Men's all four features were matched. The distances that the registration reports from 10,000 rows per log (0.006 to 0.018) are not reproduced when values are compared as written.
-- Section 8 of the registration says `V_M` is too high if BTS learned from clicks of both buckets or follows demand that both share. A calculation written after the results, with the same click probability for the users of both logs and equal traffic profiles, finds it too low under shared demand. H5 is positive under both mechanisms, so the direction of the bias is not established. The registration is unchanged.
-- Bootstrap replicates of H4 use more fallback than the estimate they surround.
-- A first confirmatory run was cut off by a host restart before it produced output ("Interrupted run" in `obd/AMENDMENTS.md`).
-- Before the registration, three public repositories had already estimated the BTS click rate against targets built from the BTS logs. The registration says no public source measured how much of the gap the target accounts for, and does not list them; a correction in `obd/AMENDMENTS.md` records both, and [docs/obd-results.md](docs/obd-results.md#earlier-public-work-on-the-evaluation-target) summarises what they report.
+- One week of one site's logs; the labels describe resampling or simulation within it.
+- `obd_rescore`: the references are fixed at their full-data values and the reward model is fitted once; "contradicted" is not an asymptotic statement. No label shows that MIPS (w/ SLOPE) is worse in general. `R_IPS` is itself an estimate from the random log, with its own sampling error.
+- `obd_coverage`: the simulated dependence is not shown to be the real one; M gives all of the variance ratio to dependence, and several strengths were cut back. On Women's the ten-minute intervals of `obd` are not shown to cover.
+- `obd`: All is not a clean hold-out from Men's, since all 34 Beta parameter pairs of Men's occur among the 80 of All (post hoc). Before the registration, three public repositories had already estimated BTS against targets built from the BTS logs ([details](docs/obd-results.md#earlier-public-work-on-the-evaluation-target)).
 - The technical report is not peer-reviewed.
 
-[docs/obd-results.md](docs/obd-results.md) gives the detail of each limit.
-
-## obd_coverage
-
-[`obd_coverage/`](obd_coverage/README.md) is a semi-synthetic study of the intervals used above: the logs keep their rows, get clicks from a known process, and the coverage of nominal 95% intervals is counted by resampling unit and kind of dependence. It changes no registered file, result or label of `obd`.
-
-## obd_rescore
-
-[`obd_rescore/`](obd_rescore/README.md) re-scores two published estimator comparisons on the dataset against `R_IPS`, the IPS of the evaluated target on the whole random log, which is unbiased for the target's value, as well as against `V_on`. The registration was committed before any code of the published comparisons was run on the dataset and before any estimate, reference or interval of the study was computed from it (`78c077a`); the results come from one run of commit `d30353f`. Both replications are "reproduced". Primary labels: MIPS (w/ SLOPE) against IPS on All, with ten-minute blocks and the target applied to its own (item, position) pairs, "flips" against `R_IPS` (MIPS (w/ SLOPE) closer in 91 of 500 runs); on Men's the interval of `BLUE - IPS` over 2,000 block replicates, 0.000107 to 0.000898, excludes 0, so "BLUE remains unbiased" is "contradicted" at the full size of the data, with the reward model and the target fixed. It changes no registered file, result or label of `obd`.
-
-## Layout
-
-`obd/` holds the study: `data.py` (download, checksums, stop checks), `tables.py`, `estimators.py` (H1 to H7 and the exploratory item), `verdicts.py` (the decision rules) and `run.py` (bootstrap, labels, result files). `obd/posthoc/` holds the post hoc analyses. `obd_rescore/` holds the re-scoring: `setup.sh` and `locks/` (the three environments), `adapters/` (one per published code), `rules.py` (the decision rules) and `run.py` (the run and its result files). MIT licence.
+Every limit of `obd` is in [docs/obd-results.md](docs/obd-results.md#limits); the other studies list theirs in their READMEs.
