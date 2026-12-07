@@ -1,5 +1,72 @@
 {
- "c4": {},
+ "c4": {
+  "50000": {
+   "v_on": 0.004953225649823585,
+   "runs": 100,
+   "labels": {
+    "chips_ml": "reproduced",
+    "mips_slope": "reproduced",
+    "chips_map": "reproduced",
+    "mips_slope_count": "reproduced"
+   },
+   "shares": {
+    "chips_ml": {
+     "runs": 100,
+     "removed": 0,
+     "y_closer": 81,
+     "x_closer": 19,
+     "ties": 0,
+     "p": 0.81,
+     "p_interval": [
+      0.7222115454423077,
+      0.8748524853209148
+     ],
+     "q": 0.19,
+     "q_interval": [
+      0.12514751467908536,
+      0.27778845455769235
+     ],
+     "label": "holds"
+    },
+    "mips_slope": {
+     "runs": 100,
+     "removed": 0,
+     "y_closer": 78,
+     "x_closer": 22,
+     "ties": 0,
+     "p": 0.78,
+     "p_interval": [
+      0.6892964640723263,
+      0.8499871766170359
+     ],
+     "q": 0.22,
+     "q_interval": [
+      0.15001282338296418,
+      0.3107035359276738
+     ],
+     "label": "holds"
+    },
+    "chips_map": {
+     "runs": 100,
+     "removed": 0,
+     "y_closer": 99,
+     "x_closer": 1,
+     "ties": 0,
+     "p": 0.99,
+     "p_interval": [
+      0.9455138032509935,
+      0.9982325679553905
+     ],
+     "q": 0.01,
+     "q_interval": [
+      0.0017674320446096417,
+      0.0544861967490067
+     ],
+     "label": "holds"
+    }
+   }
+  }
+ },
  "c3": {
   "v_on": 0.004953225649823585,
   "runs": 150,

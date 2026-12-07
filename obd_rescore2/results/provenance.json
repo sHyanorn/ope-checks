@@ -313,6 +313,67 @@
    "block": "replication_c3",
    "cpu_seconds": 41.2,
    "study_peak_gib": 0.75
+  },
+  {
+   "time": "2026-12-07T16:18:18+00:00",
+   "event": "through",
+   "block": "replication_c3"
+  },
+  {
+   "time": "2026-12-07T16:18:38+00:00",
+   "event": "start",
+   "commit": "08b2af3f309bf49a2e79014c4bb37feccedc3b4c",
+   "through": "replication_c4_50000"
+  },
+  {
+   "time": "2026-12-07T16:18:51+00:00",
+   "event": "block done",
+   "block": "checks",
+   "cpu_seconds": 6.9,
+   "study_peak_gib": 0.61
+  },
+  {
+   "time": "2026-12-07T16:18:51+00:00",
+   "event": "block done",
+   "block": "replication_c3",
+   "cpu_seconds": 0.1,
+   "study_peak_gib": 0.61
+  },
+  {
+   "time": "2026-12-07T16:19:20+00:00",
+   "event": "start",
+   "commit": "08b2af3f309bf49a2e79014c4bb37feccedc3b4c",
+   "through": "replication_c4_50000"
+  },
+  {
+   "time": "2026-12-07T16:19:30+00:00",
+   "event": "block done",
+   "block": "checks",
+   "cpu_seconds": 6.0,
+   "study_peak_gib": 0.61
+  },
+  {
+   "time": "2026-12-07T16:19:30+00:00",
+   "event": "block done",
+   "block": "replication_c3",
+   "cpu_seconds": 0.1,
+   "study_peak_gib": 0.61
+  },
+  {
+   "time": "2026-12-07T17:22:42+00:00",
+   "event": "job",
+   "name": "replication_c4_50000",
+   "seconds": 3791,
+   "cpu_seconds": 3783.5,
+   "peak_gib": 1.22,
+   "returncode": 0
+  },
+  {
+   "time": "2026-12-07T17:22:42+00:00",
+   "event": "block done",
+   "block": "replication_c4_50000",
+   "cpu_seconds": 1.3,
+   "study_peak_gib": 0.61
   }
  ],
  "adapter_pauses": {}
