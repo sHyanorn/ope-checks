@@ -1,0 +1,14 @@
+# The packages of pyproject.toml of amazon-science/ope-cluster-context at 2e533e9 that its code
+# imports, at their pinned versions; torch, which obp 0.5.5 requires below 2.0, as the CPU build of
+# its last version below 2.0.
+# uv pip compile chips.in -p 3.9.25 --exclude-newer 2025-02-27 --generate-hashes --no-header -o chips.txt
+numpy==1.22.4
+pandas==1.5.2
+scikit-learn==1.0.2
+scipy==1.7.3
+obp==0.5.5
+pyyaml==5.4.1
+matplotlib==3.6.2
+seaborn==0.11.2
+tqdm>=4.65.0,<5
+torch @ https://download.pytorch.org/whl/cpu/torch-1.13.1%2Bcpu-cp39-cp39-linux_x86_64.whl
