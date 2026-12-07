@@ -32,3 +32,17 @@ jobs:
         env:
           RESCORE_DIR: ${{ runner.temp }}/rescore
           RESCORE_REQUIRE: mips,blue
+
+  rescore2:
+    # as rescore: old torch builds, tested on the glibc of ubuntu-24.04
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.32"
+      - run: obd_rescore2/setup.sh "$RUNNER_TEMP/rescore2"
+      - run: $RESCORE2_DIR/envs/study/bin/python -m pytest obd_rescore2
+        env:
+          RESCORE2_DIR: ${{ runner.temp }}/rescore2
+          RESCORE2_REQUIRE: l6,chips
