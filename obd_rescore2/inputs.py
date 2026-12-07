@@ -1,4 +1,4 @@
-"""The inputs of the adapters drawn or read on this study's side (A5 and A7)."""
+"""The inputs of the adapters drawn or read on this study's side (Sections 5 and 7)."""
 
 import zipfile
 
@@ -14,18 +14,18 @@ ARMS = ("rows", "blocks")
 
 
 def blocks_per_run(size):
-    """b of A7: the blocks a run of the block arm draws for a run of `size` rows."""
+    """b of Section 7: the blocks a run of the block arm draws for a run of `size` rows."""
     return round(data.N_BLOCKS * size / data.ROWS["random", "all"])
 
 
 def multiplicities(study, size, t):
-    """How often each block is drawn in run t of the block arm (A7)."""
+    """How often each block is drawn in run t of the block arm (Section 7)."""
     rng = np.random.default_rng([SEED, STUDY[study], size, t])
     return rng.multinomial(blocks_per_run(size), np.full(data.N_BLOCKS, 1 / data.N_BLOCKS))
 
 
 def seeds(study, size, n_runs):
-    """The seed s of each run and arm (A5.7): one row per run, one column per arm."""
+    """The seed s of each run and arm (departure 7): one row per run, one column per arm."""
     return np.array(
         [
             [

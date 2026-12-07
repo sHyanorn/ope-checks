@@ -100,7 +100,10 @@ def comparison(k, n):
 
 @pytest.mark.parametrize(
     ("published", "inside", "outside"),
-    [(0.75, (102, 123), (101, 124)), (0.65, (86, 109), (85, 110))],
+    [
+        (rules.C3_SHARES["learned"], (102, 123), (101, 124)),
+        (rules.C3_SHARES["mips_slope"], (86, 109), (85, 110)),
+    ],
 )
 def test_t8_c3_replication_allows_two_standard_errors(published, inside, outside):
     for k in inside:
@@ -110,9 +113,15 @@ def test_t8_c3_replication_allows_two_standard_errors(published, inside, outside
 
 
 def test_t8_c4_replication_allows_two_standard_errors_and_at_least_two_points():
-    assert rules.replication_c4(comparison(74, 100), 0.81) == "reproduced"  # 2 SE = 0.078
-    assert rules.replication_c4(comparison(73, 100), 0.81) != "reproduced"
-    assert rules.replication_c4(comparison(98, 100), 1.00) == "reproduced"
-    assert rules.replication_c4(comparison(97, 100), 1.00) != "reproduced"
-    assert rules.replication_c4(comparison(79, 100), 0.79, exact=True) == "reproduced"
-    assert rules.replication_c4(comparison(80, 100), 0.79, exact=True) != "reproduced"
+    ml, mips = rules.C4_SHARES[50_000]["chips_ml"], rules.C4_SHARES[100_000]["mips_slope"]
+    map_ = rules.C4_SHARES[100_000]["chips_map"]
+    assert (ml, mips, map_) == (0.81, 0.79, 1.00)
+    assert rules.replication_c4(comparison(74, 100), ml) == "reproduced"  # 2 SE = 0.078
+    assert rules.replication_c4(comparison(73, 100), ml) == "not reproduced"
+    assert rules.replication_c4(comparison(98, 100), map_) == "reproduced"  # the floor
+    assert rules.replication_c4(comparison(97, 100), map_) == "not reproduced"
+    assert rules.replication_c4(comparison(79, 100), mips, exact=True) == "reproduced"
+    assert rules.replication_c4(comparison(80, 100), mips, exact=True) == "not reproduced"
+    removed = comparison(79, 100) | {"label": "not evaluable", "removed": 2}
+    assert rules.replication_c4(removed, mips) == "not evaluable"
+    assert rules.replication_c4(removed, mips, exact=True) == "not reproduced"

@@ -1,4 +1,4 @@
-"""The rules of Section A8 of the registration."""
+"""The rules of Section 8 of the registration."""
 
 import numpy as np
 
@@ -90,8 +90,8 @@ def within(share, published, tolerance):
 
 
 def replication_c3(comparison, published):
-    """A8: a share against V_on over the 150 runs within two binomial standard errors of
-    the published share (0.75 +- 0.071, 0.65 +- 0.078)."""
+    """Section 8: a share against V_on over the 150 runs within two binomial standard errors
+    of the published share (0.75 +- 0.071, 0.65 +- 0.078)."""
     if comparison["label"] == "not evaluable":
         return "not evaluable"
     if within(comparison["p"], published, two_standard_errors(published, C3_RUNS)):
@@ -100,13 +100,14 @@ def replication_c3(comparison, published):
 
 
 def replication_c4(comparison, published, exact=False):
-    """A8: a share against V_on over the 100 runs within two binomial standard errors of
-    the printed share, and at least 0.02; with `exact`, equal to it."""
-    if comparison["label"] == "not evaluable":
-        return "not evaluable"
+    """Section 8: a share against V_on over the 100 runs within two binomial standard errors
+    of the printed share, or 0.02 if that is larger; with `exact`, the count equal to the
+    printed count and no run removed."""
     if exact:
         same = comparison["removed"] == 0 and comparison["y_closer"] == round(published * C4_RUNS)
         return "reproduced" if same else "not reproduced"
+    if comparison["label"] == "not evaluable":
+        return "not evaluable"
     tolerance = max(two_standard_errors(published, C4_RUNS), C4_FLOOR)
     if within(comparison["p"], published, tolerance):
         return "reproduced"

@@ -97,6 +97,9 @@ def load(code, data, bts_contexts):
         dataset = legacy.ModifiedOpenBanditDataset(
             behavior_policy="random", data_path=str(data), campaign="all"
         )
+    columns = [c for c in dataset.data.columns if "user_feature" in c]
+    if columns != FEATURES:  # generate_real takes them in the order of the file
+        raise SystemExit(f"user features {columns}, expected {FEATURES}")
     X, x_b_idx_, dataset.context = joint_contexts(dataset.data[FEATURES], bts_contexts)
     return dataset, X, x_b_idx_
 
@@ -152,7 +155,8 @@ def estimates(code, feedback, x_b_idx, X, pi, target, names, n_clusters, seed=No
 
 
 def replicate(args):
-    """The loop of run_real_experiment at one size, its global stream as published (A5.8).
+    """The loop of run_real_experiment at one size, its global stream as published
+    (departure 8).
 
     A second target on the same rows starts from the same state of the stream, and the
     stream continues after it as after the published target.
@@ -219,6 +223,7 @@ def runs(args):
         keys.update(values)
         return keys
 
+    wait_while_paused(events, "check")
     record.check(
         lambda last: line(last["t"], last["arm"], last["target"], sample(last["t"], last["arm"]))
     )
@@ -269,7 +274,10 @@ def main():
         runs(args)
     else:
         legacy, chips = published_code(args.src)
-        files = [Path(legacy.__file__), Path(chips.__file__)]
+        ope = Path(legacy.__file__).parent
+        files = [
+            ope / f"{name}.py" for name in ("legacy", "estimators", "evaluation", "generation")
+        ]
         files += [Path(args.src) / "chips" / name for name in ("utils.py", "config/settings.yaml")]
         print(json.dumps(environment([*files, *package_files(obp)])))
 

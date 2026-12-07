@@ -60,7 +60,7 @@ def utc_now():
 
 
 def wait_while_paused(events, before):
-    """Wait while the file named by OPE_PAUSE_FILE exists, and record the pause (A9)."""
+    """Wait while the file named by OPE_PAUSE_FILE exists, and record the pause (Section 9)."""
     path = os.environ.get("OPE_PAUSE_FILE")
     if not path or not os.path.exists(path):
         return

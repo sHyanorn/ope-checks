@@ -1,8 +1,6 @@
 """The adapter of C3 on synthetic logs: T1, T4 to T7, T9 and T10."""
 
 import json
-import subprocess
-import time
 
 import numpy as np
 import pandas as pd
@@ -12,7 +10,7 @@ from obd_rescore import logs, references
 from obd_rescore.tests.test_logs import frame
 from obd_rescore2 import envs, inputs
 from obd_rescore2.tests import synthetic
-from obd_rescore2.tests.conftest import DIR, SOURCES, adapter, records, run
+from obd_rescore2.tests.conftest import SOURCES, adapter, paused, records, run
 
 SIZE, N_RUNS = 10_000, 2
 T1_SAMPLE, SAMPLE = 2000, 1000
@@ -80,6 +78,8 @@ def test_t1_the_row_arm_repeats_the_published_job(tmp_path, extracted, files, v_
     published = pd.read_csv(trial / "result_df.csv", index_col=0, float_precision="round_trip")
     published["t"] = (published["est"] == "IPS").cumsum() - 1  # run-major
     assert published["t"].max() == N_RUNS - 1
+    ended = json.loads((trial / "replication.json").read_text())
+    assert ended["runs"] == N_RUNS and float(ended["inputs"]["v_on"]) == v_on
 
     options = ["--arms", "rows", "--targets", "published", "--last", N_RUNS - 1]
     header, *lines = runs(
@@ -199,19 +199,14 @@ OPTIONS += ["--sample", SAMPLE]
 
 
 def test_t9_no_run_starts_while_the_pause_file_exists(tmp_path, extracted, files):
-    whole = runs(extracted, files, tmp_path / "whole.jsonl", *OPTIONS, "--last", 1)
-    pause, out = tmp_path / "pause", tmp_path / "paused.jsonl"
-    pause.touch()
-    command = envs.adapter(DIR, "l6", "runs", SOURCES["l6"], extracted, *files, out)
-    environ = envs.environ() | {"OPE_PAUSE_FILE": str(pause)}
-    process = subprocess.Popen([*command, *map(str, OPTIONS), "--last", "1"], env=environ)
-    time.sleep(15)
-    assert process.poll() is None and not out.exists()
-    pause.unlink()
-    assert process.wait(timeout=900) == 0
+    whole = runs(extracted, files, tmp_path / "whole.jsonl", *OPTIONS, "--last", 2)
+    out = tmp_path / "paused.jsonl"
+    args = ["runs", SOURCES["l6"], extracted, *files, out, *OPTIONS, "--last", 2]
+    held = paused("l6", args, out, tmp_path / "pause")
+    assert [json.loads(line) for line in held] == whole[:2]
     assert records(out) == whole
-    events = records(out.with_suffix(".pauses.jsonl"))
-    assert [event["before"] for event in events] == ["start"]
+    events = [event["before"] for event in records(out.with_suffix(".pauses.jsonl"))]
+    assert events == ["start", 1]
 
 
 def test_t10_a_resumed_process_repeats_its_last_line_and_each_run_its_own_seed(

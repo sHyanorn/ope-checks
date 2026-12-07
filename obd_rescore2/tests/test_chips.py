@@ -2,7 +2,6 @@
 
 import json
 import subprocess
-import time
 
 import numpy as np
 import pytest
@@ -11,7 +10,16 @@ from obd_rescore import logs, references
 from obd_rescore.tests.test_logs import frame
 from obd_rescore2 import envs, inputs
 from obd_rescore2.tests import synthetic
-from obd_rescore2.tests.conftest import DIR, SOURCES, adapter, call, python, records, run
+from obd_rescore2.tests.conftest import (
+    DIR,
+    SOURCES,
+    adapter,
+    call,
+    paused,
+    python,
+    records,
+    run,
+)
 
 SIZE, N_RUNS = 50_000, 2
 PUBLISHED_NAMES = {
@@ -81,6 +89,37 @@ def test_t2_the_replication_repeats_the_published_loop_bit_for_bit(
             for name, published_name in PUBLISHED_NAMES.items():
                 se = (np.float64(line[name]) - v_on) ** 2
                 assert se == published["se"][published_name][line["t"]], name
+
+
+STREAM = """
+import argparse, hashlib, json, sys
+from pathlib import Path
+import numpy as np
+sys.path.insert(0, sys.argv[1])
+import chips
+code = chips.published_code(sys.argv[2])
+states, run_ope = [], code[1].CHIPS.run_ope
+def capture(self, config):
+    keys, pos = np.random.get_state()[1:3]
+    states.append(hashlib.sha256(keys.tobytes() + str(pos).encode()).hexdigest())
+    return run_ope(self, config)
+code[1].CHIPS.run_ope = capture
+args = argparse.Namespace(
+    src=Path(sys.argv[2]), data=Path(sys.argv[3]), contexts=Path(sys.argv[4]),
+    out=Path(sys.argv[5]), size=int(sys.argv[6]), runs=1, targets=["published", "own"])
+chips.replicate(args)
+print(json.dumps(states))
+"""
+
+
+def test_t2_the_own_target_starts_from_the_state_of_the_published_target(
+    tmp_path, extracted, contexts
+):
+    args = [envs.ADAPTERS, SOURCES["chips"], extracted, contexts, tmp_path / "r.jsonl", SIZE]
+    states = json.loads(run("chips", STREAM, *args))
+    published_map, published_ml, own_map, own_ml = states
+    assert (own_map, own_ml) == (published_map, published_ml)
+    assert published_ml != published_map
 
 
 CONTEXTS = """
@@ -245,21 +284,14 @@ OPTIONS = ["--arms", "rows", "--targets", "own", "--estimators", "ips", "chips_m
 
 
 def test_t9_no_run_starts_while_the_pause_file_exists(tmp_path, extracted, contexts, files):
-    whole = runs(extracted, contexts, files, tmp_path / "whole.jsonl", *OPTIONS, "--last", 1)
-    pause, out = tmp_path / "pause", tmp_path / "paused.jsonl"
-    pause.touch()
-    command = envs.adapter(
-        DIR, "chips", "runs", SOURCES["chips"], extracted, contexts, *files, out, "--size", SIZE
-    )
-    environ = envs.environ() | {"OPE_PAUSE_FILE": str(pause)}
-    process = subprocess.Popen([*command, *map(str, OPTIONS), "--last", "1"], env=environ)
-    time.sleep(15)
-    assert process.poll() is None and not out.exists()
-    pause.unlink()
-    assert process.wait(timeout=900) == 0
+    whole = runs(extracted, contexts, files, tmp_path / "whole.jsonl", *OPTIONS, "--last", 2)
+    out = tmp_path / "paused.jsonl"
+    args = ["runs", SOURCES["chips"], extracted, contexts, *files, out, "--size", SIZE]
+    held = paused("chips", [*args, *OPTIONS, "--last", 2], out, tmp_path / "pause")
+    assert [json.loads(line) for line in held] == whole[:2]
     assert records(out) == whole
-    events = records(out.with_suffix(".pauses.jsonl"))
-    assert [event["before"] for event in events] == ["start"]
+    events = [event["before"] for event in records(out.with_suffix(".pauses.jsonl"))]
+    assert events == ["start", 1]
 
 
 def test_t10_a_resumed_process_repeats_its_last_line_and_each_run_its_own_seed(

@@ -7,6 +7,7 @@ holds it and are skipped otherwise, unless RESCORE2_REQUIRE names it.
 import json
 import os
 import subprocess
+import time
 from pathlib import Path
 
 import numpy as np
@@ -50,6 +51,44 @@ def adapter(env, *args, **environ):
 
 def records(path):
     return [json.loads(line) for line in Path(path).read_text().splitlines()]
+
+
+# The adapter, with the pause file created as its first line is written, so that the
+# pause falls between its first run and the next whatever the speed of a run.
+PAUSER = """
+import importlib, os, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+adapter = importlib.import_module(sys.argv[2])
+class Record(adapter.Record):
+    def write(self, line):
+        super().write(line)
+        if len(self.lines) == 1:
+            Path(os.environ["OPE_PAUSE_FILE"]).touch()
+adapter.Record = Record
+sys.argv = sys.argv[2:]
+adapter.main()
+"""
+
+
+def paused(env, args, out, pause):
+    """Run an adapter with the pause file present at its start and again after its first
+    line; returns the lines written while the second pause held."""
+    pause.touch()
+    command = [python(env), "-I", "-c", PAUSER, envs.ADAPTERS, env, *map(str, args)]
+    process = subprocess.Popen(command, env=envs.environ() | {"OPE_PAUSE_FILE": str(pause)})
+    time.sleep(15)
+    assert process.poll() is None and not out.exists()
+    pause.unlink()
+    while not pause.exists():
+        assert process.poll() is None
+        time.sleep(0.2)
+    time.sleep(15)
+    held = out.read_text().splitlines()
+    assert process.poll() is None and len(held) == 2
+    pause.unlink()
+    assert process.wait(timeout=900) == 0
+    return held
 
 
 @pytest.fixture(scope="session")

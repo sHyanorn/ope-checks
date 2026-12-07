@@ -1,4 +1,4 @@
-"""Time and memory of the adapters' calls on synthetic logs of All's size (Step 3).
+"""Time and memory of the adapters' calls on synthetic logs of All's size (Section 9).
 
     python -m obd_rescore2.tests.timing DIR NAME [NAME ...] [--work-dir W]
 

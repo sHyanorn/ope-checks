@@ -1,4 +1,4 @@
-"""The environments of Section A5 and the calls of the adapters in them."""
+"""The environments of Section 5 and the calls of the adapters in them."""
 
 from pathlib import Path
 

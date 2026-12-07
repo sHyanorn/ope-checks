@@ -94,9 +94,16 @@ def replicate(args):
         return sample(self, *a, **kw)
 
     dataset_class.sample_bootstrap_bandit_feedback = paused_sample
+    done = Path(config["s3_path"]) / "replication.json"
+    if done.exists():
+        done.unlink()
     sys.argv = ["entry_point.py", "--config", json.dumps(config)]
     with without_affinity():
         entry_point.init()
+    # result_df.csv is rewritten after every run; this file marks a replication that ended
+    log = Path(args.root) / "open_bandit_dataset" / "random" / "all" / "all.csv"
+    inputs = record_inputs(args, {"random_log": log})
+    done.write_text(json.dumps({"inputs": inputs, "runs": args.runs}))
 
 
 def estimators(learn_embed, n_actions, names, embed_config, embed_params):
@@ -174,6 +181,7 @@ def runs(args):
         keys.update(values)
         return keys
 
+    wait_while_paused(events, "check")
     record.check(
         lambda last: line(last["t"], last["arm"], last["target"], sample(last["t"], last["arm"]))
     )
