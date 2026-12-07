@@ -1,0 +1,35 @@
+{
+ "random/all": {
+  "rows": 1374327,
+  "item_ids": [
+   0,
+   79
+  ],
+  "positions": [
+   1,
+   2,
+   3
+  ],
+  "first_timestamp": "2019-11-24T00:00:00.007365+00:00",
+  "last_timestamp": "2019-11-30T23:59:59.408889+00:00",
+  "rows_outside_week": 0,
+  "stops": [],
+  "max_propensity_deviation": 0.0
+ },
+ "bts/all": {
+  "rows": 12357200,
+  "item_ids": [
+   0,
+   79
+  ],
+  "positions": [
+   1,
+   2,
+   3
+  ],
+  "first_timestamp": "2019-11-24T00:00:00.047846+00:00",
+  "last_timestamp": "2019-11-30T23:59:59.920907+00:00",
+  "rows_outside_week": 0,
+  "stops": []
+ }
+}
