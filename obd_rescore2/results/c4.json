@@ -1,0 +1,384 @@
+{
+ "50000": {
+  "rows/published": {
+   "v_on": {
+    "chips_ml": {
+     "runs": 500,
+     "removed": 0,
+     "both": 374,
+     "chips_only": 34,
+     "mips_only": 6,
+     "neither": 86,
+     "p_chips": 0.816,
+     "p_mips": 0.76,
+     "d": 0.056,
+     "d_interval": [
+      0.031485117587039556,
+      0.0812962831738209
+     ],
+     "chips_closer_than_mips": 0.798,
+     "label": "holds"
+    },
+    "chips_map": {
+     "runs": 500,
+     "removed": 0,
+     "both": 379,
+     "chips_only": 117,
+     "mips_only": 1,
+     "neither": 3,
+     "p_chips": 0.992,
+     "p_mips": 0.76,
+     "d": 0.232,
+     "d_interval": [
+      0.1954897431179638,
+      0.2712346126270969
+     ],
+     "chips_closer_than_mips": 0.998,
+     "label": "holds"
+    }
+   },
+   "r_ips": {
+    "chips_ml": {
+     "runs": 500,
+     "removed": 0,
+     "both": 189,
+     "chips_only": 10,
+     "mips_only": 73,
+     "neither": 228,
+     "p_chips": 0.398,
+     "p_mips": 0.524,
+     "d": -0.126,
+     "d_interval": [
+      -0.1596978819930967,
+      -0.09157023910335804
+     ],
+     "chips_closer_than_mips": 0.258,
+     "label": "flips"
+    },
+    "chips_map": {
+     "runs": 500,
+     "removed": 0,
+     "both": 0,
+     "chips_only": 0,
+     "mips_only": 262,
+     "neither": 238,
+     "p_chips": 0.0,
+     "p_mips": 0.524,
+     "d": -0.524,
+     "d_interval": [
+      -0.5674258109052851,
+      -0.4795494600769342
+     ],
+     "chips_closer_than_mips": 0.0,
+     "label": "flips"
+    }
+   },
+   "rows": {
+    "min": 50000,
+    "mean": 50000.0,
+    "max": 50000
+   },
+   "mean_error_over_v_on": {
+    "v_on": {
+     "ips": -0.3953424770570122,
+     "mips": -0.4020700591667444,
+     "mips_slope": -0.331347222404759,
+     "chips_map": -0.0006660083431894503,
+     "chips_ml": -0.30059484200156683
+    },
+    "r_ips": {
+     "ips": 0.0036769513991051577,
+     "mips": -0.0030506307106270988,
+     "mips_slope": 0.06767220605135836,
+     "chips_map": 0.3983534201129279,
+     "chips_ml": 0.09842458645455052
+    }
+   }
+  },
+  "rows/own": {
+   "v_on": {
+    "chips_ml": {
+     "runs": 500,
+     "removed": 0,
+     "both": 38,
+     "chips_only": 0,
+     "mips_only": 23,
+     "neither": 439,
+     "p_chips": 0.076,
+     "p_mips": 0.122,
+     "d": -0.046,
+     "d_interval": [
+      -0.06697096067680768,
+      -0.02774012902107545
+     ],
+     "chips_closer_than_mips": 0.11,
+     "label": "flips"
+    },
+    "chips_map": {
+     "runs": 500,
+     "removed": 0,
+     "both": 61,
+     "chips_only": 338,
+     "mips_only": 0,
+     "neither": 101,
+     "p_chips": 0.798,
+     "p_mips": 0.122,
+     "d": 0.676,
+     "d_interval": [
+      0.6315879710169159,
+      0.7139720677679233
+     ],
+     "chips_closer_than_mips": 0.994,
+     "label": "holds"
+    }
+   },
+   "r_ips": {
+    "chips_ml": {
+     "runs": 500,
+     "removed": 0,
+     "both": 72,
+     "chips_only": 0,
+     "mips_only": 31,
+     "neither": 397,
+     "p_chips": 0.144,
+     "p_mips": 0.206,
+     "d": -0.062,
+     "d_interval": [
+      -0.08475198449798943,
+      -0.04083080744125185
+     ],
+     "chips_closer_than_mips": 0.11,
+     "label": "flips"
+    },
+    "chips_map": {
+     "runs": 500,
+     "removed": 0,
+     "both": 96,
+     "chips_only": 253,
+     "mips_only": 7,
+     "neither": 144,
+     "p_chips": 0.698,
+     "p_mips": 0.206,
+     "d": 0.492,
+     "d_interval": [
+      0.443501333812285,
+      0.5360271107771378
+     ],
+     "chips_closer_than_mips": 0.926,
+     "label": "holds"
+    }
+   },
+   "rows": {
+    "min": 50000,
+    "mean": 50000.0,
+    "max": 50000
+   },
+   "mean_error_over_v_on": {
+    "v_on": {
+     "ips": -0.058833584097660506,
+     "mips": -0.1377422287927681,
+     "mips_slope": -0.26862677999721574,
+     "chips_map": 0.0039686115526765976,
+     "chips_ml": -0.29809052107432454
+    },
+    "r_ips": {
+     "ips": -0.00649252213206481,
+     "mips": -0.0854011668271724,
+     "mips_slope": -0.21628571803162008,
+     "chips_map": 0.056309673518272284,
+     "chips_ml": -0.24574945910872886
+    }
+   }
+  },
+  "blocks/published": {
+   "v_on": {
+    "chips_ml": {
+     "runs": 500,
+     "removed": 0,
+     "both": 345,
+     "chips_only": 44,
+     "mips_only": 14,
+     "neither": 97,
+     "p_chips": 0.778,
+     "p_mips": 0.718,
+     "d": 0.06,
+     "d_interval": [
+      0.030371314940832006,
+      0.08991816006559561
+     ],
+     "chips_closer_than_mips": 0.762,
+     "label": "holds"
+    },
+    "chips_map": {
+     "runs": 500,
+     "removed": 0,
+     "both": 354,
+     "chips_only": 131,
+     "mips_only": 5,
+     "neither": 10,
+     "p_chips": 0.97,
+     "p_mips": 0.718,
+     "d": 0.252,
+     "d_interval": [
+      0.21224617298285298,
+      0.2930565298141781
+     ],
+     "chips_closer_than_mips": 0.962,
+     "label": "holds"
+    }
+   },
+   "r_ips": {
+    "chips_ml": {
+     "runs": 500,
+     "removed": 0,
+     "both": 235,
+     "chips_only": 24,
+     "mips_only": 70,
+     "neither": 171,
+     "p_chips": 0.518,
+     "p_mips": 0.61,
+     "d": -0.092,
+     "d_interval": [
+      -0.1289371149509746,
+      -0.054502210793935905
+     ],
+     "chips_closer_than_mips": 0.36,
+     "label": "flips"
+    },
+    "chips_map": {
+     "runs": 500,
+     "removed": 0,
+     "both": 7,
+     "chips_only": 0,
+     "mips_only": 298,
+     "neither": 195,
+     "p_chips": 0.014,
+     "p_mips": 0.61,
+     "d": -0.596,
+     "d_interval": [
+      -0.6378191839400585,
+      -0.5512626541906955
+     ],
+     "chips_closer_than_mips": 0.002,
+     "label": "flips"
+    }
+   },
+   "rows": {
+    "min": 39451,
+    "mean": 50712.936,
+    "max": 65387
+   },
+   "mean_error_over_v_on": {
+    "v_on": {
+     "ips": -0.39056677188023664,
+     "mips": -0.39655252989265877,
+     "mips_slope": -0.33621674051592815,
+     "chips_map": -0.0006807580462435987,
+     "chips_ml": -0.29799274405218185
+    },
+    "r_ips": {
+     "ips": 0.008452656575880724,
+     "mips": 0.0024668985634586048,
+     "mips_slope": 0.06280268794018919,
+     "chips_map": 0.39833867040987375,
+     "chips_ml": 0.10102668440393549
+    }
+   }
+  },
+  "blocks/own": {
+   "v_on": {
+    "chips_ml": {
+     "runs": 500,
+     "removed": 0,
+     "both": 92,
+     "chips_only": 6,
+     "mips_only": 26,
+     "neither": 376,
+     "p_chips": 0.196,
+     "p_mips": 0.236,
+     "d": -0.04,
+     "d_interval": [
+      -0.06289790763732105,
+      -0.0177499045495451
+     ],
+     "chips_closer_than_mips": 0.272,
+     "label": "flips"
+    },
+    "chips_map": {
+     "runs": 500,
+     "removed": 0,
+     "both": 110,
+     "chips_only": 292,
+     "mips_only": 8,
+     "neither": 90,
+     "p_chips": 0.804,
+     "p_mips": 0.236,
+     "d": 0.568,
+     "d_interval": [
+      0.5189897825564448,
+      0.6114656258391439
+     ],
+     "chips_closer_than_mips": 0.932,
+     "label": "holds"
+    }
+   },
+   "r_ips": {
+    "chips_ml": {
+     "runs": 500,
+     "removed": 0,
+     "both": 123,
+     "chips_only": 8,
+     "mips_only": 25,
+     "neither": 344,
+     "p_chips": 0.262,
+     "p_mips": 0.296,
+     "d": -0.034,
+     "d_interval": [
+      -0.05694744016314267,
+      -0.011298184063478628
+     ],
+     "chips_closer_than_mips": 0.276,
+     "label": "flips"
+    },
+    "chips_map": {
+     "runs": 500,
+     "removed": 0,
+     "both": 132,
+     "chips_only": 226,
+     "mips_only": 16,
+     "neither": 126,
+     "p_chips": 0.716,
+     "p_mips": 0.296,
+     "d": 0.42,
+     "d_interval": [
+      0.3694124528405563,
+      0.46666184262063864
+     ],
+     "chips_closer_than_mips": 0.814,
+     "label": "holds"
+    }
+   },
+   "rows": {
+    "min": 39451,
+    "mean": 50712.936,
+    "max": 65387
+   },
+   "mean_error_over_v_on": {
+    "v_on": {
+     "ips": -0.05301602069901811,
+     "mips": -0.12529555318744337,
+     "mips_slope": -0.268806481952228,
+     "chips_map": 0.0050278321392948225,
+     "chips_ml": -0.29505648941109375
+    },
+    "r_ips": {
+     "ips": -0.0006749587334224287,
+     "mips": -0.07295449122184766,
+     "mips_slope": -0.21646541998663232,
+     "chips_map": 0.05736889410489052,
+     "chips_ml": -0.24271542744549807
+    }
+   }
+  }
+ }
+}
