@@ -486,6 +486,68 @@
    "block": "references",
    "cpu_seconds": 6.9,
    "study_peak_gib": 0.61
+  },
+  {
+   "time": "2026-12-07T20:32:24+00:00",
+   "event": "through",
+   "block": "references"
+  },
+  {
+   "time": "2026-12-08T00:49:49+00:00",
+   "event": "start",
+   "commit": "08b2af3f309bf49a2e79014c4bb37feccedc3b4c",
+   "through": "grid_c3"
+  },
+  {
+   "time": "2026-12-08T00:50:08+00:00",
+   "event": "block done",
+   "block": "checks",
+   "cpu_seconds": 11.3,
+   "study_peak_gib": 0.6
+  },
+  {
+   "time": "2026-12-08T00:50:08+00:00",
+   "event": "block done",
+   "block": "replication_c3",
+   "cpu_seconds": 0.3,
+   "study_peak_gib": 0.6
+  },
+  {
+   "time": "2026-12-08T00:50:08+00:00",
+   "event": "block done",
+   "block": "replication_c4_50000",
+   "cpu_seconds": 0.0,
+   "study_peak_gib": 0.6
+  },
+  {
+   "time": "2026-12-08T00:50:08+00:00",
+   "event": "block done",
+   "block": "replication_c4_100000",
+   "cpu_seconds": 0.0,
+   "study_peak_gib": 0.6
+  },
+  {
+   "time": "2026-12-08T00:50:13+00:00",
+   "event": "block done",
+   "block": "references",
+   "cpu_seconds": 5.0,
+   "study_peak_gib": 0.6
+  },
+  {
+   "time": "2026-12-08T16:58:46+00:00",
+   "event": "job",
+   "name": "grid_c3",
+   "seconds": 58113,
+   "cpu_seconds": 58066.3,
+   "peak_gib": 0.9,
+   "returncode": 0
+  },
+  {
+   "time": "2026-12-08T16:58:46+00:00",
+   "event": "block done",
+   "block": "grid_c3",
+   "cpu_seconds": 15.6,
+   "study_peak_gib": 0.6
   }
  ],
  "adapter_pauses": {}
