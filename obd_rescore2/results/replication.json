@@ -306,5 +306,147 @@
     "label": "undecided"
    }
   }
+ },
+ "c4_own_target": {
+  "50000": {
+   "v_on": {
+    "chips_ml": {
+     "runs": 100,
+     "removed": 0,
+     "both": 5,
+     "chips_only": 0,
+     "mips_only": 2,
+     "neither": 93,
+     "p_chips": 0.05,
+     "p_mips": 0.07,
+     "d": -0.02,
+     "d_interval": [
+      -0.06998591984152745,
+      0.022398190100962844
+     ],
+     "chips_closer_than_mips": 0.09
+    },
+    "chips_map": {
+     "runs": 100,
+     "removed": 0,
+     "both": 7,
+     "chips_only": 74,
+     "mips_only": 0,
+     "neither": 19,
+     "p_chips": 0.81,
+     "p_mips": 0.07,
+     "d": 0.74,
+     "d_interval": [
+      0.6337938959665174,
+      0.811380675541138
+     ],
+     "chips_closer_than_mips": 1.0
+    }
+   },
+   "r_ips": {
+    "chips_ml": {
+     "runs": 100,
+     "removed": 0,
+     "both": 15,
+     "chips_only": 0,
+     "mips_only": 4,
+     "neither": 81,
+     "p_chips": 0.15,
+     "p_mips": 0.19,
+     "d": -0.04,
+     "d_interval": [
+      -0.09132705789448922,
+      0.006173060784549829
+     ],
+     "chips_closer_than_mips": 0.09
+    },
+    "chips_map": {
+     "runs": 100,
+     "removed": 0,
+     "both": 17,
+     "chips_only": 51,
+     "mips_only": 2,
+     "neither": 30,
+     "p_chips": 0.68,
+     "p_mips": 0.19,
+     "d": 0.49,
+     "d_interval": [
+      0.3728483255506466,
+      0.5850382843322792
+     ],
+     "chips_closer_than_mips": 0.92
+    }
+   }
+  },
+  "100000": {
+   "v_on": {
+    "chips_ml": {
+     "runs": 100,
+     "removed": 0,
+     "both": 0,
+     "chips_only": 0,
+     "mips_only": 1,
+     "neither": 99,
+     "p_chips": 0.0,
+     "p_mips": 0.01,
+     "d": -0.01,
+     "d_interval": [
+      -0.0544861967490067,
+      0.02789847129254488
+     ],
+     "chips_closer_than_mips": 0.04
+    },
+    "chips_map": {
+     "runs": 100,
+     "removed": 0,
+     "both": 1,
+     "chips_only": 85,
+     "mips_only": 0,
+     "neither": 14,
+     "p_chips": 0.86,
+     "p_mips": 0.01,
+     "d": 0.85,
+     "d_interval": [
+      0.7572616313517728,
+      0.9053522048762171
+     ],
+     "chips_closer_than_mips": 1.0
+    }
+   },
+   "r_ips": {
+    "chips_ml": {
+     "runs": 100,
+     "removed": 0,
+     "both": 2,
+     "chips_only": 0,
+     "mips_only": 5,
+     "neither": 93,
+     "p_chips": 0.02,
+     "p_mips": 0.07,
+     "d": -0.05,
+     "d_interval": [
+      -0.1134086590841896,
+      -0.0008523549925684298
+     ],
+     "chips_closer_than_mips": 0.04
+    },
+    "chips_map": {
+     "runs": 100,
+     "removed": 0,
+     "both": 6,
+     "chips_only": 67,
+     "mips_only": 1,
+     "neither": 26,
+     "p_chips": 0.73,
+     "p_mips": 0.07,
+     "d": 0.66,
+     "d_interval": [
+      0.545922368014526,
+      0.7440185481261267
+     ],
+     "chips_closer_than_mips": 0.96
+    }
+   }
+  }
  }
 }

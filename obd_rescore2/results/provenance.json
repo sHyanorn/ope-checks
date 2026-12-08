@@ -422,6 +422,70 @@
    "block": "replication_c4_100000",
    "cpu_seconds": 3.0,
    "study_peak_gib": 0.61
+  },
+  {
+   "time": "2026-12-07T19:44:46+00:00",
+   "event": "through",
+   "block": "replication_c4_100000"
+  },
+  {
+   "time": "2026-12-07T19:45:04+00:00",
+   "event": "start",
+   "commit": "08b2af3f309bf49a2e79014c4bb37feccedc3b4c",
+   "through": "references"
+  },
+  {
+   "time": "2026-12-07T19:45:16+00:00",
+   "event": "block done",
+   "block": "checks",
+   "cpu_seconds": 6.7,
+   "study_peak_gib": 0.61
+  },
+  {
+   "time": "2026-12-07T19:45:17+00:00",
+   "event": "block done",
+   "block": "replication_c3",
+   "cpu_seconds": 0.2,
+   "study_peak_gib": 0.61
+  },
+  {
+   "time": "2026-12-07T19:45:17+00:00",
+   "event": "block done",
+   "block": "replication_c4_50000",
+   "cpu_seconds": 0.0,
+   "study_peak_gib": 0.61
+  },
+  {
+   "time": "2026-12-07T19:45:17+00:00",
+   "event": "block done",
+   "block": "replication_c4_100000",
+   "cpu_seconds": 0.0,
+   "study_peak_gib": 0.61
+  },
+  {
+   "time": "2026-12-07T20:08:30+00:00",
+   "event": "job",
+   "name": "pi_c3",
+   "seconds": 1390,
+   "cpu_seconds": 1385.7,
+   "peak_gib": 0.25,
+   "returncode": 0
+  },
+  {
+   "time": "2026-12-07T20:32:22+00:00",
+   "event": "job",
+   "name": "pi_c4",
+   "seconds": 1431,
+   "cpu_seconds": 1430.0,
+   "peak_gib": 0.28,
+   "returncode": 0
+  },
+  {
+   "time": "2026-12-07T20:32:24+00:00",
+   "event": "block done",
+   "block": "references",
+   "cpu_seconds": 6.9,
+   "study_peak_gib": 0.61
   }
  ],
  "adapter_pauses": {}
