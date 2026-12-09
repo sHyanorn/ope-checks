@@ -5,7 +5,7 @@
 - C3, Cief, Golebiowski, Schmidt, Abedjan and Bekasov (ECIR 2024): "Learned MIPS methods outperform IPS in about 75% of runs", at 10,000 rows. Read as: each learned variant (`LearnEmbedLinear`, `LearnEmbedLinearB`, `LearnEmbedLinearC`) is closer to the reference than IPS in most runs.
 - C4, Guzmán Olivares, Schmidt, Golebiowski and Bekasov (AISTATS 2025): CHIPS with the ML approximation "is slightly better (+3%) than MIPS" at 50,000 rows, "+11%" at 100,000 and "+7%" at 500,000. Read as `d = p_C - p_M` > 0, where `p_C` and `p_M` are the shares of runs in which CHIPS ML and MIPS (w/ SLOPE) are closer to the reference than IPS.
 
-Every replication is "reproduced". Primary labels: on All, ten-minute blocks, the own-pair target, against `R_IPS`, C3 "holds" (each learned variant closer than IPS in 312 to 329 of 500 runs) and C4 at 100,000 rows "flips" (`d` = -0.054, 95% interval -0.076 to -0.034). The labels describe the resampling of each protocol within one week of logs, with the references fixed at their full-data values. The replication at 500,000 rows was not run, so "+7%" is not checked.
+Every replication that ran is "reproduced". Primary labels: on All, ten-minute blocks, the own-pair target, against `R_IPS`, C3 "holds" (each learned variant closer than IPS in 312 to 329 of 500 runs) and C4 at 100,000 rows "flips" (`d` = -0.054, 95% interval -0.076 to -0.034). The labels describe the resampling of each protocol within one week of logs, with the references fixed at their full-data values. The replication at 500,000 rows was not run, so "+7%" is not checked.
 
 [`PREREGISTRATION.md`](PREREGISTRATION.md) fixes the claims, references, resampling, rules and run counts. It was committed (`f5218e2`) before any code of either paper ran on the dataset; its Section 4 lists what was seen before. It has no amendment.
 
@@ -94,13 +94,13 @@ The mean of `R_IPS,t / V_on` over the 500 runs of each stream and target, with t
 ### Checks
 
 - The stop checks ([`results/checks.json`](results/checks.json)) found the registered row counts (1,374,327 random, 12,357,200 BTS), items, positions and week, and stopped nothing.
-- The run stops unless both papers' code is at the registered commits and each environment reads the registered prior file. Before any label it checks that obp read every row of the random log, that each grid holds every run, arm and target once with the rows drawn for it, and that the grids repeat the replications' IPS (C3, runs 0 to 149) and IPS, MIPS and MIPS (w/ SLOPE) (C4, runs 0 to 99) (`run.py`).
+- The run stops unless both papers' code is at the registered commits and each environment reads the registered prior file. Before any label of the grids it checks that obp read every row of the random log, that each grid holds every run, arm and target once with the number of rows drawn for it, and that the grids repeat the replications' IPS (C3, runs 0 to 149) and IPS, MIPS and MIPS (w/ SLOPE) (C4, runs 0 to 99) (`run.py`).
 - As in C1, no value among 2.1 million decimal strings parses differently from Python's `float()` in any of three `float_precision` modes (`provenance.json`, `study.float_parsing`). No job was paused.
 
 ## Reading
 
 - C3 holds in every cell but the rows arm with the own-pair target, where it flips against `V_on` and is undecided against `R_IPS`. The primary label reads the claim as "most runs"; 75% is a size, checked in the replication only.
-- Section 4 of the registration expected, from the code alone, CHIPS ML near 0.70 of `V_on` whatever the target, and so ahead of IPS against `V_on` with the published target (IPS near 0.60 of `V_on`) and not with the own-pair target (near 0.95). The run gives CHIPS ML mean errors of -0.302 to -0.294 and that pattern of labels.
+- Section 4 of the registration expected, from the code and published numbers with no run, CHIPS ML near 0.70 of `V_on` whatever the target, and so ahead of IPS against `V_on` with the published target (IPS near 0.60 of `V_on`) and not with the own-pair target (near 0.95). The run gives CHIPS ML mean errors of -0.302 to -0.294 and that pattern of labels.
 - With the published target, C4 also flips against `R_IPS` at both sizes and in both arms, and CHIPS MAP is closer to `R_IPS` than IPS in at most 7 of 500 runs. With the own-pair target, CHIPS MAP holds in every cell.
 - "Flips" shows that the published comparison depends on the target and the reference, not that CHIPS is worse than MIPS (w/ SLOPE) in general.
 - "+3%" and "+11%" as sizes are checked in the replication only (3 and 11 points, as printed); "+7%" has no result.
@@ -112,12 +112,12 @@ obd_rescore2/setup.sh ~/.cache/ope-checks/rescore2    # both papers' code and th
 ~/.cache/ope-checks/rescore2/envs/study/bin/python -m obd_rescore2.run
 ```
 
-The run downloads the dataset archive (413 MB) and verifies its SHA-256. It runs one adapter process at a time, up to 3 GiB each; the registered run took 49.4 CPU hours. The same command resumes a stopped run; `--through BLOCK` stops after a block, and `--through replication_c4_500000` adds the replication at 500,000 rows, with up to 8 GiB. `results/provenance.json` records the commits, versions, packages and file hashes used. The tests (`pytest obd_rescore2`, `RESCORE2_DIR` set to the directory of `setup.sh`) use synthetic logs only.
+The run downloads the dataset archive (413 MB) and verifies its SHA-256. It runs one adapter process at a time, up to 3 GiB each; the registered run took 49.4 CPU hours. The same command resumes a stopped run; `--through BLOCK` stops after a block, and `--through replication_c4_500000` adds the replication at 500,000 rows, with up to 8 GiB, which then runs after the grids and labels. `results/provenance.json` records the commits, versions, packages and file hashes used. The tests (`pytest obd_rescore2`, `RESCORE2_DIR` set to the directory given to `setup.sh`) use synthetic logs only.
 
 ## Limits
 
 - The labels describe the resampling of each protocol within one week of logs, with the references fixed at their full-data values; how they would change with another week is not estimated.
-- `R_IPS` differs from the value of the target by its sampling error, common to all estimators.
+- `R_IPS` differs from the value of the target by its sampling error. It is computed on the random log from which every run draws its rows, so each run's IPS is centred on it; how far this favours IPS against `R_IPS` is not estimated.
 - Intervals and block runs rest on ten-minute blocks. A block run of C3 draws 7 blocks, at most 70 minutes of the week.
 - Both papers' environments are reconstructed from pins and commit dates.
 - The learned variants and CHIPS are not bit-reproducible, so their replications rest on tolerances.
@@ -125,5 +125,3 @@ The run downloads the dataset archive (413 MB) and verifies its SHA-256. It runs
 - The reading of "+3%" rests on the labels of the paper's Fig. 2, one of them (CHIPS ML's 0.90 at 100,000) inferred.
 - The run counts rest on timings on synthetic logs, whose user features have fewer categories than OBD's.
 - A resumed adapter checks only the last line it had written (C1's last limit). Each grid ran as one job from a single start (`provenance.json`, `events`), so no grid record was resumed.
-
-The first three limits and the last are C1's; the others are Section 10's, with the 70 minutes from Section 7.
