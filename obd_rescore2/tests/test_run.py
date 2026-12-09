@@ -1,6 +1,7 @@
 """The run end to end on a synthetic archive of All, its resumption and its stops."""
 
 import json
+import re
 import sys
 import threading
 import time
@@ -27,6 +28,16 @@ SIZES = {
     "c4_late_size": 500_000,
 }
 JOBS = ["replication_c3", "replication_c4_50000", "pi_c3", "pi_c4", "grid_c3", "grid_c4_50000"]
+COMMITTED = Path(registered.__file__).parent / "results"
+# An absolute path into a home directory on Linux, macOS, Windows (also as JSON escapes it)
+# or WSL, whichever machine wrote it
+HOME_PATH = re.compile(r'/home/[^/\s"]+/|/Users/[^/\s"]+/|[A-Za-z]:(\\{1,2}|/)Users(\\{1,2}|/)')
+
+
+def home_paths(directory):
+    """The files under `directory` that name an absolute home path, with the first one."""
+    found = ((p, HOME_PATH.search(p.read_text())) for p in sorted(directory.rglob("*.json*")))
+    return [(str(p.relative_to(directory)), m.group()) for p, m in found if m]
 
 
 @pytest.fixture(scope="module")
@@ -117,6 +128,7 @@ def test_the_run_goes_block_by_block_and_resumes(small):
     assert set(first["c4"]["50000"]["rows/own"]["r_ips"]) == {"chips_ml", "chips_map"}
     for path in results.rglob("*.json*"):
         assert str(Path.home()) not in path.read_text(), path
+    assert home_paths(results) == []
 
     # a stopped grid resumes; a finished grid is not run again
     c4 = (results / "c4.json").read_text()
@@ -240,3 +252,21 @@ def test_main_refuses_another_commit_and_records_a_stop(tmp_path, monkeypatch):
         registered.main()
     last = json.loads(events.read_text().splitlines()[-1])
     assert (last["event"], last["reason"]) == ("stopped", "a reason")
+
+
+def test_no_committed_record_names_a_home_directory():
+    assert len(list(COMMITTED.rglob("*.json*"))) > 10
+    assert home_paths(COMMITTED) == []
+
+
+@pytest.mark.parametrize(
+    "planted",
+    ["/home/someone/work", "/Users/someone/work", "C:\\Users\\someone", "/mnt/c/Users/someone/"],
+)
+def test_a_home_path_written_on_another_machine_is_found(tmp_path, planted):
+    copy = tmp_path / "checks.json"
+    found = json.loads((COMMITTED / "checks.json").read_text())
+    found["random/all"]["path"] = planted
+    copy.write_text(json.dumps(found, indent=1))
+    ((name, match),) = home_paths(tmp_path)
+    assert name == "checks.json" and match in json.dumps(planted)
