@@ -1,0 +1,110 @@
+{
+ "primary": {
+  "c3_blocks_own_against_r_ips": "holds",
+  "c4_100000_blocks_own_against_r_ips": "flips"
+ },
+ "c3": {
+  "rows/published": {
+   "v_on": "holds",
+   "r_ips": "holds"
+  },
+  "rows/own": {
+   "v_on": "flips",
+   "r_ips": "undecided"
+  },
+  "blocks/published": {
+   "v_on": "holds",
+   "r_ips": "holds"
+  },
+  "blocks/own": {
+   "v_on": "holds",
+   "r_ips": "holds"
+  }
+ },
+ "c4": {
+  "50000": {
+   "rows/published": {
+    "v_on": {
+     "chips_ml": "holds",
+     "chips_map": "holds"
+    },
+    "r_ips": {
+     "chips_ml": "flips",
+     "chips_map": "flips"
+    }
+   },
+   "rows/own": {
+    "v_on": {
+     "chips_ml": "flips",
+     "chips_map": "holds"
+    },
+    "r_ips": {
+     "chips_ml": "flips",
+     "chips_map": "holds"
+    }
+   },
+   "blocks/published": {
+    "v_on": {
+     "chips_ml": "holds",
+     "chips_map": "holds"
+    },
+    "r_ips": {
+     "chips_ml": "flips",
+     "chips_map": "flips"
+    }
+   },
+   "blocks/own": {
+    "v_on": {
+     "chips_ml": "flips",
+     "chips_map": "holds"
+    },
+    "r_ips": {
+     "chips_ml": "flips",
+     "chips_map": "holds"
+    }
+   }
+  },
+  "100000": {
+   "rows/published": {
+    "v_on": {
+     "chips_ml": "holds",
+     "chips_map": "holds"
+    },
+    "r_ips": {
+     "chips_ml": "flips",
+     "chips_map": "flips"
+    }
+   },
+   "rows/own": {
+    "v_on": {
+     "chips_ml": "flips",
+     "chips_map": "holds"
+    },
+    "r_ips": {
+     "chips_ml": "flips",
+     "chips_map": "holds"
+    }
+   },
+   "blocks/published": {
+    "v_on": {
+     "chips_ml": "holds",
+     "chips_map": "holds"
+    },
+    "r_ips": {
+     "chips_ml": "flips",
+     "chips_map": "flips"
+    }
+   },
+   "blocks/own": {
+    "v_on": {
+     "chips_ml": "flips",
+     "chips_map": "holds"
+    },
+    "r_ips": {
+     "chips_ml": "flips",
+     "chips_map": "holds"
+    }
+   }
+  }
+ }
+}
