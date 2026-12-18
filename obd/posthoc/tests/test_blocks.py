@@ -3,9 +3,11 @@ from pytest import approx
 
 from obd import estimators as est
 from obd import tables
+from obd.data import BLOCK_US, N_BLOCKS, WEEK_START_US
 from obd.posthoc import blocks
 from obd.tests.fixtures import log
 from obd.tests.synthetic import converted, raw_log, uniform
+from ope_checks import Log, block_interval
 
 
 def test_multiplicities_draw_as_many_blocks_as_the_week_holds():
@@ -73,6 +75,43 @@ def test_ten_minutes_is_the_registered_bootstrap():
         assert got[10][name]["interval"] == approx(np.percentile(replicates, [2.5, 97.5]))
         assert got[10][name]["sd"] == approx(np.std(replicates, ddof=1))
         assert got[10][name]["sd_over_ten_minutes"] == 1
+
+
+def test_the_public_interval_draws_the_replicates_of_every_length():
+    """`ope_checks.block_interval` against `h3_by_length` (docs/intervals.md: tolerance)."""
+    rng = np.random.default_rng(3)
+    click_rate = np.array([0.2, 0.3, 0.4, 0.5])
+    random = converted(raw_log(rng, 3000, uniform(4), click_rate))
+    bts = converted(raw_log(rng, 6000, rng.dirichlet(np.full(4, 5.0), 3), click_rate))
+    pi0 = rng.dirichlet(np.full(4, 5.0), 3).T
+    stored = blocks.h3_by_length(random, bts, pi0, n_replicates=200)
+
+    def time(frame):
+        return frame["timestamp"].to_numpy().astype("datetime64[us]")
+
+    logged = Log(
+        reward=random["click"],
+        time=time(random),
+        propensity=np.full(len(random), 1 / 4),
+        target=pi0[random["item_id"], random["position"] - 1],
+    )
+    week = np.array([WEEK_START_US, WEEK_START_US + N_BLOCKS * BLOCK_US], "datetime64[us]")
+    for minutes in blocks.MINUTES:
+        seed = (20261110, 0) if minutes == 10 else (20261110, 3, minutes)
+        for name in ("ips", "snips"):
+            got = block_interval(
+                logged,
+                minutes=minutes,
+                reference=Log(reward=bts["click"], time=time(bts)),
+                estimator=name,
+                start=week[0],
+                end=week[1],
+                n_replicates=200,
+                seed=seed,
+            )
+            assert got.blocks == 10080 // minutes
+            assert got.estimate == approx(stored[minutes][0][name], rel=1e-12, abs=0)
+            assert got.replicates == approx(stored[minutes][1][name], rel=1e-12, abs=0)
 
 
 def sd_over_ten_minutes(clicks):

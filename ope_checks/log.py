@@ -1,0 +1,97 @@
+"""A log of a policy, checked once when it is made."""
+
+from dataclasses import dataclass
+
+import numpy as np
+
+US = 1_000_000  # microseconds in a second
+
+
+@dataclass(frozen=True, eq=False)
+class Log:
+    """The rows of one log, one row per action shown.
+
+    `reward` is the reward of each row and `time` when it was logged, as datetime64
+    or as seconds. `propensity` is the logging policy's probability of the logged
+    action and `target` the target policy's; give neither for a log of the policy
+    being evaluated (an on-policy log). `action` and `impression`, used only by
+    `coverage_check`, name the action of each row and the rows shown together.
+    Any one-dimensional array works, columns of a DataFrame included.
+    """
+
+    reward: np.ndarray
+    time: np.ndarray
+    propensity: np.ndarray | None = None
+    target: np.ndarray | None = None
+    action: np.ndarray | None = None
+    impression: np.ndarray | None = None
+
+    def __post_init__(self):
+        reward = _numbers("reward", _column("reward", self.reward))
+        if not len(reward):
+            raise ValueError("the log has no rows")
+        n = len(reward)
+        columns = {"reward": reward, "time": to_time("time", _column("time", self.time, n))}
+        if (self.propensity is None) != (self.target is None):
+            raise ValueError("give propensity and target together, or neither for an on-policy log")
+        if self.propensity is not None:
+            p = _numbers("propensity", _column("propensity", self.propensity, n))
+            _first(
+                "propensity", p, (p <= 0) | (p > 1), "a propensity must be above 0 and at most 1"
+            )
+            t = _numbers("target", _column("target", self.target, n))
+            _first("target", t, (t < 0) | (t > 1), "a probability must be between 0 and 1")
+            columns |= {"propensity": p, "target": t}
+        for name in ("action", "impression"):
+            if getattr(self, name) is not None:
+                x = _column(name, getattr(self, name), n)
+                if x.dtype.kind == "f":
+                    _numbers(name, x)
+                columns[name] = x
+        for name, x in columns.items():
+            object.__setattr__(self, name, x)
+
+    @property
+    def weight(self):
+        """The target's probability over the logging policy's; 1 on an on-policy log."""
+        if self.propensity is None:
+            return np.ones(len(self.reward))
+        return self.target / self.propensity
+
+    def __len__(self):
+        return len(self.reward)
+
+
+def to_time(name, x):
+    """datetime64 or seconds as datetime64[us]."""
+    x = np.asarray(x)
+    if x.dtype.kind == "M":
+        _first(name, x, np.isnat(x), "not a time")
+        return x.astype("datetime64[us]")
+    if x.dtype.kind not in "biuf":
+        raise ValueError(f"{name} must be datetime64 or seconds, got dtype {x.dtype}")
+    seconds = _numbers(name, x)
+    return np.round(seconds * US).astype(np.int64).astype("datetime64[us]")
+
+
+def _column(name, values, n=None):
+    x = np.asarray(values)
+    if x.ndim != 1:
+        raise ValueError(f"{name} must be one-dimensional, got shape {x.shape}")
+    if n is not None and len(x) != n:
+        raise ValueError(f"{name} has {len(x)} rows and reward {n}")
+    return x
+
+
+def _numbers(name, x):
+    if x.dtype.kind not in "biuf":
+        raise ValueError(f"{name} must be numbers, got dtype {x.dtype}")
+    x = x.astype(float)
+    _first(name, x, ~np.isfinite(x), "not a finite number")
+    return x
+
+
+def _first(name, x, bad, rule):
+    if bad.any():
+        i = int(np.argmax(bad))
+        raise ValueError(f"{name}[{i}] is {x[i]}: {rule}")

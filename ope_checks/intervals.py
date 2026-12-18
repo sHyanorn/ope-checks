@@ -1,0 +1,155 @@
+"""Percentile intervals from a bootstrap of clock blocks."""
+
+from dataclasses import dataclass
+
+import numpy as np
+
+from ope_checks.log import US, to_time
+
+ESTIMATORS = ("ips", "snips")
+CHUNK = 1000  # replicates drawn at a time
+
+
+@dataclass(frozen=True, eq=False)
+class Interval:
+    """An estimate, the ends of its interval and the replicates behind them.
+
+    `undefined` counts the replicates whose ratio is undefined, as when a draw
+    holds no row; they are left out of the interval. `seed` repeats the draws.
+    """
+
+    estimate: float
+    low: float
+    high: float
+    replicates: np.ndarray
+    blocks: int
+    undefined: int
+    seed: tuple
+
+
+def block_interval(
+    log,
+    *,
+    minutes,
+    reference=None,
+    estimator="ips",
+    start=None,
+    end=None,
+    level=0.95,
+    n_replicates=10_000,
+    seed=None,
+):
+    """The estimate of the target's mean reward with its percentile interval.
+
+    The time from `start` to `end` (by default the first and the last row) is cut
+    into blocks of `minutes`, empty blocks included. A replicate draws as many
+    blocks as there are, with replacement, and recomputes the estimate from the
+    sums over the blocks drawn. With `reference`, an on-policy log, the estimate
+    is the ratio of the target's estimate to the reference's mean reward, and a
+    replicate draws the same blocks in both logs. Replicate i draws from
+    `numpy.random.default_rng([*seed, i])`.
+    """
+    if estimator not in ESTIMATORS:
+        raise ValueError(f"estimator must be 'ips' or 'snips', got {estimator!r}")
+    if not 0 < level < 1:
+        raise ValueError(f"level must be between 0 and 1, got {level}")
+    if n_replicates < 1:
+        raise ValueError(f"n_replicates must be at least 1, got {n_replicates}")
+    seed = _seed(seed)
+    logs = {"log": log}
+    if reference is not None:
+        if reference.propensity is not None:
+            raise ValueError("the reference is an on-policy log: give it no propensity or target")
+        if not reference.reward.any():
+            raise ValueError("the reference has no reward, so its mean reward is 0")
+        logs["reference"] = reference
+    first, length, n_blocks = clock(logs, minutes, start, end)
+    block = {name: (_us(x.time) - first) // length for name, x in logs.items()}
+    if len(np.unique(block["log"])) < 2:
+        raise ValueError(f"the log has rows in 1 block; it needs at least 2 (minutes: {minutes})")
+
+    def sums(name, columns):
+        return np.stack([np.bincount(block[name], c, n_blocks) for c in columns], axis=1)
+
+    w = log.weight
+    s = sums("log", (w * log.reward, w, np.ones(len(log))))
+    if reference is not None:
+        s = np.hstack([s, sums("reference", (reference.reward, np.ones(len(reference))))])
+    estimate = ratio(s.sum(axis=0), estimator)
+    if not np.isfinite(estimate):
+        raise ValueError("the target gives no weight to any row")
+
+    replicates = np.concatenate(
+        [
+            ratio(_drawn(seed, done, min(CHUNK, n_replicates - done), n_blocks) @ s, estimator)
+            for done in range(0, n_replicates, CHUNK)
+        ]
+    )
+    defined = replicates[np.isfinite(replicates)]
+    undefined = n_replicates - len(defined)
+    if undefined > n_replicates / 100:
+        raise ValueError(
+            f"{undefined:,} replicates of {n_replicates:,} are undefined, over 1%: "
+            "too many draws hold no row; use longer blocks"
+        )
+    # rounded so that a level of 0.95 gives the percentiles 2.5 and 97.5 exactly
+    tail = round(50 * (1 - level), 12)
+    low, high = np.percentile(defined, [tail, 100 - tail])
+    return Interval(float(estimate), float(low), float(high), replicates, n_blocks, undefined, seed)
+
+
+def ratio(s, estimator):
+    """IPS or SNIPS from sums (weight x reward, weight, rows[, reward, rows]) on the last axis.
+
+    With the two columns of a reference, divided by the reference's mean reward.
+    """
+    with np.errstate(divide="ignore", invalid="ignore"):
+        value = s[..., 0] / s[..., 2 if estimator == "ips" else 1]
+        if s.shape[-1] == 5:
+            value = value / (s[..., 3] / s[..., 4])
+    return value
+
+
+def clock(logs, minutes, start, end):
+    """Start in microseconds, block length in microseconds and number of blocks."""
+    if not minutes > 0:
+        raise ValueError(f"minutes must be above 0, got {minutes}")
+    length = round(minutes * 60 * US)
+    times = {name: _us(log.time) for name, log in logs.items()}
+    if start is None:
+        first = min(t.min() for t in times.values())
+    else:
+        first = _us(to_time("start", [start]))[0]
+    if end is None:
+        last = max(t.max() for t in times.values()) + 1
+    else:
+        last = _us(to_time("end", [end]))[0]
+    for name, t in times.items():
+        for bad, rule in ((t < first, "before start"), (t >= last, "not before end")):
+            if bad.any():
+                raise ValueError(f"time[{int(np.argmax(bad))}] of the {name} is {rule}")
+    return int(first), length, int(-(-(last - first) // length))
+
+
+def _us(time):
+    return time.astype(np.int64)
+
+
+def _drawn(seed, first, n, n_blocks):
+    """How often each block is drawn in replicates first to first + n - 1."""
+    p = np.full(n_blocks, 1 / n_blocks)
+    return np.array(
+        [
+            np.random.default_rng([*seed, i]).multinomial(n_blocks, p)
+            for i in range(first, first + n)
+        ]
+    )
+
+
+def _seed(seed):
+    if seed is None:
+        return (int(np.random.SeedSequence().entropy),)
+    values = (seed,) if np.ndim(seed) == 0 else tuple(seed)
+    if not values or not all(isinstance(v, int | np.integer) and v >= 0 for v in values):
+        raise ValueError(f"seed must be a non-negative integer or a sequence of them, got {seed!r}")
+    return tuple(int(v) for v in values)

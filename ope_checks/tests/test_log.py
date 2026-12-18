@@ -1,0 +1,62 @@
+import numpy as np
+import pytest
+
+from ope_checks import Log
+
+TIME = np.array([0.0, 60.0, 120.0])
+
+
+def test_a_log_keeps_its_rows_as_arrays():
+    log = Log(reward=[1, 0, 1], time=TIME, propensity=[0.5, 0.25, 1], target=[0.5, 0.5, 0])
+    assert log.reward.dtype == float and log.reward.tolist() == [1, 0, 1]
+    assert log.time.dtype == np.dtype("datetime64[us]")
+    assert log.time.astype(np.int64).tolist() == [0, 60_000_000, 120_000_000]
+    assert log.weight.tolist() == [1, 2, 0]
+
+
+def test_an_on_policy_log_has_weights_of_one():
+    log = Log(reward=[1, 0], time=np.array(["2026-01-01T00:00", "2026-01-01T00:05"], "M8[ns]"))
+    assert log.weight.tolist() == [1, 1]
+    assert np.diff(log.time.astype(np.int64)).tolist() == [300_000_000]
+
+
+def test_columns_of_a_data_frame_are_taken_as_they_are():
+    pd = pytest.importorskip("pandas")
+    frame = pd.DataFrame({"click": [0, 1], "ts": pd.to_datetime(["2026-01-01", "2026-01-02"])})
+    log = Log(reward=frame.click, time=frame.ts)
+    assert log.reward.tolist() == [0, 1]
+    assert log.time[1] - log.time[0] == np.timedelta64(1, "D")
+
+
+@pytest.mark.parametrize(
+    "columns, message",
+    [
+        ({"reward": []}, "the log has no rows"),
+        ({"reward": [[1, 0, 1]]}, r"reward must be one-dimensional, got shape \(1, 3\)"),
+        ({"reward": [1, 0]}, "time has 3 rows and reward 2"),
+        ({"reward": [1, np.nan, 0]}, r"reward\[1\] is nan: not a finite number"),
+        ({"reward": ["1", "0", "1"]}, "reward must be numbers, got dtype <U1"),
+        ({"time": [0, np.inf, 1]}, r"time\[1\] is inf: not a finite number"),
+        ({"time": np.array(["2026", "NaT", "2026"], "M8[s]")}, r"time\[1\] is NaT: not a time"),
+        ({"time": ["a", "b", "c"]}, "time must be datetime64 or seconds, got dtype <U1"),
+        ({"propensity": [0.5, 0.5, 0.5]}, "give propensity and target together"),
+        ({"target": [0.5, 0.5, 0.5]}, "give propensity and target together"),
+        (
+            {"propensity": [0.5, 0, 0.5], "target": [1, 1, 1]},
+            r"propensity\[1\] is 0.0: a propensity must be above 0 and at most 1",
+        ),
+        (
+            {"propensity": [0.5, 0.5, 50], "target": [1, 1, 1]},
+            r"propensity\[2\] is 50.0: a propensity must be above 0 and at most 1",
+        ),
+        (
+            {"propensity": [0.5, 0.5, 0.5], "target": [1, -0.1, 1]},
+            r"target\[1\] is -0.1: a probability must be between 0 and 1",
+        ),
+        ({"action": [1, 2]}, "action has 2 rows and reward 3"),
+        ({"impression": [0.0, np.nan, 1.0]}, r"impression\[1\] is nan: not a finite number"),
+    ],
+)
+def test_a_log_names_the_first_value_it_cannot_take(columns, message):
+    with pytest.raises(ValueError, match=message):
+        Log(**({"reward": [1, 0, 1], "time": TIME} | columns))
