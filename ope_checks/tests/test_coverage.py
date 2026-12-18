@@ -8,10 +8,16 @@ N_ACTIONS = 10
 
 
 def clicks_log(
-    seed, n_impressions=6_000, minutes=1_440, excess=(5, 3, 0), logged=True, by_row=False
+    seed,
+    n_impressions=6_000,
+    minutes=1_440,
+    excess=(5, 3, 0),
+    logged=True,
+    by_row=False,
+    session_minutes=2,
 ):
     """Impressions of three rows over `minutes`, with clicks that depend on each other
-    within an impression and within sessions of two minutes as `excess` says.
+    within an impression and within sessions of `session_minutes` as `excess` says.
 
     The target gives each action a probability, or with `by_row` each row its own.
     """
@@ -21,7 +27,7 @@ def clicks_log(
     impression = np.repeat(np.arange(n_impressions), 3)
     action = rng.integers(N_ACTIONS, size=len(time))
     rate = np.random.default_rng(0).uniform(0.02, 0.1, N_ACTIONS)
-    groups = model.groupings(start, 2, None, rng, span=minutes)
+    groups = model.groupings(start, session_minutes, None, rng, span=minutes)
     reward = np.zeros(len(time))
     reward[model.draw(rng, rate[action], impression, groups, excess)] = 1
     weights = {}
@@ -95,6 +101,12 @@ def test_the_calibration_of_a_log_stays_as_it_was(dependent):
     assert calibration["sessions"] == [{"minutes": 1, "e": pytest.approx(3.0426798321346813)}]
     assert calibration["notes"] == []
     assert calibration["truth"] == pytest.approx(0.052788863589572244, rel=1e-12)
+
+
+def test_the_span_of_the_sessions_is_the_one_that_fits_the_ratio_at_one_minute():
+    log = clicks_log(0, session_minutes=10)
+    check = coverage_check(log, units=(10,), n_data_sets=2, n_replicates=10, seed=1)
+    assert check.calibration["sessions"] == [{"minutes": 10, "e": pytest.approx(3.4115345503971)}]
 
 
 def test_an_understated_dependence_leaves_rows_and_impressions_unresolved():
