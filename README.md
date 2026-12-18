@@ -70,6 +70,8 @@ for unit, c in coverage_check(log, seed=7).items():
     print(unit, round(c.coverage, 3), c.wilson, c.label)
 ```
 
+`block_interval` needs the rows of the log in at least 12 blocks: with fewer, nominal 95% intervals covered less than 90% of the time ([D001](docs/DECISIONS.md)).
+
 `coverage_check` keeps the rows, draws rewards of 0 or 1 at each action's rate, with the dependence that the log's rewards show, and labels each unit (rows, and blocks of 10 and 60 minutes) by how often its 95% intervals hold the known value. The model, its limits and the study's draws are in [docs/intervals.md](docs/intervals.md).
 
 ## Reproduce

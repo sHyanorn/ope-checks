@@ -8,6 +8,7 @@ from ope_checks.log import US, to_time
 
 ESTIMATORS = ("ips", "snips")
 CHUNK = 1000  # replicates drawn at a time
+MIN_BLOCKS = 12  # with fewer, 95% intervals covered less than 90% (docs/DECISIONS.md, D001)
 
 
 @dataclass(frozen=True, eq=False)
@@ -42,12 +43,12 @@ def block_interval(
     """The estimate of the target's mean reward with its percentile interval.
 
     The time from `start` to `end` (by default the first and the last row) is cut
-    into blocks of `minutes`, empty blocks included. A replicate draws as many
-    blocks as there are, with replacement, and recomputes the estimate from the
-    sums over the blocks drawn. With `reference`, an on-policy log, the estimate
-    is the ratio of the target's estimate to the reference's mean reward, and a
-    replicate draws the same blocks in both logs. Replicate i draws from
-    `numpy.random.default_rng([*seed, i])`.
+    into blocks of `minutes`, empty blocks included; the rows of `log` must lie in
+    at least `MIN_BLOCKS` of them. A replicate draws as many blocks as there are,
+    with replacement, and recomputes the estimate from the sums over the blocks
+    drawn. With `reference`, an on-policy log, the estimate is the ratio of the
+    target's estimate to the reference's mean reward, and a replicate draws the same
+    blocks in both logs. Replicate i draws from `numpy.random.default_rng([*seed, i])`.
     """
     if estimator not in ESTIMATORS:
         raise ValueError(f"estimator must be 'ips' or 'snips', got {estimator!r}")
@@ -65,7 +66,14 @@ def block_interval(
         logs["reference"] = reference
     first, length, n_blocks = clock(logs, minutes, start, end)
     block = {name: (_us(x.time) - first) // length for name, x in logs.items()}
-    two_blocks(block["log"], minutes)
+    held = len(np.unique(block["log"]))
+    if held < MIN_BLOCKS:
+        raise ValueError(
+            f"the log has rows in {held} of its blocks of {minutes} minutes; block_interval "
+            f"needs at least {MIN_BLOCKS}, as with fewer its 95% intervals cover less than 90% "
+            "of the time. Shorter blocks give more of them, and coverage_check shows how "
+            "often the intervals of a block length cover on this log"
+        )
 
     def sums(name, columns):
         return np.stack([np.bincount(block[name], c, n_blocks) for c in columns], axis=1)

@@ -6,57 +6,60 @@ from ope_checks import Log, block_interval
 MINUTE = 60.0
 
 
-def two_blocks():
-    """Blocks A and B of ten minutes in a logged and an on-policy log.
+def six_times(minutes, **columns):
+    """A log of two blocks of ten minutes, A and B, six times over: twelve blocks.
 
-    Logged: weighted rewards 1 and 0 over 1 and 3 rows; on-policy: rewards 1 and 2 over
-    1 and 3 rows. The IPS ratio of the whole is (1/4) / (3/4) = 1/3.
+    The rows of each pair come `minutes` after its start, with `columns`."""
+    time = (np.arange(0, 120, 20)[:, None] + np.array(minutes)).ravel() * MINUTE
+    return Log(time=time, **{name: np.tile(x, 6) for name, x in columns.items()})
+
+
+def drawn_a_and_b(seed, i):
+    """How many blocks of A and of B replicate i of a log of `six_times` draws."""
+    drawn = np.random.default_rng([seed, i]).multinomial(12, np.full(12, 1 / 12))
+    return drawn[::2].sum(), drawn[1::2].sum()
+
+
+def a_and_b():
+    """A logged and an on-policy log of `six_times`.
+
+    Logged: weighted rewards 1 and 0 over 1 and 3 rows of A and B; on-policy: rewards 1
+    and 2. The IPS ratio of the whole is (1/4) / (3/4) = 1/3.
     """
-    logged = Log(
-        reward=[1, 0, 0, 0],
-        time=[0, 10 * MINUTE, 11 * MINUTE, 12 * MINUTE],
-        propensity=[0.5, 0.5, 0.5, 0.5],
-        target=[0.5, 0.5, 0.5, 0.5],
-    )
-    on_policy = Log(reward=[1, 1, 1, 0], time=[0, 10 * MINUTE, 11 * MINUTE, 12 * MINUTE])
-    return logged, on_policy
+    minutes = [0, 10, 11, 12]
+    logged = six_times(minutes, reward=[1, 0, 0, 0], propensity=[0.5] * 4, target=[0.5] * 4)
+    return logged, six_times(minutes, reward=[1, 1, 1, 0])
 
 
 def test_replicates_draw_the_same_blocks_in_both_logs():
-    logged, on_policy = two_blocks()
+    logged, on_policy = a_and_b()
     got = block_interval(logged, minutes=10, reference=on_policy, n_replicates=400, seed=5)
-    assert got.estimate == pytest.approx(1 / 3) and got.blocks == 2 and got.undefined == 0
-    # A draw of A twice gives 1, of B twice 0, of each once 1/3; drawing the two logs
-    # apart would also give (1/1) / (2/3) = 1.5.
-    expected = {(2, 0): 1.0, (1, 1): 1 / 3, (0, 2): 0.0}
+    assert got.estimate == pytest.approx(1 / 3) and got.blocks == 12 and got.undefined == 0
+    # a draw of a blocks of A and b of B gives a / (a + 2b) when both logs take them;
+    # drawn apart, A alone in one log and B alone in the other would give (1/1) / (2/3)
     for i, value in enumerate(got.replicates):
-        drawn = np.random.default_rng([5, i]).multinomial(2, [0.5, 0.5])
-        assert value == pytest.approx(expected[tuple(drawn)])
+        a, b = drawn_a_and_b(5, i)
+        assert value == pytest.approx(a / (a + 2 * b))
     assert (got.low, got.high) == tuple(np.percentile(got.replicates, [2.5, 97.5]))
 
 
 def test_the_interval_follows_the_level():
-    logged, on_policy = two_blocks()
+    logged, on_policy = a_and_b()
     got = block_interval(logged, minutes=10, reference=on_policy, level=0.5, seed=1)
     assert (got.low, got.high) == tuple(np.percentile(got.replicates, [25, 75]))
 
 
 def test_snips_divides_by_the_weights_of_each_replicate():
-    log = Log(
-        reward=[1, 0, 1],
-        time=[0, 0, 10 * MINUTE],
-        propensity=[0.5, 0.5, 0.25],
-        target=[1, 0.5, 1],
-    )
+    log = six_times([0, 0, 10], reward=[1, 0, 1], propensity=[0.5, 0.5, 0.25], target=[1, 0.5, 1])
     got = block_interval(log, minutes=10, estimator="snips", n_replicates=50, seed=2)
     assert got.estimate == pytest.approx((2 + 4) / (2 + 1 + 4))
     for i, value in enumerate(got.replicates):
-        a, b = np.random.default_rng([2, i]).multinomial(2, [0.5, 0.5])
+        a, b = drawn_a_and_b(2, i)
         assert value == pytest.approx((2 * a + 4 * b) / (3 * a + 4 * b))
 
 
 def test_without_a_seed_the_seed_drawn_is_returned():
-    logged, on_policy = two_blocks()
+    logged, on_policy = a_and_b()
     first = block_interval(logged, minutes=10, reference=on_policy, n_replicates=20)
     again = block_interval(
         logged, minutes=10, reference=on_policy, n_replicates=20, seed=first.seed
@@ -65,20 +68,21 @@ def test_without_a_seed_the_seed_drawn_is_returned():
 
 
 def test_blocks_run_from_start_to_end():
-    log = Log(reward=np.arange(60) % 2, time=np.arange(60) * MINUTE)
-    got = block_interval(log, minutes=5, start=-10 * MINUTE, end=60 * MINUTE, seed=0)
-    assert got.blocks == 14 and got.undefined == 0
-    got = block_interval(log, minutes=7, seed=0)  # 59 minutes and one microsecond
-    assert got.blocks == 9
+    log = Log(reward=np.arange(120) % 2, time=np.arange(120) * MINUTE)
+    got = block_interval(log, minutes=5, start=-10 * MINUTE, end=120 * MINUTE, seed=0)
+    assert got.blocks == 26 and got.undefined == 0
+    got = block_interval(log, minutes=7, seed=0)  # 119 minutes and one microsecond
+    assert got.blocks == 18
     got = block_interval(log, minutes=10, start=np.datetime64("1969-12-31T23:50"), seed=0)
-    assert got.blocks == 7
+    assert got.blocks == 13
 
 
-def test_replicates_without_rows_are_counted_and_left_out():
-    # rows in 5 of 300 blocks: a replicate misses all five with probability about 0.0065
-    time = np.array([0, 60, 120, 180, 299]) * MINUTE
-    log = Log(reward=[1, 0, 1, 0, 1], time=time, propensity=np.ones(5), target=np.ones(5))
-    got = block_interval(log, minutes=1, n_replicates=10_000, seed=3)
+def test_replicates_without_weight_are_counted_and_left_out():
+    # weight in 5 of 300 blocks: a replicate misses all five with probability about 0.0065
+    time = np.array([0, 60, 120, 180, 299, 30, 90, 150, 210, 240, 260, 280]) * MINUTE
+    target = np.repeat([1, 0], [5, 7])
+    log = Log(reward=np.arange(12) % 2, time=time, propensity=np.ones(12), target=target)
+    got = block_interval(log, minutes=1, estimator="snips", n_replicates=10_000, seed=3)
     assert 0 < got.undefined <= 100
     defined = got.replicates[np.isfinite(got.replicates)]
     assert len(defined) == 10_000 - got.undefined
@@ -95,17 +99,16 @@ def test_replicates_without_rows_are_counted_and_left_out():
         ({"seed": -1}, "seed must be a non-negative integer or a sequence of them, got -1"),
         ({"start": 5 * MINUTE}, r"time\[0\] of the log is before start"),
         ({"end": 12 * MINUTE}, r"time\[3\] of the log is not before end"),
-        ({"minutes": 20}, "the log has rows in 1 block; it needs at least 2"),
     ],
 )
 def test_arguments_out_of_range_are_named(arguments, message):
-    logged, on_policy = two_blocks()
+    logged, on_policy = a_and_b()
     with pytest.raises(ValueError, match=message):
         block_interval(logged, reference=on_policy, **({"minutes": 10} | arguments))
 
 
 def test_a_reference_must_be_on_policy_and_have_reward():
-    logged, on_policy = two_blocks()
+    logged, on_policy = a_and_b()
     with pytest.raises(ValueError, match="the reference is an on-policy log"):
         block_interval(logged, minutes=10, reference=logged)
     silent = Log(reward=[0, 0], time=[0, 10 * MINUTE])
@@ -116,18 +119,35 @@ def test_a_reference_must_be_on_policy_and_have_reward():
         block_interval(logged, minutes=10, reference=early, start=0)
 
 
-def test_too_many_replicates_without_rows_stop_the_interval():
-    # rows in 3 of 20 blocks: a replicate misses all three with probability 0.85^20 = 0.039
-    log = Log(reward=[1, 0, 1], time=np.array([0, 10, 19]) * MINUTE)
+def test_too_many_undefined_replicates_stop_the_interval():
+    # weight in 3 of 20 blocks: a replicate misses all three with probability 0.85^20 = 0.039
+    time = np.array([0, 10, 19, 1, 3, 5, 7, 9, 11, 13, 15, 17]) * MINUTE
+    target = np.repeat([1, 0], [3, 9])
+    log = Log(reward=np.ones(12), time=time, propensity=np.ones(12), target=target)
     with pytest.raises(
         ValueError,
         match=r"[2-4]\d\d replicates of 10,000 are undefined, over 1%: their blocks hold no "
         "rows, with SNIPS no weight, or no reward of the reference",
     ):
-        block_interval(log, minutes=1, n_replicates=10_000, seed=0)
+        block_interval(log, minutes=1, estimator="snips", n_replicates=10_000, seed=0)
 
 
 def test_a_target_without_weight_has_no_snips_estimate():
-    log = Log(reward=[1, 0], time=[0, 10 * MINUTE], propensity=[1, 1], target=[0, 0])
+    time = np.arange(12) * 10 * MINUTE
+    log = Log(reward=np.arange(12) % 2, time=time, propensity=np.ones(12), target=np.zeros(12))
     with pytest.raises(ValueError, match="the target gives no weight to any row"):
         block_interval(log, minutes=10, estimator="snips")
+
+
+def test_a_log_with_rows_in_fewer_than_twelve_blocks_has_no_interval():
+    def log(n_blocks):
+        time = np.arange(10 * n_blocks) * MINUTE  # a row a minute
+        return Log(reward=np.arange(len(time)) % 2, time=time)
+
+    with pytest.raises(
+        ValueError,
+        match=r"the log has rows in 6 of its blocks of 10 minutes; block_interval needs "
+        r"at least 12, .* coverage_check",
+    ):
+        block_interval(log(6), minutes=10, seed=0)
+    assert block_interval(log(12), minutes=10, n_replicates=100, seed=0).blocks == 12
