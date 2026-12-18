@@ -108,6 +108,7 @@ def coverage_check(
         multiplicities=lambda m, i: np.random.default_rng([*seed, 3, m, i]).multinomial(
             n[m], np.full(n[m], 1 / n[m])
         ),
+        ips_only=estimator == "ips",  # rows for IPS from the rewarded rows (D002)
         **grid,
     )
     out = {}

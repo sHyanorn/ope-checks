@@ -162,6 +162,32 @@ def _rows(log):
     )
 
 
+def test_rows_for_ips_alone_have_the_moments_of_a_resample_of_every_row():
+    log = clicks_log(11, 667, excess=(0, 0, 0), by_row=True)  # a weight for every row
+    x = log.weight * log.reward
+    n, n_replicates = len(x), 20_000
+    # moments of the mean of n draws from x, and the standard errors of their estimates
+    mean, variance = x.mean(), x.var() / n
+    fourth = (((x - x.mean()) ** 4).mean() + 3 * (n - 1) * x.var() ** 2) / n**3
+    for ips_only in (False, True):
+        rows = Resampler(
+            _rows(log),
+            None,
+            np.random.default_rng(3),
+            n_replicates,
+            units=("rows",),
+            step=10,
+            span=1_440,
+            multiplicities=None,
+            ips_only=ips_only,
+        )
+        _, replicates = rows.replicates(np.flatnonzero(log.reward), None, np.random.default_rng(2))
+        ips = replicates[0, :, 0]
+        assert abs(ips.mean() - mean) < 4 * (variance / n_replicates) ** 0.5
+        assert abs(ips.var(ddof=1) - variance) < 4 * ((fourth - variance**2) / n_replicates) ** 0.5
+        assert np.isnan(replicates[0, :, 1]).all() == ips_only  # SNIPS needs every row
+
+
 def rates(*logs):
     clicked = sum(np.bincount(x.action, x.reward, N_ACTIONS) for x in logs)
     return clicked / sum(np.bincount(x.action, minlength=N_ACTIONS) for x in logs)

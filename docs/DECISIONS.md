@@ -17,3 +17,9 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
 | 12 | 0.910 | 0.002 | 0.913 |
 | 24 | 0.928 | 0.002 | 0.932 |
 | 48 | 0.942 | 0.002 | 0.942 |
+
+## D002 `coverage_check` resamples rows for IPS from the rewarded rows alone
+- Date: 2026-12-18
+- Decision: with `estimator="ips"`, a replicate of rows draws K ~ Binomial(n, m / n), how many of its n rows are among the m rewarded rows, and then K rewarded rows with replacement, each as likely. With SNIPS, and in the studies, rows are resampled as before, by a multinomial over the distinct weights with and without reward, so `golden.json` and the results of `obd_coverage` stay as they are. With the same seed the replicates of rows for IPS differ from those of 0.2.0, and so, with a reference, do those of impressions drawn after them
+- Rationale: a resample of rows draws counts N ~ Multinomial(n; 1/n, ..., 1/n), and IPS is the sum of w<sub>i</sub> N<sub>i</sub> over the rewarded rows divided by n, which is fixed. The counts of the rewarded rows sum to K ~ Binomial(n, m / n) and, given K, are Multinomial(K; 1/m, ..., 1/m), the counts of K uniform draws among them; so IPS has the same distribution as before. The time of a replicate grows with m where it grew with the number of distinct weights: on 200,000 rows with a propensity each, the check at its defaults took 14.8 minutes with 6.4% of rows rewarded, against about a day before (docs/intervals.md)
+- Alternatives: one cell for all rows without reward and a multinomial over the rewarded rows' weights, which is the same distribution but took 0.58 seconds for 2,000 replicates at 2.1% rewards against 0.15 seconds

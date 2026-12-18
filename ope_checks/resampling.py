@@ -48,7 +48,9 @@ class Resampler:
     divides `span`. `multiplicities(minutes, i)` says how often each block of
     `minutes` is drawn in replicate i. `plan_rng` draws, once, how often each
     impression of the logged log enters each replicate. `bts`, the on-policy
-    log, may be None.
+    log, may be None. With `ips_only`, rows are resampled for IPS alone, in time
+    that grows with the rewarded rows of the logged log (`rows_for_ips`); the sum of
+    weights of their replicates, and so SNIPS, is nan.
     """
 
     def __init__(
@@ -62,8 +64,9 @@ class Resampler:
         step,
         span,
         multiplicities,
+        ips_only=False,
     ):
-        self.random, self.bts, self.n = random, bts, n_replicates
+        self.random, self.bts, self.n, self.ips_only = random, bts, n_replicates, ips_only
         self.units, self.step, n_steps = units, step, span // step
         self.r_fixed = np.stack(
             [
@@ -123,18 +126,43 @@ class Resampler:
 
     def rows(self, r_clicked, b_clicked, rng):
         r, b = self.random, self.bts
-        clicks = np.bincount(r.cell[r_clicked], minlength=len(self.cell_rows))
-        w = self.cell_weight
-        kinds = np.concatenate(
-            [np.column_stack([w, w, np.ones(len(w))]), np.column_stack([0 * w, w, np.ones(len(w))])]
-        )
-        counts = np.concatenate([clicks, self.cell_rows - clicks])
-        r_sums = resampled_kinds(kinds, counts, rng, self.n)
+        if self.ips_only:
+            r_sums = self.rows_for_ips(r_clicked, rng)
+        else:
+            clicks = np.bincount(r.cell[r_clicked], minlength=len(self.cell_rows))
+            w = self.cell_weight
+            kinds = np.concatenate(
+                [
+                    np.column_stack([w, w, np.ones(len(w))]),
+                    np.column_stack([0 * w, w, np.ones(len(w))]),
+                ]
+            )
+            counts = np.concatenate([clicks, self.cell_rows - clicks])
+            r_sums = resampled_kinds(kinds, counts, rng, self.n)
         if b is None:
             return quantities(r_sums, None)
         b_counts = np.array([len(b_clicked), len(b.t) - len(b_clicked)])
         b_sums = resampled_kinds(np.array([[1.0, 1.0], [0.0, 1.0]]), b_counts, rng, self.n)
         return quantities(r_sums, b_sums)
+
+    def rows_for_ips(self, r_clicked, rng):
+        """Sums as `rows` draws them for the logged log, with nan for the sum of weights.
+
+        Of the n rows a replicate draws, K ~ Binomial(n, m / n) are among the m rewarded
+        rows, and given K they are K draws of them with replacement, each as likely
+        (docs/DECISIONS.md, D002). The rows without reward add only to the count of rows.
+        """
+        n, w = len(self.random.t), self.random.weight[r_clicked]
+        k = rng.binomial(n, len(w) / n, self.n)
+        weighted = np.zeros(self.n)
+        if len(w):
+            batch = max(1, 10_000_000 // len(w))  # about 10 million draws at a time
+            for i in range(0, self.n, batch):
+                counts = k[i : i + batch]
+                drawn = np.append(w[rng.integers(len(w), size=int(counts.sum()))], 0.0)
+                at = np.cumsum(counts) - counts
+                weighted[i : i + batch] = np.where(counts > 0, np.add.reduceat(drawn, at), 0.0)
+        return np.column_stack([weighted, np.full(self.n, np.nan), np.full(self.n, float(n))])
 
     def impressions(self, r_clicked, b_clicked, rng):
         r, b = self.random, self.bts
