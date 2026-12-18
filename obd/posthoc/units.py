@@ -1,9 +1,12 @@
 """Post hoc: the ratios of H3 under three resampling units, and two measures of dependence."""
 
+from functools import partial
+
 import numpy as np
 
 from obd import estimators as est
 from obd.data import BLOCK_US, FEATURES, N_BLOCKS, WEEK_START_US
+from ope_checks import moments, resampling
 
 UNITS = ("rows", "impressions", "blocks")  # the index is part of the random stream
 BLOCK_MINUTES = (1, 10, 60)
@@ -45,26 +48,8 @@ def resampled(units, rng, n_replicates):
     return resampled_kinds(kinds, counts, rng, n_replicates)
 
 
-def resampled_kinds(kinds, counts, rng, n_replicates):
-    """`resampled` for units given as distinct rows `kinds[kind, column]` and their counts."""
-    n = counts.sum()
-    batch = max(1, 20_000_000 // len(kinds))
-    return np.concatenate(
-        [
-            rng.multinomial(n, counts / n, min(batch, n_replicates - done)) @ kinds
-            for done in range(0, n_replicates, batch)
-        ]
-    )
-
-
-def ratios(r, b):
-    """IPS and SNIPS of the fixed-prior target over the on-policy value.
-
-    `r[..., (weight x click, weight, rows)]` are sums over the random log and
-    `b[..., (clicks, rows)]` over the BTS log.
-    """
-    v_on = b[..., 0] / b[..., 1]
-    return {"ips": r[..., 0] / r[..., 2] / v_on, "snips": r[..., 0] / r[..., 1] / v_on}
+resampled_kinds = resampling.resampled_kinds
+ratios = resampling.ratios
 
 
 def h3_by_unit(random, bts, pi0, stream, n_replicates=est.N_REPLICATES):
@@ -127,37 +112,8 @@ def list_reuse(log, impression):
     }
 
 
-def variance_ratio(start, clicks, rows, minutes, small_sample=True):
-    """Variance of the difference in click rate between adjacent time blocks, over the
-    variance it would have if impressions were independent.
-
-    `start`, `clicks` and `rows` are, by impression, the time of the first row in
-    microseconds since the start of the week, the sum of clicks and the number of
-    rows. The week is cut into blocks of `minutes`, and the blocks are paired
-    without overlap: the first with the second, the third with the fourth. The
-    numerator sums the squared difference of the two click rates over the pairs.
-    The denominator sums, over the same pairs, the two blocks' variance of a click
-    rate with impressions as independent clusters: for a block of G impressions,
-    G / (G - 1) times the sum over them of (clicks - rate x rows) squared, over
-    the squared rows of the block. A pair with a block of fewer than two
-    impressions is left out.
-
-    Without `small_sample` the factor G / (G - 1) is dropped and only pairs with
-    an empty block are left out. That ratio exceeds 1 for independent impressions
-    when blocks hold few of them.
-    """
-    block = start // (minutes * MINUTE_US)
-    n_blocks = N_BLOCKS * 10 // minutes
-    g = np.bincount(block, minlength=n_blocks)
-    n, total = np.bincount(block, rows, n_blocks), np.bincount(block, clicks, n_blocks)
-    with np.errstate(invalid="ignore", divide="ignore"):
-        rate = total / n
-        variance = np.bincount(block, (clicks - rate[block] * rows) ** 2, n_blocks) / n**2
-        if small_sample:
-            variance *= g / (g - 1)
-    rate, variance = (x.reshape(-1, 2) for x in (rate, variance))
-    kept = (g.reshape(-1, 2) >= (2 if small_sample else 1)).all(axis=1)
-    return float(((rate[kept, 0] - rate[kept, 1]) ** 2).sum() / variance[kept].sum())
+# the variance ratio of adjacent clock blocks of the week; see `ope_checks.moments`
+variance_ratio = partial(moments.variance_ratio, span=N_BLOCKS * BLOCK_US // MINUTE_US)
 
 
 def dependence(log):
