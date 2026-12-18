@@ -8,6 +8,7 @@ The value of the estimate is then known, and the share of data sets whose 95%
 interval holds it can be counted for each resampling unit.
 """
 
+import dataclasses
 import math
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -15,7 +16,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from ope_checks import model, moments, reading
-from ope_checks.intervals import _seed
+from ope_checks.intervals import _seed, two_blocks
 from ope_checks.resampling import Resampler
 
 SCENARIOS = ("independent", "dependent")
@@ -86,6 +87,8 @@ def coverage_check(
     step = math.gcd(10, *lengths)
     period = math.lcm(20, *lengths)  # the variance ratio pairs blocks of 10 minutes
     first = min(x.time.min() for x in logs).astype(np.int64)
+    for m in lengths:
+        two_blocks((log.time.astype(np.int64) - first) // (m * model.MINUTE_US), m)
     last = max(x.time.max() for x in logs).astype(np.int64)
     span = -(-(last - first + 1) // (period * model.MINUTE_US)) * period
     rows, actions, clicks = _rows(logs, first, step)
@@ -94,6 +97,7 @@ def coverage_check(
 
     measured = _measured(rows, clicks, quantity, grid)
     calibration = _calibrate(rows, actions, clicks, quantity, measured, grid, seed)
+    understated = calibration.pop("_understated")
     n = {m: span // m for m in lengths}
     resampler = Resampler(
         rows[0],
@@ -121,6 +125,11 @@ def coverage_check(
             for u, unit in enumerate(units)
         }
         calibration["truth"] = truth
+    if understated:  # the scenario has less dependence than the log, so covers more
+        for unit in ("rows", "impressions"):
+            c = out["dependent"].get(unit)
+            if c is not None and c.label in ("adequate", "over-covers"):
+                out["dependent"][unit] = dataclasses.replace(c, label="unresolved")
     return CoverageCheck(out["dependent"], out["independent"], calibration, seed)
 
 
@@ -240,7 +249,7 @@ def _calibrate(rows, actions, clicks, quantity, measured, grid, seed):
             return float(moments.solve(np.float64(target), numerator, denominator))
 
     with_impressions = any(r.size.max() > 1 for r in rows)
-    e_i = 0.0
+    e_i, understated = 0.0, False
     if with_impressions:
         none, one = (
             _parts(rows, {"q": q, "groups": [None] * len(rows), "excess": [e] * len(rows)}, grid)[
@@ -270,9 +279,16 @@ def _calibrate(rows, actions, clicks, quantity, measured, grid, seed):
             )
             tried[minutes] = (solution, (n0 + e_s * (n1 - n0)) / (d0 + e_s * (d1 - d0)), g)
         best = min(tried, key=lambda m: abs(tried[m][1] - ratios[1]))
+        # a session strength cut back to its bound: the scenario has less dependence
+        understated = understated or not tried[best][0] <= upper
         name = f"e_S of the {('log', 'reference')[i]} at {best} minutes"
         sessions.append({"minutes": best, "e": noted(name, tried[best][0], 0, upper)})
         groups.append(tried[best][2])
+    if understated:
+        notes.append(
+            "the scenario has less dependence than the log shows, so adequate and "
+            "over-covers of rows and impressions read as unresolved"
+        )
     if not with_impressions:
         e_i = max(s["e"] for s in sessions)  # an impression of one row has no pair
     if (1 + e_i) * rate.max() > 1:
@@ -289,6 +305,7 @@ def _calibrate(rows, actions, clicks, quantity, measured, grid, seed):
         "notes": notes,
         "_independent": {"q": q, "groups": [None] * len(rows), "excess": independent},
         "_dependent": {"q": q, "groups": groups, "excess": dependent},
+        "_understated": understated,
     }
 
 
@@ -337,7 +354,7 @@ def _simulate(resampler, rows, setting, n_data_sets, seed, x, j):
         if value > 0.01:
             raise ValueError(
                 f"under {unit!r}, {value:.1%} of replicates are undefined, over 1%: their "
-                "draws hold no rows, no weight or no reward of the reference"
+                "draws hold no rows, with SNIPS no weight, or no reward of the reference"
             )
     return estimate, low, high, sd
 

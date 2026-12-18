@@ -31,7 +31,8 @@ class Log:
         if not len(reward):
             raise ValueError("the log has no rows")
         n = len(reward)
-        columns = {"reward": reward, "time": to_time("time", _column("time", self.time, n))}
+        time = to_time("time", _column("time", _in_utc(self.time), n))
+        columns = {"reward": reward, "time": time}
         if (self.propensity is None) != (self.target is None):
             raise ValueError("give propensity and target together, or neither for an on-policy log")
         if self.propensity is not None:
@@ -71,7 +72,15 @@ def to_time(name, x):
     if x.dtype.kind not in "biuf":
         raise ValueError(f"{name} must be datetime64 or seconds, got dtype {x.dtype}")
     seconds = _numbers(name, x)
+    _first(name, seconds, np.abs(seconds) > 1e11, "seconds above 1e11 look like milliseconds")
     return np.round(seconds * US).astype(np.int64).astype("datetime64[us]")
+
+
+def _in_utc(x):
+    """A pandas column or index of times with a time zone as UTC times without one."""
+    if getattr(getattr(x, "dtype", None), "tz", None) is None:
+        return x
+    return x.dt.tz_convert(None) if hasattr(x, "dt") else x.tz_convert(None)
 
 
 def _column(name, values, n=None):

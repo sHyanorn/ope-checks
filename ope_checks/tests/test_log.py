@@ -28,6 +28,15 @@ def test_columns_of_a_data_frame_are_taken_as_they_are():
     assert log.time[1] - log.time[0] == np.timedelta64(1, "D")
 
 
+def test_a_column_with_a_time_zone_is_taken_in_utc():
+    pd = pytest.importorskip("pandas")
+    local = pd.Series(pd.to_datetime(["2019-11-24T09:00+09:00", "2019-11-24T09:10+09:00"]))
+    log = Log(reward=[0, 1], time=local)
+    assert (
+        log.time.tolist() == np.array(["2019-11-24T00:00", "2019-11-24T00:10"], "M8[us]").tolist()
+    )
+
+
 @pytest.mark.parametrize(
     "columns, message",
     [
@@ -39,6 +48,10 @@ def test_columns_of_a_data_frame_are_taken_as_they_are():
         ({"time": [0, np.inf, 1]}, r"time\[1\] is inf: not a finite number"),
         ({"time": np.array(["2026", "NaT", "2026"], "M8[s]")}, r"time\[1\] is NaT: not a time"),
         ({"time": ["a", "b", "c"]}, "time must be datetime64 or seconds, got dtype <U1"),
+        (
+            {"time": [1.7e12, 1.7e12 + 6e4, 1.7e12 + 1.2e5]},
+            r"time\[0\] is 1700000000000.0: seconds above 1e11 look like milliseconds",
+        ),
         ({"propensity": [0.5, 0.5, 0.5]}, "give propensity and target together"),
         ({"target": [0.5, 0.5, 0.5]}, "give propensity and target together"),
         (

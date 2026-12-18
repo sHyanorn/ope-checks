@@ -38,6 +38,32 @@ def clicks_log(
     )
 
 
+def single_click_log():
+    """At most one click in an impression, and click rates that move every ten minutes."""
+    n_impressions, minutes = 8_000, 1_440
+    base = np.linspace(0.02, 0.06, N_ACTIONS)
+    rng = np.random.default_rng(0)
+    start = np.sort(rng.uniform(0, minutes * 60, n_impressions))
+    time = np.repeat(start, 3) + np.tile([0, 0.2, 0.4], n_impressions)
+    action = rng.integers(N_ACTIONS, size=3 * n_impressions)
+    target = rng.dirichlet(np.ones(N_ACTIONS))[action]
+    factor = rng.lognormal(-0.245, 0.7, minutes // 10 + 1)
+    rate = base[action].reshape(-1, 3) * factor[(start // 600).astype(int)][:, None]
+    clicked = rng.random(n_impressions) < np.minimum(rate.sum(1), 1)
+    share = np.cumsum(rate / rate.sum(1, keepdims=True), 1)
+    which = (rng.random(n_impressions)[:, None] > share).sum(1)
+    reward = np.zeros_like(rate)
+    reward[np.flatnonzero(clicked), np.minimum(which[clicked], 2)] = 1
+    return Log(
+        reward=reward.ravel(),
+        time=time,
+        propensity=np.full(len(time), 1 / N_ACTIONS),
+        target=target,
+        action=action,
+        impression=np.repeat(np.arange(n_impressions), 3),
+    )
+
+
 @pytest.fixture(scope="module")
 def dependent():
     log = clicks_log(0)
@@ -57,6 +83,32 @@ def test_resampling_rows_under_covers_when_rewards_depend_on_each_other(dependen
         assert check.independent[unit].coverage > 0.9
         low, high = check[unit].wilson
         assert low <= check[unit].coverage <= high
+
+
+def test_the_calibration_of_a_log_stays_as_it_was(dependent):
+    calibration = dependent[1].calibration
+    measured = calibration["measured"]
+    assert measured["impressions_over_rows"] == pytest.approx(1.1317362462013185, rel=1e-9)
+    ratios = {1: 1.4059207096941542, 10: 2.426783481642539}
+    assert measured["variance_ratio"] == [pytest.approx(ratios, rel=1e-9)]
+    assert calibration["e_impression"] == pytest.approx(5.1770670308261595, rel=1e-9)
+    assert calibration["sessions"] == [{"minutes": 1, "e": pytest.approx(3.0426798321346813)}]
+    assert calibration["notes"] == []
+    assert calibration["truth"] == pytest.approx(0.052788863589572244, rel=1e-12)
+
+
+def test_an_understated_dependence_leaves_rows_and_impressions_unresolved():
+    # e_I solves to -1 and is cut to 0, and so the strength of the sessions, which it bounds
+    check = coverage_check(
+        single_click_log(),
+        units=("rows", "impressions"),
+        n_data_sets=1_000,
+        n_replicates=500,
+        seed=2,
+    )
+    assert [check[u].label for u in check] == ["unresolved", "unresolved"]
+    assert check.independent["rows"].label == "adequate"
+    assert any("read as unresolved" in note for note in check.calibration["notes"])
 
 
 def test_rows_are_resampled_with_their_own_weights():
@@ -145,8 +197,9 @@ def test_the_same_seed_gives_the_same_check():
 
 def test_too_many_undefined_replicates_stop_the_check():
     log = clicks_log(7, 2_000)
-    # one row with a reward and one without: about e^-2 of the replicates draw neither
-    weighted = np.isin(np.arange(len(log)), [np.argmax(log.reward), np.argmin(log.reward)])
+    # three rows with weight, one with a reward: about e^-3 of the replicates draw none
+    clicked, not_clicked = np.flatnonzero(log.reward), np.flatnonzero(log.reward == 0)
+    weighted = np.isin(np.arange(len(log)), [clicked[0], *not_clicked[:2]])
     few = Log(
         reward=log.reward,
         time=log.time,
@@ -154,8 +207,20 @@ def test_too_many_undefined_replicates_stop_the_check():
         target=np.where(weighted, log.target, 0),
         action=log.action,
     )
-    with pytest.raises(ValueError, match="under 'rows', .* of replicates are undefined, over 1%"):
+    with pytest.raises(
+        ValueError,
+        match=r"under 'rows', [2-5]\.\d% of replicates are undefined, over 1%: their draws hold "
+        "no rows, with SNIPS no weight, or no reward of the reference",
+    ):
         coverage_check(few, units=("rows",), estimator="snips", n_data_sets=4, seed=1)
+
+
+def test_a_block_length_needs_two_blocks_with_rows():
+    log = clicks_log(10, 2_000, minutes=50, excess=(0, 0, 0))
+    with pytest.raises(
+        ValueError, match=r"the log has rows in 1 block; it needs at least 2 \(minutes: 60\)"
+    ):
+        coverage_check(log, units=(60,), n_data_sets=4, n_replicates=50, seed=1)
 
 
 @pytest.mark.parametrize(

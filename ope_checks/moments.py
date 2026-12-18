@@ -18,7 +18,7 @@ Z = 1.959963984540054  # 97.5th percentile of the standard normal
 
 @dataclass(frozen=True)
 class Layout:
-    """The rows of a log cut into atoms: the rows of one impression in one five-minute block."""
+    """The rows of a log cut into atoms: the rows of one impression in one step of the grid."""
 
     atom: np.ndarray  # [row]
     impression: np.ndarray  # [atom]

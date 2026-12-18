@@ -65,8 +65,7 @@ def block_interval(
         logs["reference"] = reference
     first, length, n_blocks = clock(logs, minutes, start, end)
     block = {name: (_us(x.time) - first) // length for name, x in logs.items()}
-    if len(np.unique(block["log"])) < 2:
-        raise ValueError(f"the log has rows in 1 block; it needs at least 2 (minutes: {minutes})")
+    two_blocks(block["log"], minutes)
 
     def sums(name, columns):
         return np.stack([np.bincount(block[name], c, n_blocks) for c in columns], axis=1)
@@ -90,12 +89,18 @@ def block_interval(
     if undefined > n_replicates / 100:
         raise ValueError(
             f"{undefined:,} replicates of {n_replicates:,} are undefined, over 1%: "
-            "their blocks hold no rows, no weight or no reward of the reference"
+            "their blocks hold no rows, with SNIPS no weight, or no reward of the reference"
         )
     # rounded so that a level of 0.95 gives the percentiles 2.5 and 97.5 exactly
     tail = round(50 * (1 - level), 12)
     low, high = np.percentile(defined, [tail, 100 - tail])
     return Interval(float(estimate), float(low), float(high), replicates, n_blocks, undefined, seed)
+
+
+def two_blocks(block, minutes):
+    """Stop unless the rows of the log lie in at least two blocks of `minutes`."""
+    if len(np.unique(block)) < 2:
+        raise ValueError(f"the log has rows in 1 block; it needs at least 2 (minutes: {minutes})")
 
 
 def ratio(s, estimator):

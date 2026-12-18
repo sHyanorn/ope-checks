@@ -117,8 +117,13 @@ def test_a_reference_must_be_on_policy_and_have_reward():
 
 
 def test_too_many_replicates_without_rows_stop_the_interval():
-    log = Log(reward=[1, 0], time=[0, 99 * MINUTE], propensity=[1, 1], target=[1, 1])
-    with pytest.raises(ValueError, match=r"replicates of 10,000 are undefined, over 1%"):
+    # rows in 3 of 20 blocks: a replicate misses all three with probability 0.85^20 = 0.039
+    log = Log(reward=[1, 0, 1], time=np.array([0, 10, 19]) * MINUTE)
+    with pytest.raises(
+        ValueError,
+        match=r"[2-4]\d\d replicates of 10,000 are undefined, over 1%: their blocks hold no "
+        "rows, with SNIPS no weight, or no reward of the reference",
+    ):
         block_interval(log, minutes=1, n_replicates=10_000, seed=0)
 
 
