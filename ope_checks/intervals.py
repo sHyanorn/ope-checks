@@ -90,7 +90,7 @@ def block_interval(
     if undefined > n_replicates / 100:
         raise ValueError(
             f"{undefined:,} replicates of {n_replicates:,} are undefined, over 1%: "
-            "too many draws hold no row; use longer blocks"
+            "their blocks hold no rows, no weight or no reward of the reference"
         )
     # rounded so that a level of 0.95 gives the percentiles 2.5 and 97.5 exactly
     tail = round(50 * (1 - level), 12)

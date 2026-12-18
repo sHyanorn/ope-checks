@@ -20,7 +20,7 @@ class Rows:
 
     t: np.ndarray  # [row] microseconds since the start of the period
     step: np.ndarray  # [row] step of the period: the shortest block
-    cell: np.ndarray  # [row] the action, or what shares a click rate
+    cell: np.ndarray  # [row] rows of one cell share a weight, and for cell_rates a click rate
     weight: np.ndarray  # [row] the target's probability over the logging policy's, or 1
     impression: np.ndarray  # [row]
     start: np.ndarray  # [impression] time of its first row
