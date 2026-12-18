@@ -5,7 +5,7 @@
 #
 # Writes DIR/src/<repository> and DIR/envs/<env>. The environments are installed from
 # locks/<env>.txt with their hashes; study.txt is compiled from pyproject.toml with
-#     uv pip compile pyproject.toml --extra dev -p 3.13.14 --generate-hashes --no-header
+#     uv pip compile pyproject.toml --extra study --extra dev -p 3.13.14 --generate-hashes --no-header
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)

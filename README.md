@@ -46,7 +46,7 @@ Code layout: [`obd`, `obd_rescore`](docs/obd-results.md#layout), [`obd_coverage`
 ## Reproduce
 
 ```
-pip install -e .
+pip install -e ".[study]"
 python -m obd.run men                 # development campaign, about 4 minutes
 python -m obd.run all women           # confirmatory campaigns and the pooled unit
 python -m obd.posthoc.run             # post hoc analyses
@@ -56,7 +56,7 @@ obd_rescore/setup.sh ~/.cache/ope-checks/rescore
 ~/.cache/ope-checks/rescore/envs/study/bin/python -m obd_rescore.run   # 13 h 25 min with 4 processes
 ```
 
-The coverage study's commands (about 4 CPU hours, and 8 for the extension) are in [its README](obd_coverage/README.md#reproduce). The first run of `obd` downloads the dataset archive (413 MB) and the prior file to `~/.cache/ope-checks/obd` (`--data-dir` to change) and verifies their SHA-256. In a reproduction made outside the repository, the committed results of `obd` reproduce byte for byte with numpy 2.5.3 and pandas 3.0.5 ([other versions](docs/obd-results.md#reproducing-with-other-pandas-versions)). `pip install -e ".[dev]"` adds `pytest` and `ruff`; the tests use synthetic logs only.
+The coverage study's commands (about 4 CPU hours, and 8 for the extension) are in [its README](obd_coverage/README.md#reproduce). The first run of `obd` downloads the dataset archive (413 MB) and the prior file to `~/.cache/ope-checks/obd` (`--data-dir` to change) and verifies their SHA-256. In a reproduction made outside the repository, the committed results of `obd` reproduce byte for byte with numpy 2.5.3 and pandas 3.0.5 ([other versions](docs/obd-results.md#reproducing-with-other-pandas-versions)). `pip install -e ".[study,dev]"` adds `pytest` and `ruff`; the tests use synthetic logs only. The studies run from the root of the checkout: the package that is installed holds only `ope_checks`.
 
 ## Limits
 

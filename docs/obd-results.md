@@ -106,7 +106,7 @@ These follow from the registered method and are visible in the result files.
 `obd/figures/` holds three figures, each for a light and a dark page: the IPS ratio of H3 under three resampling units (post hoc), the registered IPS ratio of H3 and `rho` of H4 on the confirmatory campaigns, and the distances of H1. They are drawn from the result files in `obd/results/` and `obd/posthoc/results/`. To redraw them:
 
 ```
-pip install -e ".[figures]"
+pip install -e ".[study,figures]"
 python -m obd.figures.make
 ```
 

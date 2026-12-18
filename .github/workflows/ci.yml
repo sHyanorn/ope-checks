@@ -14,10 +14,23 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-      - run: pip install -e ".[dev,figures]"
+      - run: pip install -e ".[study,dev,figures]"
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest
+
+  package:
+    # the package alone, on the oldest Python and numpy it allows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.32"
+      - run: uv venv -p 3.10 "$RUNNER_TEMP/venv"
+      - run: uv pip install -p "$RUNNER_TEMP/venv" --resolution lowest-direct . "pytest>=8"
+      - run: $RUNNER_TEMP/venv/bin/python -m pytest ope_checks
+      - run: cd "$RUNNER_TEMP" && venv/bin/python "$GITHUB_WORKSPACE/docs/example.py"
 
   rescore:
     # torch 1.11 needs an executable stack, which newer glibc refuses

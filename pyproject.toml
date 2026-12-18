@@ -4,27 +4,31 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ope-checks"
-version = "0.1.0"
-description = "Pre-registered checks of published off-policy evaluation results"
+version = "0.2.0"
+description = "Block-bootstrap intervals for off-policy estimates, and a check of their coverage"
+readme = "README.md"
 license = "MIT"
-requires-python = ">=3.12"
-dependencies = [
+requires-python = ">=3.10"
+dependencies = ["numpy>=2.0"]
+
+[project.optional-dependencies]
+# The studies run from the checkout and are not in the wheel.
+study = [
     # The registered random streams are those of this numpy line.
     "numpy>=2.5,<2.6",
     "pandas>=3.0",
     "pyarrow>=21",
     "pyyaml>=6",
 ]
-
-[project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.9"]
 figures = ["matplotlib>=3.9"]
 
 [tool.setuptools.packages.find]
-include = ["obd*"]
+include = ["ope_checks"]
 
 [tool.ruff]
 line-length = 100
+target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "PLC", "PLE"]
