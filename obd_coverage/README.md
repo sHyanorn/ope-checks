@@ -165,7 +165,7 @@ The extension measures the dependence of the real clicks directly, fits a scenar
 
 ```
 pip install -e ".[study]"
-python -m obd_coverage.run check       # the block code against the published intervals of obd
+python -m obd_coverage.run check       # the block code and block_interval against the published intervals of obd
 python -m obd_coverage.run calibrate   # results/calibration.json
 python -m obd_coverage.run simulate    # about 4 CPU hours; --scenarios and a campaign name run a part
 python -m obd_coverage.run read        # results/coverage.json

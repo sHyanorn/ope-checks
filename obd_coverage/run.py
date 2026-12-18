@@ -21,6 +21,7 @@ from obd.posthoc.run import load
 from obd.posthoc.units import variance_ratio
 from obd_coverage import model, moments, reading
 from obd_coverage.intervals import N_REPLICATES, QUANTITIES, UNITS, Resampler
+from ope_checks import Log, block_interval
 
 HERE = Path(__file__).parent
 RESULTS = HERE / "results"
@@ -373,7 +374,8 @@ def confirmatory(results):
 
 def check(data_dir):
     """With the real clicks and all registered multiplicities, the block code must give the
-    published intervals of the two ratios of H3 at every length."""
+    published intervals of the two ratios of H3 at every length, and so must
+    `ope_checks.block_interval` (`public_intervals`)."""
     stored = json.loads((POSTHOC / "blocks.json").read_text())
     for campaign in data.CAMPAIGNS:
         logs, clicks = rows(data_dir, campaign)
@@ -386,6 +388,54 @@ def check(data_dir):
                 if not np.allclose(interval, stored[campaign][str(minutes)][name]["interval"]):
                     raise SystemExit(f"{campaign}, {minutes} minutes, {name}: {interval} differs")
         print(f"{campaign}: the published block intervals are reproduced", flush=True)
+        public_intervals(data_dir, campaign, stored[campaign])
+        print(f"{campaign}: and by ope_checks.block_interval", flush=True)
+
+
+def public_intervals(data_dir, campaign, stored):
+    """`block_interval` against the H3 ratios of `blocks.json` and of `obd`, within a
+    relative 1e-12 (docs/intervals.md)."""
+    random, bts = (load(data_dir, policy, campaign) for policy in LOGS)
+    pi0 = est.fixed_prior_target(
+        *data.read_prior(data_dir, campaign), data.CAMPAIGNS.index(campaign)
+    )
+
+    def time(frame):
+        return frame["timestamp"].to_numpy().astype("datetime64[us]")
+
+    log = Log(
+        reward=random["click"],
+        time=time(random),
+        propensity=np.full(len(random), 1 / len(pi0)),
+        target=pi0[random["item_id"].to_numpy(), random["position"].to_numpy() - 1],
+    )
+    reference = Log(reward=bts["click"], time=time(bts))
+    week = np.array([0, data.N_BLOCKS * data.BLOCK_US]) + data.WEEK_START_US
+    registered = json.loads((POSTHOC.parent.parent / "results" / f"{campaign}.json").read_text())
+    for minutes in blocks.MINUTES:
+        seed = (20261110, 0) if minutes == blocks.REGISTERED else (20261110, 3, minutes)
+        for name in ("ips", "snips"):
+            got = block_interval(
+                log,
+                minutes=minutes,
+                reference=reference,
+                estimator=name,
+                start=week[0].astype("datetime64[us]"),
+                end=week[1].astype("datetime64[us]"),
+                n_replicates=est.N_REPLICATES,
+                seed=seed,
+            )
+            wanted = [stored[str(minutes)][name]]
+            if minutes == blocks.REGISTERED:
+                wanted.append(registered["quantities"][f"h3.{name}"])
+            for want in wanted:
+                if not np.allclose(
+                    [got.estimate, got.low, got.high],
+                    [want["estimate"], *want["interval"]],
+                    rtol=1e-12,
+                    atol=0,
+                ):
+                    raise SystemExit(f"{campaign}, {minutes} minutes, {name}: {got} differs")
 
 
 def _code_commit():
