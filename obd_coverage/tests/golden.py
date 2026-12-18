@@ -1,8 +1,9 @@
 """Outputs of the coverage code on small synthetic logs, kept in golden.json.
 
 Moving the code into `ope_checks` must leave every number as it was, bit for bit, except
-where a product of matrices goes through BLAS, whose order of summation depends on the CPU:
-those numbers, under `BLAS`, may differ by 1e-12 relative.
+those under `BLAS`, which may differ by 1e-12 relative because their last bits depend on the
+CPU: matrix products through BLAS sum in an order set by the CPU, and the predicted
+coverages (in `calibration` and `predicted.*`) differed in the last bit between CI runners.
 
     python -m obd_coverage.tests.golden    # writes golden.json
 """
@@ -19,7 +20,7 @@ from obd_coverage.intervals import Resampler, quantities
 from obd_coverage.tests import small
 
 PATH = Path(__file__).with_name("golden.json")
-BLAS = ("replicates", "cell")
+BLAS = ("calibration", "predicted.A", "predicted.M", "predicted.H", "replicates", "cell")
 
 
 def outputs():
