@@ -41,7 +41,36 @@ Each study has a registration; readings fixed later are in amendments files (`ob
 
 Clicks cluster in time, so `obd` and `obd_rescore` resample ten-minute clock blocks in place of rows. `obd_rescore` runs the published code through adapters, each in its own locked environment. `obd_coverage` compares rows, impressions and blocks of 5 to 180 minutes as resampling units on simulated clicks.
 
-Code layout: [`obd`, `obd_rescore`](docs/obd-results.md#layout), [`obd_coverage`](obd_coverage/README.md#reproduce). Write-up: the [technical report](obd/report.pdf). MIT licence.
+Code layout: [`obd`, `obd_rescore`](docs/obd-results.md#layout), [`obd_coverage`](obd_coverage/README.md#reproduce), [`ope_checks`](docs/intervals.md). Write-up: the [technical report](obd/report.pdf). MIT licence.
+
+## Intervals for your own log
+
+The package `ope_checks` computes the block intervals of these studies for a log of your own, and checks how often they cover on simulated rewards for its rows. It needs only numpy.
+
+```
+pip install "ope-checks @ git+https://github.com/sHyanorn/ope-checks@v0.2.0"
+```
+
+```python
+import pandas as pd
+from ope_checks import Log, block_interval, coverage_check
+
+df = pd.read_parquet("bandit_log.parquet")
+log = Log(
+    reward=df.click,
+    time=df.timestamp,
+    propensity=df.pscore,
+    target=df.new_policy_prob,
+    action=df.item_id,
+    impression=df.request_id,
+)
+ci = block_interval(log, minutes=10, seed=7)
+print(f"IPS {ci.estimate:.5f}, 95% interval {ci.low:.5f} to {ci.high:.5f}")
+for unit, c in coverage_check(log, seed=7).items():
+    print(unit, round(c.coverage, 3), c.wilson, c.label)
+```
+
+`coverage_check` keeps the rows, draws rewards of 0 or 1 at each action's rate, with the dependence that the log's rewards show, and labels each unit (rows, and blocks of 10 and 60 minutes) by how often its 95% intervals hold the known value. The model, its limits and the study's draws are in [docs/intervals.md](docs/intervals.md).
 
 ## Reproduce
 

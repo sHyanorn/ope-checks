@@ -1,0 +1,60 @@
+# Intervals for your own log
+
+The package `ope_checks` holds the intervals that the studies of this repository use, for a log of your own, and a check of how often they cover. It needs Python 3.10 or later and numpy 2.0 or later. The wheel holds only `ope_checks`; the studies run from the checkout.
+
+```
+pip install "ope-checks @ git+https://github.com/sHyanorn/ope-checks@v0.2.0"
+```
+
+[`example.py`](example.py) runs both functions on a synthetic log of two days.
+
+## A log
+
+`Log(reward, time, propensity=None, target=None, action=None, impression=None)` holds one row per logged action, as arrays or columns of a data frame.
+
+- `time` is datetime64, or seconds as numbers.
+- `propensity` is the logging policy's probability of the logged action, in (0, 1]; `target` is the probability that the policy under evaluation gives it, in [0, 1]. A row's weight is `target / propensity`. Give both, or neither for an on-policy log, whose weights are 1.
+- `action` and `impression` are labels of any kind. Rows with the same `impression` were shown together. `coverage_check` needs `action`.
+
+A value it cannot take stops the construction with a message that names the column and the first row, as in `propensity[12] is 0.0: a propensity must be above 0 and at most 1`.
+
+## `block_interval`
+
+`block_interval(log, *, minutes, reference=None, estimator="ips", start=None, end=None, level=0.95, n_replicates=10_000, seed=None)`
+
+- IPS is the sum of weight times reward over the number of rows; SNIPS divides by the sum of the weights. With `reference`, an on-policy log, the estimate is divided by the reference's mean reward, as the IPS ratio of H3 in `obd`.
+- The time from `start` to `end` is cut into blocks of `minutes`, empty blocks included. By default it runs from the first row of the two logs to just after the last. A row outside it stops the call.
+- Replicate i draws as many blocks as there are, with replacement, from `numpy.random.default_rng([*seed, i])`, and recomputes the estimate from the sums over the blocks drawn. With `reference` both logs take the same blocks.
+- The interval holds the percentiles (1 - `level`) / 2 and (1 + `level`) / 2 of the replicates.
+- A replicate whose blocks hold no rows, no weight or no reward of the reference has no value. It is left out of the interval and counted in `undefined`, as in `obd`; if more than 1% of the replicates have no value, the call stops.
+
+It returns `Interval(estimate, low, high, replicates, blocks, undefined, seed)`. Without a seed one is drawn, and `seed` repeats the draws.
+
+## `coverage_check`
+
+`coverage_check(log, *, units=("rows", 10, 60), reference=None, estimator="ips", n_data_sets=1_000, n_replicates=2_000, seed=None)`
+
+It keeps the rows of the log and of the reference, with their times, actions, impressions and weights, and draws rewards for them. The value of the estimate is then known, and the check counts how many of the nominal 95% intervals hold it, for each resampling unit in `units`: `"rows"`, `"impressions"` (each log on its own) and blocks of whole minutes (the same blocks in both logs). Rewards must be 0 or 1.
+
+- Each row is rewarded with probability q, the click rate of its action over both logs. The known value is the estimate at these rates.
+- Two scenarios are drawn. In the independent one each reward is drawn on its own. In the dependent one, scenario M of [`obd_coverage`](../obd_coverage/README.md), two rows are both rewarded with probability q<sub>i</sub> q<sub>j</sub> (1 + e): e is `e_impression` in one impression, the log's `e` in one synthetic session, and 0 otherwise. Synthetic sessions group impressions at random, 5.5 to a session on average, within spans of a few minutes.
+- `e_impression` is solved so that the spread of the estimate when impressions are resampled, over its spread when rows are, is the one the observed rewards give. Each log's `e` is solved from the variance ratio of its rewards at 10 minutes (adjacent blocks compared, over what independent impressions would give), and the span, among 1, 2, 3, 5 and 10 minutes, is the one whose ratio at 1 minute comes closest to the log's. A strength outside what the model allows is cut back and listed in `notes`. Without `impression` each row is an impression, and `e_impression` is the largest `e` of the logs.
+- Every data set is resampled `n_replicates` times under each unit; its interval holds the percentiles 2.5 and 97.5.
+
+On All of the Open Bandit Dataset (1.37 million rows, and 12.4 million in the BTS log as the reference), the check with its defaults took about 20 seconds to calibrate and 0.2 seconds per data set on one core: about 7 minutes in all.
+
+The result maps each unit to `Coverage(coverage, wilson, label, mean_width, predicted)` in the dependent scenario; `.independent` holds the same for the independent one, `.calibration` the statistics measured, the strengths, the known value and the notes, and `.seed` the seed, which repeats the check under the same numpy version: numpy 2.0 and 2.5 draw other replicates of rows and impressions. `wilson` is the 95% Wilson interval of the coverage, and `label` reads it against 0.925 to 0.975: "adequate" if it lies inside, "under-covers" if it lies below, "over-covers" if above, and "unresolved" otherwise. `predicted` is the coverage that second moments and a normal approximation give, without a simulation. Over the 576 cells of `obd_coverage` the simulated coverage was below this prediction by 0.004 on average and by at most 0.029 ([its README](../obd_coverage/README.md#the-prediction-against-the-simulation)).
+
+## Limits
+
+- IPS and SNIPS only; the check takes rewards of 0 or 1 only.
+- The dependent scenario gives all of the variance ratio at 10 minutes to dependence within sessions. If part of it comes from a reward rate that moves over time, the scenario overstates the short-range dependence, and rows and impressions cover more than it shows. It simulates no drift and no dependence beyond a session.
+- A label describes the intervals under this model, on these rows. The known value is conditional on the rows kept.
+- The simulated blocks start at the first row and run over whole periods of the least common multiple of 20 and the block lengths, in minutes, so their last blocks can be empty where those of `block_interval` end with the last row.
+- Resampling rows takes time in proportion to the number of distinct weights in the log.
+
+## The draws of the studies
+
+With `minutes=10`, `seed=(20261110, 0)`, `n_replicates=10_000` and the week of the dataset as `start` and `end`, `block_interval` draws the registered replicates of `obd`; `seed=(20261110, 3, minutes)` draws those of the other lengths in `obd/posthoc/results/blocks.json`. The two agree within a relative 1e-12; they need not agree in every bit. The studies' own two paths already differ by up to 8.8e-16 relative (the IPS ratio of H3 on All is 0.9477070554245646 in `obd/results/all.json` and 0.9477070554245639 in `blocks.json`); a weight computed as the target over a propensity of 1/80 differs in the last bit from 80 times the target for 26% of values; and the order of the sums over blocks, a matrix product, depends on the CPU.
+
+`obd/posthoc/tests/test_blocks.py` compares `block_interval` with the post hoc block code on a synthetic week at the six lengths, and `obd_coverage/tests/test_golden.py` holds the outputs of the coverage code on small logs from before it moved into `ope_checks`. On the dataset, `python -m obd_coverage.run check` compares `block_interval` with the stored intervals of H3 at every length.
