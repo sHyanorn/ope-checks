@@ -162,8 +162,9 @@ def _rows(log):
     )
 
 
-def test_rows_for_ips_alone_have_the_moments_of_a_resample_of_every_row():
-    log = clicks_log(11, 667, excess=(0, 0, 0), by_row=True)  # a weight for every row
+@pytest.mark.parametrize("by_row", [True, False])  # K draws, or a multinomial by weight
+def test_rows_for_ips_alone_have_the_moments_of_a_resample_of_every_row(by_row):
+    log = clicks_log(11, 667, excess=(0, 0, 0), by_row=by_row)
     x = log.weight * log.reward
     n, n_replicates = len(x), 20_000
     # moments of the mean of n draws from x, and the standard errors of their estimates

@@ -49,8 +49,9 @@ class Resampler:
     `minutes` is drawn in replicate i. `plan_rng` draws, once, how often each
     impression of the logged log enters each replicate. `bts`, the on-policy
     log, may be None. With `ips_only`, rows are resampled for IPS alone, in time
-    that grows with the rewarded rows of the logged log (`rows_for_ips`); the sum of
-    weights of their replicates, and so SNIPS, is nan.
+    that grows with the rewarded rows of the logged log or with their distinct
+    weights (`rows_for_ips`); the sum of weights of their replicates, and so SNIPS,
+    is nan.
     """
 
     def __init__(
@@ -148,20 +149,29 @@ class Resampler:
     def rows_for_ips(self, r_clicked, rng):
         """Sums as `rows` draws them for the logged log, with nan for the sum of weights.
 
-        Of the n rows a replicate draws, K ~ Binomial(n, m / n) are among the m rewarded
-        rows, and given K they are K draws of them with replacement, each as likely
-        (docs/DECISIONS.md, D002). The rows without reward add only to the count of rows.
+        Only the m rewarded rows add to weight x reward. Where they have fewer than a
+        quarter as many distinct weights as rows, a replicate draws a multinomial over
+        those weights and one cell for the rows without reward; a cell costs about
+        four draws. Otherwise K ~ Binomial(n, m / n) of its n rows are rewarded ones,
+        and given K they are K draws of them with replacement, each as likely. Both have
+        the distribution of `rows` (docs/DECISIONS.md, D002).
         """
-        n, w = len(self.random.t), self.random.weight[r_clicked]
-        k = rng.binomial(n, len(w) / n, self.n)
-        weighted = np.zeros(self.n)
-        if len(w):
-            batch = max(1, 10_000_000 // len(w))  # about 10 million draws at a time
-            for i in range(0, self.n, batch):
-                counts = k[i : i + batch]
-                drawn = np.append(w[rng.integers(len(w), size=int(counts.sum()))], 0.0)
-                at = np.cumsum(counts) - counts
-                weighted[i : i + batch] = np.where(counts > 0, np.add.reduceat(drawn, at), 0.0)
+        r = self.random
+        n, m = len(r.t), len(r_clicked)
+        cell, count = np.unique(r.cell[r_clicked], return_counts=True)
+        if 4 * len(cell) <= m:
+            w = np.append(self.cell_weight[cell], 0.0)
+            kinds = np.column_stack([w, np.full(len(w), np.nan), np.ones(len(w))])
+            return resampled_kinds(kinds, np.append(count, n - m), rng, self.n)
+        w = r.weight[r_clicked]
+        k = rng.binomial(n, m / n, self.n)
+        weighted = np.empty(self.n)
+        batch = max(1, 10_000_000 // m)  # about 10 million draws at a time
+        for i in range(0, self.n, batch):
+            counts = k[i : i + batch]
+            drawn = np.append(w[rng.integers(m, size=int(counts.sum()))], 0.0)
+            at = np.cumsum(counts) - counts
+            weighted[i : i + batch] = np.where(counts > 0, np.add.reduceat(drawn, at), 0.0)
         return np.column_stack([weighted, np.full(self.n, np.nan), np.full(self.n, float(n))])
 
     def impressions(self, r_clicked, b_clicked, rng):
