@@ -31,7 +31,7 @@ for unit, c in coverage_check(log, seed=7).items():
     print(unit, round(c.coverage, 3), c.wilson, c.label)
 ```
 
-`block_interval` needs the rows of the log in at least 12 blocks: with fewer, nominal 95% intervals covered less than 90% of the time ([D001](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md)).
+`block_interval` needs the rows of the log in at least 12 blocks: with fewer, nominal 95% intervals covered less than 90% of the time ([D001](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md)). From 12 to 48 blocks they still cover less than 95% on logs of independent rewards: 0.910 at 12 blocks, 0.928 at 24 and 0.942 at 48 with about 20 rewards a block, and 0.888 at 12 with about two.
 
 `coverage_check` keeps the rows, draws rewards of 0 or 1 at each action's rate, with the dependence that the log's rewards show, and labels each unit (rows, and blocks of 10 and 60 minutes) by how often its 95% intervals hold the known value. With IPS its time grows with the rewarded rows: on 1,000,000 rows with 6.4% of them rewarded it took about 6.7 seconds per data set, about 1.9 hours at its defaults, in one process on a shared machine of 4 CPUs, so a first run with `n_data_sets=200` takes about a fifth of that. The model, its limits and the study's draws are in [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md).
 
