@@ -8,7 +8,10 @@ from ope_checks.log import US, to_time
 
 ESTIMATORS = ("ips", "snips")
 CHUNK = 1000  # replicates drawn at a time
-CELLS = 50_000_000  # counts of blocks drawn at a time, at most about (400 MB)
+# At most about this many counts of blocks are drawn at a time, 305 MiB as floats. On
+# 1,000,000 rows over a year of one-minute blocks, 1,000 replicates raised the peak memory
+# by 339 MiB, to 433 MiB.
+CELLS = 40_000_000
 MIN_BLOCKS = 12  # with fewer, 95% intervals covered less than 90% (docs/DECISIONS.md, D001)
 
 
@@ -170,14 +173,16 @@ def _summed(seed, first, n, s):
 
 
 def _drawn(seed, first, n, n_blocks):
-    """How often each block is drawn in replicates first to first + n - 1."""
+    """How often each block is drawn in replicates first to first + n - 1.
+
+    As floats, written row by row into one array, so that the product with the sums
+    makes no copy.
+    """
     p = np.full(n_blocks, 1 / n_blocks)
-    return np.array(
-        [
-            np.random.default_rng([*seed, i]).multinomial(n_blocks, p)
-            for i in range(first, first + n)
-        ]
-    )
+    drawn = np.empty((n, n_blocks))
+    for row, i in enumerate(range(first, first + n)):
+        drawn[row] = np.random.default_rng([*seed, i]).multinomial(n_blocks, p)
+    return drawn
 
 
 def _seed(seed):

@@ -1,3 +1,5 @@
+import tracemalloc
+
 import numpy as np
 import pytest
 
@@ -134,6 +136,21 @@ def test_replicates_drawn_in_parts_are_those_drawn_at_once(monkeypatch):
     got = block_interval(log, minutes=5, n_replicates=1201, seed=8)
     assert (got.replicates == at_once.replicates).all()
     assert sum(parts) == 1201 and 2 <= min(parts) and max(parts) <= 7
+
+
+def test_the_counts_of_a_part_are_held_once(monkeypatch):
+    # 1,000 replicates of about 10,000 blocks in 10 parts of 8 MB as float64; a list of
+    # rows turned into an array, and the array cast for the product, held each part twice
+    monkeypatch.setattr(intervals, "CELLS", 1_000_000)
+    time = np.sort(np.random.default_rng(0).uniform(0, 10_000, 2_000)) * MINUTE
+    log = Log(reward=np.arange(2_000) % 2, time=time)
+    tracemalloc.start()
+    try:
+        block_interval(log, minutes=1, n_replicates=1_000, seed=0)
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert peak < 1.5 * 8 * intervals.CELLS
 
 
 def test_too_many_undefined_replicates_stop_the_interval():
