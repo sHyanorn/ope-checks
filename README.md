@@ -27,11 +27,14 @@ log = Log(
 )
 ci = block_interval(log, minutes=10, seed=7)
 print(f"IPS {ci.estimate:.5f}, 95% interval {ci.low:.5f} to {ci.high:.5f}")
+print(f"ess {ci.ess:,.0f} of {len(log):,} rows")
 for unit, c in coverage_check(log, seed=7, n_data_sets=200).items():
     print(unit, round(c.coverage, 3), c.wilson, c.label)
 ```
 
 `block_interval` needs the rows of the log in at least 12 blocks: with fewer, nominal 95% intervals covered less than 90% of the time ([decision log](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md#d001-block_interval-needs-rows-in-at-least-12-blocks)). From 12 to 48 blocks they still cover less than 95% on logs of independent rewards: 0.910 at 12 blocks, 0.928 at 24 and 0.942 at 48 with about 20 rewards a block, and 0.888 at 12 with about two.
+
+`ess` is the effective sample size of the log's weights, (Σw)² / Σw², which is the number of rows when the weights are all equal; `block_interval` sets no threshold on it ([decision log](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md#d004-interval-gives-the-effective-sample-size-of-the-logs-weights)), and well below the number of rows the estimate rests on the few rows with the largest weights, so run `coverage_check` to see whether the intervals still cover.
 
 `coverage_check` keeps the rows, draws rewards of 0 or 1 at each action's rate, with the dependence that the log's rewards show, and labels each unit (rows, and blocks of 10 and 60 minutes) by how often its 95% intervals hold the known value: adequate when the 95% Wilson interval of that share lies within 0.925 to 0.975. The 200 data sets of the example can show that a unit under-covers but not that it is adequate: no number of data sets below 274 can show that, and every number from 308 can. The model, its limits and the study's draws are in [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md).
 
