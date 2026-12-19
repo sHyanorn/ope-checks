@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from ope_checks import Log, block_interval
+from ope_checks import Log, block_interval, intervals
 
 MINUTE = 60.0
 
@@ -117,6 +117,23 @@ def test_a_reference_must_be_on_policy_and_have_reward():
     early = Log(reward=[1, 1], time=[-MINUTE, 0])
     with pytest.raises(ValueError, match=r"time\[0\] of the reference is before start"):
         block_interval(logged, minutes=10, reference=early, start=0)
+
+
+def test_replicates_drawn_in_parts_are_those_drawn_at_once(monkeypatch):
+    # weights of 1 and rewards of 0 or 1: sums over blocks are exact in any order
+    log = Log(reward=np.arange(600) % 3 == 0, time=np.arange(600) * MINUTE)
+    at_once = block_interval(log, minutes=5, n_replicates=1201, seed=8)  # 120 blocks
+    parts, draw = [], intervals._drawn
+
+    def drawn(seed, first, n, n_blocks):
+        parts.append(n)
+        return draw(seed, first, n, n_blocks)
+
+    monkeypatch.setattr(intervals, "_drawn", drawn)
+    monkeypatch.setattr(intervals, "CELLS", 7 * 120)
+    got = block_interval(log, minutes=5, n_replicates=1201, seed=8)
+    assert (got.replicates == at_once.replicates).all()
+    assert sum(parts) == 1201 and 2 <= min(parts) and max(parts) <= 7
 
 
 def test_too_many_undefined_replicates_stop_the_interval():

@@ -8,6 +8,7 @@ from ope_checks.log import US, to_time
 
 ESTIMATORS = ("ips", "snips")
 CHUNK = 1000  # replicates drawn at a time
+CELLS = 50_000_000  # counts of blocks drawn at a time, at most about (400 MB)
 MIN_BLOCKS = 12  # with fewer, 95% intervals covered less than 90% (docs/DECISIONS.md, D001)
 
 
@@ -90,7 +91,7 @@ def block_interval(
 
     replicates = np.concatenate(
         [
-            ratio(_drawn(seed, done, min(CHUNK, n_replicates - done), n_blocks) @ s, estimator)
+            ratio(_summed(seed, done, min(CHUNK, n_replicates - done), s), estimator)
             for done in range(0, n_replicates, CHUNK)
         ]
     )
@@ -148,6 +149,17 @@ def clock(logs, minutes, start, end):
 
 def _us(time):
     return time.astype(np.int64)
+
+
+def _summed(seed, first, n, s):
+    """The sums `s` over the blocks drawn in replicates first to first + n - 1.
+
+    Where n x blocks is above `CELLS`, the counts are drawn in parts of about equal
+    size, so that no part holds a lone replicate: numpy would sum it by another path
+    than a matrix product, to another last bit.
+    """
+    parts = np.array_split(np.arange(first, first + n), -(-n * len(s) // CELLS))
+    return np.concatenate([_drawn(seed, p[0], len(p), len(s)) @ s for p in parts])
 
 
 def _drawn(seed, first, n, n_blocks):
