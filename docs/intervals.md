@@ -3,8 +3,10 @@
 The package `ope_checks` holds the intervals that the studies of this repository use, for a log of your own, and a check of how often they cover. It needs Python 3.10 or later and numpy 2.0 or later. The wheel holds only `ope_checks`; the studies run from the checkout. Its functions and the classes they take and return carry type annotations, which type checkers such as mypy read from the installed package.
 
 ```
-pip install ope-checks
+pip install "ope-checks @ git+https://github.com/sHyanorn/ope-checks"
 ```
+
+The package is not on PyPI yet, so this installs main.
 
 [`example.py`](example.py) runs both functions on a synthetic log of two days.
 

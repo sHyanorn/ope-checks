@@ -7,10 +7,10 @@
 The package `ope_checks` computes block-bootstrap intervals for off-policy estimates (IPS and SNIPS) from a log of your own, as the studies below do, and checks how often they cover on simulated rewards for its rows. It needs only numpy; the example below also reads its log with pandas and pyarrow (`pip install pandas pyarrow`).
 
 ```
-pip install ope-checks
+pip install "ope-checks @ git+https://github.com/sHyanorn/ope-checks"
 ```
 
-For changes on main that are not yet released, install from the repository with `pip install "ope-checks @ git+https://github.com/sHyanorn/ope-checks"`.
+The package is not on PyPI yet, so this installs main.
 
 ```python
 import pandas as pd
