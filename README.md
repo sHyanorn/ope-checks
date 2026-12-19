@@ -2,6 +2,41 @@
 
 [![CI](https://github.com/sHyanorn/ope-checks/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sHyanorn/ope-checks/actions/workflows/ci.yml?query=branch%3Amain)
 
+## Intervals for your own log
+
+The package `ope_checks` computes block-bootstrap intervals for off-policy estimates (IPS and SNIPS) from a log of your own, as the studies below do, and checks how often they cover on simulated rewards for its rows. It needs only numpy.
+
+```
+pip install ope-checks
+```
+
+For changes on main that are not yet released, install from the repository with `pip install "ope-checks @ git+https://github.com/sHyanorn/ope-checks"`.
+
+```python
+import pandas as pd
+from ope_checks import Log, block_interval, coverage_check
+
+df = pd.read_parquet("bandit_log.parquet")
+log = Log(
+    reward=df.click,
+    time=df.timestamp,
+    propensity=df.pscore,
+    target=df.new_policy_prob,
+    action=df.item_id,
+    impression=df.request_id,
+)
+ci = block_interval(log, minutes=10, seed=7)
+print(f"IPS {ci.estimate:.5f}, 95% interval {ci.low:.5f} to {ci.high:.5f}")
+for unit, c in coverage_check(log, seed=7).items():
+    print(unit, round(c.coverage, 3), c.wilson, c.label)
+```
+
+`block_interval` needs the rows of the log in at least 12 blocks: with fewer, nominal 95% intervals covered less than 90% of the time ([D001](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md)).
+
+`coverage_check` keeps the rows, draws rewards of 0 or 1 at each action's rate, with the dependence that the log's rewards show, and labels each unit (rows, and blocks of 10 and 60 minutes) by how often its 95% intervals hold the known value. The model, its limits and the study's draws are in [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md).
+
+## The studies
+
 Pre-registered checks of published off-policy evaluation results on the [Open Bandit Dataset](https://research.zozo.com/data.html). Off-policy evaluation estimates the click rate of one recommendation policy, the target, from the logs of another; IPS (inverse propensity scoring) does it by weighting each logged click by the target's probability of the shown item over the logging policy's. In this dataset ZOZOTOWN served the same week, 24 to 30 November 2019, in three campaigns (All, Men's, Women's), with a uniform random policy and with Bernoulli Thompson sampling (BTS). An estimate of BTS made from the random log can therefore be checked against `V_on`, the click rate of the BTS log. Published comparisons evaluate a target built from BTS's published Beta prior, which is not the policy deployed that week (H1 below); `R_IPS`, the IPS of that target on the whole random log, is an unbiased estimate of the target's own value.
 
 Three results:
@@ -42,39 +77,6 @@ Each study has a registration; readings fixed later are in amendments files (`ob
 Clicks cluster in time, so `obd` and `obd_rescore` resample ten-minute clock blocks in place of rows. `obd_rescore` runs the published code through adapters, each in its own locked environment. `obd_coverage` compares rows, impressions and blocks of 5 to 180 minutes as resampling units on simulated clicks.
 
 Code layout: [`obd`, `obd_rescore`](https://github.com/sHyanorn/ope-checks/blob/main/docs/obd-results.md#layout), [`obd_coverage`](https://github.com/sHyanorn/ope-checks/blob/main/obd_coverage/README.md#reproduce), [`ope_checks`](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md). Write-up: the [technical report](https://github.com/sHyanorn/ope-checks/blob/main/obd/report.pdf). MIT licence.
-
-## Intervals for your own log
-
-The package `ope_checks` computes the block intervals of these studies for a log of your own, and checks how often they cover on simulated rewards for its rows. It needs only numpy.
-
-```
-pip install ope-checks
-```
-
-For changes on main that are not yet released, install from the repository with `pip install "ope-checks @ git+https://github.com/sHyanorn/ope-checks"`.
-
-```python
-import pandas as pd
-from ope_checks import Log, block_interval, coverage_check
-
-df = pd.read_parquet("bandit_log.parquet")
-log = Log(
-    reward=df.click,
-    time=df.timestamp,
-    propensity=df.pscore,
-    target=df.new_policy_prob,
-    action=df.item_id,
-    impression=df.request_id,
-)
-ci = block_interval(log, minutes=10, seed=7)
-print(f"IPS {ci.estimate:.5f}, 95% interval {ci.low:.5f} to {ci.high:.5f}")
-for unit, c in coverage_check(log, seed=7).items():
-    print(unit, round(c.coverage, 3), c.wilson, c.label)
-```
-
-`block_interval` needs the rows of the log in at least 12 blocks: with fewer, nominal 95% intervals covered less than 90% of the time ([D001](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md)).
-
-`coverage_check` keeps the rows, draws rewards of 0 or 1 at each action's rate, with the dependence that the log's rewards show, and labels each unit (rows, and blocks of 10 and 60 minutes) by how often its 95% intervals hold the known value. The model, its limits and the study's draws are in [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md).
 
 ## Reproduce
 
