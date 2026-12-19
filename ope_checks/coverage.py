@@ -76,6 +76,9 @@ def coverage_check(
 
     `units` holds "rows", "impressions" and block lengths in whole minutes. The log
     needs `action` and rewards of 0 or 1; so does `reference`, an on-policy log.
+    With IPS its time grows with the rewarded rows: on 1,000,000 rows, 6.4% of them
+    rewarded, a data set took about 6.7 seconds and the defaults about 1.9 hours, so
+    `n_data_sets=200` suits a first run.
     """
     if estimator not in ("ips", "snips"):
         raise ValueError(f"estimator must be 'ips' or 'snips', got {estimator!r}")
