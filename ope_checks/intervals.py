@@ -85,6 +85,8 @@ def block_interval(
     estimate = ratio(s.sum(axis=0), estimator)
     if not np.isfinite(estimate):
         raise ValueError("the target gives no weight to any row")
+    if not (w * log.reward).any():
+        raise ValueError("the log has no reward that the target gives weight to")
 
     replicates = np.concatenate(
         [

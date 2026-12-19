@@ -139,6 +139,18 @@ def test_a_target_without_weight_has_no_snips_estimate():
         block_interval(log, minutes=10, estimator="snips")
 
 
+@pytest.mark.parametrize("estimator", ["ips", "snips"])
+def test_a_log_without_weighted_reward_has_no_interval(estimator):
+    # as coverage_check: every replicate would be 0, and so the interval [0, 0]
+    time = np.arange(12) * 10 * MINUTE
+    half = np.arange(12) % 2
+    silent = Log(reward=np.zeros(12), time=time)
+    elsewhere = Log(reward=half, time=time, propensity=np.ones(12), target=1 - half)
+    for log in (silent, elsewhere):
+        with pytest.raises(ValueError, match="the log has no reward that the target gives weight"):
+            block_interval(log, minutes=10, estimator=estimator, seed=0)
+
+
 def test_a_log_with_rows_in_fewer_than_twelve_blocks_has_no_interval():
     def log(n_blocks):
         time = np.arange(10 * n_blocks) * MINUTE  # a row a minute
