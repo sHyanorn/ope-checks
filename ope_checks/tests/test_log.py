@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from ope_checks import Log
+from ope_checks import Log, block_interval
 
 TIME = np.array([0.0, 60.0, 120.0])
 
@@ -35,6 +35,21 @@ def test_a_column_with_a_time_zone_is_taken_in_utc():
     assert (
         log.time.tolist() == np.array(["2019-11-24T00:00", "2019-11-24T00:10"], "M8[us]").tolist()
     )
+
+
+def test_a_pyarrow_column_with_a_time_zone_is_taken_as_its_numpy_column():
+    pd = pytest.importorskip("pandas")
+    pytest.importorskip("pyarrow")
+    local = pd.Series(pd.date_range("2019-11-24T09:00+09:00", periods=240, freq="min"))
+    arrow = local.astype("timestamp[ns, tz=Asia/Tokyo][pyarrow]")
+    reward = np.arange(240) % 3 == 0
+    expected = Log(reward=reward, time=local)
+    want = block_interval(expected, minutes=10, n_replicates=200, seed=0)
+    for time in (arrow, pd.Index(arrow)):
+        log = Log(reward=reward, time=time)
+        assert (log.time == expected.time).all()
+        got = block_interval(log, minutes=10, n_replicates=200, seed=0)
+        assert (got.blocks, got.low, got.high) == (want.blocks, want.low, want.high)
 
 
 @pytest.mark.parametrize(

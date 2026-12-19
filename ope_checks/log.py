@@ -87,7 +87,11 @@ def to_time(name, x):
 
 def _in_utc(x):
     """A pandas column or index of times with a time zone as UTC times without one."""
-    if getattr(getattr(x, "dtype", None), "tz", None) is None:
+    dtype = getattr(x, "dtype", None)
+    arrow = getattr(dtype, "pyarrow_dtype", None)
+    if getattr(arrow, "tz", None) is not None:  # pyarrow holds the UTC times
+        return x.astype(f"timestamp[{arrow.unit}][pyarrow]")
+    if getattr(dtype, "tz", None) is None:
         return x
     return x.dt.tz_convert(None) if hasattr(x, "dt") else x.tz_convert(None)
 

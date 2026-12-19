@@ -18,6 +18,10 @@ Notable changes to the package `ope_checks`, in the form of [Keep a Changelog](h
 - `block_interval` draws its replicates in parts of at most about 40 million counts of blocks, where it drew 1,000 at a time whatever the blocks: on 1,000,000 rows over a year of one-minute blocks its peak memory was 433 MiB, against 8,147 MiB in 0.3.0. With the same seed its replicates are the same.
 - The example of the README runs `coverage_check` with 200 data sets, where it ran the default of 1,000: on 1,000,000 rows with 6.4% of them rewarded that is about 12 minutes in place of an hour.
 
+### Fixed
+
+- `Log` takes a pandas column of pyarrow timestamps with a time zone, such as `timestamp[ns, tz=UTC][pyarrow]`, in UTC as it takes a column of numpy times with a time zone; it raised `ValueError` ("got dtype object") before.
+
 ## [0.3.0] - 2026-12-19
 
 ### Added

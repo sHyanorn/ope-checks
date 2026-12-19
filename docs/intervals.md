@@ -14,7 +14,7 @@ The package is not on PyPI yet, so this installs main.
 
 `Log(reward, time, propensity=None, target=None, action=None, impression=None)` holds one row per logged action, as arrays or columns of a data frame.
 
-- `time` is datetime64, or seconds as numbers; numbers above 1e11 look like milliseconds and stop the construction. A pandas column with a time zone is taken in UTC.
+- `time` is datetime64, or seconds as numbers; numbers above 1e11 look like milliseconds and stop the construction. A pandas column or index with a time zone is taken in UTC, pyarrow timestamps included.
 - `propensity` is the logging policy's probability of the logged action, in (0, 1]; `target` is the probability that the policy under evaluation gives it, in [0, 1]. A row's weight is `target / propensity`. Give both, or neither for an on-policy log, whose weights are 1.
 - `action` and `impression` are labels of any kind. Rows with the same `impression` were shown together. `coverage_check` needs `action`.
 
