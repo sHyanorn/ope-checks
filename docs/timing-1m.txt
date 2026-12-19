@@ -1,0 +1,16 @@
+$ python docs/timing.py 1000000 0.064 5
+commit fa825e48a88ad2cba3e3d3a73a9fb521581f337e, Python 3.13.18, numpy 2.5.5
+4 CPUs, Intel(R) Xeon(R) Processor @ 2.10GHz; load average at the start 14.8
+rows 1,000,000, rewarded 63,903 (0.064), data sets 5: 17.3 seconds, peak 516 MiB; load average at the end 15.3
+  rows: coverage 1.000, unresolved
+  10: coverage 1.000, unresolved
+  60: coverage 1.000, unresolved
+$ python docs/timing.py 1000000 0.064 15
+commit fa825e48a88ad2cba3e3d3a73a9fb521581f337e, Python 3.13.18, numpy 2.5.5
+4 CPUs, Intel(R) Xeon(R) Processor @ 2.10GHz; load average at the start 15.3
+rows 1,000,000, rewarded 63,903 (0.064), data sets 15: 54.2 seconds, peak 507 MiB; load average at the end 17.4
+  rows: coverage 1.000, unresolved
+  10: coverage 1.000, unresolved
+  60: coverage 0.933, unresolved
+
+Per data set: (54.2 - 17.3) / 10 = 3.69 seconds; at the default 1,000 data sets, 3,690 seconds, 1.0 hours.
