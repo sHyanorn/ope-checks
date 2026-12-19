@@ -18,6 +18,9 @@ class Interval:
 
     `undefined` counts the replicates whose ratio is undefined, as when a draw
     holds no row; they are left out of the interval. `seed` repeats the draws.
+    `ess`, the effective sample size (sum of w)^2 / (sum of w^2) of the log's
+    weights w, is the number of rows when the weights are equal, and falls toward
+    the number of the largest weights where a few hold most of the weight.
     """
 
     estimate: float
@@ -27,6 +30,7 @@ class Interval:
     blocks: int
     undefined: int
     seed: tuple
+    ess: float
 
 
 def block_interval(
@@ -105,7 +109,10 @@ def block_interval(
     # rounded so that a level of 0.95 gives the percentiles 2.5 and 97.5 exactly
     tail = round(50 * (1 - level), 12)
     low, high = np.percentile(defined, [tail, 100 - tail])
-    return Interval(float(estimate), float(low), float(high), replicates, n_blocks, undefined, seed)
+    ess = float(w.sum() ** 2 / (w**2).sum())
+    return Interval(
+        float(estimate), float(low), float(high), replicates, n_blocks, undefined, seed, ess
+    )
 
 
 def two_blocks(block, minutes):

@@ -6,6 +6,10 @@ Notable changes to the package `ope_checks`, in the form of [Keep a Changelog](h
 
 ## [0.3.1] - DATE
 
+### Added
+
+- `Interval.ess`, the effective sample size (Σw)² / Σw² of the log's weights, which falls toward the number of the largest weights where a few of them hold most of the weight ([D004](docs/DECISIONS.md)).
+
 ### Changed
 
 - `block_interval` raises `ValueError` when the log holds no reward that the target gives weight to, as `coverage_check` does; it returned the interval from 0 to 0 before ([D003](docs/DECISIONS.md)).

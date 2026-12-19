@@ -180,3 +180,15 @@ def test_a_log_with_rows_in_fewer_than_twelve_blocks_has_no_interval():
     ):
         block_interval(log(6), minutes=10, seed=0)
     assert block_interval(log(12), minutes=10, n_replicates=100, seed=0).blocks == 12
+
+
+def test_ess_falls_to_the_rows_that_hold_the_weight():
+    time = np.arange(120) * MINUTE
+    reward = np.arange(120) % 2
+    target = np.full(120, 0.5)
+    uniform = Log(reward=reward, time=time, propensity=np.full(120, 0.25), target=target)
+    assert block_interval(uniform, minutes=10, n_replicates=10, seed=0).ess == 120
+    propensity = np.full(120, 0.5)
+    propensity[7] = 1e-6  # a weight of 500,000 among weights of 1
+    one = Log(reward=reward, time=time, propensity=propensity, target=target)
+    assert block_interval(one, minutes=10, n_replicates=10, seed=0).ess < 10

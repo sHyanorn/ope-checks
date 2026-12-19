@@ -30,7 +30,7 @@ A value it cannot take stops the construction with a message that names the colu
 - The interval holds the percentiles (1 - `level`) / 2 and (1 + `level`) / 2 of the replicates.
 - A replicate whose blocks hold no rows, with SNIPS no weight, or no reward of the reference has no value. It is left out of the interval and counted in `undefined`, as in `obd`; if more than 1% of the replicates have no value, the call stops.
 
-It returns `Interval(estimate, low, high, replicates, blocks, undefined, seed)`. Without a seed one is drawn, and `seed` repeats the draws.
+It returns `Interval(estimate, low, high, replicates, blocks, undefined, seed, ess)`. Without a seed one is drawn, and `seed` repeats the draws. `ess` is the effective sample size of the log's weights w, (Σw)² / Σw² ([D004](DECISIONS.md)): the number of rows when every weight is the same, and near the number of the largest weights when a few of them hold most of the weight, as when the target favours actions that the logging policy rarely took. The estimate then rests on those few rows.
 
 ## `coverage_check`
 

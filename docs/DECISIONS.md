@@ -29,3 +29,9 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
 - Decision: `block_interval` raises `ValueError` when no row of the log has a reward that the target gives weight to, with the message of `coverage_check`. Before, it returned the estimate 0 with the interval from 0 to 0, since every replicate is 0
 - Rationale: a log whose rewards are all 0, or whose rewarded rows the target never chooses, gives every replicate the value 0, and an interval of width 0 reads as a certainty that the log does not hold. `coverage_check` already refused such a log
 - Alternatives: the interval from 0 to 0 with a warning (it passes unnoticed in a pipeline, as in D001)
+
+## D004 `Interval` gives the effective sample size of the log's weights
+- Date: 2026-12-19
+- Decision: `block_interval` returns `ess`, (Σw)² / Σw² over the weights w of the log's rows (Kish's effective sample size), as the last field of `Interval`. It is the number of rows when the weights are equal and falls toward 1 as one weight outgrows the rest: 1.0005 on 120 rows with weights of 1 and one propensity of 1e-6, a weight of 500,000. It stops nothing
+- Rationale: where the target favours actions that the logging policy rarely took, a few rows hold most of the weight, and the estimate rests on whether those rows were rewarded; nothing in the result showed it
+- Alternatives: a `ValueError` or a warning below a threshold (no threshold suits logs of every size, and a warning passes unnoticed in a pipeline, as in D001)
