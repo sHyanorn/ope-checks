@@ -4,12 +4,24 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ope-checks"
-version = "0.2.0"
+version = "0.3.0"
 description = "Block-bootstrap intervals for off-policy estimates, and a check of their coverage"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
 dependencies = ["numpy>=2.0"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.13",
+    "Operating System :: OS Independent",
+]
+
+[project.urls]
+Homepage = "https://github.com/sHyanorn/ope-checks"
+Source = "https://github.com/sHyanorn/ope-checks"
+Changelog = "https://github.com/sHyanorn/ope-checks/blob/main/CHANGELOG.md"
+Issues = "https://github.com/sHyanorn/ope-checks/issues"
 
 [project.optional-dependencies]
 # The studies run from the checkout and are not in the wheel.

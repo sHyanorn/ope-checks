@@ -3,7 +3,7 @@
 The package `ope_checks` holds the intervals that the studies of this repository use, for a log of your own, and a check of how often they cover. It needs Python 3.10 or later and numpy 2.0 or later. The wheel holds only `ope_checks`; the studies run from the checkout.
 
 ```
-pip install "ope-checks @ git+https://github.com/sHyanorn/ope-checks@v0.2.0"
+pip install ope-checks
 ```
 
 [`example.py`](example.py) runs both functions on a synthetic log of two days.

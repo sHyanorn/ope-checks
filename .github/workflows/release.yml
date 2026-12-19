@@ -5,7 +5,7 @@ on:
     tags: ["v*"]
 
 jobs:
-  wheel:
+  build:
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -16,13 +16,31 @@ jobs:
           version: "0.11.32"
       - name: The version in pyproject.toml is the tag's
         run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" pyproject.toml
-      - run: uv build --wheel --out-dir dist
-      - run: uvx twine check --strict dist/*.whl
+      - run: uv build --out-dir dist
+      - run: uvx twine check --strict dist/*
       - name: Install the wheel in a clean environment and run the example
         run: |
           uv venv -p 3.13 "$RUNNER_TEMP/venv"
           uv pip install -p "$RUNNER_TEMP/venv" dist/*.whl
           cd "$RUNNER_TEMP" && venv/bin/python "$GITHUB_WORKSPACE/docs/example.py"
-      - run: gh release create "$GITHUB_REF_NAME" dist/*.whl --title "$GITHUB_REF_NAME" --generate-notes
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
+
+  pypi:
+    # the same files as the GitHub release, uploaded with Trusted Publishing
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
