@@ -26,6 +26,12 @@ def label(interval):
     return "unresolved"
 
 
+def can_be_adequate(n):
+    """Whether a coverage over n data sets can read as adequate: whether the Wilson
+    interval of some count of 0 to n lies within `BAND`."""
+    return any(label(wilson(k, n)) == "adequate" for k in range(n + 1))
+
+
 def cell(estimate, low, high, sd, truth):
     """What a simulation shows of one quantity under one resampling unit.
 

@@ -4,6 +4,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from ope_checks import reading
+
 README = Path(__file__).parents[2] / "README.md"
 
 
@@ -34,3 +36,24 @@ def test_the_python_blocks_of_the_readme_run_on_a_log_of_their_columns(tmp_path,
     for block in blocks:
         # padded so that an error names the line of README.md
         exec(compile("\n" * text.count("\n", 0, block.start(1)) + block[1], README, "exec"), {})
+
+
+def test_the_readme_says_how_many_data_sets_adequate_needs():
+    text = README.read_text(encoding="utf-8")
+    band = re.search(r"Wilson interval of that share lies within (\d\.\d+) to (\d\.\d+)", text)
+    assert band and tuple(map(float, band.groups())) == reading.BAND
+    (example,) = re.findall(r"n_data_sets=(\d+)", text)
+    said = re.search(
+        r"The (\d+) data sets of the example can show that a unit under-covers but not that it "
+        r"is adequate: no number of data sets below (\d+) can show that, and every number from "
+        r"(\d+) can",
+        text,
+    )
+    assert said
+    n, fewest, every = map(int, said.groups())
+    assert n == int(example) and not reading.can_be_adequate(n)
+    assert reading.can_be_adequate(fewest)
+    assert not any(reading.can_be_adequate(m) for m in range(2, fewest))
+    # checked up to the default of 1,000; with more data sets the Wilson interval narrows
+    assert not reading.can_be_adequate(every - 1)
+    assert all(reading.can_be_adequate(m) for m in range(every, 1_001))

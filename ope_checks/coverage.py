@@ -80,7 +80,8 @@ def coverage_check(
     needs `action` and rewards of 0 or 1; so does `reference`, an on-policy log.
     With IPS its time grows with the rewarded rows: on 1,000,000 rows, 6.4% of them
     rewarded, a data set took about 3.7 seconds and the defaults about an hour
-    (docs/timing-1m.txt), so `n_data_sets=200` suits a first run.
+    (docs/timing-1m.txt), so `n_data_sets=200` suits a first run, which can show that a
+    unit under-covers but not that it is adequate.
     """
     if estimator not in ("ips", "snips"):
         raise ValueError(f"estimator must be 'ips' or 'snips', got {estimator!r}")
@@ -103,6 +104,11 @@ def coverage_check(
     measured = _measured(rows, clicks, quantity, grid)
     calibration = _calibrate(rows, actions, clicks, quantity, measured, grid, seed)
     understated = calibration.pop("_understated")
+    if not reading.can_be_adequate(n_data_sets):
+        calibration["notes"].append(
+            f"no unit can read as adequate with {n_data_sets} data sets: no share of them has "
+            f"its Wilson interval within {reading.BAND[0]} to {reading.BAND[1]}"
+        )
     n = {m: span // m for m in lengths}
     resampler = Resampler(
         rows[0],

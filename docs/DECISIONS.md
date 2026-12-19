@@ -35,3 +35,9 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
 - Decision: `block_interval` returns `ess`, (Σw)² / Σw² over the weights w of the log's rows (Kish's effective sample size), as the last field of `Interval`. It is the number of rows when the weights are equal and falls toward 1 as one weight outgrows the rest: 1.0005 on 120 rows with weights of 1 and one propensity of 1e-6, a weight of 500,000. It stops nothing
 - Rationale: where the target favours actions that the logging policy rarely took, a few rows hold most of the weight, and the estimate rests on whether those rows were rewarded; nothing in the result showed it
 - Alternatives: a `ValueError` or a warning below a threshold (no threshold suits logs of every size, and a warning passes unnoticed in a pipeline, as in D001)
+
+## D005 `coverage_check` notes when no unit can read as adequate
+- Date: 2026-12-19
+- Decision: `coverage_check` adds a line to `calibration["notes"]` when no count of covering intervals among `n_data_sets` has its Wilson interval within 0.925 to 0.975, so that no unit can read as adequate. `reading.can_be_adequate(n)` decides it by trying every count from 0 to n. It changes no label
+- Rationale: at coverages near 0.95 the Wilson interval of 200 data sets, the number in the README's example, is wider than the band, so a block length that covers well reads as unresolved at best, and nothing in the result said why. No number of data sets below 274 can give adequate; from 274 to 307 some numbers can, each at one count (300 only with 287 covering); every number from 308 can
+- Alternatives: a `ValueError` below 274 (200 data sets still show that a unit under-covers, in a fifth of the time of the default 1,000); the example at 308 data sets (half as long again for a first run)

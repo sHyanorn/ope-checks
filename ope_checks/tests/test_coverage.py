@@ -99,8 +99,14 @@ def test_the_calibration_of_a_log_stays_as_it_was(dependent):
     assert measured["variance_ratio"] == [pytest.approx(ratios, rel=1e-9)]
     assert calibration["e_impression"] == pytest.approx(5.1770670308261595, rel=1e-9)
     assert calibration["sessions"] == [{"minutes": 1, "e": pytest.approx(3.0426798321346813)}]
-    assert calibration["notes"] == []
     assert calibration["truth"] == pytest.approx(0.052788863589572244, rel=1e-12)
+
+
+def test_the_notes_say_when_no_unit_can_read_as_adequate(dependent):
+    assert dependent[1].calibration["notes"] == [
+        "no unit can read as adequate with 100 data sets: no share of them has its Wilson "
+        "interval within 0.925 to 0.975"
+    ]
 
 
 def test_the_span_of_the_sessions_is_the_one_that_fits_the_ratio_at_one_minute():
@@ -121,6 +127,7 @@ def test_an_understated_dependence_leaves_rows_and_impressions_unresolved():
     assert [check[u].label for u in check] == ["unresolved", "unresolved"]
     assert check.independent["rows"].label == "adequate"
     assert any("read as unresolved" in note for note in check.calibration["notes"])
+    assert not any("can read as adequate" in note for note in check.calibration["notes"])
 
 
 def test_rows_are_resampled_with_their_own_weights():
