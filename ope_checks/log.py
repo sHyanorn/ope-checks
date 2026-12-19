@@ -3,11 +3,12 @@
 from dataclasses import dataclass
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 US = 1_000_000  # microseconds in a second
 
 
-@dataclass(frozen=True, eq=False)
+@dataclass(frozen=True, eq=False, init=False)
 class Log:
     """The rows of one log, one row per action shown.
 
@@ -21,45 +22,53 @@ class Log:
 
     reward: np.ndarray
     time: np.ndarray
-    propensity: np.ndarray | None = None
-    target: np.ndarray | None = None
-    action: np.ndarray | None = None
-    impression: np.ndarray | None = None
+    propensity: np.ndarray | None
+    target: np.ndarray | None
+    action: np.ndarray | None
+    impression: np.ndarray | None
 
-    def __post_init__(self):
-        reward = _numbers("reward", _column("reward", self.reward))
-        if not len(reward):
+    def __init__(
+        self,
+        reward: ArrayLike,
+        time: ArrayLike,
+        propensity: ArrayLike | None = None,
+        target: ArrayLike | None = None,
+        action: ArrayLike | None = None,
+        impression: ArrayLike | None = None,
+    ) -> None:
+        r = _numbers("reward", _column("reward", reward))
+        if not len(r):
             raise ValueError("the log has no rows")
-        n = len(reward)
-        time = to_time("time", _column("time", _in_utc(self.time), n))
-        columns = {"reward": reward, "time": time}
-        if (self.propensity is None) != (self.target is None):
+        n = len(r)
+        columns = {"reward": r, "time": to_time("time", _column("time", _in_utc(time), n))}
+        if (propensity is None) != (target is None):
             raise ValueError("give propensity and target together, or neither for an on-policy log")
-        if self.propensity is not None:
-            p = _numbers("propensity", _column("propensity", self.propensity, n))
+        columns |= {"propensity": None, "target": None}
+        if propensity is not None:
+            p = _numbers("propensity", _column("propensity", propensity, n))
             _first(
                 "propensity", p, (p <= 0) | (p > 1), "a propensity must be above 0 and at most 1"
             )
-            t = _numbers("target", _column("target", self.target, n))
+            t = _numbers("target", _column("target", target, n))
             _first("target", t, (t < 0) | (t > 1), "a probability must be between 0 and 1")
             columns |= {"propensity": p, "target": t}
-        for name in ("action", "impression"):
-            if getattr(self, name) is not None:
-                x = _column(name, getattr(self, name), n)
+        for name, x in (("action", action), ("impression", impression)):
+            if x is not None:
+                x = _column(name, x, n)
                 if x.dtype.kind == "f":
                     _numbers(name, x)
-                columns[name] = x
+            columns[name] = x
         for name, x in columns.items():
             object.__setattr__(self, name, x)
 
     @property
-    def weight(self):
+    def weight(self) -> np.ndarray:
         """The target's probability over the logging policy's; 1 on an on-policy log."""
         if self.propensity is None:
             return np.ones(len(self.reward))
         return self.target / self.propensity
 
-    def __len__(self):
+    def __len__(self) -> int:
         return len(self.reward)
 
 

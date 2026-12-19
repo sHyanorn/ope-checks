@@ -1,10 +1,12 @@
 """Percentile intervals from a bootstrap of clock blocks."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Any, Literal, cast
 
 import numpy as np
 
-from ope_checks.log import US, to_time
+from ope_checks.log import US, Log, to_time
 
 ESTIMATORS = ("ips", "snips")
 CHUNK = 1000  # replicates drawn at a time
@@ -32,22 +34,22 @@ class Interval:
     replicates: np.ndarray
     blocks: int
     undefined: int
-    seed: tuple
+    seed: tuple[int, ...]
     ess: float
 
 
 def block_interval(
-    log,
+    log: Log,
     *,
-    minutes,
-    reference=None,
-    estimator="ips",
-    start=None,
-    end=None,
-    level=0.95,
-    n_replicates=10_000,
-    seed=None,
-):
+    minutes: float,
+    reference: Log | None = None,
+    estimator: Literal["ips", "snips"] = "ips",
+    start: float | np.datetime64 | None = None,
+    end: float | np.datetime64 | None = None,
+    level: float = 0.95,
+    n_replicates: int = 10_000,
+    seed: int | Sequence[int] | None = None,
+) -> Interval:
     """The estimate of the target's mean reward with its percentile interval.
 
     The time from `start` to `end` (by default the first and the last row) is cut
@@ -185,9 +187,9 @@ def _drawn(seed, first, n, n_blocks):
     return drawn
 
 
-def _seed(seed):
+def _seed(seed: Any) -> tuple[int, ...]:
     if seed is None:
-        return (int(np.random.SeedSequence().entropy),)
+        return (cast(int, np.random.SeedSequence().entropy),)
     values = (seed,) if np.ndim(seed) == 0 else tuple(seed)
     if not values or not all(isinstance(v, int | np.integer) and v >= 0 for v in values):
         raise ValueError(f"seed must be a non-negative integer or a sequence of them, got {seed!r}")

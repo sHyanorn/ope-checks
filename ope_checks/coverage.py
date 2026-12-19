@@ -10,13 +10,15 @@ interval holds it can be counted for each resampling unit.
 
 import dataclasses
 import math
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from typing import Any, Literal
 
 import numpy as np
 
 from ope_checks import model, moments, reading
 from ope_checks.intervals import _seed, two_blocks
+from ope_checks.log import Log
 from ope_checks.resampling import Resampler
 
 SCENARIOS = ("independent", "dependent")
@@ -32,14 +34,14 @@ class Coverage:
     """
 
     coverage: float
-    wilson: tuple
+    wilson: tuple[float, float]
     label: str
     mean_width: float
     predicted: float
 
 
 @dataclass(frozen=True, eq=False)
-class CoverageCheck(Mapping):
+class CoverageCheck(Mapping[str | int, Coverage]):
     """The coverage of each unit under the dependence measured in the log.
 
     As a mapping, unit to `Coverage`. `independent` holds the same with rewards
@@ -47,31 +49,31 @@ class CoverageCheck(Mapping):
     solved from, the true value and notes, and `seed` the seed that repeats the check.
     """
 
-    dependent: dict
-    independent: dict
-    calibration: dict
-    seed: tuple
+    dependent: dict[str | int, Coverage]
+    independent: dict[str | int, Coverage]
+    calibration: dict[str, Any]
+    seed: tuple[int, ...]
 
-    def __getitem__(self, unit):
+    def __getitem__(self, unit: str | int) -> Coverage:
         return self.dependent[unit]
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[str | int]:
         return iter(self.dependent)
 
-    def __len__(self):
+    def __len__(self) -> int:
         return len(self.dependent)
 
 
 def coverage_check(
-    log,
+    log: Log,
     *,
-    units=("rows", 10, 60),
-    reference=None,
-    estimator="ips",
-    n_data_sets=1_000,
-    n_replicates=2_000,
-    seed=None,
-):
+    units: Sequence[str | int] = ("rows", 10, 60),
+    reference: Log | None = None,
+    estimator: Literal["ips", "snips"] = "ips",
+    n_data_sets: int = 1_000,
+    n_replicates: int = 2_000,
+    seed: int | Sequence[int] | None = None,
+) -> CoverageCheck:
     """Coverage of the 95% intervals of `block_interval` and of row resampling on this log.
 
     `units` holds "rows", "impressions" and block lengths in whole minutes. The log

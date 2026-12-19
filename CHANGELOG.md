@@ -9,6 +9,7 @@ Notable changes to the package `ope_checks`, in the form of [Keep a Changelog](h
 ### Added
 
 - `Interval.ess`, the effective sample size (Σw)² / Σw² of the log's weights, which falls toward the number of the largest weights where a few of them hold most of the weight ([D004](docs/DECISIONS.md)).
+- Type annotations on `Log`, `block_interval`, `coverage_check` and the classes they return, with a `py.typed` marker, so that type checkers such as mypy read them from the installed package. `Log` takes any array-like column and holds numpy arrays.
 
 ### Changed
 

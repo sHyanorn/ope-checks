@@ -1,6 +1,6 @@
 # Intervals for your own log
 
-The package `ope_checks` holds the intervals that the studies of this repository use, for a log of your own, and a check of how often they cover. It needs Python 3.10 or later and numpy 2.0 or later. The wheel holds only `ope_checks`; the studies run from the checkout.
+The package `ope_checks` holds the intervals that the studies of this repository use, for a log of your own, and a check of how often they cover. It needs Python 3.10 or later and numpy 2.0 or later. The wheel holds only `ope_checks`; the studies run from the checkout. Its functions and the classes they take and return carry type annotations, which type checkers such as mypy read from the installed package.
 
 ```
 pip install ope-checks
