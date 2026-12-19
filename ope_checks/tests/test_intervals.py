@@ -45,6 +45,14 @@ def test_replicates_draw_the_same_blocks_in_both_logs():
     assert (got.low, got.high) == tuple(np.percentile(got.replicates, [2.5, 97.5]))
 
 
+def test_replicate_i_draws_from_its_own_seed_across_chunks(monkeypatch):
+    monkeypatch.setattr(intervals, "CHUNK", 7)  # 1,429 chunks, the last of 4 replicates
+    logged, on_policy = a_and_b()
+    got = block_interval(logged, minutes=10, reference=on_policy, seed=5)
+    expected = [a / (a + 2 * b) for a, b in (drawn_a_and_b(5, i) for i in range(10_000))]
+    assert got.replicates.tolist() == pytest.approx(expected)
+
+
 def test_the_interval_follows_the_level():
     logged, on_policy = a_and_b()
     got = block_interval(logged, minutes=10, reference=on_policy, level=0.5, seed=1)
