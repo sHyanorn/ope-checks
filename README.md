@@ -4,7 +4,7 @@
 
 ## Intervals for your own log
 
-The package `ope_checks` computes block-bootstrap intervals for off-policy estimates (IPS and SNIPS) from a log of your own, as the studies below do, and checks how often they cover on simulated rewards for its rows. It needs only numpy.
+The package `ope_checks` computes block-bootstrap intervals for off-policy estimates (IPS and SNIPS) from a log of your own, as the studies below do, and checks how often they cover on simulated rewards for its rows. It needs only numpy; the example below also reads its log with pandas and pyarrow (`pip install pandas pyarrow`).
 
 ```
 pip install ope-checks
@@ -33,7 +33,7 @@ for unit, c in coverage_check(log, seed=7).items():
 
 `block_interval` needs the rows of the log in at least 12 blocks: with fewer, nominal 95% intervals covered less than 90% of the time ([D001](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md)). From 12 to 48 blocks they still cover less than 95% on logs of independent rewards: 0.910 at 12 blocks, 0.928 at 24 and 0.942 at 48 with about 20 rewards a block, and 0.888 at 12 with about two.
 
-`coverage_check` keeps the rows, draws rewards of 0 or 1 at each action's rate, with the dependence that the log's rewards show, and labels each unit (rows, and blocks of 10 and 60 minutes) by how often its 95% intervals hold the known value. With IPS its time grows with the rewarded rows: on 1,000,000 rows with 6.4% of them rewarded it took about 3.7 seconds per data set, about an hour at its defaults, in one process on a shared machine of 4 CPUs with a load average of 15 to 17 ([docs/timing-1m.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/timing-1m.txt)), so a first run with `n_data_sets=200` takes about a fifth of that. The model, its limits and the study's draws are in [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md).
+`coverage_check` keeps the rows, draws rewards of 0 or 1 at each action's rate, with the dependence that the log's rewards show, and labels each unit (rows, and blocks of 10 and 60 minutes) by how often its 95% intervals hold the known value. With IPS its time grows with the rewarded rows: on 1,000,000 rows with 6.4% of them rewarded it took about 3.7 seconds per data set, about an hour at its default of 1,000 data sets, in one process on a shared machine of 4 CPUs with a load average of 15 to 17 ([docs/timing-1m.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/timing-1m.txt)), so a first run with `n_data_sets=200` takes about a fifth of that. The model, its limits and the study's draws are in [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md).
 
 ## The studies
 
