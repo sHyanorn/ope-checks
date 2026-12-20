@@ -15,6 +15,10 @@ Notable changes to the package `ope_checks`, in the form of [Keep a Changelog](h
 - The README's example checks blocks of 10 and 60 minutes with 308 data sets, the fewest from which every number can show a length adequate, which took 11.7 seconds on 1,000,000 rows in a run of docs/timing.py, which now takes the units to time ([docs/timing-1m.txt](docs/timing-1m.txt)); adding rows to `units` checks them too, at about 3.7 seconds a data set. Its tests check these figures against the record. The README says what each label tells the reader to do: pass `block_interval` a block length that reads adequate under the simulated dependence, and run `coverage_check` again with more data sets where a length reads unresolved ([D006](docs/DECISIONS.md)). It points from its example to docs/example.py, which needs no log of one's own.
 - `Log` says that numbers of seconds above 1e11 look like milliseconds, microseconds or nanoseconds, where it named milliseconds alone, and the README's example prints the number of blocks of its interval, which shows at once times in another unit than seconds below 1e11, such as milliseconds from the start of the log.
 
+### Fixed
+
+- `block_interval` takes `start` and `end` as datetimes, such as a pandas `Timestamp`, in UTC where they have a time zone, as it takes the same times as datetime64; it raised `ValueError` ("got dtype object") before.
+
 ## [0.4.0] - DATE
 
 ### Added

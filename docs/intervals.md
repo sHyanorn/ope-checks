@@ -25,7 +25,7 @@ A value it cannot take stops the construction with a message that names the colu
 `block_interval(log, *, minutes, reference=None, estimator="ips", start=None, end=None, level=0.95, n_replicates=10_000, seed=None)`
 
 - IPS is the sum of weight times reward over the number of rows; SNIPS divides by the sum of the weights. With `reference`, an on-policy log, the estimate is divided by the reference's mean reward, as the IPS ratio of H3 in `obd`.
-- The time from `start` to `end` is cut into blocks of `minutes`, empty blocks included. By default it runs from the first row of the two logs to just after the last. A row outside it stops the call.
+- The time from `start` to `end` is cut into blocks of `minutes`, empty blocks included. By default it runs from the first row of the two logs to just after the last. A row outside it stops the call. `start` and `end` are datetime64, seconds or datetimes, such as a pandas `Timestamp`, taken in UTC where they have a time zone.
 - The rows of the log must lie in at least 12 blocks. With fewer, nominal 95% intervals covered less than 90% of the time on logs of independent rewards ([D001](DECISIONS.md)); shorter blocks give more of them, and `coverage_check` measures how often the intervals of a block length cover on the log.
 - The log must hold a reward that the target gives weight to, as in `coverage_check`; without one every replicate is 0, and the call stops.
 - Replicate i draws as many blocks as there are, with replacement, from `numpy.random.default_rng([*seed, i])`, and recomputes the estimate from the sums over the blocks drawn. With `reference` both logs take the same blocks.

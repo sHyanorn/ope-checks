@@ -1,5 +1,6 @@
 """Percentile intervals from a bootstrap of clock blocks."""
 
+import datetime
 import operator
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -45,8 +46,8 @@ def block_interval(
     minutes: float,
     reference: Log | None = None,
     estimator: Literal["ips", "snips"] = "ips",
-    start: float | np.datetime64 | None = None,
-    end: float | np.datetime64 | None = None,
+    start: float | np.datetime64 | datetime.datetime | None = None,
+    end: float | np.datetime64 | datetime.datetime | None = None,
     level: float = 0.95,
     n_replicates: int = 10_000,
     seed: int | Sequence[int] | None = None,
@@ -60,6 +61,8 @@ def block_interval(
     drawn. With `reference`, an on-policy log, the estimate is the ratio of the
     target's estimate to the reference's mean reward, and a replicate draws the same
     blocks in both logs. Replicate i draws from `numpy.random.default_rng([*seed, i])`.
+    `start` and `end` are datetime64, seconds or datetimes, such as a pandas Timestamp,
+    taken in UTC where they have a time zone.
     """
     if estimator not in ESTIMATORS:
         raise ValueError(f"estimator must be 'ips' or 'snips', got {estimator!r}")
@@ -149,16 +152,25 @@ def clock(logs, minutes, start, end):
     if start is None:
         first = min(t.min() for t in times.values())
     else:
-        first = _us(to_time("start", [start]))[0]
+        first = _moment("start", start)
     if end is None:
         last = max(t.max() for t in times.values()) + 1
     else:
-        last = _us(to_time("end", [end]))[0]
+        last = _moment("end", end)
     for name, t in times.items():
         for bad, rule in ((t < first, "before start"), (t >= last, "not before end")):
             if bad.any():
                 raise ValueError(f"time[{int(np.argmax(bad))}] of the {name} is {rule}")
     return int(first), length, int(-(-(last - first) // length))
+
+
+def _moment(name, x):
+    """`start` or `end` in microseconds; a datetime in UTC where it has a time zone."""
+    if isinstance(x, datetime.datetime):
+        if x.tzinfo is not None:
+            x = x.astimezone(datetime.timezone.utc).replace(tzinfo=None)
+        x = np.datetime64(x, "us")
+    return _us(to_time(name, [x]))[0]
 
 
 def _us(time):

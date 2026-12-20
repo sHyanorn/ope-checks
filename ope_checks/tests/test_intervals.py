@@ -1,3 +1,4 @@
+import datetime
 import tracemalloc
 
 import numpy as np
@@ -116,6 +117,24 @@ def test_blocks_run_from_start_to_end():
     assert got.blocks == 18
     got = block_interval(log, minutes=10, start=np.datetime64("1969-12-31T23:50"), seed=0)
     assert got.blocks == 13
+
+
+@pytest.mark.parametrize("kind", ["datetime", "pandas"])
+def test_start_and_end_with_a_time_zone_are_taken_in_utc(kind):
+    time = np.datetime64("2026-01-01T00:00") + np.arange(120) * np.timedelta64(1, "m")
+    log = Log(reward=np.arange(120) % 2, time=time)
+    start, end = np.datetime64("2025-12-31T23:50"), np.datetime64("2026-01-01T02:00")
+    want = block_interval(log, minutes=10, start=start, end=end, n_replicates=200, seed=0)
+    # the same times in Tokyo, nine hours ahead of UTC
+    tokyo = datetime.timezone(datetime.timedelta(hours=9))
+    ends = [datetime.datetime(2026, 1, 1, h, m, tzinfo=tokyo) for h, m in ((8, 50), (11, 0))]
+    if kind == "pandas":
+        pd = pytest.importorskip("pandas")
+        ends = [pd.Timestamp(f"2026-01-01 {t}", tz="Asia/Tokyo") for t in ("08:50", "11:00")]
+    got = block_interval(log, minutes=10, start=ends[0], end=ends[1], n_replicates=200, seed=0)
+    assert got.blocks == want.blocks == 13
+    assert np.array_equal(got.replicates, want.replicates)
+    assert (got.estimate, got.low, got.high) == (want.estimate, want.low, want.high)
 
 
 def test_replicates_without_weight_are_counted_and_left_out():
