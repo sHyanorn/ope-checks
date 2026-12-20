@@ -109,6 +109,14 @@ def test_the_notes_say_when_no_unit_can_read_as_adequate(dependent):
     ]
 
 
+@pytest.mark.parametrize("n_data_sets", [308, 400])
+def test_from_308_data_sets_no_note_says_adequate_is_out_of_reach(n_data_sets):
+    check = coverage_check(
+        clicks_log(0), units=(10,), n_data_sets=n_data_sets, n_replicates=20, seed=1
+    )
+    assert not any("can read as adequate" in note for note in check.calibration["notes"])
+
+
 def test_the_span_of_the_sessions_is_the_one_that_fits_the_ratio_at_one_minute():
     log = clicks_log(0, session_minutes=10)
     check = coverage_check(log, units=(10,), n_data_sets=2, n_replicates=10, seed=1)
