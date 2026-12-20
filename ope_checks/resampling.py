@@ -215,8 +215,11 @@ def _product(drawn, sums):
     """`drawn @ sums`, with the counts of a part of the replicates at a time as floats.
 
     The parts are of about equal size, at most about `CELLS` counts, and each is
-    written into the same array. A part holds many replicates, and numpy sums each
-    of them by a matrix product, to the same last bit as all of them at once.
+    written into the same array. Parts of at least about 2 million counts, as each
+    is where there are two or more unless a replicate has more blocks than that,
+    gave each replicate the same last bit as the product of all of them on every
+    shape and OpenBLAS kernel tried; parts of one replicate, or of far fewer counts,
+    can differ in the last bits.
     """
     parts = np.array_split(drawn, -(-drawn.size // CELLS))
     floats = np.empty(parts[0].shape)

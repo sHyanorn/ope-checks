@@ -3,7 +3,7 @@ import tracemalloc
 import numpy as np
 import pytest
 
-from ope_checks import Log, coverage_check, model, reading
+from ope_checks import Log, coverage_check, model, reading, resampling
 from ope_checks.resampling import Resampler
 
 N_ACTIONS = 10
@@ -300,6 +300,16 @@ def test_the_counts_of_blocks_are_held_as_integers_and_turned_into_floats_a_part
     finally:
         tracemalloc.stop()
     assert peak < 300 * 2**20
+
+
+def test_the_counts_turned_into_floats_a_part_at_a_time_give_the_product_of_them_all():
+    # 1,001 replicates of a year of hours: 8.8 million counts in parts of 334, 334 and 333
+    rng = np.random.default_rng(0)
+    drawn = rng.multinomial(8_760, np.full(8_760, 1 / 8_760), 1_001).astype(np.uint16)
+    sums = rng.random((8_760, 3))
+    got = resampling._product(drawn, sums)
+    assert drawn.size > 2 * resampling.CELLS
+    assert got.tobytes() == (drawn.astype(float) @ sums).tobytes()
 
 
 def test_the_same_seed_gives_the_same_check():
