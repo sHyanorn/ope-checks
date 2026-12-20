@@ -85,7 +85,7 @@ def to_time(name, x):
         name,
         seconds,
         np.abs(seconds) > 1e11,
-        "seconds above 1e11 look like milliseconds or nanoseconds",
+        "seconds above 1e11 look like milliseconds, microseconds or nanoseconds",
     )
     return np.round(seconds * US).astype(np.int64).astype("datetime64[us]")
 
