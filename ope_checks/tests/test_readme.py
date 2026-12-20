@@ -64,15 +64,17 @@ def test_the_readme_gives_the_time_of_the_example_from_the_timing_record():
     record = (README.parent / "docs" / "timing-1m.txt").read_text(encoding="utf-8")
     (per,) = re.findall(r"^Per data set: .* = (\d+\.\d+) seconds", record, re.M)
     logs = set(re.findall(r"^rows ([\d,]+), rewarded [\d,]+ \((0\.\d+)\)", record, re.M))
+    cpus = set(re.findall(r"^(\d+) CPUs, ", record, re.M))
     said = re.search(
         r"On a log of ([\d,]+) rows with ([\d.]+)% of them rewarded, `coverage_check` took "
-        r"(\d+\.\d+) seconds a data set .*?, so the (\d+) data sets of the example take about "
-        r"(\d+) minutes",
+        r"(\d+\.\d+) seconds a data set on a shared machine of (\d+) CPUs .*?, so the (\d+) "
+        r"data sets of the example take about (\d+) minutes",
         text,
     )
     assert said
-    rows, percent, seconds, n, minutes = said.groups()
+    rows, percent, seconds, cpu, n, minutes = said.groups()
     assert logs == {(rows, f"{float(percent) / 100:.3f}")} and seconds == per
+    assert cpus == {cpu}
     (example,) = re.findall(r"coverage_check\(log, .*n_data_sets=(\d+)\)", text)
     assert int(n) == int(example) and int(minutes) == round(float(per) * int(n) / 60)
     # the data sets from which every number can read adequate, and their time
