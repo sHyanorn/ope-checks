@@ -32,6 +32,8 @@ for unit, c in coverage_check(log, seed=7, n_data_sets=200).items():
     print(unit, round(c.coverage, 3), c.wilson, c.label)
 ```
 
+[docs/example.py](https://github.com/sHyanorn/ope-checks/blob/main/docs/example.py) runs `block_interval` and `coverage_check` on a synthetic log of two days, so it needs no log of your own.
+
 `block_interval` needs the rows of the log in at least 12 blocks: with fewer, nominal 95% intervals covered less than 90% of the time ([decision log](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md#d001-block_interval-needs-rows-in-at-least-12-blocks)). From 12 to 48 blocks they still cover less than 95% on logs of independent rewards: 0.910 at 12 blocks, 0.928 at 24 and 0.942 at 48 with about 20 rewards a block, and 0.888 at 12 with about two.
 
 `ess` is the effective sample size of the log's weights, (Σw)² / Σw², which is the number of rows when the weights are all equal; `block_interval` sets no threshold on it ([decision log](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md#d004-interval-gives-the-effective-sample-size-of-the-logs-weights)). When `ess` is well below the number of rows, the estimate rests on the few rows with the largest weights, so run `coverage_check` to see whether the intervals still cover.
@@ -44,6 +46,8 @@ On a log of 1,000,000 rows with 6.4% of them rewarded, `coverage_check` took 3.6
 - under-covers: its intervals held the known value too rarely on the simulated rewards; pass another length.
 - over-covers: its intervals held the known value too often on the simulated rewards, so they are wider than 95% intervals need to be.
 - unresolved: run `coverage_check` again with `n_data_sets=308` or more, about 19 minutes on such a log. Do the same when no length reads adequate with fewer data sets, as with the example's 200. More data sets can still leave a length unresolved: at 1,000, [docs/example.py](https://github.com/sHyanorn/ope-checks/blob/main/docs/example.py) reads blocks of 10 and 60 minutes unresolved.
+
+To check only block lengths for `minutes`, leave rows out of `units`, as with `units=(10, 60)`: on such a log 308 data sets then took 7.0 seconds ([timing-1m.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/timing-1m.txt)).
 
 ## The studies
 

@@ -1,10 +1,11 @@
 """The time of `coverage_check` on a synthetic log.
 
-python docs/timing.py ROWS RATE DATA_SETS, from the root of the checkout. Three rows
-to an impression over one day, each with a propensity of its own and one of 80
-actions, and a share RATE of them rewarded. Two runs that differ only in DATA_SETS
-give the time of one data set, without the calibration. Peak memory as Linux
-reports it.
+python docs/timing.py ROWS RATE DATA_SETS [UNIT ...], from the root of the checkout.
+Three rows to an impression over one day, each with a propensity of its own and one
+of 80 actions, and a share RATE of them rewarded. Each UNIT is rows, impressions or
+a block length in minutes; without them the check takes its default units. Two runs
+that differ only in DATA_SETS give the time of one data set, without the
+calibration. Peak memory as Linux reports it.
 """
 
 import os
@@ -29,6 +30,7 @@ def cpu():
 
 
 n, rate, n_data_sets = int(sys.argv[1]), float(sys.argv[2]), int(sys.argv[3])
+units = tuple(u if u in ("rows", "impressions") else int(u) for u in sys.argv[4:])
 commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout
 print(f"commit {commit.strip()}, Python {platform.python_version()}, numpy {np.__version__}")
 print(f"{os.cpu_count()} CPUs, {cpu()}; load average at the start {os.getloadavg()[0]:.1f}")
@@ -48,12 +50,13 @@ log = Log(
     impression=impression,
 )
 began = time.perf_counter()
-check = coverage_check(log, seed=1, n_data_sets=n_data_sets)
+check = coverage_check(log, seed=1, n_data_sets=n_data_sets, **({"units": units} if units else {}))
 seconds = time.perf_counter() - began
 peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
 print(
-    f"rows {n:,}, rewarded {int(reward.sum()):,} ({rate}), data sets {n_data_sets}: "
-    f"{seconds:.1f} seconds, peak {peak} MiB; load average at the end {os.getloadavg()[0]:.1f}"
+    f"rows {n:,}, rewarded {int(reward.sum()):,} ({rate}), units {tuple(check)}, "
+    f"data sets {n_data_sets}: {seconds:.1f} seconds, peak {peak} MiB; "
+    f"load average at the end {os.getloadavg()[0]:.1f}"
 )
 for unit, c in check.items():
     print(f"  {unit}: coverage {c.coverage:.3f}, {c.label}")

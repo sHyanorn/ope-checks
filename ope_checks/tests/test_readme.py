@@ -82,3 +82,32 @@ def test_the_readme_gives_the_time_of_the_example_from_the_timing_record():
     again = re.search(r"`n_data_sets=(\d+)` or more, about (\d+) minutes on such a log", text)
     assert again and again[1] == least
     assert int(again[2]) == round(float(per) * int(least) / 60)
+
+
+def test_the_readme_gives_the_time_of_block_lengths_alone_from_the_timing_record():
+    text = README.read_text(encoding="utf-8")
+    record = (README.parent / "docs" / "timing-1m.txt").read_text(encoding="utf-8")
+    runs = re.findall(
+        r"^rows [\d,]+, rewarded [\d,]+ \(0\.\d+\), units \((\d+), (\d+)\), data sets (\d+): "
+        r"(\d+\.\d) seconds",
+        record,
+        re.M,
+    )
+    said = re.search(
+        r"leave rows out of `units`, as with `units=\((\d+), (\d+)\)`: on such a log (\d+) data "
+        r"sets then took (\d+\.\d) seconds",
+        text,
+    )
+    assert said and said.groups() in runs
+    (least,) = re.findall(r"every number from (\d+) can", text)
+    assert said[3] == least
+
+
+def test_after_its_example_the_readme_points_to_one_that_needs_no_log_of_ones_own():
+    text = README.read_text(encoding="utf-8")
+    after = text.split("```python\n", 1)[1].split("```\n", 1)[1].lstrip("\n")
+    link = re.match(
+        r"\[docs/example\.py\]\(https://github\.com/sHyanorn/ope-checks/blob/main/(\S+)\) runs ",
+        after,
+    )
+    assert link and link[1] == "docs/example.py" and (README.parent / link[1]).is_file()
