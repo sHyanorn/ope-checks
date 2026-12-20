@@ -80,9 +80,9 @@ def coverage_check(
     `units` holds "rows", "impressions" and block lengths in whole minutes. The log
     needs `action` and rewards of 0 or 1; so does `reference`, an on-policy log.
     With IPS its time grows with the rewarded rows: on 1,000,000 rows, 6.4% of them
-    rewarded, a data set took about 3.7 seconds and the defaults about an hour
-    (docs/timing-1m.txt), so `n_data_sets=200` suits a first run, which can show that a
-    unit under-covers but not that it is adequate.
+    rewarded, a data set took about 3.7 seconds and the defaults about an hour, while
+    `units=(10, 60)` took 11.7 seconds for 308 data sets (docs/timing-1m.txt), the fewest
+    from which every number of data sets can show a unit adequate.
     """
     if estimator not in ("ips", "snips"):
         raise ValueError(f"estimator must be 'ips' or 'snips', got {estimator!r}")

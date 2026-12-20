@@ -28,7 +28,7 @@ log = Log(
 ci = block_interval(log, minutes=10, seed=7)
 print(f"IPS {ci.estimate:.5f}, 95% interval {ci.low:.5f} to {ci.high:.5f}")
 print(f"{ci.blocks:,} blocks of 10 minutes, ess {ci.ess:,.0f} of {len(log):,} rows")
-for unit, c in coverage_check(log, seed=7, n_data_sets=200).items():
+for unit, c in coverage_check(log, units=(10, 60), seed=7, n_data_sets=308).items():
     print(unit, round(c.coverage, 3), c.wilson, c.label)
 ```
 
@@ -38,16 +38,14 @@ for unit, c in coverage_check(log, seed=7, n_data_sets=200).items():
 
 `ess` is the effective sample size of the log's weights, (Σw)² / Σw², which is the number of rows when the weights are all equal; `block_interval` sets no threshold on it ([decision log](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md#d004-interval-gives-the-effective-sample-size-of-the-logs-weights)). When `ess` is well below the number of rows, the estimate rests on the few rows with the largest weights, so run `coverage_check` to see whether the intervals still cover.
 
-`coverage_check` keeps the rows, draws rewards of 0 or 1 at each action's rate, with the dependence that the log's rewards show, and labels each unit (rows, and blocks of 10 and 60 minutes) by how often its 95% intervals hold the known value: adequate when the 95% Wilson interval of that share lies within 0.925 to 0.975. The 200 data sets of the example can show that a unit under-covers but not that it is adequate: no number of data sets below 274 can show that, and every number from 308 can. The model, its limits and the study's draws are in [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md).
+`coverage_check` keeps the rows, draws rewards of 0 or 1 at each action's rate, with the dependence that the log's rewards show, and labels each unit, here blocks of 10 and 60 minutes, by how often its 95% intervals hold the known value: adequate when the 95% Wilson interval of that share lies within 0.925 to 0.975. The 308 data sets of the example can show that a unit is adequate: no number of data sets below 274 can show that, and every number from 308 can. The model, its limits and the study's draws are in [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md).
 
-On a log of 1,000,000 rows with 6.4% of them rewarded, `coverage_check` took 3.69 seconds a data set on a shared machine of 4 CPUs ([timing-1m.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/timing-1m.txt)), so the 200 data sets of the example take about 12 minutes on such a log and print nothing until they end. What each label tells you to do ([decision log](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md#d006-the-readme-says-what-each-label-means-for-minutes-and-ranks-no-lengths)):
+On a log of 1,000,000 rows with 6.4% of them rewarded, the 308 data sets of the example took 11.7 seconds on a shared machine of 4 CPUs ([timing-1m.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/timing-1m.txt)). Adding `"rows"` to `units` checks the resampling of rows too, at about 3.7 seconds a data set on that log, about 19 minutes for 308. What each label tells you to do ([decision log](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md#d006-the-readme-says-what-each-label-means-for-minutes-and-ranks-no-lengths)):
 
 - adequate: its intervals covered as 95% intervals should under the simulated dependence, within impressions and synthetic sessions of 1 to 10 minutes and without drift ([Limits](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#limits)); pass this length to `block_interval`.
 - under-covers: its intervals held the known value too rarely on the simulated rewards; pass another length.
 - over-covers: its intervals held the known value too often on the simulated rewards, so they are wider than 95% intervals need to be.
-- unresolved: run `coverage_check` again with `n_data_sets=308` or more, about 19 minutes on such a log. Do the same when no length reads adequate with fewer data sets, as with the example's 200. More data sets can still leave a length unresolved: at 1,000, [docs/example.py](https://github.com/sHyanorn/ope-checks/blob/main/docs/example.py) reads blocks of 10 and 60 minutes unresolved.
-
-To check only block lengths for `minutes`, leave rows out of `units`, as with `units=(10, 60)`: on such a log 308 data sets then took 11.7 seconds ([timing-1m.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/timing-1m.txt)).
+- unresolved: run `coverage_check` again with more data sets than the example's 308. More data sets can still leave a length unresolved: at 1,000, [docs/example.py](https://github.com/sHyanorn/ope-checks/blob/main/docs/example.py) reads blocks of 10 and 60 minutes unresolved.
 
 ## The studies
 
