@@ -59,6 +59,15 @@ def test_the_interval_follows_the_level():
     assert (got.low, got.high) == tuple(np.percentile(got.replicates, [25, 75]))
 
 
+def test_ips_divides_by_the_rows_of_each_replicate():
+    log = six_times([0, 0, 10], reward=[1, 0, 1], propensity=[0.5, 0.5, 0.25], target=[1, 0.5, 1])
+    got = block_interval(log, minutes=10, n_replicates=50, seed=2)
+    assert got.estimate == pytest.approx((2 + 4) / 3)
+    for i, value in enumerate(got.replicates):
+        a, b = drawn_a_and_b(2, i)
+        assert value == pytest.approx((2 * a + 4 * b) / (2 * a + b))
+
+
 def test_snips_divides_by_the_weights_of_each_replicate():
     log = six_times([0, 0, 10], reward=[1, 0, 1], propensity=[0.5, 0.5, 0.25], target=[1, 0.5, 1])
     got = block_interval(log, minutes=10, estimator="snips", n_replicates=50, seed=2)
