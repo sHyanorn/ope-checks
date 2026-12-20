@@ -1,3 +1,5 @@
+import tracemalloc
+
 import numpy as np
 import pytest
 
@@ -274,6 +276,30 @@ def test_a_log_without_impressions_takes_the_strength_of_its_sessions():
     )
     check = coverage_check(single, units=("rows", 10), n_data_sets=4, n_replicates=50, seed=1)
     assert check.calibration["e_impression"] == check.calibration["sessions"][0]["e"]
+
+
+def test_the_counts_of_blocks_are_held_as_integers_and_turned_into_floats_a_part_at_a_time():
+    # a day of rows and an impression a year later: 52,560 blocks of 10 minutes and 8,760 of
+    # 60, whose counts in 2,000 replicates take 234 MiB as integers of 2 bytes, and a part of
+    # them 31 MiB as floats; as floats they took 936 MiB, held twice while they were drawn
+    log = clicks_log(12, 2_000)
+    time = log.time.copy()
+    time[-3:] += np.timedelta64(364, "D")
+    year = Log(
+        reward=log.reward,
+        time=time,
+        propensity=log.propensity,
+        target=log.target,
+        action=log.action,
+        impression=log.impression,
+    )
+    tracemalloc.start()
+    try:
+        coverage_check(year, units=(10, 60), n_data_sets=2, seed=0)
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert peak < 300 * 2**20
 
 
 def test_the_same_seed_gives_the_same_check():

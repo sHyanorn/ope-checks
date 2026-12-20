@@ -2,6 +2,8 @@
 
 import numpy as np
 
+CELLS = 4_000_000  # counts of blocks turned into floats at a time, at most about 31 MiB
+
 
 def ratios(r, b):
     """IPS and SNIPS of the target over the on-policy value.
@@ -46,7 +48,8 @@ class Resampler:
     `units` holds "rows", "impressions" (each log on its own) and block lengths in
     minutes (the same blocks in both logs), each a multiple of `step`, which
     divides `span`. `multiplicities(minutes, i)` says how often each block of
-    `minutes` is drawn in replicate i. `plan_rng` draws, once, how often each
+    `minutes` is drawn in replicate i; the counts are kept as integers of the fewest
+    bytes that hold the number of blocks. `plan_rng` draws, once, how often each
     impression of the logged log enters each replicate. `bts`, the on-policy
     log, may be None. With `ips_only`, rows are resampled for IPS alone, in time
     that grows with the rewarded rows of the logged log or with their distinct
@@ -76,13 +79,14 @@ class Resampler:
             ],
             axis=1,
         )
-        self.drawn = {
-            minutes: np.array(
-                [multiplicities(minutes, i) for i in range(n_replicates)], dtype=float
-            )
-            for minutes in units
-            if not isinstance(minutes, str)
-        }
+        self.drawn = {}
+        for minutes in units:
+            if not isinstance(minutes, str):
+                n_blocks = span // minutes
+                drawn = np.empty((n_replicates, n_blocks), np.min_scalar_type(n_blocks))
+                for i in range(n_replicates):
+                    drawn[i] = multiplicities(minutes, i)
+                self.drawn[minutes] = drawn
         self.cell_weight = np.zeros(random.cell.max() + 1)
         self.cell_weight[random.cell] = random.weight
         self.cell_rows = np.bincount(random.cell)
@@ -122,8 +126,8 @@ class Resampler:
     def blocks(self, r_sums, b_sums, minutes):
         drawn = self.drawn[minutes]
         k = minutes // self.step
-        b = None if b_sums is None else drawn @ _by_block(b_sums, k)
-        return quantities(drawn @ _by_block(r_sums, k), b)
+        b = None if b_sums is None else _product(drawn, _by_block(b_sums, k))
+        return quantities(_product(drawn, _by_block(r_sums, k)), b)
 
     def rows(self, r_clicked, b_clicked, rng):
         r, b = self.random, self.bts
@@ -205,6 +209,23 @@ class Resampler:
                 by_unit.append(self.blocks(r_sums, b_sums, unit))
         b_total = None if b_sums is None else b_sums.sum(axis=0)
         return quantities(r_sums.sum(axis=0), b_total), np.stack(by_unit)
+
+
+def _product(drawn, sums):
+    """`drawn @ sums`, with the counts of a part of the replicates at a time as floats.
+
+    The parts are of about equal size, at most about `CELLS` counts, and each is
+    written into the same array. A part holds many replicates, and numpy sums each
+    of them by a matrix product, to the same last bit as all of them at once.
+    """
+    parts = np.array_split(drawn, -(-drawn.size // CELLS))
+    floats = np.empty(parts[0].shape)
+    products = []
+    for part in parts:
+        x = floats[: len(part)]
+        x[...] = part
+        products.append(x @ sums)
+    return np.concatenate(products)
 
 
 def _by_block(x, k):
