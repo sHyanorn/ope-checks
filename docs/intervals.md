@@ -16,7 +16,7 @@ The package is not on PyPI yet, so this installs main.
 
 - `time` is datetime64, or seconds as numbers; numbers above 1e11 look like milliseconds and stop the construction. A pandas column or index with a time zone is taken in UTC, pyarrow timestamps included.
 - `propensity` is the logging policy's probability of the logged action, in (0, 1]; `target` is the probability that the policy under evaluation gives it, in [0, 1]. A row's weight is `target / propensity`. Give both, or neither for an on-policy log, whose weights are 1.
-- `action` and `impression` are labels of one type each, such as strings or integers: `coverage_check` stops at a row whose label is of another type than most, such as None among strings, and names it. Rows with the same `impression` were shown together. `coverage_check` needs `action`.
+- `action` and `impression` are labels of one type each, such as strings or integers. `coverage_check` stops at labels that cannot be sorted against each other, such as None among strings, and names the first row whose label is of another type than most. Rows with the same `impression` were shown together. `coverage_check` needs `action`.
 
 A value it cannot take stops the construction with a message that names the column and the first row, as in `propensity[12] is 0.0: a propensity must be above 0 and at most 1`.
 
