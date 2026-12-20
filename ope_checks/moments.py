@@ -105,7 +105,7 @@ def bootstrap_variance(parts, unit, *, span, step):
             for p in parts
         )
     k = unit // step
-    mean = sum(np.bincount(p.lay.step // k, p.mean, span // step // k) for p in parts)
+    mean = np.sum([np.bincount(p.lay.step // k, p.mean, span // step // k) for p in parts], axis=0)
     return sum(variance(p, p.lay.step // k) for p in parts) + float((mean**2).sum())
 
 

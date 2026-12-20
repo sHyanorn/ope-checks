@@ -262,8 +262,10 @@ def _measured(rows, clicks, quantity, grid):
 def _calibrate(rows, actions, clicks, quantity, measured, grid, seed):
     """Strengths of the dependence, solved as `obd_coverage` solves scenario M."""
     n_actions = int(max(a.max() for a in actions)) + 1
-    rate = sum(np.bincount(a, c, n_actions) for a, c in zip(actions, clicks, strict=True))
-    rate = rate / sum(np.bincount(a, minlength=n_actions) for a in actions)
+    rate = np.sum(
+        [np.bincount(a, c, n_actions) for a, c in zip(actions, clicks, strict=True)], axis=0
+    )
+    rate = rate / np.sum([np.bincount(a, minlength=n_actions) for a in actions], axis=0)
     q = [rate[a] for a in actions]
     notes = []
 
