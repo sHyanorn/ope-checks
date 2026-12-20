@@ -4,6 +4,10 @@ Notable changes to the package `ope_checks`, in the form of [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- Python 3.14 among the versions the package declares and is tested on, with numpy 2.3.2, the oldest that has wheels for it.
+
 ### Changed
 
 - `block_interval` and `coverage_check` raise `ValueError` naming the argument when `n_replicates` or `n_data_sets` is not an integer, such as `n_replicates=1e4`, and `coverage_check` raises one when the labels of `action` or `impression` cannot be sorted against each other, such as None among strings, naming the column and the first row whose label is of another type than most; they raised `TypeError` before. A numpy integer or a 0-d array of one, such as `np.array(100)`, is still taken as a count.

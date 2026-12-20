@@ -20,16 +20,22 @@ jobs:
       - run: pytest
 
   package:
-    # the package alone, on the oldest Python and numpy it allows; mypy checks its source, and the
-    # example with the annotations it reads from the installed package
+    # the package alone, on the oldest Python it allows and the newest released, each with the
+    # oldest numpy that has wheels for it; mypy checks its source, and the example with the
+    # annotations it reads from the installed package
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.14"]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
         with:
           version: "0.11.32"
-      - run: uv venv -p 3.10 "$RUNNER_TEMP/venv"
-      - run: uv pip install -p "$RUNNER_TEMP/venv" --resolution lowest-direct . "pytest>=8" "mypy>=2.5"
+      - run: uv venv -p ${{ matrix.python }} "$RUNNER_TEMP/venv"
+      - run: >-
+          uv pip install -p "$RUNNER_TEMP/venv" --resolution lowest-direct --only-binary numpy
+          . "pytest>=8" "mypy>=2.5"
       - run: $RUNNER_TEMP/venv/bin/python -m pytest ope_checks
       - run: cd "$RUNNER_TEMP" && venv/bin/python "$GITHUB_WORKSPACE/docs/example.py"
       - run: cd "$RUNNER_TEMP" && venv/bin/python -m mypy "$GITHUB_WORKSPACE/docs/example.py"
