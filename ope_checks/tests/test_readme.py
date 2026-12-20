@@ -42,7 +42,7 @@ def test_the_readme_says_how_many_data_sets_adequate_needs():
     text = README.read_text(encoding="utf-8")
     band = re.search(r"Wilson interval of that share lies within (\d\.\d+) to (\d\.\d+)", text)
     assert band and tuple(map(float, band.groups())) == reading.BAND
-    (example,) = re.findall(r"n_data_sets=(\d+)", text)
+    (example,) = re.findall(r"coverage_check\(log, .*n_data_sets=(\d+)\)", text)
     said = re.search(
         r"The (\d+) data sets of the example can show that a unit under-covers but not that it "
         r"is adequate: no number of data sets below (\d+) can show that, and every number from "
@@ -73,5 +73,10 @@ def test_the_readme_gives_the_time_of_the_example_from_the_timing_record():
     assert said
     rows, percent, seconds, n, minutes = said.groups()
     assert logs == {(rows, f"{float(percent) / 100:.3f}")} and seconds == per
-    (example,) = re.findall(r"n_data_sets=(\d+)", text)
+    (example,) = re.findall(r"coverage_check\(log, .*n_data_sets=(\d+)\)", text)
     assert int(n) == int(example) and int(minutes) == round(float(per) * int(n) / 60)
+    # the data sets from which every number can read adequate, and their time
+    (least,) = re.findall(r"every number from (\d+) can", text)
+    again = re.search(r"`n_data_sets=(\d+)` or more, about (\d+) minutes on such a log", text)
+    assert again and again[1] == least
+    assert int(again[2]) == round(float(per) * int(least) / 60)

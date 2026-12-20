@@ -7,7 +7,7 @@ Notable changes to the package `ope_checks`, in the form of [Keep a Changelog](h
 ### Changed
 
 - `block_interval` and `coverage_check` raise `ValueError` naming the argument when `n_replicates` or `n_data_sets` is not an integer, such as `n_replicates=1e4`, and `coverage_check` raises one when the labels of `action` or `impression` cannot be sorted against each other, such as None among strings, naming the column and the first row whose label is of another type than most; they raised `TypeError` before. A numpy integer or a 0-d array of one, such as `np.array(100)`, is still taken as a count.
-- The README gives the time of its example on 1,000,000 rows, about 12 minutes for 200 data sets, checked against docs/timing-1m.txt by its tests, and says what to do with each label: pass `block_interval` a block length that reads adequate ([D006](docs/DECISIONS.md)).
+- The README gives the time of its example on 1,000,000 rows, about 12 minutes for 200 data sets, checked against docs/timing-1m.txt by its tests, and says what each label tells the reader to do: pass `block_interval` a block length that reads adequate under the simulated dependence, and run `coverage_check` again with 308 data sets or more where a length reads unresolved or none reads adequate ([D006](docs/DECISIONS.md)).
 
 ## [0.4.0] - DATE
 
