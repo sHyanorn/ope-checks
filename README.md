@@ -47,7 +47,7 @@ On a log of 1,000,000 rows with 6.4% of them rewarded, `coverage_check` took 3.6
 - over-covers: its intervals held the known value too often on the simulated rewards, so they are wider than 95% intervals need to be.
 - unresolved: run `coverage_check` again with `n_data_sets=308` or more, about 19 minutes on such a log. Do the same when no length reads adequate with fewer data sets, as with the example's 200. More data sets can still leave a length unresolved: at 1,000, [docs/example.py](https://github.com/sHyanorn/ope-checks/blob/main/docs/example.py) reads blocks of 10 and 60 minutes unresolved.
 
-To check only block lengths for `minutes`, leave rows out of `units`, as with `units=(10, 60)`: on such a log 308 data sets then took 7.0 seconds ([timing-1m.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/timing-1m.txt)).
+To check only block lengths for `minutes`, leave rows out of `units`, as with `units=(10, 60)`: on such a log 308 data sets then took 11.7 seconds ([timing-1m.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/timing-1m.txt)).
 
 ## The studies
 

@@ -1,0 +1,36 @@
+Runs from the root of a checkout of 5b4bf64, in a Python environment with numpy alone, alternating with the ope_checks of 2c91efd from a checkout of it in ../main.
+
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/span.py 365 12
+ope_checks of commit 5b4bf64417ed0c9b1a2acb9f01e9f0a9ed460c75, Python 3.13.18, numpy 2.5.5
+4 CPUs, OPENBLAS_NUM_THREADS 1; load average at the start 26.0
+days 365, data sets 2 and 12: 12.6 and 17.5 seconds; a data set 0.50 seconds, 0.43 of CPU; peak 551 MiB; load average at the end 25.6
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=../main python docs/span.py 365 12
+ope_checks of commit 2c91efd01eff40bb03b11440cb23297cfb1c987a, Python 3.13.18, numpy 2.5.5
+4 CPUs, OPENBLAS_NUM_THREADS 1; load average at the start 25.6
+days 365, data sets 2 and 12: 14.3 and 19.9 seconds; a data set 0.56 seconds, 0.46 of CPU; peak 1768 MiB; load average at the end 26.2
+$ PYTHONPATH=. python docs/span.py 365 12
+ope_checks of commit 5b4bf64417ed0c9b1a2acb9f01e9f0a9ed460c75, Python 3.13.18, numpy 2.5.5
+4 CPUs, OPENBLAS_NUM_THREADS unset; load average at the start 26.2
+days 365, data sets 2 and 12: 20.9 and 52.2 seconds; a data set 3.13 seconds, 2.21 of CPU; peak 535 MiB; load average at the end 30.0
+$ PYTHONPATH=../main python docs/span.py 365 12
+ope_checks of commit 2c91efd01eff40bb03b11440cb23297cfb1c987a, Python 3.13.18, numpy 2.5.5
+4 CPUs, OPENBLAS_NUM_THREADS unset; load average at the start 30.0
+days 365, data sets 2 and 12: 13.4 and 23.5 seconds; a data set 1.00 seconds, 0.49 of CPU; peak 1774 MiB; load average at the end 29.4
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/span.py 365 12
+ope_checks of commit 5b4bf64417ed0c9b1a2acb9f01e9f0a9ed460c75, Python 3.13.18, numpy 2.5.5
+4 CPUs, OPENBLAS_NUM_THREADS 1; load average at the start 29.1
+days 365, data sets 2 and 12: 13.3 and 22.4 seconds; a data set 0.91 seconds, 0.43 of CPU; peak 509 MiB; load average at the end 30.2
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=../main python docs/span.py 365 12
+ope_checks of commit 2c91efd01eff40bb03b11440cb23297cfb1c987a, Python 3.13.18, numpy 2.5.5
+4 CPUs, OPENBLAS_NUM_THREADS 1; load average at the start 30.2
+days 365, data sets 2 and 12: 15.7 and 20.6 seconds; a data set 0.49 seconds, 0.46 of CPU; peak 1768 MiB; load average at the end 31.2
+$ PYTHONPATH=. python docs/span.py 365 12
+ope_checks of commit 5b4bf64417ed0c9b1a2acb9f01e9f0a9ed460c75, Python 3.13.18, numpy 2.5.5
+4 CPUs, OPENBLAS_NUM_THREADS unset; load average at the start 31.2
+days 365, data sets 2 and 12: 23.2 and 61.9 seconds; a data set 3.86 seconds, 2.30 of CPU; peak 535 MiB; load average at the end 38.0
+$ PYTHONPATH=../main python docs/span.py 365 12
+ope_checks of commit 2c91efd01eff40bb03b11440cb23297cfb1c987a, Python 3.13.18, numpy 2.5.5
+4 CPUs, OPENBLAS_NUM_THREADS unset; load average at the start 38.0
+days 365, data sets 2 and 12: 18.8 and 29.8 seconds; a data set 1.09 seconds, 0.56 of CPU; peak 1774 MiB; load average at the end 42.0
+
+A data set on one thread: 0.43 and 0.43 seconds of CPU at 5b4bf64, 0.46 and 0.46 at 2c91efd. With OpenBLAS's default threads: 3.13 and 3.86 seconds at 5b4bf64, 1.00 and 1.09 at 2c91efd. Peak memory: 509 to 551 MiB at 5b4bf64, 1,768 to 1,774 MiB at 2c91efd.
