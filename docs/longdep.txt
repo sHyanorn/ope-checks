@@ -1,0 +1,51 @@
+Three processes at once, from the root of a checkout of 1931eb7, OPENBLAS_NUM_THREADS=1, on a shared machine of 4 CPUs.
+
+$ OPENBLAS_NUM_THREADS=1 python docs/longdep.py 600 3 C
+started 2026-12-20T07:20:08Z
+ope_checks of commit 1931eb7d781f547eead4b3689518dcffb4e79153, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 11.3
+300,000 rows in 100,000 impressions over 7 days; known value 0.016490
+C: of 600 logs, the share whose 95% interval holds it
+  blocks of 10 minutes: 0.937 (0.914 to 0.954)
+  blocks of 60 minutes: 0.938 (0.916 to 0.955)
+  blocks of 180 minutes: 0.927 (0.903 to 0.945)
+C: what coverage_check reads, with seed 7 and 308 data sets
+  log 0, 5,049 clicks: rows 0.955 adequate, 10 0.955 adequate, 60 0.951 unresolved, 180 0.942 unresolved
+    note: e_S of the log at 1 minutes solved as -0.5584, set to 0
+  log 1, 5,061 clicks: rows 0.935 unresolved, 10 0.945 unresolved, 60 0.948 unresolved, 180 0.945 unresolved
+  log 2, 4,848 clicks: rows 0.938 unresolved, 10 0.958 unresolved, 60 0.955 adequate, 180 0.945 unresolved
+C: 599 seconds; load average at the end 26.4
+ended 2026-12-20T07:30:07Z
+
+$ OPENBLAS_NUM_THREADS=1 python docs/longdep.py 600 3 L
+started 2026-12-20T07:20:08Z
+ope_checks of commit 1931eb7d781f547eead4b3689518dcffb4e79153, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 11.3
+300,000 rows in 100,000 impressions over 7 days; known value 0.016490
+L: of 600 logs, the share whose 95% interval holds it
+  blocks of 10 minutes: 0.705 (0.667 to 0.740)
+  blocks of 60 minutes: 0.745 (0.709 to 0.778)
+  blocks of 180 minutes: 0.785 (0.750 to 0.816)
+L: what coverage_check reads, with seed 7 and 308 data sets
+  log 0, 4,715 clicks: rows 0.948 unresolved, 10 0.945 unresolved, 60 0.951 unresolved, 180 0.951 unresolved
+    note: e_S of the log at 1 minutes solved as -0.6379, set to 0
+  log 1, 5,217 clicks: rows 0.938 unresolved, 10 0.938 unresolved, 60 0.938 unresolved, 180 0.932 unresolved
+    note: e_S of the log at 1 minutes solved as -0.5085, set to 0
+  log 2, 5,334 clicks: rows 0.935 unresolved, 10 0.935 unresolved, 60 0.938 unresolved, 180 0.935 unresolved
+    note: e_S of the log at 1 minutes solved as -0.122, set to 0
+L: 556 seconds; load average at the end 25.7
+ended 2026-12-20T07:29:24Z
+
+$ OPENBLAS_NUM_THREADS=1 python docs/longdep.py 600 3 D
+started 2026-12-20T07:20:08Z
+ope_checks of commit 1931eb7d781f547eead4b3689518dcffb4e79153, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 11.3
+300,000 rows in 100,000 impressions over 7 days; known value 0.016490
+D: of 600 logs, the share whose 95% interval holds it
+  blocks of 10 minutes: 0.907 (0.881 to 0.927)
+  blocks of 60 minutes: 0.935 (0.912 to 0.952)
+  blocks of 180 minutes: 0.972 (0.955 to 0.982)
+D: what coverage_check reads, with seed 7 and 308 data sets
+  log 0, 4,930 clicks: rows 0.942 unresolved, 10 0.945 unresolved, 60 0.945 unresolved, 180 0.948 unresolved
+    note: e_S of the log at 1 minutes solved as -0.2618, set to 0
+  log 1, 4,954 clicks: rows 0.951 unresolved, 10 0.961 unresolved, 60 0.961 unresolved, 180 0.958 unresolved
+  log 2, 5,056 clicks: rows 0.938 unresolved, 10 0.942 unresolved, 60 0.948 unresolved, 180 0.945 unresolved
+D: 627 seconds; load average at the end 24.6
+ended 2026-12-20T07:30:36Z

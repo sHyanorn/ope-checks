@@ -120,6 +120,31 @@ def test_the_readme_gives_the_time_of_the_example_from_the_timing_record():
     assert int(with_rows[3]) == n and int(with_rows[2]) == round(float(per) * n / 60)
 
 
+def test_the_readme_gives_the_coverage_under_longer_dependence_from_its_record():
+    text = README.read_text(encoding="utf-8")
+    record = (README.parent / "docs" / "longdep.txt").read_text(encoding="utf-8")
+    held: dict = {}
+    read: dict = {"C": [], "L": [], "D": []}
+    scenario = ""
+    for line in record.splitlines():
+        if starts := re.match(r"([CLD]): ", line):
+            scenario = starts[1]
+        if block := re.match(r"  blocks of (\d+) minutes: (0\.\d+) ", line):
+            held[scenario, int(block[1])] = block[2]
+        if line.startswith("  log "):
+            read[scenario] += re.findall(r" (0\.\d+) [a-z-]+", line)
+    said = re.search(
+        r"`coverage_check` read (0\.\d+) to (0\.\d+) for rows and blocks of 10 to 180 minutes, "
+        r"while the intervals of those blocks covered (0\.\d+) to (0\.\d+) under the hourly "
+        r"factor and (0\.\d+) for blocks of 10 minutes under the drift",
+        text,
+    )
+    assert said and len(read["L"] + read["D"]) == 24
+    hourly = [held["L", m] for m in (10, 60, 180)]
+    long = read["L"] + read["D"]
+    assert said.groups() == (min(long), max(long), min(hourly), max(hourly), held["D", 10])
+
+
 def test_only_a_length_that_reads_adequate_is_passed_to_block_interval():
     text = README.read_text(encoding="utf-8")
     lines = dict(re.findall(r"^- ([a-z-]+): (.*)$", text, re.M))
