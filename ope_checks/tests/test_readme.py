@@ -57,3 +57,21 @@ def test_the_readme_says_how_many_data_sets_adequate_needs():
     # checked up to the default of 1,000; with more data sets the Wilson interval narrows
     assert not reading.can_be_adequate(every - 1)
     assert all(reading.can_be_adequate(m) for m in range(every, 1_001))
+
+
+def test_the_readme_gives_the_time_of_the_example_from_the_timing_record():
+    text = README.read_text(encoding="utf-8")
+    record = (README.parent / "docs" / "timing-1m.txt").read_text(encoding="utf-8")
+    (per,) = re.findall(r"^Per data set: .* = (\d+\.\d+) seconds", record, re.M)
+    logs = set(re.findall(r"^rows ([\d,]+), rewarded [\d,]+ \((0\.\d+)\)", record, re.M))
+    said = re.search(
+        r"On a log of ([\d,]+) rows with ([\d.]+)% of them rewarded, `coverage_check` took "
+        r"(\d+\.\d+) seconds a data set .*?, so the (\d+) data sets of the example take about "
+        r"(\d+) minutes",
+        text,
+    )
+    assert said
+    rows, percent, seconds, n, minutes = said.groups()
+    assert logs == {(rows, f"{float(percent) / 100:.3f}")} and seconds == per
+    (example,) = re.findall(r"n_data_sets=(\d+)", text)
+    assert int(n) == int(example) and int(minutes) == round(float(per) * int(n) / 60)

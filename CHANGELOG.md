@@ -4,6 +4,10 @@ Notable changes to the package `ope_checks`, in the form of [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Changed
+
+- The README gives the time of its example on 1,000,000 rows, about 12 minutes for 200 data sets, checked against docs/timing-1m.txt by its tests, and says what to do with each label: pass `block_interval` a block length that reads adequate ([D006](docs/DECISIONS.md)).
+
 ## [0.4.0] - DATE
 
 ### Added
