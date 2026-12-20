@@ -7,6 +7,7 @@ Notable changes to the package `ope_checks`, in the form of [Keep a Changelog](h
 ### Added
 
 - Python 3.14 among the versions the package declares and is tested on, with numpy 2.3.2, the oldest that has wheels for it.
+- Python 3.11 and 3.12 among the versions the package declares, which it allowed already.
 
 ### Changed
 
