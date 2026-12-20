@@ -1,5 +1,6 @@
 """Percentile intervals from a bootstrap of clock blocks."""
 
+import operator
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Literal, cast
@@ -64,7 +65,7 @@ def block_interval(
         raise ValueError(f"estimator must be 'ips' or 'snips', got {estimator!r}")
     if not 0 < level < 1:
         raise ValueError(f"level must be between 0 and 1, got {level}")
-    _integer("n_replicates", n_replicates)
+    n_replicates = _integer("n_replicates", n_replicates)
     if n_replicates < 1:
         raise ValueError(f"n_replicates must be at least 1, got {n_replicates}")
     seed = _seed(seed)
@@ -189,8 +190,11 @@ def _drawn(seed, first, n, n_blocks):
 
 
 def _integer(name, value):
-    if not isinstance(value, int | np.integer):
-        raise ValueError(f"{name} must be an integer, got {value!r}")
+    """`value` as an int: an int, a numpy integer or a 0-d array of one, not a float."""
+    try:
+        return operator.index(value)
+    except TypeError:
+        raise ValueError(f"{name} must be an integer, got {value!r}") from None
 
 
 def _seed(seed: Any) -> tuple[int, ...]:

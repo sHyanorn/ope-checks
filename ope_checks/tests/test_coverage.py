@@ -340,6 +340,23 @@ def test_arguments_out_of_range_are_named(arguments, message):
         coverage_check(log, **{"n_data_sets": 4, "n_replicates": 50, "seed": 1} | arguments)
 
 
+@pytest.mark.parametrize(
+    "counts",
+    [
+        {"n_data_sets": np.array(4)},
+        {"n_replicates": np.array(20)},
+        {"n_data_sets": np.int64(4), "n_replicates": np.int64(20)},
+    ],
+)
+def test_the_counts_may_be_numpy_integers(counts):
+    log = clicks_log(0)
+    want = coverage_check(log, units=(10,), n_data_sets=4, n_replicates=20, seed=1)
+    got = coverage_check(
+        log, units=(10,), **({"n_data_sets": 4, "n_replicates": 20} | counts), seed=1
+    )
+    assert (got.dependent, got.independent) == (want.dependent, want.independent)
+
+
 def test_a_reference_must_be_on_policy_with_actions():
     log = clicks_log(8, 500)
     with pytest.raises(ValueError, match="the reference is an on-policy log"):

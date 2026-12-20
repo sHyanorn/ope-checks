@@ -127,6 +127,15 @@ def test_arguments_out_of_range_are_named(arguments, message):
         block_interval(logged, reference=on_policy, **({"minutes": 10} | arguments))
 
 
+def test_n_replicates_may_be_a_numpy_integer():
+    logged, on_policy = a_and_b()
+    want = block_interval(logged, minutes=10, reference=on_policy, n_replicates=100, seed=1)
+    for count in ({"n_replicates": np.array(100)}, {"n_replicates": np.int64(100)}):
+        got = block_interval(logged, minutes=10, reference=on_policy, **count, seed=1)
+        assert np.array_equal(got.replicates, want.replicates)
+        assert (got.low, got.high) == (want.low, want.high)
+
+
 def test_a_reference_must_be_on_policy_and_have_reward():
     logged, on_policy = a_and_b()
     with pytest.raises(ValueError, match="the reference is an on-policy log"):

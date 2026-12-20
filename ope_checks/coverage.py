@@ -86,8 +86,8 @@ def coverage_check(
     """
     if estimator not in ("ips", "snips"):
         raise ValueError(f"estimator must be 'ips' or 'snips', got {estimator!r}")
-    _integer("n_data_sets", n_data_sets)
-    _integer("n_replicates", n_replicates)
+    n_data_sets = _integer("n_data_sets", n_data_sets)
+    n_replicates = _integer("n_replicates", n_replicates)
     if n_data_sets < 2 or n_replicates < 1:
         raise ValueError("n_data_sets must be at least 2 and n_replicates at least 1")
     seed = _seed(seed)
