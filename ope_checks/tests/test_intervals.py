@@ -59,6 +59,15 @@ def test_the_interval_follows_the_level():
     assert (got.low, got.high) == tuple(np.percentile(got.replicates, [25, 75]))
 
 
+def test_a_level_of_95_percent_takes_the_percentiles_2_5_and_97_5():
+    # rewards of any value in 24 blocks: no two replicates tie, so each percentile has its own value
+    rng = np.random.default_rng(0)
+    log = Log(reward=rng.random(240), time=np.arange(240) * MINUTE)
+    got = block_interval(log, minutes=10, n_replicates=1_000, seed=1)
+    assert len(np.unique(got.replicates)) == 1_000
+    assert (got.low, got.high) == tuple(np.percentile(got.replicates, [2.5, 97.5]))
+
+
 def test_ips_divides_by_the_rows_of_each_replicate():
     log = six_times([0, 0, 10], reward=[1, 0, 1], propensity=[0.5, 0.5, 0.25], target=[1, 0.5, 1])
     got = block_interval(log, minutes=10, n_replicates=50, seed=2)
@@ -213,17 +222,19 @@ def test_a_log_without_weighted_reward_has_no_interval(estimator):
 
 
 def test_a_log_with_rows_in_fewer_than_twelve_blocks_has_no_interval():
-    def log(n_blocks):
-        time = np.arange(10 * n_blocks) * MINUTE  # a row a minute
+    def log(blocks):
+        time = (np.array(blocks)[:, None] * 10 + np.arange(10)).ravel() * MINUTE  # a row a minute
         return Log(reward=np.arange(len(time)) % 2, time=time)
 
-    with pytest.raises(
-        ValueError,
-        match=r"the log has rows in 6 of its blocks of 10 minutes; block_interval needs "
-        r"at least 12, .* coverage_check",
-    ):
-        block_interval(log(6), minutes=10, seed=0)
-    assert block_interval(log(12), minutes=10, n_replicates=100, seed=0).blocks == 12
+    # rows in 6 blocks, and in 6 of 16: the empty blocks between them do not count
+    for blocks in (range(6), range(0, 16, 3)):
+        with pytest.raises(
+            ValueError,
+            match=r"the log has rows in 6 of its blocks of 10 minutes; block_interval needs "
+            r"at least 12, .* coverage_check",
+        ):
+            block_interval(log(blocks), minutes=10, seed=0)
+    assert block_interval(log(range(12)), minutes=10, n_replicates=100, seed=0).blocks == 12
 
 
 def test_ess_falls_to_the_rows_that_hold_the_weight():

@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from ope_checks import Log, coverage_check, model
+from ope_checks import Log, coverage_check, model, reading
 from ope_checks.resampling import Resampler
 
 N_ACTIONS = 10
@@ -138,6 +138,23 @@ def test_an_understated_dependence_leaves_rows_and_impressions_unresolved():
     assert not any("can read as adequate" in note for note in check.calibration["notes"])
 
 
+@pytest.mark.parametrize(
+    ("log", "rows_and_impressions"),
+    [(single_click_log, "unresolved"), (lambda: clicks_log(0), "over-covers")],
+)
+def test_over_covers_of_rows_and_impressions_reads_unresolved_when_the_dependence_is_understated(
+    monkeypatch, log, rows_and_impressions
+):
+    # every coverage reads over-covers; only that of single_click_log understates its dependence
+    monkeypatch.setattr(reading, "label", lambda interval: "over-covers")
+    check = coverage_check(
+        log(), units=("rows", "impressions", 10), n_data_sets=4, n_replicates=20, seed=2
+    )
+    labels = [check[u].label for u in check]
+    assert labels == [rows_and_impressions, rows_and_impressions, "over-covers"]
+    assert [c.label for c in check.independent.values()] == ["over-covers"] * 3
+
+
 def test_rows_are_resampled_with_their_own_weights():
     log = clicks_log(9, 1_000, excess=(0, 0, 0), by_row=True)
     check = coverage_check(log, units=("rows",), n_data_sets=40, n_replicates=100, seed=1)
@@ -227,6 +244,23 @@ def test_the_truth_is_the_estimate_at_each_action_s_observed_rate():
         np.mean(log.weight * q[log.action]) / on_policy
     )
     assert len(check.calibration["sessions"]) == 2
+
+
+def test_the_ratio_to_a_reference_covers_independent_rewards_under_each_unit():
+    log, reference = clicks_log(3, 2_000), clicks_log(4, 2_000, logged=False)
+    check = coverage_check(
+        log,
+        units=("rows", "impressions", 10),
+        reference=reference,
+        estimator="snips",
+        n_data_sets=200,
+        n_replicates=200,
+        seed=1,
+    )
+    for unit in check:
+        assert abs(check.independent[unit].predicted - 0.95) < 0.01
+        assert check.independent[unit].coverage > 0.9
+    assert check["rows"].label == "under-covers" and check["rows"].predicted < 0.85
 
 
 def test_a_log_without_impressions_takes_the_strength_of_its_sessions():
