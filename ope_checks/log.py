@@ -81,7 +81,12 @@ def to_time(name, x):
     if x.dtype.kind not in "biuf":
         raise ValueError(f"{name} must be datetime64 or seconds, got dtype {x.dtype}")
     seconds = _numbers(name, x)
-    _first(name, seconds, np.abs(seconds) > 1e11, "seconds above 1e11 look like milliseconds")
+    _first(
+        name,
+        seconds,
+        np.abs(seconds) > 1e11,
+        "seconds above 1e11 look like milliseconds or nanoseconds",
+    )
     return np.round(seconds * US).astype(np.int64).astype("datetime64[us]")
 
 

@@ -10,6 +10,7 @@ Notable changes to the package `ope_checks`, in the form of [Keep a Changelog](h
 - `coverage_check` keeps how often each block is drawn as integers of the fewest bytes that hold the number of blocks, where it kept them as floats of 8 bytes, and turns a part of at most about 4 million of them into floats at a time: on 1,000,000 rows over a year with `units=(10, 60)` its peak memory was 532 MiB, against 1,759 MiB before. With the same seed its results are the same.
 - The README gives the time of its example on 1,000,000 rows, about 12 minutes for 200 data sets, checked against docs/timing-1m.txt by its tests, and says what each label tells the reader to do: pass `block_interval` a block length that reads adequate under the simulated dependence, and run `coverage_check` again with 308 data sets or more where a length reads unresolved or none reads adequate ([D006](docs/DECISIONS.md)).
 - The README says that with rows left out of `units`, as with `units=(10, 60)`, 308 data sets on 1,000,000 rows took 7.0 seconds, from a run of docs/timing.py, which now takes the units to time, and points from its example to docs/example.py, which needs no log of one's own.
+- `Log` says that numbers of seconds above 1e11 look like milliseconds or nanoseconds, where it named milliseconds alone, and the README's example prints the number of blocks of its interval, which shows at once times in another unit than seconds below 1e11, such as milliseconds from the start of the log.
 
 ## [0.4.0] - DATE
 

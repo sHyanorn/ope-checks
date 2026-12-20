@@ -27,7 +27,7 @@ log = Log(
 )
 ci = block_interval(log, minutes=10, seed=7)
 print(f"IPS {ci.estimate:.5f}, 95% interval {ci.low:.5f} to {ci.high:.5f}")
-print(f"ess {ci.ess:,.0f} of {len(log):,} rows")
+print(f"{ci.blocks:,} blocks of 10 minutes, ess {ci.ess:,.0f} of {len(log):,} rows")
 for unit, c in coverage_check(log, seed=7, n_data_sets=200).items():
     print(unit, round(c.coverage, 3), c.wilson, c.label)
 ```

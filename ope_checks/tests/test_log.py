@@ -65,7 +65,12 @@ def test_a_pyarrow_column_with_a_time_zone_is_taken_as_its_numpy_column():
         ({"time": ["a", "b", "c"]}, "time must be datetime64 or seconds, got dtype <U1"),
         (
             {"time": [1.7e12, 1.7e12 + 6e4, 1.7e12 + 1.2e5]},
-            r"time\[0\] is 1700000000000.0: seconds above 1e11 look like milliseconds",
+            r"time\[0\] is 1700000000000.0: seconds above 1e11 look like milliseconds or "
+            "nanoseconds",
+        ),
+        (
+            {"time": [1.7e18, 1.7e18 + 6e10, 1.7e18 + 1.2e11]},
+            r"time\[0\] is 1.7e\+18: seconds above 1e11 look like milliseconds or nanoseconds",
         ),
         ({"propensity": [0.5, 0.5, 0.5]}, "give propensity and target together"),
         ({"target": [0.5, 0.5, 0.5]}, "give propensity and target together"),
