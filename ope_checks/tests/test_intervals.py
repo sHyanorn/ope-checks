@@ -53,6 +53,19 @@ def test_replicate_i_draws_from_its_own_seed_across_chunks(monkeypatch):
     assert got.replicates.tolist() == pytest.approx(expected)
 
 
+def test_the_reference_s_mean_reward_is_over_its_own_rows():
+    # logged as in a_and_b, 1 and 3 rows of A and B; on-policy: reward 1 in the 1 row of A,
+    # rewards 1 and 0 in the 2 rows of B. The IPS ratio of the whole is (1/4) / (2/3) = 3/8
+    logged, _ = a_and_b()
+    on_policy = six_times([0, 10, 11], reward=[1, 1, 0])
+    got = block_interval(logged, minutes=10, reference=on_policy, n_replicates=400, seed=5)
+    assert got.estimate == pytest.approx(3 / 8) and got.blocks == 12
+    for i, value in enumerate(got.replicates):
+        a, b = drawn_a_and_b(5, i)
+        # IPS a / (a + 3b) over the reference's mean reward (a + b) / (a + 2b)
+        assert value == pytest.approx(a * (a + 2 * b) / ((a + 3 * b) * (a + b)))
+
+
 def test_the_interval_follows_the_level():
     logged, on_policy = a_and_b()
     got = block_interval(logged, minutes=10, reference=on_policy, level=0.5, seed=1)
@@ -235,6 +248,13 @@ def test_a_log_with_rows_in_fewer_than_twelve_blocks_has_no_interval():
         ):
             block_interval(log(blocks), minutes=10, seed=0)
     assert block_interval(log(range(12)), minutes=10, n_replicates=100, seed=0).blocks == 12
+
+
+def test_the_blocks_of_the_reference_do_not_count_toward_twelve():
+    log = Log(reward=np.arange(60) % 2, time=np.arange(60) * MINUTE)  # rows in 6 blocks
+    reference = Log(reward=np.ones(120), time=np.arange(120) * MINUTE)  # and in 12
+    with pytest.raises(ValueError, match="the log has rows in 6 of its blocks of 10 minutes"):
+        block_interval(log, minutes=10, reference=reference, seed=0)
 
 
 def test_ess_falls_to_the_rows_that_hold_the_weight():

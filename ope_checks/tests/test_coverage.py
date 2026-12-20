@@ -3,7 +3,7 @@ import tracemalloc
 import numpy as np
 import pytest
 
-from ope_checks import Log, coverage_check, model, reading, resampling
+from ope_checks import Log, coverage, coverage_check, model, reading, resampling
 from ope_checks.resampling import Resampler
 
 N_ACTIONS = 10
@@ -182,6 +182,43 @@ def test_the_strength_within_an_impression_is_solved_from_its_resampled_spread(d
     assert 3 < check.calibration["e_impression"] < 8
 
 
+def test_the_spread_of_snips_over_impressions_is_solved_with_its_own_linearisation():
+    # impressions whose three rows share a weight of 0.2 or 5, with rewards drawn independently
+    # at 0.4: IPS spreads more when impressions are resampled than rows, SNIPS hardly does
+    rng = np.random.default_rng(0)
+    n = 2_000
+    start = np.sort(rng.integers(0, 1_440 * model.MINUTE_US, n))
+    log = Log(
+        reward=rng.random(3 * n) < 0.4,
+        time=(np.repeat(start, 3) + np.tile([0, 200, 400], n)).astype("datetime64[us]"),
+        propensity=np.full(3 * n, 0.1),
+        target=np.repeat(rng.choice([0.02, 0.5], n), 3),
+        action=rng.integers(N_ACTIONS, size=3 * n),
+        impression=np.repeat(np.arange(n), 3),
+    )
+    rows = Resampler(
+        _rows(log),
+        None,
+        np.random.default_rng(3),
+        4_000,
+        units=("rows", "impressions"),
+        step=10,
+        span=1_440,
+        multiplicities=None,
+    )
+    _, replicates = rows.replicates(np.flatnonzero(log.reward), None, np.random.default_rng(2))
+    ratios = []
+    for estimator in ("ips", "snips"):
+        check = coverage_check(
+            log, units=(10,), estimator=estimator, n_data_sets=2, n_replicates=10, seed=1
+        )
+        ratios.append(check.calibration["measured"]["impressions_over_rows"])
+    # the spread of IPS and of SNIPS when rows and when impressions are resampled
+    rows_sd, impressions_sd = np.std(replicates[:, :, :2], axis=1)
+    assert impressions_sd / rows_sd == pytest.approx(ratios, rel=0.05)
+    assert ratios[0] > 1.15 * ratios[1]
+
+
 def _rows(log):
     t = log.time.astype(np.int64) - log.time.min().astype(np.int64)
     start = t[::3]
@@ -310,6 +347,23 @@ def test_the_counts_turned_into_floats_a_part_at_a_time_give_the_product_of_them
     got = resampling._product(drawn, sums)
     assert drawn.size > 2 * resampling.CELLS
     assert got.tobytes() == (drawn.astype(float) @ sums).tobytes()
+
+
+def test_each_simulated_replicate_draws_as_many_blocks_as_there_are(monkeypatch):
+    drawn = {}
+
+    class Recorded(Resampler):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            drawn.update(self.drawn)
+
+    monkeypatch.setattr(coverage, "Resampler", Recorded)
+    coverage_check(clicks_log(0), units=(10, 60), n_data_sets=2, n_replicates=1_001, seed=1)
+    # a day: 144 blocks of 10 minutes and 24 of 60, each replicate past the 1,000th its own
+    for minutes, n_blocks in ((10, 144), (60, 24)):
+        assert drawn[minutes].shape == (1_001, n_blocks)
+        assert (drawn[minutes].sum(axis=1) == n_blocks).all()
+        assert len(np.unique(drawn[minutes], axis=0)) == 1_001
 
 
 def test_the_same_seed_gives_the_same_check():

@@ -92,6 +92,10 @@ def test_a_pyarrow_column_with_a_time_zone_is_taken_as_its_numpy_column():
             {"propensity": [0.5, 0.5, 0.5], "target": [1, -0.1, 1]},
             r"target\[1\] is -0.1: a probability must be between 0 and 1",
         ),
+        (
+            {"propensity": [0.5, 0.5, 0.5], "target": [1, 1.5, 1]},
+            r"target\[1\] is 1.5: a probability must be between 0 and 1",
+        ),
         ({"action": [1, 2]}, "action has 2 rows and reward 3"),
         ({"impression": [0.0, np.nan, 1.0]}, r"impression\[1\] is nan: not a finite number"),
     ],
