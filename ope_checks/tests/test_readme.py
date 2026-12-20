@@ -135,9 +135,9 @@ def test_the_readme_gives_the_coverage_under_longer_dependence_from_its_record()
             read[scenario] += re.findall(r" (0\.\d+) [a-z-]+", line)
     said = re.search(
         r"`coverage_check` read (0\.\d+) to (0\.\d+) for rows and blocks of 10 to 180 minutes, "
-        r"while the intervals of those blocks covered the target's value with the factor at its mean, "
-        r"its value over many such weeks, in (0\.\d+) to (0\.\d+) of the weeks under the hourly "
-        r"factor and (0\.\d+) for blocks of 10 minutes under the drift",
+        r"while the intervals of those blocks covered the target's value with the factor at its "
+        r"mean, its value over many such weeks, in (0\.\d+) to (0\.\d+) of the weeks under the "
+        r"hourly factor and (0\.\d+) for blocks of 10 minutes under the drift",
         text,
     )
     assert said and len(read["L"] + read["D"]) == 24
