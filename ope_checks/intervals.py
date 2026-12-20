@@ -64,6 +64,7 @@ def block_interval(
         raise ValueError(f"estimator must be 'ips' or 'snips', got {estimator!r}")
     if not 0 < level < 1:
         raise ValueError(f"level must be between 0 and 1, got {level}")
+    _integer("n_replicates", n_replicates)
     if n_replicates < 1:
         raise ValueError(f"n_replicates must be at least 1, got {n_replicates}")
     seed = _seed(seed)
@@ -185,6 +186,11 @@ def _drawn(seed, first, n, n_blocks):
     for row, i in enumerate(range(first, first + n)):
         drawn[row] = np.random.default_rng([*seed, i]).multinomial(n_blocks, p)
     return drawn
+
+
+def _integer(name, value):
+    if not isinstance(value, int | np.integer):
+        raise ValueError(f"{name} must be an integer, got {value!r}")
 
 
 def _seed(seed: Any) -> tuple[int, ...]:

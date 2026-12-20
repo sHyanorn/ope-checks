@@ -277,6 +277,13 @@ def test_a_block_length_needs_two_blocks_with_rows():
         coverage_check(log, units=(60,), n_data_sets=4, n_replicates=50, seed=1)
 
 
+def with_none(labels, i):
+    """The labels as objects, with None in row i."""
+    labels = labels.astype(object)
+    labels[i] = None
+    return labels
+
+
 @pytest.mark.parametrize(
     ("change", "message"),
     [
@@ -289,6 +296,14 @@ def test_a_block_length_needs_two_blocks_with_rows():
         (
             lambda x: {"target": np.where(x.reward == 1, 0.0, x.target)},
             "the log has no reward that the target gives weight to",
+        ),
+        (
+            lambda x: {"action": with_none(x.action.astype(str), 3)},
+            r"action\[3\] of the log is None, where most labels are str",
+        ),
+        (
+            lambda x: {"impression": with_none(x.impression, 5)},
+            r"impression\[5\] of the log is None, where most labels are int",
         ),
     ],
 )
@@ -315,6 +330,8 @@ def test_a_log_the_check_cannot_use_is_named(change, message):
         ({"units": (2.5,)}, "a unit is 'rows', 'impressions' or whole minutes, got 2.5"),
         ({"estimator": "dm"}, "estimator must be 'ips' or 'snips', got 'dm'"),
         ({"n_data_sets": 1}, "n_data_sets must be at least 2"),
+        ({"n_data_sets": 2.5}, "n_data_sets must be an integer, got 2.5"),
+        ({"n_replicates": 1e4}, "n_replicates must be an integer, got 10000.0"),
     ],
 )
 def test_arguments_out_of_range_are_named(arguments, message):

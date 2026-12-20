@@ -115,6 +115,7 @@ def test_replicates_without_weight_are_counted_and_left_out():
         ({"estimator": "dr"}, "estimator must be 'ips' or 'snips', got 'dr'"),
         ({"level": 1}, "level must be between 0 and 1, got 1"),
         ({"n_replicates": 0}, "n_replicates must be at least 1, got 0"),
+        ({"n_replicates": 1e4}, "n_replicates must be an integer, got 10000.0"),
         ({"seed": -1}, "seed must be a non-negative integer or a sequence of them, got -1"),
         ({"start": 5 * MINUTE}, r"time\[0\] of the log is before start"),
         ({"end": 12 * MINUTE}, r"time\[3\] of the log is not before end"),
