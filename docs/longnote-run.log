@@ -1,0 +1,19 @@
+The run of D007: three processes at once, one for each scenario, from the root of a clean checkout of 0047b5e, on a shared machine of 4 CPUs. GitHub records the push of 0047b5e, which holds D007, at 2026-12-20T07:35:33Z.
+
+$ OPENBLAS_NUM_THREADS=1 python docs/longnote.py C 100
+commit 0047b5e4996fed0c0e57ff5958bc08cb44eca88a, clean: yes
+started 2026-12-20T07:35:46Z
+exit 0
+ended 2026-12-20T08:37:48Z
+
+$ OPENBLAS_NUM_THREADS=1 python docs/longnote.py L 100
+commit 0047b5e4996fed0c0e57ff5958bc08cb44eca88a, clean: yes
+started 2026-12-20T07:35:46Z
+exit 0
+ended 2026-12-20T08:37:56Z
+
+$ OPENBLAS_NUM_THREADS=1 python docs/longnote.py D 100
+commit 0047b5e4996fed0c0e57ff5958bc08cb44eca88a, clean: yes
+started 2026-12-20T07:35:46Z
+exit 0
+ended 2026-12-20T08:37:35Z

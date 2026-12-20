@@ -1,0 +1,5 @@
+$ python docs/longnote.py summary docs/longnote-records.jsonl
+C: the note fired on 5 of 100 logs
+L: the note fired on 46 of 100 logs
+D: the note fired on 96 of 100 logs
+at most 3 C logs and at least 50 D logs: not met

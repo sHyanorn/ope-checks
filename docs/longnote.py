@@ -1,5 +1,7 @@
 """How often the note of D007 fires on the logs of docs/longdep.py.
 
+It runs at commit 0047b5e, where `coverage_check` holds the note; D007 reverted it.
+
 python docs/longnote.py SCENARIO LOGS, from the root of the checkout, prints one line of
 JSON for each of LOGS logs of SCENARIO (C, L or D, as docs/longdep.py defines them) on
 rows drawn from the seed 20261220. Log k takes its clicks from the seed

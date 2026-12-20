@@ -18,12 +18,11 @@ from typing import Any, Literal
 import numpy as np
 
 from ope_checks import model, moments, reading
-from ope_checks.intervals import MIN_BLOCKS, _integer, _seed, two_blocks
+from ope_checks.intervals import _integer, _seed, two_blocks
 from ope_checks.log import Log
 from ope_checks.resampling import Resampler
 
 SCENARIOS = ("independent", "dependent")
-LONG_MINUTES = 360  # blocks of the test for dependence longer than the sessions (D007)
 
 
 @dataclass(frozen=True)
@@ -104,11 +103,6 @@ def coverage_check(
     rows, actions, clicks = _rows(logs, first, step)
     quantity = estimator + ("_ratio" if reference is not None else "")
     grid = {"span": int(span), "step": step}
-    # blocks as long as LONG_MINUTES, or on a shorter log as long as gives MIN_BLOCKS of them
-    log_span = int(log.time.max().astype(np.int64) - log.time.min().astype(np.int64))
-    long = max(1, min(LONG_MINUTES, log_span // (MIN_BLOCKS * model.MINUTE_US)))
-    by_long = rows[0].t // (long * model.MINUTE_US)
-    by_long = by_long, np.bincount(by_long)
 
     measured = _measured(rows, clicks, quantity, grid)
     calibration = _calibrate(rows, actions, clicks, quantity, measured, grid, seed)
@@ -131,15 +125,13 @@ def coverage_check(
         ips_only=estimator == "ips",  # rows for IPS from the rewarded rows (D002)
         **grid,
     )
-    out, long_ratios = {}, {}
+    out = {}
     for x, scenario in enumerate(SCENARIOS):
         setting = calibration.pop(f"_{scenario}")
         parts, truth = _parts(rows, setting, grid)
         truth = truth[quantity]
         j = ("ips", "snips").index(estimator)  # the place of the estimate among the quantities
-        estimate, low, high, sd, long_ratios[scenario] = _simulate(
-            resampler, rows, setting, n_data_sets, seed, x, j, by_long
-        )
+        estimate, low, high, sd = _simulate(resampler, rows, setting, n_data_sets, seed, x, j)
         out[scenario] = {
             unit: _coverage(
                 reading.cell(estimate, low[:, u], high[:, u], sd[:, u], truth),
@@ -153,20 +145,6 @@ def coverage_check(
             c = out["dependent"].get(unit)
             if c is not None and c.label in ("adequate", "over-covers"):
                 out["dependent"][unit] = dataclasses.replace(c, label="unresolved")
-    # dependence longer than the sessions, or drift, which the scenario does not draw (D007)
-    observed = _long_ratio(rows[0].weight, np.flatnonzero(clicks[0]), *by_long)
-    bound = float(np.nanquantile(long_ratios["dependent"], 0.99))
-    calibration["long_dependence"] = {"minutes": long, "log": observed, "simulated_99th": bound}
-    if observed > bound:
-        calibration["notes"].append(
-            f"the variance of IPS over blocks of {long} minutes, over its variance over rows, "
-            f"is {observed:.3g} in the log and at most {bound:.3g} in 99% of the simulated data "
-            "sets: the log has dependence longer than the simulated sessions, or drift, which "
-            "the check does not draw, so every unit reads as unresolved"
-        )
-        out["dependent"] = {
-            unit: dataclasses.replace(c, label="unresolved") for unit, c in out["dependent"].items()
-        }
     return CoverageCheck(out["dependent"], out["independent"], calibration, seed)
 
 
@@ -377,24 +355,11 @@ def _parts(rows, setting, grid):
     )
 
 
-def _long_ratio(weight, clicked, block, rows):
-    """Of IPS on a log with the rows `clicked` rewarded: its bootstrap variance when the
-    blocks `block[row]` are resampled over that when rows are, to first order, as the sums
-    of the linearised terms w r / sum(w r) - 1 / n over each block and each row compare.
-    `rows[b]` is the number of rows in block b."""
-    w = weight[clicked]
-    n = len(weight)
-    by_block = np.bincount(block[clicked], w, len(rows)) / w.sum() - rows / n
-    return float((by_block**2).sum() / ((w**2).sum() / w.sum() ** 2 - 1 / n))
-
-
-def _simulate(resampler, rows, setting, n_data_sets, seed, x, j, by_long):
+def _simulate(resampler, rows, setting, n_data_sets, seed, x, j):
     """Estimates of quantity `j`, interval ends and standard deviations of the replicates,
-    over the data sets of scenario `x`, and the ratio of `_long_ratio` of each data set
-    for the blocks and their rows in `by_long`."""
+    over the data sets of scenario `x`."""
     n_units = len(resampler.units)
     estimate = np.empty(n_data_sets)
-    long = np.empty(n_data_sets)
     low, high, sd = (np.empty((n_data_sets, n_units)) for _ in range(3))
     undefined = np.zeros(n_units, np.int64)
     for s in range(n_data_sets):
@@ -405,8 +370,6 @@ def _simulate(resampler, rows, setting, n_data_sets, seed, x, j, by_long):
                 rows, setting["q"], setting["groups"], setting["excess"], strict=True
             )
         ]
-        with np.errstate(divide="ignore", invalid="ignore"):  # no reward with weight: nan
-            long[s] = _long_ratio(rows[0].weight, clicked[0], *by_long)
         if len(clicked) == 1:
             clicked.append(None)
         with np.errstate(divide="ignore", invalid="ignore"):  # undefined ones are counted
@@ -427,7 +390,7 @@ def _simulate(resampler, rows, setting, n_data_sets, seed, x, j, by_long):
                 f"under {unit!r}, {value:.1%} of replicates are undefined, over 1%: their "
                 "draws hold no rows, with SNIPS no weight, or no reward of the reference"
             )
-    return estimate, low, high, sd, long
+    return estimate, low, high, sd
 
 
 def _coverage(cell, predicted):
