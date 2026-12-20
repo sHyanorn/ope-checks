@@ -3,7 +3,7 @@ import tracemalloc
 import numpy as np
 import pytest
 
-from ope_checks import Log, coverage, coverage_check, model, reading, resampling
+from ope_checks import Log, block_interval, coverage, coverage_check, model, reading, resampling
 from ope_checks.resampling import Resampler
 
 N_ACTIONS = 10
@@ -119,6 +119,37 @@ def test_from_308_data_sets_no_note_says_adequate_is_out_of_reach(n_data_sets):
     assert not any("can read as adequate" in note for note in check.calibration["notes"])
 
 
+def test_the_long_ratio_of_the_log_is_that_of_its_bootstraps(dependent):
+    # rows over just under a day: 119 minutes is the longest length with 12 blocks in it
+    log, check = dependent
+    long = check.calibration["long_dependence"]
+    assert long["minutes"] == 119
+    blocks = block_interval(log, minutes=119, n_replicates=20_000, seed=0).replicates
+    x = log.weight * log.reward
+    assert blocks.var() / (x.var() / len(x)) == pytest.approx(long["log"], rel=0.05)
+
+
+def test_a_log_whose_rate_drifts_over_the_day_reads_unresolved_with_a_note():
+    rng = np.random.default_rng(0)
+    n = 18_000
+    time = np.sort(rng.uniform(0, 86_400, n))
+    action = rng.integers(N_ACTIONS, size=n)
+    drift = 1 + 0.8 * np.sin(2 * np.pi * time / 86_400)
+    log = Log(
+        reward=rng.random(n) < np.linspace(0.02, 0.06, N_ACTIONS)[action] * drift,
+        time=time,
+        propensity=np.full(n, 1 / N_ACTIONS),
+        target=rng.dirichlet(np.ones(N_ACTIONS))[action],
+        action=action,
+    )
+    check = coverage_check(log, units=(10, 60), n_data_sets=20, n_replicates=50, seed=1)
+    long = check.calibration["long_dependence"]
+    assert long["minutes"] == 119 and long["log"] > 2 * long["simulated_99th"]
+    assert [c.label for c in check.values()] == ["unresolved", "unresolved"]
+    (note,) = [n for n in check.calibration["notes"] if "longer than the simulated" in n]
+    assert note.startswith("the variance of IPS over blocks of 119 minutes, over its variance")
+
+
 def test_the_span_of_the_sessions_is_the_one_that_fits_the_ratio_at_one_minute():
     log = clicks_log(0, session_minutes=10)
     check = coverage_check(log, units=(10,), n_data_sets=2, n_replicates=10, seed=1)
@@ -147,8 +178,11 @@ def test_an_understated_dependence_leaves_rows_and_impressions_unresolved():
 def test_over_covers_of_rows_and_impressions_reads_unresolved_when_the_dependence_is_understated(
     monkeypatch, log, rows_and_impressions
 ):
-    # every coverage reads over-covers; only that of single_click_log understates its dependence
+    # every coverage reads over-covers; only that of single_click_log understates its dependence.
+    # Its rates move every ten minutes, which the scenario then lacks, and so would also read
+    # every unit unresolved by the note of D007, which is left out here
     monkeypatch.setattr(reading, "label", lambda interval: "over-covers")
+    monkeypatch.setattr(coverage, "_long_ratio", lambda *arguments: 1.0)
     check = coverage_check(
         log(), units=("rows", "impressions", 10), n_data_sets=4, n_replicates=20, seed=2
     )
