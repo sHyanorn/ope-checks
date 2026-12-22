@@ -430,6 +430,65 @@ def test_the_truth_is_the_estimate_at_each_action_s_observed_rate():
     assert len(check.calibration["sessions"]) == 2
 
 
+def rated_log(highest, *, seed=0, per_impression=1, n=12_000):
+    """Independent rewards over two days, at rates by action up to `highest`."""
+    rng = np.random.default_rng(seed)
+    action = rng.integers(N_ACTIONS, size=n)
+    impression = np.arange(n) // per_impression
+    return Log(
+        reward=rng.random(n) < np.linspace(highest / 4, highest, N_ACTIONS)[action],
+        time=np.sort(rng.uniform(0, 172_800, n))[impression * per_impression],
+        propensity=np.full(n, 1 / N_ACTIONS),
+        target=np.random.default_rng(1).dirichlet(np.full(N_ACTIONS, 2.0))[action],
+        action=action,
+        impression=impression if per_impression > 1 else None,
+    )
+
+
+def test_intervals_of_independent_rewards_cover_at_high_rates():
+    log = rated_log(0.9)
+    check = coverage_check(log, units=("rows", 10), n_data_sets=1_000, n_replicates=1_000, seed=2)
+    for unit in ("rows", 10):
+        assert 0.925 < check.independent[unit].coverage < 0.975
+        assert check.independent[unit].predicted == pytest.approx(0.95, abs=0.01)
+
+
+def test_the_known_value_moves_by_the_rows_where_each_reward_follows_from_its_action():
+    # the estimate of every data set is that of the log, so only the draw of the rows,
+    # which moves the known value, can put it outside an interval
+    log = rated_log(0.5)
+    log = Log(log.action < 4, log.time, log.propensity, log.target, log.action)
+    check = coverage_check(log, units=("rows",), n_data_sets=2_000, n_replicates=200, seed=1)
+    assert check.independent["rows"].coverage == pytest.approx(0.95, abs=0.02)
+
+
+def test_the_known_value_is_drawn_with_the_spread_of_what_impressions_are_expected_to_give():
+    log = rated_log(0.6, per_impression=3)
+    reference = rated_log(0.6, per_impression=2, seed=1)
+    reference = Log(
+        reference.reward, reference.time, action=reference.action, impression=reference.impression
+    )
+
+    def spread(x, q, rest):
+        """Of the logarithm of the sum of w q over that of `rest`, by the delta method, when
+        the impressions of `x` are drawn anew."""
+        expected = x.weight * q[x.action]
+        over = expected / expected.sum() - rest / rest.sum()
+        return (np.bincount(x.impression, over) ** 2).sum()
+
+    counts: dict = {"units": (10,), "n_data_sets": 2, "n_replicates": 10, "seed": 1}
+    ips = coverage_check(log, **counts).calibration
+    snips = coverage_check(log, estimator="snips", **counts).calibration
+    ratio = coverage_check(log, reference=reference, **counts).calibration
+    q, both, ones = rates(log), rates(log, reference), np.ones(len(log))
+    for calibration, variance in (
+        (ips, spread(log, q, ones)),
+        (snips, spread(log, q, log.weight)),
+        (ratio, spread(log, both, ones) + spread(reference, both, ones)),
+    ):
+        assert calibration["truth_sd"] / calibration["truth"] == pytest.approx(variance**0.5)
+
+
 def test_the_ratio_to_a_reference_covers_independent_rewards_under_each_unit():
     log, reference = clicks_log(3, 2_000), clicks_log(4, 2_000, logged=False)
     check = coverage_check(

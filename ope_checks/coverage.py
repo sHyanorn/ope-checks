@@ -133,17 +133,24 @@ def coverage_check(
     for x, scenario in enumerate(SCENARIOS):
         setting = calibration.pop(f"_{scenario}")
         parts, truth = _parts(rows, setting, grid)
-        truth = truth[quantity]
+        parts, truth = parts[quantity], truth[quantity]
+        # The rows are one draw of those the log could hold: the value they are expected
+        # to give lies about the known one with this spread (docs/DECISIONS.md, D010).
+        spread = moments.known_variance(parts)
+        variance = moments.true_variance(parts) + spread
+        truth_sd = truth * math.sqrt(spread)
+        moved = np.random.default_rng([*seed, 5, x]).standard_normal(n_data_sets)
+        known = truth + truth_sd * moved
         j = ("ips", "snips").index(estimator)  # the place of the estimate among the quantities
         estimate, low, high, sd = _simulate(resampler, rows, setting, n_data_sets, seed, x, j)
         out[scenario] = {
             unit: _coverage(
-                reading.cell(estimate, low[:, u], high[:, u], sd[:, u], truth),
-                moments.predicted_coverage(parts[quantity], unit, **grid),
+                reading.cell(estimate, low[:, u], high[:, u], sd[:, u], known),
+                moments.coverage(moments.bootstrap_variance(parts, unit, **grid) / variance),
             )
             for u, unit in enumerate(units)
         }
-        calibration["truth"] = truth
+        calibration |= {"truth": truth, "truth_sd": truth_sd}
     if understated:  # the scenario has less dependence than the log, so covers more
         for unit in ("rows", "impressions"):
             c = out["dependent"].get(unit)

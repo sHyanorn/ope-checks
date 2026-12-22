@@ -90,6 +90,12 @@ def true_variance(parts):
     return sum(variance(p) for p in parts)
 
 
+def known_variance(parts):
+    """Variance of the parts' expected value, relative to it, between draws of the
+    impressions: it moves with the actions taken and the weights, not with the rewards."""
+    return sum(float((np.bincount(p.lay.impression, p.mean) ** 2).sum()) for p in parts)
+
+
 def bootstrap_variance(parts, unit, *, span, step):
     """Expected variance of the replicates under a resampling unit.
 
