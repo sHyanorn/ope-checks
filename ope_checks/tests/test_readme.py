@@ -19,6 +19,12 @@ def example(text):
     return units
 
 
+def limits(name):
+    """The section Limits of a text."""
+    text = (README.parent / name).read_text(encoding="utf-8")
+    return text.split("\n## Limits\n")[1].split("\n## ")[0]
+
+
 def share(n, coverage, wanted):
     """How often a check of `n` data sets gives a label that is `wanted`, where each
     interval covers with probability `coverage`: from the binomial, without a simulation."""
@@ -355,3 +361,60 @@ def test_after_its_example_the_readme_points_to_one_that_needs_no_log_of_ones_ow
         after,
     )
     assert link and link[1] == "docs/example.py" and (README.parent / link[1]).is_file()
+
+
+def test_the_limits_on_users_and_weights_are_those_of_their_records():
+    said = limits("docs/intervals.md")
+    record = (DOCS / "limits.txt").read_text(encoding="utf-8")
+    held: dict = {}
+    read: dict = {}
+    world = name = ""
+    for line in record.splitlines():
+        if starts := re.match(
+            r"(\S+): (?:of|what) .*?(no|the visit's|the user's)? ?(?:id|value)$", line
+        ):
+            world, name = starts[1], starts[2]
+        if unit := re.match(r"  (\S+): (0\.\d+) \(", line):
+            held[world, unit[1]] = unit[2]
+        if line.startswith("  log "):
+            for u, c, label in re.findall(r"(\w+) (0\.\d+) ([a-z-]+) /", line):
+                read.setdefault((world, name, u), []).append((c, label))
+    by_users = {
+        w: x for (w, id, unit), x in read.items() if (id, unit) == ("the user's", "impressions")
+    }
+    mixed = [float(c) for c, _ in by_users["mixed"]]
+    low = sum(c < 0.925 for c in mixed)
+    for sentence in (
+        f"on {low} of {len(mixed)} logs of 1,500 users it lay below 0.925, down to "
+        f"{min(mixed):.3f}, where the intervals over users covered {held['mixed', 'impressions']}",
+        f"variance of 0.05 it read {span(by_users['12/0.05'])} where the intervals covered "
+        f"{held['12/0.05', 'impressions']}, and with 30 users {span(by_users['30/0.05'])} "
+        f"where they covered {held['30/0.05', 'impressions']}",
+        f"variance of 1 it read {span(by_users['12/1'])} where they covered "
+        f"{held['12/1', 'impressions']}",
+        f"since each log draws its own: it covered {held['both', 'impressions']}",
+    ):
+        assert sentence in said
+    by_visit, by_user = (read["visits", f"the {who}'s", "60"] for who in ("visit", "user"))
+    assert all(label == "under-covers" for _, label in by_user)
+    text = (DOCS / "intervals.md").read_text(encoding="utf-8")
+    for sentence in (
+        f"their intervals covered {held['visits', '60']} (",
+        f"Without an id the check read them {span(read['visits', 'no', '60'])}. With the user's "
+        f"id it read {span(by_user)}, under-covers on all ten logs",
+        f"With the visit's id it read {span(by_visit)}, and stopped on six of the ten logs",
+        f"The interval that resamples users covered {held['visits', 'impressions']},",
+    ):
+        assert sentence in text
+    assert len(by_visit) == 4 and record.count("stops: too few") == 6
+
+    record = (DOCS / "ess.txt").read_text(encoding="utf-8")
+    (n, covered) = re.findall(r"^of (\d+) logs.*\n  blocks of 10 minutes: (\S+) ", record, re.M)[0]
+    (ess,) = re.findall(r"median effective sample size: (\S+) of the rows", record)
+    ten = re.findall(r"^  log \d+, ess \S+ 10 (0\.\d+) ([a-z-]+),", record, re.M)
+    fine = [x for x in ten if x[1] == "adequate"]
+    assert (
+        f"With a median of {ess} of the rows, blocks of 10 minutes covered {covered} of "
+        f"{int(n):,} logs, and the check read them adequate, at {span(fine)}, on {len(fine)} of "
+        f"{len(ten)} "
+    ) in said

@@ -57,7 +57,15 @@ The result maps each unit to `Coverage(coverage, wilson, label, mean_width, pred
 
 ## Users who come back
 
-The rewards of one user depend on each other however far apart the rounds lie. When one user can have several rounds in the log, pass the user's id as `impression`, in place of a request id, and add `"impressions"` to `units`: the check then draws that dependence, and also reads how intervals cover that resample users. Without the id it takes a user's rounds as independent wherever they lie more than minutes apart, and reads as adequate intervals that are too narrow.
+The id passed as `impression` tells the check which rewards depend on each other. Choose it by what your users do:
+
+| Rewards depend on each other | Pass as `impression` |
+|---|---|
+| within one request | the request's id |
+| within one visit of a user | the visit's id |
+| over all rounds of a user, however far apart | the user's id |
+
+With the user's id, add `"impressions"` to `units`: the check then also reads how intervals cover that resample users. Without an id it takes a user's rounds as independent wherever they lie more than minutes apart. Where they depend on each other it then reads as adequate intervals that are too narrow.
 
 [`users.py`](users.py) draws weeks of 1,500 users with 20 rows each on average, at any time of the week, and a factor of each user's own on the click rate. The table gives how often the 95% intervals of 600 such weeks held the target's value, and the least and the largest coverage that `coverage_check` read on ten of them ([users.txt](users.txt)). Without the id no unit read under-covers on any of the ten; with it rows and both block lengths did on all ten.
 
@@ -68,7 +76,7 @@ The rewards of one user depend on each other however far apart the rounds lie. W
 | blocks of 60 minutes | 0.855 | 0.935 to 0.952 | 0.829 to 0.879 |
 | users, `"impressions"` in `units` | 0.945 | not read | 0.929 to 0.952 |
 
-**When every length reads under-covers**, no block of time holds a user's rounds together. Resample users, whose intervals the check reads as `"impressions"`:
+**When every block length reads under-covers** with the user's id, resample users, whose intervals the check reads as `"impressions"`:
 
 ```python
 ci = block_interval(log, minutes="impressions", seed=7)
@@ -76,13 +84,18 @@ ci = block_interval(log, minutes="impressions", seed=7)
 
 These are the intervals of the table's last row. They take users as independent of each other, and so does the check with the id where users return over more than 10 minutes ([D009](DECISIONS.md)); the check without the id reads the dependence between rows within minutes of each other, whoever they belong to.
 
-**When a user's rounds all lie within a few minutes**, the check may stop with "too few impressions per minute", since its statistic needs several users to start in the same minute. Leave the id out: the synthetic sessions then hold the dependence. With each user's rows within five minutes, it read 0.799 to 0.924 for rows, whose intervals covered 0.863, 0.937 to 0.958 for blocks of 10 minutes, which covered 0.943, and 0.940 to 0.953 for blocks of 60 minutes, which covered 0.952.
+**A user's id says more than a visit's.** On logs of 200 users with ten independent visits each, blocks of 60 minutes hold a visit together, and their intervals covered 0.942 ([limits.py](limits.py), [limits.txt](limits.txt)). Without an id the check read them 0.932 to 0.955. With the user's id it read 0.865 to 0.906, under-covers on all ten logs, since it then takes a user's visits as dependent. With the visit's id it read 0.939 to 0.954, and stopped on six of the ten logs for too few impressions per minute, where it says to leave the id out. The interval that resamples users covered 0.937, so it serves in either case.
+
+**When all of a user's rounds lie within a few minutes**, the check may stop with "too few impressions per minute", since its statistic needs several users to start in the same minute. Leave the id out: the synthetic sessions then hold the dependence. With each user's rows within five minutes, it read 0.799 to 0.924 for rows, whose intervals covered 0.863, 0.937 to 0.958 for blocks of 10 minutes, which covered 0.943, and 0.940 to 0.953 for blocks of 60 minutes, which covered 0.952.
 
 ## Limits
 
 - IPS and SNIPS only; the check takes rewards of 0 or 1 only.
 - The dependent scenario gives all of the variance ratio at 10 minutes to dependence within sessions. If part of it comes from a reward rate that moves over time, the scenario overstates the short-range dependence, and rows and impressions cover more than it shows. It simulates no drift and no dependence beyond a session: on synthetic weeks whose click rate follows an hourly factor or drifts within the day, the check read 0.932 to 0.961 for rows and blocks of 10 to 180 minutes, while the intervals of those blocks covered the target's value with the factor at its mean, its value over many such weeks, in 0.705 to 0.785 of the weeks under the hourly factor and 0.907 for blocks of 10 minutes under the drift ([longdep.py](longdep.py), [longdep.txt](longdep.txt)).
-- Where the users who return hold at most half of the rows, the check still solves sessions from the times of the users' first rows, which is noise where users are independent and can only lower the coverage it reads: on 200 logs of a day on which 40% of the users return, the coverage it predicts for rows lay within 0.001 of the one without sessions in half of the logs, and in one of 20 it lay at least 0.287 below it with 1,500 users and 0.069 with 6,000 ([users.txt](users.txt)).
+- Where the users who return hold at most half of the rows, the check still solves sessions from the times of the users' first rows, which is noise where users are independent and can only lower the coverage it reads: on 200 logs of a day on which 40% of the users return, the coverage it predicts for rows lay within 0.001 of the one without sessions in half of the logs, and in one of 20 it lay at least 0.287 below it with 1,500 users and 0.069 with 6,000 ([users.txt](users.txt)). The reading of `"impressions"` falls too: on 17 of 40 logs of 1,500 users it lay below 0.925, down to 0.644, where the intervals over users covered 0.957 ([limits.txt](limits.txt)).
+- With few users the reading of `"impressions"` is off, since the simulation switches the rewards of a whole user on or off. With 12 users whose click factors have a variance of 0.05 it read 0.753 to 0.902 where the intervals covered 0.915, and with 30 users 0.878 to 0.925 where they covered 0.945. With 12 users and a variance of 1 it read 0.909 to 0.933 where they covered 0.872. `predicted` is 0.950 in each ([limits.txt](limits.txt)).
+- Users who are in both the log and the reference make the interval over users too wide, since each log draws its own: it covered 0.998 ([limits.txt](limits.txt)).
+- At a low effective sample size "under-covers" can be trusted and "adequate" cannot. The check knows only the weights that the log holds, and the heaviest are the ones most logs miss. With a median of 3.5% of the rows, blocks of 10 minutes covered 0.871 of 1,000 logs, and the check read them adequate, at 0.942 to 0.956, on 7 of 14 ([ess.py](ess.py), [ess.txt](ess.txt)). Below 10% a line in `calibration["notes"]` gives the size ([D013](DECISIONS.md)).
 - A label describes the intervals under this model, for a log of rows like these. The known value moves with the draw of the rows alone, so the check cannot see what changes from week to week: where the target drew a new policy every hour, it read 0.940 to 0.948 for rows, whose intervals covered the target's value over many such weeks in 0.885 of 600 ([rates.txt](rates.txt)).
 - The simulated blocks start at the first row and run over whole periods of the least common multiple of 20 and the block lengths, in minutes, so their last blocks can be empty where those of `block_interval` end with the last row.
 - For IPS, resampling rows takes time in proportion to the number of rewarded rows, or to four times their distinct weights where that is fewer; for SNIPS, to the number of distinct weights in the log.

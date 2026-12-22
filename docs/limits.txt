@@ -1,0 +1,171 @@
+Runs on a shared machine of 4 CPUs, up to four at once, from a checkout of 360b40a.
+
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/limits.py intervals 600 visits mixed
+ope_checks of commit 360b40ac247654b3e37c7cfc5a738031e92862d1, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 1.3
+visits: of 600 logs, the share whose 95% interval holds the known value
+  10: 0.935 (0.912 to 0.952)
+  60: 0.942 (0.920 to 0.958)
+  impressions: 0.937 (0.914 to 0.954)
+visits: 75 seconds
+mixed: of 600 logs, the share whose 95% interval holds the known value
+  10: 0.918 (0.894 to 0.938)
+  60: 0.917 (0.892 to 0.936)
+  impressions: 0.957 (0.937 to 0.970)
+mixed: 83 seconds
+
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/limits.py intervals 600 12/0.05 30/0.05
+ope_checks of commit 360b40ac247654b3e37c7cfc5a738031e92862d1, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 1.3
+12/0.05: of 600 logs, the share whose 95% interval holds the known value
+  10: 0.637 (0.597 to 0.674)
+  60: 0.635 (0.596 to 0.673)
+  impressions: 0.915 (0.890 to 0.935)
+12/0.05: 73 seconds
+30/0.05: of 600 logs, the share whose 95% interval holds the known value
+  10: 0.792 (0.757 to 0.822)
+  60: 0.788 (0.754 to 0.819)
+  impressions: 0.945 (0.924 to 0.961)
+30/0.05: 71 seconds
+
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/limits.py intervals 600 12/1 30/1
+ope_checks of commit 360b40ac247654b3e37c7cfc5a738031e92862d1, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 1.3
+12/1: of 600 logs, the share whose 95% interval holds the known value
+  10: 0.147 (0.121 to 0.177)
+  60: 0.150 (0.124 to 0.181)
+  impressions: 0.872 (0.843 to 0.896)
+12/1: 66 seconds
+30/1: of 600 logs, the share whose 95% interval holds the known value
+  10: 0.298 (0.263 to 0.336)
+  60: 0.298 (0.263 to 0.336)
+  impressions: 0.935 (0.912 to 0.952)
+30/1: 74 seconds
+
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/limits.py intervals 600 both
+ope_checks of commit 360b40ac247654b3e37c7cfc5a738031e92862d1, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 1.9
+both: of 600 logs, the share whose 95% interval holds the known value
+  10: 0.955 (0.935 to 0.969)
+  60: 0.958 (0.939 to 0.972)
+  impressions: 0.998 (0.991 to 1.000)
+both: 178 seconds
+
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/limits.py check 10 visits
+ope_checks of commit 360b40ac247654b3e37c7cfc5a738031e92862d1, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 1.3
+visits: what coverage_check reads with no id
+  log 0: 10 0.941 unresolved / 0.949, 60 0.941 unresolved / 0.950
+  log 1: 10 0.942 adequate / 0.948, 60 0.948 adequate / 0.950
+  log 2: 10 0.946 adequate / 0.945, 60 0.950 adequate / 0.949
+  log 3: 10 0.912 unresolved / 0.922, 60 0.932 unresolved / 0.946
+  log 4: 10 0.940 unresolved / 0.945, 60 0.949 adequate / 0.949
+  log 5: 10 0.909 unresolved / 0.916, 60 0.938 unresolved / 0.946
+  log 6: 10 0.945 adequate / 0.949, 60 0.937 unresolved / 0.950
+  log 7: 10 0.942 adequate / 0.949, 60 0.934 unresolved / 0.950
+  log 8: 10 0.951 adequate / 0.946, 60 0.955 adequate / 0.949
+  log 9: 10 0.907 under-covers / 0.913, 60 0.934 unresolved / 0.944
+visits: what coverage_check reads with the visit's id
+  log 0: stops: too few impressions per minute to measure how rewards depend on each other: where the rows of an impression lie within a few minutes of each other, leave `impression` out of the log, and the check measures from their times how they depend on each other
+  log 1: 10 0.948 adequate / 0.940, 60 0.954 adequate / 0.949, impressions 0.941 unresolved / 0.936
+  log 2: 10 0.944 adequate / 0.942, 60 0.945 adequate / 0.948, impressions 0.951 adequate / 0.950
+  log 3: stops: too few impressions per minute to measure how rewards depend on each other: where the rows of an impression lie within a few minutes of each other, leave `impression` out of the log, and the check measures from their times how they depend on each other
+  log 4: 10 0.933 unresolved / 0.943, 60 0.939 unresolved / 0.949, impressions 0.938 unresolved / 0.950
+  log 5: stops: too few impressions per minute to measure how rewards depend on each other: where the rows of an impression lie within a few minutes of each other, leave `impression` out of the log, and the check measures from their times how they depend on each other
+  log 6: 10 0.934 unresolved / 0.943, 60 0.943 adequate / 0.949, impressions 0.942 adequate / 0.950
+  log 7: stops: too few impressions per minute to measure how rewards depend on each other: where the rows of an impression lie within a few minutes of each other, leave `impression` out of the log, and the check measures from their times how they depend on each other
+  log 8: stops: too few impressions per minute to measure how rewards depend on each other: where the rows of an impression lie within a few minutes of each other, leave `impression` out of the log, and the check measures from their times how they depend on each other
+  log 9: stops: too few impressions per minute to measure how rewards depend on each other: where the rows of an impression lie within a few minutes of each other, leave `impression` out of the log, and the check measures from their times how they depend on each other
+visits: what coverage_check reads with the user's id
+  log 0: 10 0.886 under-covers / 0.893, 60 0.887 under-covers / 0.894, impressions 0.949 adequate / 0.950
+  log 1: 10 0.876 under-covers / 0.869, 60 0.865 under-covers / 0.872, impressions 0.952 adequate / 0.950
+  log 2: 10 0.887 under-covers / 0.892, 60 0.888 under-covers / 0.893, impressions 0.944 adequate / 0.950
+  log 3: 10 0.902 under-covers / 0.913, 60 0.892 under-covers / 0.915, impressions 0.943 adequate / 0.950
+  log 4: 10 0.889 under-covers / 0.890, 60 0.891 under-covers / 0.892, impressions 0.960 adequate / 0.950
+  log 5: 10 0.865 under-covers / 0.874, 60 0.866 under-covers / 0.878, impressions 0.954 adequate / 0.950
+  log 6: 10 0.909 unresolved / 0.906, 60 0.906 under-covers / 0.908, impressions 0.950 adequate / 0.950
+  log 7: 10 0.890 under-covers / 0.890, 60 0.877 under-covers / 0.893, impressions 0.945 adequate / 0.950
+  log 8: 10 0.895 under-covers / 0.911, 60 0.896 under-covers / 0.911, impressions 0.938 unresolved / 0.950
+  log 9: 10 0.887 under-covers / 0.885, 60 0.885 under-covers / 0.886, impressions 0.952 adequate / 0.950
+visits: 87 seconds
+
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/limits.py check 40 mixed
+ope_checks of commit 360b40ac247654b3e37c7cfc5a738031e92862d1, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 3.4
+mixed: what coverage_check reads with the user's id
+  log 0: 10 0.911 unresolved / 0.921, 60 0.894 under-covers / 0.927, impressions 0.938 unresolved / 0.950
+  log 1: 10 0.655 under-covers / 0.661, 60 0.687 under-covers / 0.728, impressions 0.644 under-covers / 0.635
+  log 2: 10 0.821 under-covers / 0.825, 60 0.821 under-covers / 0.849, impressions 0.847 under-covers / 0.839
+  log 3: 10 0.761 under-covers / 0.793, 60 0.770 under-covers / 0.822, impressions 0.803 under-covers / 0.813
+  log 4: 10 0.892 under-covers / 0.917, 60 0.888 under-covers / 0.926, impressions 0.936 unresolved / 0.950
+  log 5: 10 0.921 unresolved / 0.918, 60 0.906 under-covers / 0.927, impressions 0.948 adequate / 0.950
+  log 6: 10 0.914 unresolved / 0.921, 60 0.915 unresolved / 0.929, impressions 0.953 adequate / 0.950
+  log 7: 10 0.891 under-covers / 0.922, 60 0.883 under-covers / 0.928, impressions 0.931 unresolved / 0.950
+  log 8: 10 0.755 under-covers / 0.764, 60 0.750 under-covers / 0.790, impressions 0.754 under-covers / 0.763
+  log 9: 10 0.905 under-covers / 0.923, 60 0.893 under-covers / 0.929, impressions 0.935 unresolved / 0.950
+  log 10: 10 0.909 unresolved / 0.923, 60 0.898 under-covers / 0.929, impressions 0.944 adequate / 0.950
+  log 11: 10 0.917 unresolved / 0.919, 60 0.908 under-covers / 0.926, impressions 0.947 adequate / 0.950
+  log 12: 10 0.690 under-covers / 0.694, 60 0.723 under-covers / 0.754, impressions 0.662 under-covers / 0.661
+  log 13: 10 0.911 unresolved / 0.922, 60 0.917 unresolved / 0.930, impressions 0.943 adequate / 0.950
+  log 14: 10 0.917 unresolved / 0.917, 60 0.915 unresolved / 0.925, impressions 0.949 adequate / 0.950
+  log 15: 10 0.719 under-covers / 0.726, 60 0.753 under-covers / 0.773, impressions 0.710 under-covers / 0.702
+  log 16: 10 0.776 under-covers / 0.799, 60 0.781 under-covers / 0.830, impressions 0.798 under-covers / 0.811
+  log 17: 10 0.904 under-covers / 0.921, 60 0.883 under-covers / 0.927, impressions 0.944 adequate / 0.950
+  log 18: 10 0.797 under-covers / 0.803, 60 0.813 under-covers / 0.827, impressions 0.817 under-covers / 0.809
+  log 19: 10 0.915 unresolved / 0.922, 60 0.899 under-covers / 0.927, impressions 0.947 adequate / 0.950
+  log 20: 10 0.866 under-covers / 0.881, 60 0.848 under-covers / 0.893, impressions 0.907 under-covers / 0.908
+  log 21: 10 0.895 under-covers / 0.914, 60 0.886 under-covers / 0.923, impressions 0.933 unresolved / 0.947
+  log 22: 10 0.923 unresolved / 0.917, 60 0.911 unresolved / 0.924, impressions 0.953 adequate / 0.950
+  log 23: 10 0.862 under-covers / 0.850, 60 0.848 under-covers / 0.866, impressions 0.883 under-covers / 0.878
+  log 24: 10 0.908 under-covers / 0.922, 60 0.896 under-covers / 0.929, impressions 0.944 adequate / 0.950
+  log 25: 10 0.895 under-covers / 0.914, 60 0.891 under-covers / 0.924, impressions 0.944 adequate / 0.950
+  log 26: 10 0.905 under-covers / 0.915, 60 0.886 under-covers / 0.922, impressions 0.949 adequate / 0.950
+  log 27: 10 0.753 under-covers / 0.776, 60 0.764 under-covers / 0.805, impressions 0.761 under-covers / 0.771
+  log 28: 10 0.908 under-covers / 0.920, 60 0.895 under-covers / 0.927, impressions 0.943 adequate / 0.950
+  log 29: 10 0.875 under-covers / 0.877, 60 0.874 under-covers / 0.889, impressions 0.910 unresolved / 0.912
+  log 30: 10 0.912 unresolved / 0.921, 60 0.895 under-covers / 0.927, impressions 0.942 adequate / 0.950
+  log 31: 10 0.741 under-covers / 0.748, 60 0.745 under-covers / 0.786, impressions 0.757 under-covers / 0.753
+  log 32: 10 0.912 unresolved / 0.924, 60 0.902 under-covers / 0.931, impressions 0.944 adequate / 0.950
+  log 33: 10 0.782 under-covers / 0.814, 60 0.796 under-covers / 0.835, impressions 0.801 under-covers / 0.829
+  log 34: 10 0.900 under-covers / 0.896, 60 0.887 under-covers / 0.905, impressions 0.924 unresolved / 0.924
+  log 35: 10 0.928 unresolved / 0.923, 60 0.916 unresolved / 0.930, impressions 0.955 adequate / 0.950
+  log 36: 10 0.731 under-covers / 0.732, 60 0.720 under-covers / 0.768, impressions 0.726 under-covers / 0.727
+  log 37: 10 0.880 under-covers / 0.891, 60 0.867 under-covers / 0.901, impressions 0.916 unresolved / 0.917
+  log 38: 10 0.906 under-covers / 0.919, 60 0.898 under-covers / 0.927, impressions 0.944 adequate / 0.950
+  log 39: 10 0.908 under-covers / 0.919, 60 0.900 under-covers / 0.927, impressions 0.946 adequate / 0.950
+mixed: 132 seconds
+
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/limits.py check 5 12/0.05 30/0.05 12/1 30/1
+ope_checks of commit 360b40ac247654b3e37c7cfc5a738031e92862d1, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 1.9
+12/0.05: what coverage_check reads with the user's id
+  log 0: 10 0.743 under-covers / 0.726, 60 0.749 under-covers / 0.729, impressions 0.863 under-covers / 0.950
+  log 1: 10 0.852 under-covers / 0.827, 60 0.849 under-covers / 0.828, impressions 0.902 under-covers / 0.950
+  log 2: 10 0.630 under-covers / 0.623, 60 0.621 under-covers / 0.628, impressions 0.781 under-covers / 0.950
+  log 3: 10 0.778 under-covers / 0.758, 60 0.776 under-covers / 0.761, impressions 0.878 under-covers / 0.950
+  log 4: 10 0.611 under-covers / 0.585, 60 0.612 under-covers / 0.591, impressions 0.753 under-covers / 0.950
+12/0.05: 20 seconds
+30/0.05: what coverage_check reads with the user's id
+  log 0: 10 0.764 under-covers / 0.760, 60 0.760 under-covers / 0.763, impressions 0.896 under-covers / 0.950
+  log 1: 10 0.816 under-covers / 0.807, 60 0.813 under-covers / 0.808, impressions 0.897 under-covers / 0.950
+  log 2: 10 0.821 under-covers / 0.806, 60 0.820 under-covers / 0.808, impressions 0.925 unresolved / 0.950
+  log 3: 10 0.758 under-covers / 0.766, 60 0.753 under-covers / 0.768, impressions 0.885 under-covers / 0.950
+  log 4: 10 0.753 under-covers / 0.757, 60 0.738 under-covers / 0.758, impressions 0.878 under-covers / 0.950
+30/0.05: 20 seconds
+12/1: what coverage_check reads with the user's id
+  log 0: 10 0.288 under-covers / 0.290, 60 0.281 under-covers / 0.308, impressions 0.909 unresolved / 0.950
+  log 1: 10 0.223 under-covers / 0.225, 60 0.228 under-covers / 0.249, impressions 0.913 unresolved / 0.950
+  log 2: 10 0.212 under-covers / 0.140, 60 0.209 under-covers / 0.177, impressions 0.921 unresolved / 0.950
+  log 3: 10 0.269 under-covers / 0.255, 60 0.269 under-covers / 0.276, impressions 0.933 unresolved / 0.950
+  log 4: 10 0.376 under-covers / 0.398, 60 0.373 under-covers / 0.410, impressions 0.928 unresolved / 0.950
+12/1: 17 seconds
+30/1: what coverage_check reads with the user's id
+  log 0: 10 0.197 under-covers / 0.212, 60 0.195 under-covers / 0.237, impressions 0.931 unresolved / 0.950
+  log 1: 10 0.235 under-covers / 0.251, 60 0.227 under-covers / 0.273, impressions 0.945 adequate / 0.950
+  log 2: 10 0.290 under-covers / 0.294, 60 0.286 under-covers / 0.312, impressions 0.926 unresolved / 0.950
+  log 3: 10 0.219 under-covers / 0.223, 60 0.220 under-covers / 0.247, impressions 0.935 unresolved / 0.950
+  log 4: 10 0.281 under-covers / 0.293, 60 0.286 under-covers / 0.310, impressions 0.928 unresolved / 0.950
+30/1: 18 seconds
+
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/limits.py check 5 both
+ope_checks of commit 360b40ac247654b3e37c7cfc5a738031e92862d1, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 3.3
+both: what coverage_check reads with the user's id
+  log 0: 10 0.858 under-covers / 0.861, 60 0.854 under-covers / 0.862, impressions 0.944 adequate / 0.950
+  log 1: 10 0.825 under-covers / 0.845, 60 0.821 under-covers / 0.845, impressions 0.947 adequate / 0.950
+  log 2: 10 0.833 under-covers / 0.853, 60 0.826 under-covers / 0.854, impressions 0.932 unresolved / 0.950
+  log 3: 10 0.860 under-covers / 0.862, 60 0.853 under-covers / 0.862, impressions 0.945 adequate / 0.950
+  log 4: 10 0.852 under-covers / 0.857, 60 0.842 under-covers / 0.857, impressions 0.932 unresolved / 0.950
+both: 88 seconds
