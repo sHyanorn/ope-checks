@@ -8,9 +8,10 @@ The value of the estimate is then known, and the share of data sets whose 95%
 interval holds it can be counted for each resampling unit.
 """
 
+import copy
 import dataclasses
 import math
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
 
@@ -33,7 +34,8 @@ class Coverage:
 
     `wilson` is the 95% interval of the coverage; `label` reads it against 0.925 to
     0.975: adequate, under-covers, over-covers or unresolved. `predicted` is the
-    coverage that second moments and a normal approximation predict.
+    coverage that second moments and a normal approximation predict, and nan for an
+    interval of one's own.
     """
 
     coverage: float
@@ -47,9 +49,11 @@ class Coverage:
 class CoverageCheck(Mapping[str | int, Coverage]):
     """The coverage of each unit under the dependence measured in the log.
 
-    As a mapping, unit to `Coverage`. `independent` holds the same with rewards
-    drawn independently, `calibration` the strengths, the statistics they were
-    solved from, the true value and notes, and `seed` the seed that repeats the check.
+    As a mapping, unit, or name of an interval of one's own, to `Coverage`.
+    `independent` holds the same with rewards drawn independently, `calibration` the
+    strengths, the statistics they were solved from, the known value (`truth`) with the
+    spread that the draw of the rows gives it (`truth_sd`), and notes, and `seed` the seed
+    that repeats the check.
     """
 
     dependent: dict[str | int, Coverage]
@@ -73,6 +77,7 @@ def coverage_check(
     units: Sequence[str | int] = ("rows", 10, 60),
     reference: Log | None = None,
     estimator: Literal["ips", "snips"] = "ips",
+    intervals: Mapping[str, Callable[..., tuple[float, float]]] | None = None,
     n_data_sets: int = 1_000,
     n_replicates: int = 2_000,
     seed: int | Sequence[int] | None = None,
@@ -85,6 +90,13 @@ def coverage_check(
     With IPS its time grows with the rewarded rows: on 1,000,000 rows, 6.4% of them
     rewarded, a data set took about 3.7 seconds and the defaults about an hour, while
     `units=(10, 60)` took 22.8 seconds for the 1,000 data sets (docs/timing-1m.txt).
+
+    `intervals` holds intervals of one's own by name, each a function that takes a `Log`,
+    and the reference as a second one where there is one, and returns the two ends of its
+    95% interval for the value that `estimator` estimates. It is called on every data set
+    of both scenarios, twice `n_data_sets` times, with the simulated rewards. It must take
+    the rewards from the log it is given, keep nothing from one call to the next, and draw
+    from a fixed seed if it draws; the arrays it gets are read-only.
     """
     if estimator not in ("ips", "snips"):
         raise ValueError(f"estimator must be 'ips' or 'snips', got {estimator!r}")
@@ -94,6 +106,10 @@ def coverage_check(
         raise ValueError("n_data_sets must be at least 2 and n_replicates at least 1")
     seed = _seed(seed)
     logs = _checked(log, reference, units)
+    own = dict(intervals or {})
+    for name in own:
+        if not isinstance(name, str) or name in ("rows", "impressions"):
+            raise ValueError(f"an interval needs a name of its own, got {name!r}")
     lengths = [u for u in units if not isinstance(u, str)]
     step = math.gcd(10, *lengths)
     period = math.lcm(20, *lengths)  # the variance ratio pairs blocks of 10 minutes
@@ -141,17 +157,22 @@ def coverage_check(
         moved = np.random.default_rng([*seed, 5, x]).standard_normal(n_data_sets)
         known = truth + truth_sd * moved
         j = ("ips", "snips").index(estimator)  # the place of the estimate among the quantities
-        estimate, low, high, sd = _simulate(resampler, rows, setting, n_data_sets, seed, x, j)
+        estimate, low, high, sd = _simulate(
+            resampler, rows, setting, n_data_sets, seed, x, j, logs, own
+        )
+        expected = [
+            moments.coverage(moments.bootstrap_variance(parts, unit, **grid) / variance)
+            for unit in units
+        ] + [math.nan] * len(own)
         out[scenario] = {
             unit: _coverage(
-                reading.cell(estimate, low[:, u], high[:, u], sd[:, u], known),
-                moments.coverage(moments.bootstrap_variance(parts, unit, **grid) / variance),
+                reading.cell(estimate, low[:, u], high[:, u], sd[:, u], known), expected[u]
             )
-            for u, unit in enumerate(units)
+            for u, unit in enumerate([*units, *own])
         }
         calibration |= {"truth": truth, "truth_sd": truth_sd}
     if understated:  # the scenario has less dependence than the log, so covers more
-        for unit in ("rows", "impressions"):
+        for unit in ("rows", "impressions", *own):
             c = out["dependent"].get(unit)
             if c is not None and c.label in ("adequate", "over-covers"):
                 out["dependent"][unit] = dataclasses.replace(c, label="unresolved")
@@ -374,12 +395,36 @@ def _parts(rows, setting, grid):
     )
 
 
-def _simulate(resampler, rows, setting, n_data_sets, seed, x, j):
+def _read_only(log):
+    """The log with arrays that cannot be written to; those of `log` still can."""
+    log = copy.copy(log)
+    for field in dataclasses.fields(log):
+        x = getattr(log, field.name)
+        if x is not None:
+            x = x.view()
+            x.flags.writeable = False
+            object.__setattr__(log, field.name, x)
+    return log
+
+
+def _rewarded(log, clicked):
+    """The rows of `log`, made by `_read_only`, with a reward of 1 in those `clicked`."""
+    reward = np.zeros(len(log))
+    reward[clicked] = 1
+    reward.flags.writeable = False
+    log = copy.copy(log)
+    object.__setattr__(log, "reward", reward)
+    return log
+
+
+def _simulate(resampler, rows, setting, n_data_sets, seed, x, j, logs=(), own=None):
     """Estimates of quantity `j`, interval ends and standard deviations of the replicates,
-    over the data sets of scenario `x`."""
-    n_units = len(resampler.units)
+    over the data sets of scenario `x`: of the units of `resampler` and then of the
+    intervals `own`, by name, on `logs` with the simulated rewards."""
+    own, n_units = own or {}, len(resampler.units)
+    logs = [_read_only(log) for log in logs] if own else ()
     estimate = np.empty(n_data_sets)
-    low, high, sd = (np.empty((n_data_sets, n_units)) for _ in range(3))
+    low, high, sd = (np.full((n_data_sets, n_units + len(own)), np.nan) for _ in range(3))
     undefined = np.zeros(n_units, np.int64)
     for s in range(n_data_sets):
         rng = np.random.default_rng([*seed, 1, x, s])
@@ -389,6 +434,14 @@ def _simulate(resampler, rows, setting, n_data_sets, seed, x, j):
                 rows, setting["q"], setting["groups"], setting["excess"], strict=True
             )
         ]
+        simulated = [_rewarded(log, c) for log, c in zip(logs, clicked, strict=False)]
+        for u, (name, interval) in enumerate(own.items(), n_units):
+            low[s, u], high[s, u] = interval(*simulated)
+            if not np.isfinite([low[s, u], high[s, u]]).all():
+                raise ValueError(
+                    f"the interval {name!r} gave the ends {low[s, u]} and {high[s, u]}: they "
+                    "must be finite numbers"
+                )
         if len(clicked) == 1:
             clicked.append(None)
         with np.errstate(divide="ignore", invalid="ignore"):  # undefined ones are counted
@@ -400,14 +453,20 @@ def _simulate(resampler, rows, setting, n_data_sets, seed, x, j):
         bad = ~np.isfinite(r)
         undefined += bad.sum(axis=1)
         r = np.where(bad, np.nan, r)
-        low[s], high[s] = np.nanpercentile(r, [2.5, 97.5], axis=1)
-        sd[s] = np.nanstd(r, axis=1, ddof=1)
+        low[s, :n_units], high[s, :n_units] = np.nanpercentile(r, [2.5, 97.5], axis=1)
+        sd[s, :n_units] = np.nanstd(r, axis=1, ddof=1)
     share = undefined / (n_data_sets * resampler.n)
     for unit, value in zip(resampler.units, share, strict=True):
         if value > 0.01:
             raise ValueError(
                 f"under {unit!r}, {value:.1%} of replicates are undefined, over 1%: their "
                 "draws hold no rows, with SNIPS no weight, or no reward of the reference"
+            )
+    for u, name in enumerate(own, n_units):
+        if np.ptp(estimate) and not (np.ptp(low[:, u]) or np.ptp(high[:, u])):
+            raise ValueError(
+                f"the interval {name!r} gave the same two ends for every data set: it must take "
+                "the rewards from the log it is given"
             )
     return estimate, low, high, sd
 

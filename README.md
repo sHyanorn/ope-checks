@@ -4,7 +4,7 @@
 
 ## Intervals for your own log
 
-The package `ope_checks` computes block-bootstrap intervals for off-policy estimates (IPS and SNIPS) from a log of your own, as the studies below do, and checks how often they cover on simulated rewards for its rows. It needs only numpy; the example below also needs pandas and pyarrow (`pip install pandas pyarrow`).
+The package `ope_checks` computes block-bootstrap intervals for off-policy estimates (IPS and SNIPS) from a log of your own, and checks how often they cover on simulated rewards for its rows. It needs only numpy; the example below also needs pandas and pyarrow (`pip install pandas pyarrow`).
 
 ```
 pip install "ope-checks @ git+https://github.com/sHyanorn/ope-checks"
@@ -40,11 +40,11 @@ for unit, c in coverage_check(log, units=(10, 60), seed=7).items():
 
 `coverage_check` keeps the rows, draws rewards of 0 or 1 at each action's rate, with the dependence that the log's rewards show, and labels each unit, here blocks of 10 and 60 minutes, by how often its 95% intervals hold the known value: adequate when the 95% Wilson interval of that share lies within 0.925 to 0.975. At the default of 1,000 data sets a unit whose intervals cover exactly 95% reads adequate in about 9 runs in 10, at `n_data_sets=308` in about 1 in 10. In your own CI, assert `label != "under-covers"`: at 1,000 data sets it catches intervals that cover 90% in 81% of runs and at 308 in 36%, while `label == "adequate"` at 308 fails for intervals that cover exactly 95% in 90% of runs. The model and its limits are in [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md).
 
-On a log of 1,000,000 rows with 6.4% of them rewarded, the example's 1,000 data sets took 22.8 seconds and 424 MiB on a shared machine of 4 CPUs, and on one of 60,000 rows 3.8 seconds ([timing-1m.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/timing-1m.txt)). Adding `"rows"` to `units` checks rows too, at about 3.7 seconds a data set on 1,000,000 rows, about an hour for 1,000. What each label tells you to do ([decision log](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md#d006-the-readme-says-what-each-label-means-for-minutes-and-ranks-no-lengths)):
+On a log of 1,000,000 rows with 6.4% of them rewarded, the example's 1,000 data sets took 22.8 seconds and 424 MiB on a shared machine of 4 CPUs, and on one of 60,000 rows 3.8 seconds ([timing-1m.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/timing-1m.txt)). Adding `"rows"` to `units` checks rows too, at about 3.7 seconds a data set on 1,000,000 rows, about an hour for 1,000. `intervals={"mine": f}` checks intervals of your own. What each label tells you to do ([decision log](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md#d006-the-readme-says-what-each-label-means-for-minutes-and-ranks-no-lengths)):
 
 - adequate: its intervals covered as 95% intervals should under the simulated dependence, within impressions and synthetic sessions of 1 to 10 minutes and without drift ([Limits](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#limits)); pass this length to `block_interval`.
 - under-covers: its intervals held the known value too rarely on the simulated rewards; pass another length.
-- over-covers: its intervals held the known value too often on the simulated rewards, so they are wider than 95% intervals need to be.
+- over-covers: its intervals held the known value too often, so they are wider than 95% intervals need to be.
 - unresolved: run `coverage_check` with more than 1,000 data sets. A length can stay unresolved.
 
 When one user can have several rounds in the log, pass the user's id as `impression` and add `"impressions"` to `units`. Without the id, on synthetic weeks of returning users, the check read 0.933 to 0.956 for rows and blocks of 10 and 60 minutes, whose intervals covered 0.855 to 0.863; with it 0.832 to 0.887. When every length reads under-covers, `block_interval(log, minutes="impressions")` resamples users ([how it covers](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#users-who-come-back)).

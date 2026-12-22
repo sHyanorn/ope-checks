@@ -7,6 +7,7 @@ Notable changes to the package `ope_checks`, in the form of [Keep a Changelog](h
 ### Added
 
 - `block_interval(log, minutes="impressions")` resamples the impressions of a log, each with all its rows, in place of blocks of time: users, where `impression` holds the user's id. It gives an interval for a log whose users come back, on which `coverage_check` reads every block length as under-covering ([D011](docs/DECISIONS.md)).
+- `coverage_check(log, intervals={"mine": f})` reads how often intervals of one's own cover: `f` takes a `Log` with the simulated rewards and returns two ends ([D012](docs/DECISIONS.md)).
 - Python 3.14 among the versions the package declares and is tested on, with numpy 2.3.2, the oldest that has wheels for it.
 - Python 3.11 and 3.12 among the versions the package declares, which it allowed already.
 

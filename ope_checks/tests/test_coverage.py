@@ -1,10 +1,20 @@
 import tracemalloc
 from types import SimpleNamespace
+from typing import Any
 
 import numpy as np
 import pytest
 
-from ope_checks import Log, coverage, coverage_check, model, moments, reading, resampling
+from ope_checks import (
+    Log,
+    block_interval,
+    coverage,
+    coverage_check,
+    model,
+    moments,
+    reading,
+    resampling,
+)
 from ope_checks.resampling import Resampler
 
 N_ACTIONS = 10
@@ -504,6 +514,127 @@ def test_the_ratio_to_a_reference_covers_independent_rewards_under_each_unit():
         assert abs(check.independent[unit].predicted - 0.95) < 0.01
         assert check.independent[unit].coverage > 0.9
     assert check["rows"].label == "under-covers" and check["rows"].predicted < 0.85
+
+
+def normal_interval(log):
+    """The 95% interval of IPS from its standard error, with weights clipped at 2."""
+    x = np.minimum(log.weight, 2) * log.reward
+    half = 1.96 * x.std(ddof=1) / len(x) ** 0.5
+    return x.mean() - half, x.mean() + half
+
+
+def test_an_interval_of_one_s_own_reads_what_its_bias_costs():
+    # clipped at 2, IPS lies below the target's value: 1,000 draws outside the check, of
+    # rewards at the same rates, covered it in 0.537
+    n, n_actions = 10_000, 20
+    rate = np.linspace(0.4, 1.6, n_actions) * 0.05
+    target = np.random.default_rng(1).dirichlet(np.ones(n_actions) * 2)
+    rng = np.random.default_rng(0)
+    time, action = np.sort(rng.uniform(0, 172_800, n)), rng.integers(n_actions, size=n)
+    log = Log(
+        reward=np.random.default_rng(5).random(n) < rate[action],
+        time=time,
+        propensity=np.full(n, 1 / n_actions),
+        target=target[action],
+        action=action,
+    )
+    check = coverage_check(
+        log,
+        units=(10,),
+        intervals={"clipped": normal_interval},
+        n_data_sets=1_000,
+        n_replicates=100,
+        seed=1,
+    )
+    assert list(check) == [10, "clipped"]
+    clipped = check.independent["clipped"]
+    assert clipped.coverage == pytest.approx(0.537, abs=0.03)
+    assert clipped.label == check["clipped"].label == "under-covers"
+    assert np.isnan(clipped.predicted) and clipped.mean_width > 0
+
+
+@pytest.mark.parametrize("with_reference", [False, True])
+def test_block_interval_as_an_interval_of_one_s_own_covers_as_its_unit(with_reference):
+    log = clicks_log(3, 2_000)
+    reference = clicks_log(4, 2_000, logged=False) if with_reference else None
+    first = min(x.time.min() for x in (log, reference) if x is not None)
+
+    def blocks(*logs):
+        # the draws of the unit 10, on the period of the check
+        ci = block_interval(
+            logs[0],
+            minutes=10,
+            reference=logs[1] if len(logs) > 1 else None,
+            start=first,
+            end=first + np.timedelta64(1_440, "m"),
+            n_replicates=100,
+            seed=(1, 3, 10),
+        )
+        return ci.low, ci.high
+
+    check = coverage_check(
+        log,
+        units=(10,),
+        reference=reference,
+        intervals={"blocks": blocks},
+        n_data_sets=100,
+        n_replicates=100,
+        seed=1,
+    )
+    for read in (check.dependent, check.independent):
+        assert read["blocks"].coverage == read[10].coverage
+        assert read["blocks"].mean_width == pytest.approx(read[10].mean_width, rel=1e-9)
+
+
+def test_an_interval_of_one_s_own_reads_unresolved_where_the_dependence_is_understated():
+    # as rows and impressions do: it always covers, and would with more dependence too
+    check = coverage_check(
+        single_click_log(),
+        units=(10,),
+        intervals={"wide": lambda x: (x.reward.mean() - 1, x.reward.mean() + 1)},
+        n_data_sets=308,
+        n_replicates=10,
+        seed=2,
+    )
+    assert check["wide"].coverage == 1 and check["wide"].label == "unresolved"
+    assert check.independent["wide"].label == "over-covers"
+
+
+def test_an_interval_gets_the_rows_of_the_log_and_can_change_none():
+    log = clicks_log(3, 2_000)
+    seen = []
+
+    def interval(x):
+        seen.append(x.reward)
+        assert len(x) == len(log) and set(np.unique(x.reward)) <= {0, 1}
+        for name in ("time", "propensity", "target", "action", "impression"):
+            assert np.array_equal(getattr(x, name), getattr(log, name))
+        for name in ("reward", "time", "propensity", "target", "action", "impression"):
+            with pytest.raises(ValueError, match="read-only"):
+                getattr(x, name)[0] = getattr(x, name)[1]
+        return normal_interval(x)
+
+    before = log.reward.copy()
+    coverage_check(
+        log, units=(10,), intervals={"own": interval}, n_data_sets=3, n_replicates=10, seed=1
+    )
+    assert len(seen) == 6 and not any(np.array_equal(seen[0], x) for x in seen[1:])
+    assert np.array_equal(log.reward, before) and log.reward.flags.writeable
+
+
+def test_an_interval_that_does_not_follow_the_simulated_rewards_stops_the_check():
+    log = clicks_log(3, 2_000)
+    cases: tuple[tuple[Any, str], ...] = (
+        ({"own": lambda x: normal_interval(log)}, "'own' gave the same two ends for every"),
+        ({"own": lambda x: (0, np.nan)}, "'own' gave the ends 0.0 and nan"),
+        ({"rows": normal_interval}, "an interval needs a name of its own, got 'rows'"),
+        ({10: normal_interval}, "an interval needs a name of its own, got 10"),
+    )
+    for intervals, message in cases:
+        with pytest.raises(ValueError, match=message):
+            coverage_check(
+                log, units=(10,), intervals=intervals, n_data_sets=3, n_replicates=10, seed=1
+            )
 
 
 def test_a_log_without_impressions_takes_the_strength_of_its_sessions():
