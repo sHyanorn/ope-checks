@@ -1,11 +1,14 @@
 """The time of `coverage_check` on a synthetic log.
 
-python docs/timing.py ROWS RATE DATA_SETS [UNIT ...], from the root of the checkout.
+python docs/timing.py ROWS RATE DATA_SETS [UNIT | OPTION ...], from the root of the checkout.
 Three rows to an impression over one day, each with a propensity of its own and one
 of 80 actions, and a share RATE of them rewarded. Each UNIT is rows, impressions or
 a block length in minutes; without them the check takes its default units. Two runs
 that differ only in DATA_SETS give the time of one data set, without the
-calibration. Peak memory as Linux reports it.
+calibration. Two options make the log more like one of a real site: with `strings` its
+actions and impressions are strings, and integers without; with `dependent` two rows of
+an impression are both rewarded twice as often as independent ones, and as often without.
+Peak memory as Linux reports it.
 """
 
 import os
@@ -30,7 +33,9 @@ def cpu():
 
 
 n, rate, n_data_sets = int(sys.argv[1]), float(sys.argv[2]), int(sys.argv[3])
-units = tuple(u if u in ("rows", "impressions") else int(u) for u in sys.argv[4:])
+options = [x for x in ("strings", "dependent") if x in sys.argv[4:]]
+named = [u for u in sys.argv[4:] if u not in options]
+units = tuple(u if u in ("rows", "impressions") else int(u) for u in named)
 commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout
 print(f"commit {commit.strip()}, Python {platform.python_version()}, numpy {np.__version__}")
 print(f"{os.cpu_count()} CPUs, {cpu()}; load average at the start {os.getloadavg()[0]:.1f}")
@@ -41,20 +46,26 @@ start = 1.7e9 + np.sort(rng.uniform(0, 86_400, n // 3 + 1))
 propensity = rng.uniform(0.01, 0.5, n)
 action = rng.integers(0, 80, n)
 reward = (rng.random(n) < rate).astype(float)
+target = rng.uniform(0, 0.5, n)
+if "dependent" in options:
+    reward = (rng.random(n) < 2 * rate * (rng.random(impression.max() + 1) < 0.5)[impression]) * 1.0
+ids = {"action": action, "impression": impression}
+if "strings" in options:
+    ids = {name: np.array([f"{name}-{i}" for i in x], dtype=object) for name, x in ids.items()}
 log = Log(
     reward=reward,
     time=start[impression],
     propensity=propensity,
-    target=rng.uniform(0, 0.5, n),
-    action=action,
-    impression=impression,
+    target=target,
+    **ids,
 )
 began = time.perf_counter()
 check = coverage_check(log, seed=1, n_data_sets=n_data_sets, **({"units": units} if units else {}))
 seconds = time.perf_counter() - began
 peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
 print(
-    f"rows {n:,}, rewarded {int(reward.sum()):,} ({rate}), units {tuple(check)}, "
+    f"rows {n:,}, rewarded {int(reward.sum()):,} ({rate}), "
+    f"{''.join(x + ', ' for x in options)}units {tuple(check)}, "
     f"data sets {n_data_sets}: {seconds:.1f} seconds, peak {peak} MiB; "
     f"load average at the end {os.getloadavg()[0]:.1f}"
 )
