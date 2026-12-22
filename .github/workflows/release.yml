@@ -65,6 +65,11 @@ jobs:
           version: "0.11.32"
       - name: The version in pyproject.toml is the tag's
         run: grep -qx "version = \"${TAG#v}\"" pyproject.toml
+      - name: The release notes are the CHANGELOG.md section of the tag's version
+        run: |
+          version=${TAG#v}
+          awk -v h="## [$version]" 'index($0, h) == 1 { f = 1; next } f && /^## \[/ { exit } f' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md" || { echo "CHANGELOG.md has no section for version $version" >&2; exit 1; }
       - run: uv build --out-dir dist
       - run: uvx twine check --strict dist/*
       - name: Install the wheel in a clean environment and run the example
@@ -76,13 +81,18 @@ jobs:
         with:
           name: dist
           path: dist/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: notes
+          path: ${{ runner.temp }}/notes.md
       - name: List what a run on main would publish
         if: github.event_name != 'push' && github.ref != 'refs/heads/main'
         run: |
           {
-            echo "Rehearsal: nothing is published. A run on main uploads these files to PyPI, then makes the tag $TAG and its release with the same files:"
+            echo "Rehearsal: nothing is published. A run on main uploads these files to PyPI, then makes the tag $TAG and its release with the same files and these notes:"
             echo
             printf -- '- %s\n' dist/*
+            cat "$RUNNER_TEMP/notes.md"
           } >> "$GITHUB_STEP_SUMMARY"
 
   pypi:
@@ -111,9 +121,12 @@ jobs:
         with:
           name: dist
           path: dist/
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: notes
       # In a run by hand this makes the tag, and a tag made with the workflow's token starts no run.
       - run: |
-          url=$(gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "$TAG" --generate-notes)
+          url=$(gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "$TAG" --notes-file notes.md)
           echo "Released: $url" >> "$GITHUB_STEP_SUMMARY"
         env:
           TAG: ${{ needs.version.outputs.tag }}
