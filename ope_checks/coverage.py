@@ -138,8 +138,7 @@ def coverage_check(
         calibration["notes"].append(
             f"the effective sample size of the weights is {ess:,.0f} of {len(log):,} rows, "
             f"{ess / len(log):.1%}: the check knows only the weights that the log holds, and "
-            "the heaviest may be missing, so under-covers can be trusted, adequate and "
-            "over-covers cannot"
+            "the heaviest may be missing, so adequate and over-covers cannot be trusted"
         )
     n = {m: span // m for m in lengths}
     resampler = Resampler(

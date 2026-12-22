@@ -15,7 +15,7 @@ The repository also holds the [studies](#the-studies) of the Open Bandit Dataset
 pip install "ope-checks @ git+https://github.com/sHyanorn/ope-checks"
 ```
 
-The package is not on PyPI yet, so this installs main. It needs Python 3.10 and numpy; the example below also needs pandas and pyarrow.
+The package is not on PyPI yet, so this installs main. It needs Python 3.10 or later and numpy; the example below also needs pandas and pyarrow.
 
 ```python
 import pandas as pd
@@ -30,8 +30,10 @@ log = Log(
     action=df.item_id,
     impression=df.request_id,  # or df.user_id: see below
 )
-for unit, c in coverage_check(log, units=("impressions", 10, 60), seed=7).items():
+check = coverage_check(log, units=("impressions", 10, 60), seed=7)
+for unit, c in check.items():
     print(unit, round(c.coverage, 3), c.wilson, c.label)
+print(*check.calibration["notes"], sep="\n")  # what to know before trusting a label
 
 ci = block_interval(log, minutes=10, seed=7)  # a unit that reads adequate
 print(f"IPS {ci.estimate:.5f}, 95% interval {ci.low:.5f} to {ci.high:.5f}")
@@ -48,6 +50,8 @@ The id says which rewards depend on each other.
 - Within one visit of a user: the visit's id.
 - Over all rounds of a user, however far apart: the user's id.
 
+When in doubt, pass the user's id and resample users with `minutes="impressions"`. With request ids alone the check cannot see that a user's visits depend on each other.
+
 The choice matters. On synthetic weeks of returning users, intervals of rows and of blocks of 10 and 60 minutes covered 0.855 to 0.863. Without the user's id the check read 0.925 to 0.952 for them; with it, 0.829 to 0.879 ([more on users](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#users-who-come-back)).
 
 ### How to read a label
@@ -57,7 +61,7 @@ Each unit gets a label from the share of its simulated 95% intervals that hold t
 - adequate: the Wilson interval lies within 0.925 to 0.975. Pass this unit to `block_interval`, as `minutes=10` or `minutes="impressions"`.
 - under-covers: it lies below. The intervals hold the true value too rarely; choose another unit.
 - over-covers: it lies above. The intervals are wider than they need to be.
-- unresolved: it crosses an edge. Run the check with more data sets than the default of 1,000.
+- unresolved: it crosses an edge. Run the check with more data sets than the default of 1,000. Some units stay unresolved with any number.
 
 At 1,000 data sets a unit whose intervals cover exactly 95% reads adequate in about 9 runs in 10; at 308, in about 1 in 10.
 
@@ -79,7 +83,7 @@ Times for 1,000 data sets on a shared machine of 4 CPUs, with 6.4% of the rows r
 ## Limits
 
 - **Drift.** The check draws dependence within impressions and within 10 minutes, and nothing longer. Under an hourly factor on the click rate it read 0.932 to 0.948 for blocks whose intervals covered 0.705 to 0.785.
-- **Few heavy weights.** Where the effective sample size `ess` is below 10% of the rows, trust "under-covers" and do not trust "adequate": the log may miss the heaviest weights. On logs with a median of 3.5%, blocks of 10 minutes covered 0.871 and read adequate on 7 of 14.
+- **Few heavy weights.** Where the effective sample size `ess` is below 10% of the rows, do not trust "adequate" or "over-covers": the log may miss the heaviest weights. A note says so. On logs with a median of 3.5%, blocks of 10 minutes covered 0.871 and read adequate on 7 of 14.
 - **Few blocks.** `block_interval` needs rows in at least 12 blocks. From 12 to 48 blocks its intervals still cover 0.910 to 0.942, and less where rewards are rare.
 - **Few users.** With 12 or 30 users the reading of `"impressions"` can lie far from the real coverage.
 - **Rewards.** The check takes rewards of 0 or 1, and both functions take IPS and SNIPS alone.

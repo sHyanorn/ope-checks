@@ -384,6 +384,10 @@ def test_impressions_are_resampled_only_where_a_log_has_them():
         x = Log(**columns, **changed)
         with pytest.raises(ValueError, match=message):
             block_interval(x, minutes="impressions", **arguments)
+    # and in the reference
+    missing = Log(**columns, impression=np.array([0, float("nan"), *range(598)], dtype=object))
+    with pytest.raises(ValueError, match=r"impression\[1\] of the reference is nan"):
+        block_interval(log, minutes="impressions", reference=missing)
     # those of the reference do not count toward twelve
     few = Log(**columns, impression=np.arange(600) % 11)
     many = Log(**columns, impression=np.arange(600) % 50)

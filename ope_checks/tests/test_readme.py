@@ -99,8 +99,8 @@ def test_the_readme_says_how_often_a_label_comes_out_as_the_binomial_does():
     text = README.read_text(encoding="utf-8")
     default = inspect.signature(coverage_check).parameters["n_data_sets"].default
     said = re.search(
-        r"with more data sets than the default of ([\d,]+)\.\n\nAt ([\d,]+) data sets a unit whose "
-        r"intervals cover exactly 95% reads adequate in about (\d) runs in 10; at (\d+), in about "
+        r"with more data sets than the default of ([\d,]+)\. .*\n\nAt ([\d,]+) data sets a unit "
+        r"whose intervals cover exactly 95% reads adequate in about (\d) runs in 10; at (\d+), in about "
         r"(\d) in 10\.\n\nIn your own CI, assert `label != .under-covers.`\. At ([\d,]+) data sets "
         r"this catches intervals that cover 90% in (\d+)% of runs, at (\d+) in (\d+)%\. Asserting "
         r"`label == .adequate.` at (\d+) fails in (\d+)% of runs for intervals that cover exactly "
