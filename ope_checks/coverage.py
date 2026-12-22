@@ -417,6 +417,35 @@ def _rewarded(log, clicked):
     return log
 
 
+def _ends(name, interval, logs):
+    """The two ends that the function `interval` gives on `logs`."""
+    low, high = map(float, interval(*logs))
+    if not (math.isfinite(low) and math.isfinite(high)):
+        raise ValueError(
+            f"the interval {name!r} gave the ends {low} and {high}: they must be finite numbers"
+        )
+    if low > high:
+        raise ValueError(
+            f"the interval {name!r} gave the ends {low} and {high}, the low one above the high"
+        )
+    return low, high
+
+
+def _follows(name, interval, logs, ends):
+    """Stop unless the function gives `ends` again on `logs`, and others on other rewards."""
+    if _ends(name, interval, logs) != ends:
+        raise ValueError(
+            f"the interval {name!r} gave other ends for the same data set when called again: "
+            "it must draw from a fixed seed and keep nothing from one call to the next"
+        )
+    turned = [_rewarded(log, np.flatnonzero(log.reward == 0)) for log in logs]
+    if _ends(name, interval, turned) == ends:
+        raise ValueError(
+            f"the interval {name!r} gave the same two ends whatever the rewards: it must take "
+            "them from the log it is given"
+        )
+
+
 def _simulate(resampler, rows, setting, n_data_sets, seed, x, j, logs=(), own=None):
     """Estimates of quantity `j`, interval ends and standard deviations of the replicates,
     over the data sets of scenario `x`: of the units of `resampler` and then of the
@@ -436,12 +465,9 @@ def _simulate(resampler, rows, setting, n_data_sets, seed, x, j, logs=(), own=No
         ]
         simulated = [_rewarded(log, c) for log, c in zip(logs, clicked, strict=False)]
         for u, (name, interval) in enumerate(own.items(), n_units):
-            low[s, u], high[s, u] = interval(*simulated)
-            if not np.isfinite([low[s, u], high[s, u]]).all():
-                raise ValueError(
-                    f"the interval {name!r} gave the ends {low[s, u]} and {high[s, u]}: they "
-                    "must be finite numbers"
-                )
+            low[s, u], high[s, u] = _ends(name, interval, simulated)
+            if x == s == 0:
+                _follows(name, interval, simulated, (low[s, u], high[s, u]))
         if len(clicked) == 1:
             clicked.append(None)
         with np.errstate(divide="ignore", invalid="ignore"):  # undefined ones are counted
@@ -461,12 +487,6 @@ def _simulate(resampler, rows, setting, n_data_sets, seed, x, j, logs=(), own=No
             raise ValueError(
                 f"under {unit!r}, {value:.1%} of replicates are undefined, over 1%: their "
                 "draws hold no rows, with SNIPS no weight, or no reward of the reference"
-            )
-    for u, name in enumerate(own, n_units):
-        if np.ptp(estimate) and not (np.ptp(low[:, u]) or np.ptp(high[:, u])):
-            raise ValueError(
-                f"the interval {name!r} gave the same two ends for every data set: it must take "
-                "the rewards from the log it is given"
             )
     return estimate, low, high, sd
 

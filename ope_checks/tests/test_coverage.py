@@ -618,23 +618,54 @@ def test_an_interval_gets_the_rows_of_the_log_and_can_change_none():
     coverage_check(
         log, units=(10,), intervals={"own": interval}, n_data_sets=3, n_replicates=10, seed=1
     )
-    assert len(seen) == 6 and not any(np.array_equal(seen[0], x) for x in seen[1:])
+    # on the first data set twice, and with its rewards the other way round
+    assert len(seen) == 8 and np.array_equal(seen[0], seen[1])
+    assert np.array_equal(seen[2], 1 - seen[0])
+    assert not any(np.array_equal(seen[0], x) for x in seen[2:])
     assert np.array_equal(log.reward, before) and log.reward.flags.writeable
 
 
 def test_an_interval_that_does_not_follow_the_simulated_rewards_stops_the_check():
     log = clicks_log(3, 2_000)
+    unseeded, calls = np.random.default_rng(), []
+
+    def counted(interval):
+        def called(x):
+            calls.append(x)
+            return interval(x)
+
+        return called
+
+    def first_log_resampled(x):
+        rows = unseeded.integers(len(log), size=len(log))
+        mean = (log.weight * log.reward)[rows].mean()
+        return mean - 0.01, mean + 0.01
+
     cases: tuple[tuple[Any, str], ...] = (
-        ({"own": lambda x: normal_interval(log)}, "'own' gave the same two ends for every"),
-        ({"own": lambda x: (0, np.nan)}, "'own' gave the ends 0.0 and nan"),
-        ({"rows": normal_interval}, "an interval needs a name of its own, got 'rows'"),
-        ({10: normal_interval}, "an interval needs a name of its own, got 10"),
+        (lambda x: normal_interval(log), "'own' gave the same two ends whatever the rewards"),
+        (first_log_resampled, "'own' gave other ends for the same data set when called again"),
+        (lambda x: (0, np.nan), "'own' gave the ends 0.0 and nan: they must be finite numbers"),
+        (lambda x: normal_interval(x)[::-1], "'own' gave the ends .*, the low one above the high"),
     )
-    for intervals, message in cases:
+    for interval, message in cases:
+        calls.clear()
         with pytest.raises(ValueError, match=message):
             coverage_check(
-                log, units=(10,), intervals=intervals, n_data_sets=3, n_replicates=10, seed=1
+                log,
+                units=(10,),
+                intervals={"own": counted(interval)},
+                n_data_sets=300,
+                n_replicates=10,
+                seed=1,
             )
+        assert len(calls) <= 3
+
+
+@pytest.mark.parametrize("name", ["rows", 10])
+def test_an_interval_has_a_name_of_its_own(name):
+    intervals: Any = {name: normal_interval}
+    with pytest.raises(ValueError, match=f"an interval needs a name of its own, got {name!r}"):
+        coverage_check(clicks_log(3, 2_000), units=(10,), intervals=intervals, seed=1)
 
 
 def test_a_log_without_impressions_takes_the_strength_of_its_sessions():

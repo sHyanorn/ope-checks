@@ -96,6 +96,13 @@ def to_time(name, x):
 
 def codes(column, labels):
     """The code of each label among the distinct labels of the logs in `labels`, by name."""
+    for name, x in labels.items():
+        if x.dtype.kind == "O":  # nan sorts among numbers, to a place that splits a label
+            for i, v in enumerate(x):
+                if isinstance(v, float) and v != v:
+                    raise ValueError(
+                        f"{column}[{i}] of the {name} is nan: a label must not be missing"
+                    )
     try:
         return np.unique(np.concatenate(list(labels.values())), return_inverse=True)[1]
     except TypeError:  # labels that do not sort against each other, as None among strings

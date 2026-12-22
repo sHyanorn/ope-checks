@@ -68,8 +68,7 @@ def block_interval(
     blocks of time, each with all its rows, as `coverage_check` does for the unit of that
     name: for a log whose `impression` is a user's id, users. A replicate draws as many
     impressions as the log has, and then, from the same generator, as many of the
-    reference as it has. The time grows with the number of impressions: 1,000 replicates
-    of 333,334 took 18 seconds.
+    reference as it has. The time grows with the number of impressions.
     """
     if estimator not in ESTIMATORS:
         raise ValueError(f"estimator must be 'ips' or 'snips', got {estimator!r}")
@@ -147,7 +146,6 @@ def block_interval(
     # rounded so that a level of 0.95 gives the percentiles 2.5 and 97.5 exactly
     tail = round(50 * (1 - level), 12)
     low, high = np.percentile(defined, [tail, 100 - tail])
-    ess = float(w.sum() ** 2 / (w**2).sum())
     return Interval(
         float(estimate),
         float(low),
@@ -156,8 +154,13 @@ def block_interval(
         n_blocks["log"],
         undefined,
         seed,
-        ess,
+        effective(w),
     )
+
+
+def effective(w):
+    """The effective sample size of the weights `w`, by Kish."""
+    return float(w.sum() ** 2 / (w**2).sum())
 
 
 def two_blocks(block, minutes):

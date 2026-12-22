@@ -371,6 +371,11 @@ def test_impressions_are_resampled_only_where_a_log_has_them():
             r"impression\[0\] of the log is None, where most labels are str",
         ),
         (
+            {},
+            {"impression": np.array([*range(599), float("nan")], dtype=object)},
+            r"impression\[599\] of the log is nan: a label must not be missing",
+        ),
+        (
             {"reference": Log(**columns)},
             {"impression": log.impression},
             "minutes='impressions' needs the impression of each row of the reference",
