@@ -32,7 +32,9 @@ A value it cannot take stops the construction with a message that names the colu
 - The interval holds the percentiles (1 - `level`) / 2 and (1 + `level`) / 2 of the replicates.
 - A replicate whose blocks hold no rows, with SNIPS no weight, or no reward of the reference has no value. It is left out of the interval and counted in `undefined`, as in `obd`; if more than 1% of the replicates have no value, the call stops.
 
-It returns `Interval(estimate, low, high, replicates, blocks, undefined, seed, ess)`. Without a seed one is drawn, and `seed` repeats the draws. `ess` is the effective sample size of the log's weights w, (Σw)² / Σw² ([D004](DECISIONS.md)): the number of rows when every weight is the same, and near the number of the largest weights when a few of them hold most of the weight, as when the target favours actions that the logging policy rarely took. The estimate then rests on those few rows.
+With `minutes="impressions"` it resamples the impressions of the log in place of blocks of time ([D011](DECISIONS.md)): a replicate draws as many impressions as the log has, each with all its rows, and with `reference` then as many of that log as it has. This is the unit `"impressions"` of `coverage_check`, and where `impression` is a user's id it resamples users. The log needs at least 12 impressions, and `start` and `end` have no place in it. Its time grows with the number of impressions: on 333,334 of them 1,000 replicates took 18 seconds, so the default of 10,000 takes about 3 minutes.
+
+It returns `Interval(estimate, low, high, replicates, blocks, undefined, seed, ess)`, where `blocks` is the number of blocks, or of impressions, that a replicate draws. Without a seed one is drawn, and `seed` repeats the draws. `ess` is the effective sample size of the log's weights w, (Σw)² / Σw² ([D004](DECISIONS.md)): the number of rows when every weight is the same, and near the number of the largest weights when a few of them hold most of the weight, as when the target favours actions that the logging policy rarely took. The estimate then rests on those few rows.
 
 ## `coverage_check`
 
@@ -65,20 +67,13 @@ The rewards of one user depend on each other however far apart the rounds lie. W
 | blocks of 60 minutes | 0.855 | 0.941 to 0.955 | 0.832 to 0.887 |
 | users, `"impressions"` in `units` | 0.945 | not read | 0.932 to 0.956 |
 
-**When every length reads under-covers**, no block of time holds a user's rounds together, and the log needs intervals that resample users. `block_interval` gives them on a log in which each user has a minute of their own:
+**When every length reads under-covers**, no block of time holds a user's rounds together. Resample users, whose intervals the check reads as `"impressions"`:
 
 ```python
-user = np.unique(df.user_id, return_inverse=True)[1]
-by_user = Log(
-    reward=df.click,
-    time=60 * user,  # seconds
-    propensity=df.pscore,
-    target=df.new_policy_prob,
-)
-ci = block_interval(by_user, minutes=1, seed=7)
+ci = block_interval(log, minutes="impressions", seed=7)
 ```
 
-Each block of one minute then holds the rows of one user, and a replicate draws as many users as the log has, each with all their rows. These are the intervals of the table's last row. They take users as independent of each other, and so does the check with the id where users return over more than 10 minutes ([D009](DECISIONS.md)); the check without the id reads the dependence between rows within minutes of each other, whoever they belong to.
+These are the intervals of the table's last row. They take users as independent of each other, and so does the check with the id where users return over more than 10 minutes ([D009](DECISIONS.md)); the check without the id reads the dependence between rows within minutes of each other, whoever they belong to.
 
 **When a user's rounds all lie within a few minutes**, the check may stop with "too few impressions per minute", since its statistic needs several users to start in the same minute. Leave the id out: the synthetic sessions then hold the dependence. With each user's rows within five minutes, it read 0.802 to 0.935 for rows, whose intervals covered 0.863, 0.935 to 0.963 for blocks of 10 minutes, which covered 0.943, and 0.938 to 0.963 for blocks of 60 minutes, which covered 0.952.
 

@@ -1,5 +1,6 @@
 """A log of a policy, checked once when it is made."""
 
+from collections import Counter
 from dataclasses import dataclass
 
 import numpy as np
@@ -91,6 +92,22 @@ def to_time(name, x):
         "seconds above 1e11 look like milliseconds, microseconds or nanoseconds",
     )
     return np.round(seconds * US).astype(np.int64).astype("datetime64[us]")
+
+
+def codes(column, labels):
+    """The code of each label among the distinct labels of the logs in `labels`, by name."""
+    try:
+        return np.unique(np.concatenate(list(labels.values())), return_inverse=True)[1]
+    except TypeError:  # labels that do not sort against each other, as None among strings
+        kind = Counter(type(v) for x in labels.values() for v in x).most_common(1)[0][0]
+        for name, x in labels.items():
+            for i, v in enumerate(x):
+                if type(v) is not kind:
+                    raise ValueError(
+                        f"{column}[{i}] of the {name} is {v!r}, where most labels are "
+                        f"{kind.__name__}: labels must be of one type"
+                    ) from None
+        raise
 
 
 def _in_utc(x):

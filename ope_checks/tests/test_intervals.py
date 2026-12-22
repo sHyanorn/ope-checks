@@ -305,6 +305,84 @@ def test_the_blocks_of_the_reference_do_not_count_toward_twelve():
         block_interval(log, minutes=10, reference=reference, seed=0)
 
 
+def visits(seed, n_users, n=600, logged=True):
+    """Rows of `n_users` users with unequal numbers of rows, whose ids are strings, in time
+    order; the code of each row's user in the order of the ids."""
+    rng = np.random.default_rng(seed)
+    user = np.minimum(rng.integers(n_users, size=n), rng.integers(n_users, size=n))
+    weights = {"propensity": np.full(n, 0.5), "target": rng.random(n)} if logged else {}
+    log = Log(
+        reward=rng.random(n) < 0.3,
+        time=np.sort(rng.uniform(0, 86_400, n)),
+        impression=[f"user-{i:03}" for i in user],
+        **weights,
+    )
+    return log, np.unique(user, return_inverse=True)[1]
+
+
+@pytest.mark.parametrize("estimator", ["ips", "snips"])
+def test_impressions_are_resampled_with_all_their_rows(estimator):
+    log, user = visits(0, 80)
+    got = block_interval(
+        log, minutes="impressions", estimator=estimator, n_replicates=1_200, seed=5
+    )
+    n_users = user.max() + 1
+    weighted = np.bincount(user, log.weight * log.reward)
+    size = np.bincount(user, log.weight if estimator == "snips" else None)
+    assert got.blocks == n_users and got.undefined == 0
+    assert got.estimate == pytest.approx(weighted.sum() / size.sum())
+    for i, value in enumerate(got.replicates):
+        drawn = np.random.default_rng([5, i]).multinomial(n_users, np.full(n_users, 1 / n_users))
+        assert value == pytest.approx(drawn @ weighted / (drawn @ size))
+    assert (got.low, got.high) == tuple(np.percentile(got.replicates, [2.5, 97.5]))
+
+
+def test_each_log_draws_its_own_impressions():
+    (log, user), (reference, other) = visits(0, 80), visits(1, 50, logged=False)
+    got = block_interval(
+        log, minutes="impressions", reference=reference, n_replicates=200, seed=(5, 6)
+    )
+    assert got.blocks == user.max() + 1
+    for i, value in enumerate(got.replicates):
+        rng, means = np.random.default_rng([5, 6, i]), []
+        for x, code in ((log, user), (reference, other)):
+            n = code.max() + 1
+            drawn = rng.multinomial(n, np.full(n, 1 / n))
+            sums = np.bincount(code, x.weight * x.reward), np.bincount(code)
+            means.append(drawn @ sums[0] / (drawn @ sums[1]))
+        assert value == pytest.approx(means[0] / means[1])
+
+
+def test_impressions_are_resampled_only_where_a_log_has_them():
+    log, _ = visits(0, 80)
+    columns = {"reward": log.reward, "time": log.time}
+    for arguments, changed, message in (
+        ({}, {}, "minutes='impressions' needs the impression of each row of the log"),
+        ({"start": 0}, {"impression": log.impression}, "minutes='impressions' takes no start"),
+        ({"end": 9e4}, {"impression": log.impression}, "minutes='impressions' takes no start"),
+        (
+            {},
+            {"impression": np.arange(600) % 11},
+            "the log has 11 impressions; block_interval needs at least 12",
+        ),
+        (
+            {},
+            {"impression": np.array([None, *log.impression[1:]], dtype=object)},
+            r"impression\[0\] of the log is None, where most labels are str",
+        ),
+        (
+            {"reference": Log(**columns)},
+            {"impression": log.impression},
+            "minutes='impressions' needs the impression of each row of the reference",
+        ),
+    ):
+        x = Log(**columns, **changed)
+        with pytest.raises(ValueError, match=message):
+            block_interval(x, minutes="impressions", **arguments)
+    with pytest.raises(ValueError, match="minutes must be a number or 'impressions', got 'rows'"):
+        block_interval(log, minutes="rows")  # type: ignore[arg-type]
+
+
 def test_ess_falls_to_the_rows_that_hold_the_weight():
     time = np.arange(120) * MINUTE
     reward = np.arange(120) % 2

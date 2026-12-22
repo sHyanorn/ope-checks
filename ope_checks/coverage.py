@@ -10,7 +10,6 @@ interval holds it can be counted for each resampling unit.
 
 import dataclasses
 import math
-from collections import Counter
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
@@ -19,7 +18,7 @@ import numpy as np
 
 from ope_checks import model, moments, reading
 from ope_checks.intervals import _integer, _seed, two_blocks
-from ope_checks.log import Log
+from ope_checks.log import Log, codes
 from ope_checks.resampling import Resampler
 
 SCENARIOS = ("independent", "dependent")
@@ -192,7 +191,7 @@ def _rows(logs, first, step):
     Rows that share a weight share a cell: resampling rows draws counts of cells.
     """
     names = ("log", "reference")
-    actions = _codes("action", {name: x.action for name, x in zip(names, logs, strict=False)})
+    actions = codes("action", {name: x.action for name, x in zip(names, logs, strict=False)})
     at = np.cumsum([0] + [len(x) for x in logs])
     rows = []
     for name, x in zip(names, logs, strict=False):
@@ -200,7 +199,7 @@ def _rows(logs, first, step):
         if x.impression is None:
             impression = np.arange(len(x))
         else:
-            impression = _codes("impression", {name: x.impression})
+            impression = codes("impression", {name: x.impression})
         start = np.full(impression.max() + 1, np.iinfo(np.int64).max)
         np.minimum.at(start, impression, t)
         rows.append(
@@ -215,22 +214,6 @@ def _rows(logs, first, step):
             )
         )
     return rows, np.split(actions, at[1:-1]), [x.reward for x in logs]
-
-
-def _codes(column, labels):
-    """The code of each label among the distinct labels of the logs in `labels`, by name."""
-    try:
-        return np.unique(np.concatenate(list(labels.values())), return_inverse=True)[1]
-    except TypeError:  # labels that do not sort against each other, as None among strings
-        kind = Counter(type(v) for x in labels.values() for v in x).most_common(1)[0][0]
-        for name, x in labels.items():
-            for i, v in enumerate(x):
-                if type(v) is not kind:
-                    raise ValueError(
-                        f"{column}[{i}] of the {name} is {v!r}, where most labels are "
-                        f"{kind.__name__}: labels must be of one type"
-                    ) from None
-        raise
 
 
 def _lasting(r):

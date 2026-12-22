@@ -2,12 +2,11 @@ import inspect
 import math
 import re
 from pathlib import Path
-from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
-from ope_checks import Log, block_interval, coverage_check, reading
+from ope_checks import coverage_check, reading
 
 README = Path(__file__).parents[2] / "README.md"
 DOCS = README.parent / "docs"
@@ -240,8 +239,8 @@ def test_the_figures_on_users_who_come_back_are_those_of_their_record():
         x for u in units for x in (span(visits[u]), held["V"][u])
     )
     said = re.search(
-        r"at any time, the check read (.{14}) for rows and blocks of 10 and 60 minutes, whose "
-        r"intervals covered (.{14}); with it (.{14}) ",
+        r"of returning users, the check read (.{14}) for rows and blocks of 10 and 60 minutes, "
+        r"whose intervals covered (.{14}); with it (.{14})\. ",
         README.read_text(encoding="utf-8"),
     )
     covered = [held["R"][u] for u in units]
@@ -288,31 +287,6 @@ def test_the_limit_on_logs_where_some_users_return_is_that_of_the_record():
     for low, (n, lowest, median, largest) in zip(said.groups()[2:], runs.values(), strict=True):
         assert n == said[1] and float(lowest) == -float(low)
         assert abs(float(median)) < float(said[2]) and float(largest) <= 0
-
-
-def test_the_block_for_users_who_come_back_resamples_users():
-    rng = np.random.default_rng(3)
-    n, n_users = 2_000, 90
-    # ids that are not whole numbers from 0, and users with unequal numbers of rows
-    user = np.minimum(rng.integers(n_users, size=n), rng.integers(n_users, size=n))
-    df = SimpleNamespace(
-        user_id=np.array([f"u{7 * i}" for i in range(n_users)])[user],
-        click=(rng.random(n) < 0.2).astype(int),
-        pscore=np.full(n, 0.5),
-        new_policy_prob=rng.random(n),
-    )
-    text = (DOCS / "intervals.md").read_text(encoding="utf-8")
-    section = text.split("## Users who come back\n")[1].split("\n## ")[0]
-    (block,) = re.findall(r"```python\n(.*?)```", section, re.S)
-    names: dict = {"np": np, "Log": Log, "block_interval": block_interval, "df": df}
-    exec(block, names)
-    ids, code = np.unique(df.user_id, return_inverse=True)
-    weighted = np.bincount(code, df.new_policy_prob / df.pscore * df.click)
-    rows, ci = np.bincount(code), names["ci"]
-    assert ci.blocks == len(ids)
-    for i in range(50):
-        drawn = np.random.default_rng([7, i]).multinomial(len(ids), np.full(len(ids), 1 / len(ids)))
-        assert ci.replicates[i] == pytest.approx(drawn @ weighted / (drawn @ rows))
 
 
 def test_only_a_length_that_reads_adequate_is_passed_to_block_interval():

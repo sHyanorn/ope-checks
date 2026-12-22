@@ -16,7 +16,7 @@ The known value is the target's mean reward. PART is one of
 
 - intervals: of LOGS logs, the share whose 95% interval holds the known value, with its
   Wilson interval, when rows, blocks of 10 and 60 minutes and users are resampled (1,000
-  replicates; users as docs/intervals.md does it, each a block of its own).
+  replicates).
 - check: the coverage that `coverage_check` reads on each of LOGS logs (1,000 data sets,
   500 replicates), without and with the user's id as `impression`.
 - predicted: over LOGS logs, the least, the median and the largest of the coverages that
@@ -85,9 +85,7 @@ def ends(x, i):
     for m in (10, 60):
         ci = block_interval(log, minutes=m, n_replicates=1_000, seed=[i, m])
         held[f"blocks of {m} minutes"] = ci.low, ci.high
-    # each user a minute, so that a block of a minute holds the rows of one user
-    user = np.unique(x["impression"], return_inverse=True)[1]
-    ci = block_interval(Log(**x | {"time": 60 * user}), minutes=1, n_replicates=1_000, seed=[i, 1])
+    ci = block_interval(log, minutes="impressions", n_replicates=1_000, seed=[i, 1])
     return held | {"users": (ci.low, ci.high)}
 
 

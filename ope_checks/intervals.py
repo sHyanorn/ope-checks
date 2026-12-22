@@ -8,13 +8,13 @@ from typing import Any, Literal, cast
 
 import numpy as np
 
-from ope_checks.log import US, Log, to_time
+from ope_checks.log import US, Log, codes, to_time
 
 ESTIMATORS = ("ips", "snips")
 CHUNK = 1000  # replicates drawn at a time
-# At most about this many counts of blocks are drawn at a time, 305 MiB as floats. On
-# 1,000,000 rows over a year of one-minute blocks, 1,000 replicates raised the peak memory
-# by 339 MiB, to 433 MiB.
+# At most about this many counts of blocks, or of impressions, are drawn at a time, 305 MiB
+# as floats. On 1,000,000 rows over a year of one-minute blocks, 1,000 replicates raised the
+# peak memory by 339 MiB, to 433 MiB.
 CELLS = 40_000_000
 MIN_BLOCKS = 12  # with fewer, 95% intervals covered less than 90% (docs/DECISIONS.md, D001)
 
@@ -43,7 +43,7 @@ class Interval:
 def block_interval(
     log: Log,
     *,
-    minutes: float,
+    minutes: float | Literal["impressions"],
     reference: Log | None = None,
     estimator: Literal["ips", "snips"] = "ips",
     start: float | np.datetime64 | datetime.datetime | None = None,
@@ -63,6 +63,13 @@ def block_interval(
     blocks in both logs. Replicate i draws from `numpy.random.default_rng([*seed, i])`.
     `start` and `end` are datetime64, seconds or datetimes, such as a pandas Timestamp,
     taken in UTC where they have a time zone.
+
+    With `minutes="impressions"` the impressions of the log are resampled in place of
+    blocks of time, each with all its rows, as `coverage_check` does for the unit of that
+    name: for a log whose `impression` is a user's id, users. A replicate draws as many
+    impressions as the log has, and then, from the same generator, as many of the
+    reference as it has. The time grows with the number of impressions: 1,000 replicates
+    of 333,334 took 18 seconds.
     """
     if estimator not in ESTIMATORS:
         raise ValueError(f"estimator must be 'ips' or 'snips', got {estimator!r}")
@@ -79,25 +86,46 @@ def block_interval(
         if not reference.reward.any():
             raise ValueError("the reference has no reward, so its mean reward is 0")
         logs["reference"] = reference
-    first, length, n_blocks = clock(logs, minutes, start, end)
-    block = {name: (_us(x.time) - first) // length for name, x in logs.items()}
-    held = len(np.unique(block["log"]))
-    if held < MIN_BLOCKS:
-        raise ValueError(
-            f"the log has rows in {held} of its blocks of {minutes} minutes; block_interval "
-            f"needs at least {MIN_BLOCKS}, as with fewer its 95% intervals cover less than 90% "
-            "of the time. Shorter blocks give more of them, and coverage_check shows how "
-            "often the intervals of a block length cover on this log"
-        )
+    if minutes == "impressions":
+        if start is not None or end is not None:
+            raise ValueError("minutes='impressions' takes no start or end: it cuts no time")
+        for name, x in logs.items():
+            if x.impression is None:
+                raise ValueError(
+                    f"minutes='impressions' needs the impression of each row of the {name}"
+                )
+        block = {name: codes("impression", {name: x.impression}) for name, x in logs.items()}
+        n_blocks = {name: int(b.max()) + 1 for name, b in block.items()}
+        if n_blocks["log"] < MIN_BLOCKS:
+            raise ValueError(
+                f"the log has {n_blocks['log']} impressions; block_interval needs at least "
+                f"{MIN_BLOCKS}, as with fewer its 95% intervals cover less than 90% of the time"
+            )
+    elif isinstance(minutes, str):
+        raise ValueError(f"minutes must be a number or 'impressions', got {minutes!r}")
+    else:
+        first, length, n = clock(logs, minutes, start, end)
+        block = {name: (_us(x.time) - first) // length for name, x in logs.items()}
+        n_blocks = dict.fromkeys(logs, n)
+        held = len(np.unique(block["log"]))
+        if held < MIN_BLOCKS:
+            raise ValueError(
+                f"the log has rows in {held} of its blocks of {minutes} minutes; block_interval "
+                f"needs at least {MIN_BLOCKS}, as with fewer its 95% intervals cover less than "
+                "90% of the time. Shorter blocks give more of them, and coverage_check shows "
+                "how often the intervals of a block length cover on this log"
+            )
 
     def sums(name, columns):
-        return np.stack([np.bincount(block[name], c, n_blocks) for c in columns], axis=1)
+        return np.stack([np.bincount(block[name], c, n_blocks[name]) for c in columns], axis=1)
 
     w = log.weight
-    s = sums("log", (w * log.reward, w, np.ones(len(log))))
+    s = [sums("log", (w * log.reward, w, np.ones(len(log))))]
     if reference is not None:
-        s = np.hstack([s, sums("reference", (reference.reward, np.ones(len(reference))))])
-    estimate = ratio(s.sum(axis=0), estimator)
+        s.append(sums("reference", (reference.reward, np.ones(len(reference)))))
+        if minutes != "impressions":  # the same blocks in both logs
+            s = [np.hstack(s)]
+    estimate = ratio(np.concatenate([x.sum(axis=0) for x in s]), estimator)
     if not np.isfinite(estimate):
         raise ValueError("the target gives no weight to any row")
     if not (w * log.reward).any():
@@ -121,7 +149,14 @@ def block_interval(
     low, high = np.percentile(defined, [tail, 100 - tail])
     ess = float(w.sum() ** 2 / (w**2).sum())
     return Interval(
-        float(estimate), float(low), float(high), replicates, n_blocks, undefined, seed, ess
+        float(estimate),
+        float(low),
+        float(high),
+        replicates,
+        n_blocks["log"],
+        undefined,
+        seed,
+        ess,
     )
 
 
@@ -178,26 +213,36 @@ def _us(time):
 
 
 def _summed(seed, first, n, s):
-    """The sums `s` over the blocks drawn in replicates first to first + n - 1.
+    """The sums over the blocks drawn in replicates first to first + n - 1, of each table
+    `s[k][block, column]`, side by side.
 
     Where n x blocks is above `CELLS`, the counts are drawn in parts of about equal
     size, so that no part holds a lone replicate: numpy would sum it by another path
     than a matrix product, to another last bit.
     """
-    parts = np.array_split(np.arange(first, first + n), -(-n * len(s) // CELLS))
-    return np.concatenate([_drawn(seed, p[0], len(p), len(s)) @ s for p in parts])
+    sizes = [len(x) for x in s]
+    parts = np.array_split(np.arange(first, first + n), min(n, -(-n * sum(sizes) // CELLS)))
+    return np.concatenate(
+        [
+            np.hstack([d @ x for d, x in zip(_drawn(seed, p[0], len(p), sizes), s, strict=True)])
+            for p in parts
+        ]
+    )
 
 
-def _drawn(seed, first, n, n_blocks):
-    """How often each block is drawn in replicates first to first + n - 1.
+def _drawn(seed, first, n, sizes):
+    """How often each block is drawn in replicates first to first + n - 1, by table: as
+    many draws from each table as it has blocks, one table after the other.
 
-    As floats, written row by row into one array, so that the product with the sums
-    makes no copy.
+    As floats, written row by row into one array a table, so that the product with the
+    sums makes no copy.
     """
-    p = np.full(n_blocks, 1 / n_blocks)
-    drawn = np.empty((n, n_blocks))
+    p = [np.full(size, 1 / size) for size in sizes]
+    drawn = [np.empty((n, size)) for size in sizes]
     for row, i in enumerate(range(first, first + n)):
-        drawn[row] = np.random.default_rng([*seed, i]).multinomial(n_blocks, p)
+        rng = np.random.default_rng([*seed, i])
+        for d, size, each in zip(drawn, sizes, p, strict=True):
+            d[row] = rng.multinomial(size, each)
     return drawn
 
 
