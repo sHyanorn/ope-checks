@@ -6,7 +6,7 @@ The package `ope_checks` holds the intervals that the studies of this repository
 pip install "ope-checks @ git+https://github.com/sHyanorn/ope-checks"
 ```
 
-The package is not on PyPI yet, so this installs main.
+This installs the main branch, and this page describes version 0.4.0. [Releases](https://github.com/sHyanorn/ope-checks/releases) from 0.4.0 on are on PyPI too.
 
 [`example.py`](example.py) runs both functions on a synthetic log of two days.
 

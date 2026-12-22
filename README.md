@@ -15,7 +15,7 @@ The repository also holds the [studies](#the-studies) of the Open Bandit Dataset
 pip install "ope-checks @ git+https://github.com/sHyanorn/ope-checks"
 ```
 
-The package is not on PyPI yet, so this installs main. It needs Python 3.10 or later and numpy; the example below also needs pandas and pyarrow.
+This installs the main branch. [Releases](https://github.com/sHyanorn/ope-checks/releases) from 0.4.0 on are on PyPI too. The package needs Python 3.10 or later and numpy; the example below needs version 0.4.0 or later, pandas and pyarrow.
 
 ```python
 import pandas as pd
