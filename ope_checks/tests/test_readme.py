@@ -14,7 +14,7 @@ RECORD = DOCS / "timing-1m.txt"
 
 
 def example(text):
-    """The units of the example's `coverage_check`, as written, such as "10, 60"."""
+    """The units of the example's `coverage_check`, as written, such as `"rows", 10`."""
     (units,) = re.findall(r"coverage_check\(log, units=\(([^)]*)\), seed=7\)", text)
     return units
 
@@ -80,7 +80,7 @@ def test_the_python_blocks_of_the_readme_run_on_a_log_of_their_columns(
 
 def test_the_data_sets_that_adequate_needs_are_those_the_texts_say():
     text = README.read_text(encoding="utf-8")
-    band = re.search(r"Wilson interval of that share lies within (\d\.\d+) to (\d\.\d+)", text)
+    band = re.search(r"adequate: the Wilson interval lies within (\d\.\d+) to (\d\.\d+)\.", text)
     assert band and tuple(map(float, band.groups())) == reading.BAND
     said = re.search(
         r"below (\d+) data sets none can, and from (\d+) on every number can",
@@ -99,65 +99,62 @@ def test_the_readme_says_how_often_a_label_comes_out_as_the_binomial_does():
     text = README.read_text(encoding="utf-8")
     default = inspect.signature(coverage_check).parameters["n_data_sets"].default
     said = re.search(
-        r"At the default of ([\d,]+) data sets a unit whose intervals cover exactly 95% reads "
-        r"adequate in about (\d) runs in 10, at `n_data_sets=(\d+)` in about (\d) in 10\. In your "
-        r'own CI, assert `label != "under-covers"`: at ([\d,]+) data sets it catches intervals '
-        r'that cover 90% in (\d+)% of runs and at (\d+) in (\d+)%, while `label == "adequate"` at '
-        r"(\d+) fails for intervals that cover exactly 95% in (\d+)% of runs",
+        r"with more data sets than the default of ([\d,]+)\.\n\nAt ([\d,]+) data sets a unit whose "
+        r"intervals cover exactly 95% reads adequate in about (\d) runs in 10; at (\d+), in about "
+        r"(\d) in 10\.\n\nIn your own CI, assert `label != .under-covers.`\. At ([\d,]+) data sets "
+        r"this catches intervals that cover 90% in (\d+)% of runs, at (\d+) in (\d+)%\. Asserting "
+        r"`label == .adequate.` at (\d+) fails in (\d+)% of runs for intervals that cover exactly "
+        r"95%\.",
         text,
     )
     assert said
-    many, few = int(said[1].replace(",", "")), int(said[3])
-    assert many == default and int(said[5].replace(",", "")) == many
-    assert int(said[7]) == int(said[9]) == few
+    counts = [int(x.replace(",", "")) for x in said.groups()]
+    many, few = default, counts[3]
+    assert counts[0] == counts[1] == counts[5] == many and counts[7] == counts[9] == few
 
     def adequate(label):
         return label == "adequate"
 
-    assert [int(said[2]), int(said[4])] == [
-        round(10 * share(n, 0.95, adequate)) for n in (many, few)
-    ]
-    assert [int(said[6]), int(said[8])] == [
+    assert [counts[2], counts[4]] == [round(10 * share(n, 0.95, adequate)) for n in (many, few)]
+    assert [counts[6], counts[8]] == [
         round(100 * share(n, 0.90, lambda label: label == "under-covers")) for n in (many, few)
     ]
-    assert int(said[10]) == round(100 * share(few, 0.95, lambda label: not adequate(label)))
+    assert counts[10] == round(100 * share(few, 0.95, lambda label: not adequate(label)))
 
 
-def test_the_readme_gives_the_time_of_the_example_from_the_timing_record():
+def test_the_times_of_the_readme_are_those_of_the_timing_record():
     text = README.read_text(encoding="utf-8")
     record = RECORD.read_text(encoding="utf-8")
     default = inspect.signature(coverage_check).parameters["n_data_sets"].default
-    runs = {
-        (rows, share, options, units, int(n)): (seconds, peak)
-        for rows, share, options, units, n, seconds, peak in re.findall(
-            r"^rows ([\d,]+), rewarded [\d,]+ \((0\.\d+)\), ([a-z, ]*)units \(([^)]*)\), data sets "
-            r"(\d+): (\d+\.\d) seconds, peak (\d+) MiB",
+    runs: dict = {
+        (rows, units.replace("'", '"'), int(n)): (float(seconds), int(peak))
+        for rows, units, n, seconds, peak in re.findall(
+            r"^rows ([\d,]+), rewarded [\d,]+ \(0\.064\), strings, dependent, units \(([^)]*)\), "
+            r"data sets (\d+): (\d+\.\d) seconds, peak (\d+) MiB",
             record,
             re.M,
         )
     }
-    said = re.search(
-        r"On a log of ([\d,]+) rows with ([\d.]+)% of them rewarded, the example's ([\d,]+) data "
-        r"sets took (\d+\.\d) seconds and (\d+) MiB on a shared machine of (\d+) CPUs, and on one "
-        r"of ([\d,]+) rows (\d+\.\d) seconds",
-        text,
+    assert f"Times for {default:,} data sets on a shared machine of 4 CPUs, with 6.4%" in text
+    assert set(re.findall(r"^(\d+) CPUs, ", record, re.M)) == {"4"}
+    table = {
+        (rows, units): time
+        for rows, units, time in re.findall(r"^\| ([\d,]+) \| `\((.*)\)` \| (.*) \|$", text, re.M)
+    }
+    many = "1,000,000"
+    assert set(table) == {("60,000", example(text)), (many, "10, 60"), (many, example(text)),
+                          (many, '"rows", 10, 60')}  # fmt: skip
+    for key in (("60,000", example(text)), (many, "10, 60")):
+        assert table[key] == f"{runs[key + (default,)][0]:.0f} seconds"
+    # from the time of a data set, beside what the calibration takes
+    (seconds,) = re.findall(r"^Per data set with impressions: .* = (\S+) seconds", record, re.M)
+    peak = runs[(many, example(text), 13)][1]
+    assert table[many, example(text)] == (
+        f"about {float(seconds) * default / 60:.0f} minutes, {peak / 1024:.0f} GB of memory"
     )
-    assert said
-    rows, percent, n, seconds, peak, cpu, fewer, seconds_fewer = said.groups()
-    assert int(n.replace(",", "")) == default
-    options = f"{float(percent) / 100:.3f}", "strings, dependent, ", example(text), default
-    assert runs[(rows,) + options] == (seconds, peak)
-    assert runs[(fewer,) + options][0] == seconds_fewer
-    assert set(re.findall(r"^(\d+) CPUs, ", record, re.M)) == {cpu}
-    # rows as well: the time of a data set with the default units, on as many rows
-    (per,) = re.findall(r"^Per data set: .* = (\d+\.\d+) seconds", record, re.M)
-    with_rows = re.search(
-        r'Adding `"rows"` to `units` checks rows too, at about (\d+\.\d) seconds a data set on '
-        r"([\d,]+) rows, about an hour for ([\d,]+)\.",
-        text,
-    )
-    assert with_rows and with_rows.groups() == (f"{float(per):.1f}", rows, n)
-    assert round(float(per) * default / 3_600) == 1
+    (seconds,) = re.findall(r"^Per data set: .* = (\S+) seconds", record, re.M)
+    assert table[many, '"rows", 10, 60'] == "about an hour"
+    assert round(float(seconds) * default / 3_600) == 1
 
 
 def test_the_coverage_under_longer_dependence_is_that_of_its_record():
@@ -186,8 +183,8 @@ def test_the_coverage_under_longer_dependence_is_that_of_its_record():
     long = [value for _, value in read["L"] + read["D"]]
     assert said.groups() == (min(long), max(long), min(hourly), max(hourly), held["D", 10])
     said = re.search(
-        r"follows an hourly factor it read (0\.\d+) to (0\.\d+) for blocks of 10 to 180 minutes, "
-        r"whose intervals covered the target's value over many such weeks in (0\.\d+) to (0\.\d+)",
+        r"Under an hourly factor on the click rate it read (0\.\d+) to (0\.\d+) for blocks whose "
+        r"intervals covered (0\.\d+) to (0\.\d+)\.",
         README.read_text(encoding="utf-8"),
     )
     blocks = [value for unit, value in read["L"] if unit != "rows"]
@@ -247,14 +244,14 @@ def test_the_figures_on_users_who_come_back_are_those_of_their_record():
         x for u in units for x in (span(visits[u]), held["V"][u])
     )
     said = re.search(
-        r"of returning users, the check read (.{14}) for rows and blocks of 10 and 60 minutes, "
-        r"whose intervals covered (.{14}); with it (.{14})\. ",
+        r"of returning users, intervals of rows and of blocks of 10 and 60 minutes covered (.{14})"
+        r"\. Without the user's id the check read (.{14}) for them; with it, (.{14}) ",
         README.read_text(encoding="utf-8"),
     )
     covered = [held["R"][u] for u in units]
     assert said and said.groups() == (
-        span(*(without[u] for u in units)),
         f"{min(covered)} to {max(covered)}",
+        span(*(without[u] for u in units)),
         span(*(with_id[u] for u in units)),
     )
     # before and after the rule on sessions, in the decision and the changelog
@@ -363,6 +360,22 @@ def test_after_its_example_the_readme_points_to_one_that_needs_no_log_of_ones_ow
     assert link and link[1] == "docs/example.py" and (README.parent / link[1]).is_file()
 
 
+def test_the_links_of_the_readme_lead_to_files_and_headings():
+    text = README.read_text(encoding="utf-8")
+    links = re.findall(
+        r"\]\(https://github\.com/sHyanorn/ope-checks/(?:blob|tree)/main/([^)#]+)(?:#([^)]*))?\)",
+        text,
+    )
+    assert len(links) > 10
+    for name, heading in links:
+        path = README.parent / name
+        assert path.exists(), name
+        if heading:
+            headings = re.findall(r"^#+ (.*)$", path.read_text(encoding="utf-8"), re.M)
+            slugs = [re.sub(r"[^\w\- ]", "", h.lower()).replace(" ", "-") for h in headings]
+            assert heading in slugs, f"{name}#{heading}"
+
+
 def test_the_limits_on_users_and_weights_are_those_of_their_records():
     said = limits("docs/intervals.md")
     record = (DOCS / "limits.txt").read_text(encoding="utf-8")
@@ -418,3 +431,7 @@ def test_the_limits_on_users_and_weights_are_those_of_their_records():
         f"{int(n):,} logs, and the check read them adequate, at {span(fine)}, on {len(fine)} of "
         f"{len(ten)} "
     ) in said
+    assert (
+        f"On logs with a median of {ess}, blocks of 10 minutes covered {covered} and read adequate "
+        f"on {len(fine)} of {len(ten)}."
+    ) in limits("README.md")

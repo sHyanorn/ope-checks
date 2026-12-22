@@ -1,6 +1,6 @@
 # obd: full results and readings
 
-The README of this repository gives the main labels of this study. This file holds the full tables, the reading of each label, the post hoc analyses as first reported, the notes written after the results, and the notes on the bootstrap. The numbers come from the result files in `obd/results/` and `obd/posthoc/results/`, except where a sentence quotes the registration.
+The README of this repository gives the main result of this study. This file holds the full tables, the reading of each label, the post hoc analyses as first reported, the notes written after the results, and the notes on the bootstrap. The numbers come from the result files in `obd/results/` and `obd/posthoc/results/`, except where a sentence quotes the registration.
 
 ## How the study works
 
@@ -134,6 +134,18 @@ Added after the results, as a correction (`obd/AMENDMENTS.md`, "Correction"). Be
 - [`itsnjstyle27/counterfact`](https://github.com/itsnjstyle27/counterfact), created 2026-10-18, commit `b626163`. It states that "Part of that bias is likely the benchmark's own target" (README.md, line 28). With the whole random log and no bootstrap, the relative error of IPW against the BTS click rate is 5.2% (All), 10.9% (Men's) and 0.4% (Women's) with the published prior as target, and 0.9%, 11.3% and 4.7% with a target that replays the propensities BTS logged (results/RESULTS.md, lines 71 to 73; README.md, lines 132 to 138). It calls the evidence on value "mixed": on All, IPW's standard error is 3.1% of the value, "so on its own that would be weak", and a bootstrap ablation in which the weight-free DM moves the same way (15.0% to 7.6%) backs it up; on Women's the logged target moves IPW the other way, and on Men's not at all (README.md, lines 147 to 151). It calls the All result "one campaign's evidence, not a general result" (README.md, lines 33 to 34).
 - [`adeoluo/ad-auction-lab`](https://github.com/adeoluo/ad-auction-lab), created 2026-11-04, commit `c93ab28`. Its target is the mean logged propensity of each (item, position) pair in the BTS log, renormalised per position (src/ad_auction_lab/ope.py, lines 315 to 331; benchmarks/ope_obd.py, line 57). IPS over the BTS click rate is 0.997 (All), 0.891 (Men's) and 0.968 (Women's) (benchmarks/results/ope_obd.json).
 - [`aghasalim/recsys-offline-online`](https://github.com/aghasalim/recsys-offline-online), commit `9abef1e` of 2026-10-10. On All, with the BTS log's whole-week (item, position) frequencies as target (src/roo/baseline.py, lines 54 to 64), IPS is 1.7% above the BTS click rate, and its 95% interval covers it (README.md, line 59).
+
+## Reproduce
+
+```
+pip install -e ".[study]"
+python -m obd.run men                 # development campaign, about 4 minutes
+python -m obd.run all women           # confirmatory campaigns and the pooled unit
+python -m obd.posthoc.run             # post hoc analyses
+python -m obd.run --check all women   # only the stop checks, which read no click
+```
+
+The first run downloads the dataset archive (413 MB) and the prior file to `~/.cache/ope-checks/obd` (`--data-dir` to change) and verifies their SHA-256. `pip install -e ".[study,dev]"` adds `pytest`, `ruff` and `mypy`; the tests use synthetic logs only. The studies run from the root of the checkout, and the `study` extra needs Python 3.12 or later.
 
 ## Reproducing with other pandas versions
 

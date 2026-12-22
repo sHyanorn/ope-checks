@@ -34,3 +34,27 @@ commit 0510a19094c6849a7a887e89dd1189ac69eb55e6, Python 3.13.18, numpy 2.5.5
 rows 60,000, rewarded 3,865 (0.064), strings, dependent, units (10, 60), data sets 1000: 3.8 seconds, peak 66 MiB; load average at the end 1.1
   10: coverage 0.934, unresolved
   60: coverage 0.913, unresolved
+
+$ python docs/timing.py 60000 0.064 1000 impressions 10 60 strings dependent
+commit 360b40ac247654b3e37c7cfc5a738031e92862d1, Python 3.13.18, numpy 2.5.5
+4 CPUs, Intel(R) Xeon(R) Processor @ 2.10GHz; load average at the start 1.9
+rows 60,000, rewarded 3,865 (0.064), strings, dependent, units ('impressions', 10, 60), data sets 1000: 30.6 seconds, peak 161 MiB; load average at the end 2.7
+  impressions: coverage 0.933, unresolved
+  10: coverage 0.935, unresolved
+  60: coverage 0.913, unresolved
+$ python docs/timing.py 1000000 0.064 3 impressions 10 60 strings dependent
+commit 360b40ac247654b3e37c7cfc5a738031e92862d1, Python 3.13.18, numpy 2.5.5
+4 CPUs, Intel(R) Xeon(R) Processor @ 2.10GHz; load average at the start 2.7
+rows 1,000,000, rewarded 64,501 (0.064), strings, dependent, units ('impressions', 10, 60), data sets 3: 20.0 seconds, peak 2069 MiB; load average at the end 2.9
+  impressions: coverage 1.000, unresolved
+  10: coverage 1.000, unresolved
+  60: coverage 1.000, unresolved
+$ python docs/timing.py 1000000 0.064 13 impressions 10 60 strings dependent
+commit 360b40ac247654b3e37c7cfc5a738031e92862d1, Python 3.13.18, numpy 2.5.5
+4 CPUs, Intel(R) Xeon(R) Processor @ 2.10GHz; load average at the start 2.7
+rows 1,000,000, rewarded 64,501 (0.064), strings, dependent, units ('impressions', 10, 60), data sets 13: 27.2 seconds, peak 2069 MiB; load average at the end 2.8
+  impressions: coverage 1.000, unresolved
+  10: coverage 1.000, unresolved
+  60: coverage 1.000, unresolved
+
+Per data set with impressions: (27.2 - 20.0) / 10 = 0.72 seconds; at the default 1,000 data sets, 720 seconds, 12 minutes.
