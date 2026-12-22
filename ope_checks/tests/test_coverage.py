@@ -180,6 +180,29 @@ def test_users_who_return_need_no_impressions_near_in_time():
     assert check.calibration["sessions"] == [{"minutes": None, "e": 0.0}]
 
 
+@pytest.mark.parametrize("minutes, drawn", [(9, True), (12, False)])
+def test_an_impression_lasts_when_it_is_longer_than_the_longest_session(minutes, drawn):
+    log = clicks_log(0)
+    # the third row of each impression comes `minutes` after its first
+    time = log.time + np.tile([0, 0, minutes * model.MINUTE_US], 6_000).astype("timedelta64[us]")
+    log = Log(log.reward, time, log.propensity, log.target, log.action, log.impression)
+    check = coverage_check(log, units=(10,), n_data_sets=2, n_replicates=10, seed=1)
+    (session,) = check.calibration["sessions"]
+    assert (session["minutes"] is not None) == drawn
+
+
+@pytest.mark.parametrize("which", ["log", "reference"])
+def test_each_log_is_drawn_without_sessions_by_its_own_impressions(which):
+    logs = {"log": clicks_log(0), "reference": clicks_log(1, logged=False)}
+    x = logs[which]
+    # each id comes back half a day later
+    logs[which] = Log(x.reward, x.time, x.propensity, x.target, x.action, x.impression % 3_000)
+    check = coverage_check(**logs, units=(10,), n_data_sets=2, n_replicates=10, seed=1)
+    drawn = [s["minutes"] is not None for s in check.calibration["sessions"]]
+    assert drawn == [name != which for name in logs]
+    assert any(f"of the rows of the {which} are" in n for n in check.calibration["notes"])
+
+
 @pytest.mark.parametrize("reused, drawn", [(1, True), (1_470, True), (1_530, False)])
 def test_sessions_are_drawn_unless_most_rows_are_in_impressions_that_last(reused, drawn):
     log = clicks_log(0)

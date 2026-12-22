@@ -384,6 +384,11 @@ def test_impressions_are_resampled_only_where_a_log_has_them():
         x = Log(**columns, **changed)
         with pytest.raises(ValueError, match=message):
             block_interval(x, minutes="impressions", **arguments)
+    # those of the reference do not count toward twelve
+    few = Log(**columns, impression=np.arange(600) % 11)
+    many = Log(**columns, impression=np.arange(600) % 50)
+    with pytest.raises(ValueError, match="the log has 11 impressions"):
+        block_interval(few, minutes="impressions", reference=many)
     with pytest.raises(ValueError, match="minutes must be a number or 'impressions', got 'rows'"):
         block_interval(log, minutes="rows")  # type: ignore[arg-type]
 
