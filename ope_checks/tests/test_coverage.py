@@ -1,9 +1,10 @@
 import tracemalloc
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
-from ope_checks import Log, coverage, coverage_check, model, reading, resampling
+from ope_checks import Log, coverage, coverage_check, model, moments, reading, resampling
 from ope_checks.resampling import Resampler
 
 N_ACTIONS = 10
@@ -231,6 +232,72 @@ def _rows(log):
         start=start,
         size=np.bincount(log.impression),
     )
+
+
+def uneven_log():
+    """Impressions of 1 to 9 rows spread over up to 40 minutes of a day, as the rounds of
+    users who come back, with times that are not sorted by impression."""
+    rng = np.random.default_rng(4)
+    size = rng.integers(1, 10, 3_000)
+    impression = np.repeat(np.arange(len(size)), size)
+    n = len(impression)
+    time = rng.uniform(0, 84_000, len(size))[impression] + rng.uniform(0, 2_400, n)
+    order = np.argsort(time)
+    action = rng.integers(N_ACTIONS, size=n)
+    return Log(
+        reward=rng.random(n) < 0.05,
+        time=time[order],
+        propensity=np.full(n, 1 / N_ACTIONS),
+        target=rng.dirichlet(np.ones(N_ACTIONS))[action],
+        action=action,
+        impression=impression[order],
+    )
+
+
+def test_an_impression_counts_at_the_time_of_its_first_row():
+    log = uneven_log()
+    check = coverage_check(log, units=(10,), n_data_sets=2, n_replicates=10, seed=1)
+    time = log.time.astype(np.int64) - log.time.min().astype(np.int64)
+    start = np.array([time[log.impression == i].min() for i in range(3_000)])
+    clicks, size = np.bincount(log.impression, log.reward), np.bincount(log.impression)
+    for minutes, value in check.calibration["measured"]["variance_ratio"][0].items():
+        expected = moments.variance_ratio(start, clicks, size, minutes, span=1_440)
+        assert value == pytest.approx(expected, rel=1e-12)
+
+
+def test_a_resample_of_impressions_holds_the_rows_of_the_impressions_it_draws(monkeypatch):
+    resamplers = []
+
+    class Recorded(Resampler):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            resamplers.append(self)
+
+    monkeypatch.setattr(coverage, "Resampler", Recorded)
+    log = uneven_log()
+    coverage_check(log, units=("impressions",), n_data_sets=2, n_replicates=40, seed=1)
+    clicked = np.flatnonzero(log.reward)
+    _, replicates = resamplers[0].replicates(clicked, None, np.random.default_rng(0))
+    # the draws of the check, from [seed, 4], taken here row by row
+    rng, rows = (
+        np.random.default_rng([1, 4]),
+        [np.flatnonzero(log.impression == i) for i in range(3_000)],
+    )
+    for ips, snips in replicates[0]:
+        drawn = np.concatenate([rows[i] for i in rng.integers(3_000, size=3_000)])
+        weighted = (log.weight * log.reward)[drawn].sum()
+        assert ips == pytest.approx(weighted / len(drawn))
+        assert snips == pytest.approx(weighted / log.weight[drawn].sum())
+
+
+def test_the_simulated_intervals_run_from_percentile_2_5_to_97_5():
+    # replicates evenly spaced from 0 to 1, in place of those of a log
+    even = np.random.default_rng(0).permutation(1_001).reshape(1, -1, 1) / 1_000
+    spaced = SimpleNamespace(units=("rows",), n=1_001, replicates=lambda *_: (np.zeros(1), even))
+    setting: dict = {"q": [], "groups": [], "excess": []}
+    _, low, high, _ = coverage._simulate(spaced, [], setting, 2, (0,), 0, 0)
+    assert low.ravel().tolist() == pytest.approx([0.025, 0.025])
+    assert high.ravel().tolist() == pytest.approx([0.975, 0.975])
 
 
 @pytest.mark.parametrize("by_row", [True, False])  # K draws, or a multinomial by weight

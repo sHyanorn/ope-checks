@@ -119,6 +119,35 @@ def test_blocks_run_from_start_to_end():
     assert got.blocks == 13
 
 
+@pytest.mark.parametrize(
+    "moment",
+    [
+        lambda s: s,
+        lambda s: np.datetime64(round(s * 1e6), "us"),
+        lambda s: datetime.datetime(1970, 1, 1) + datetime.timedelta(seconds=s),
+    ],
+    ids=["seconds", "datetime64", "datetime"],
+)
+def test_start_and_end_keep_their_fractions_of_a_second(moment):
+    # a row 0.25 seconds before each boundary of the blocks of a minute from 0.5 seconds on,
+    # and one at it: with start at 0 both would lie in the later block
+    boundary = 0.5 + MINUTE * np.arange(1, 13)
+    log = Log(
+        reward=np.tile([1, 0], 12),
+        time=np.column_stack([boundary - 0.25, boundary]).ravel(),
+    )
+    got = block_interval(
+        log, minutes=1, start=moment(0.5), end=moment(12 * MINUTE + 0.75), n_replicates=50, seed=5
+    )
+    # 13 blocks, the first with the reward 1, the last with the reward 0, the rest with both
+    assert got.blocks == 13
+    for i, value in enumerate(got.replicates):
+        drawn = np.random.default_rng([5, i]).multinomial(13, np.full(13, 1 / 13))
+        assert value == pytest.approx(drawn[:-1].sum() / (drawn[:-1].sum() + drawn[1:].sum()))
+    with pytest.raises(ValueError, match=r"time\[23\] of the log is not before end"):
+        block_interval(log, minutes=1, end=moment(12 * MINUTE + 0.5))
+
+
 @pytest.mark.parametrize("kind", ["datetime", "pandas"])
 def test_start_and_end_with_a_time_zone_are_taken_in_utc(kind):
     time = np.datetime64("2026-01-01T00:00") + np.arange(120) * np.timedelta64(1, "m")
