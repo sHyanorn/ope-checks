@@ -1,4 +1,4 @@
-Runs on a shared machine of 4 CPUs: the first four at once, then the last three at once. Those of c0258c5 and that of 992a5e7, the commit before it, each from a checkout of its commit.
+Runs on a shared machine of 4 CPUs: the first four at once, then the last three at once. Those of c0258c5 and that of 992a5e7, the commit before it, each from a checkout of its commit. The two of c8a064e, on logs where some users return, at once and later.
 
 $ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/users.py intervals 600 R
 ope_checks of commit c0258c50420b15246b4e9bb142569854d8a30132, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 1.0
@@ -115,3 +115,21 @@ V: what coverage_check predicts with the id; it stops on 26 of 40 logs
   60: 0.950, 0.951, 0.951
   impressions: 0.938, 0.950, 0.952
 V: 3 seconds
+
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/users.py mixed 200 1500
+ope_checks of commit c8a064ee6b280595a278e9b1173859197267da25, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 0.3
+known value 0.050685
+1500 users: rows with the id, less rows without sessions, on 200 logs: 5th percentile, median, largest; logs with a session strength above 0
+  0% return: -0.081, -0.001, 0.000; 103
+  20% return: -0.121, -0.000, 0.000; 100
+  40% return: -0.289, -0.000, 0.000; 100
+1500: 26 seconds
+
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/users.py mixed 200 6000
+ope_checks of commit c8a064ee6b280595a278e9b1173859197267da25, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 0.3
+known value 0.050685
+6000 users: rows with the id, less rows without sessions, on 200 logs: 5th percentile, median, largest; logs with a session strength above 0
+  0% return: -0.043, -0.000, 0.000; 102
+  20% return: -0.044, 0.000, 0.000; 93
+  40% return: -0.069, 0.000, 0.000; 98
+6000: 38 seconds

@@ -269,6 +269,27 @@ def test_the_figures_on_users_who_come_back_are_those_of_their_record():
         assert says.format(*before, *after) in (README.parent / name).read_text(encoding="utf-8")
 
 
+def test_the_limit_on_logs_where_some_users_return_is_that_of_the_record():
+    record = (DOCS / "users.txt").read_text(encoding="utf-8")
+    runs = {
+        users: (n, *re.findall(r"^  40% return: (\S+), (\S+), (\S+);", rows, re.M)[0])
+        for users, n, rows in re.findall(
+            r"^(\d+) users: .* on (\d+) logs: .*\n((?:  .*\n)+)", record, re.M
+        )
+    }
+    said = re.search(
+        r"can only lower the coverage it reads: on (\d+) logs of a day on which 40% of the users "
+        r"return, the coverage it predicts for rows lay within (\S+) of the one without sessions "
+        r"in half of the logs, and in one of 20 it lay at least (\S+) below it with 1,500 users "
+        r"and (\S+) with 6,000",
+        (DOCS / "intervals.md").read_text(encoding="utf-8"),
+    )
+    assert said and set(runs) == {"1500", "6000"}
+    for low, (n, lowest, median, largest) in zip(said.groups()[2:], runs.values(), strict=True):
+        assert n == said[1] and float(lowest) == -float(low)
+        assert abs(float(median)) < float(said[2]) and float(largest) <= 0
+
+
 def test_the_block_for_users_who_come_back_resamples_users():
     rng = np.random.default_rng(3)
     n, n_users = 2_000, 90
