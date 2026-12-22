@@ -691,6 +691,23 @@ def test_an_interval_has_a_name_of_its_own(name):
         coverage_check(clicks_log(3, 2_000), units=(10,), intervals=intervals, seed=1)
 
 
+def test_a_low_effective_sample_size_is_noted_and_changes_no_label():
+    log = clicks_log(3, 2_000)
+    # all the weight on 200 of the 6,000 rows but a little
+    target = np.where(np.arange(len(log)) % 30 == 0, 1.0, 0.001)
+    counts: dict = {"units": (10,), "n_data_sets": 4, "n_replicates": 10, "seed": 1}
+    for low, heavy in ((False, log.target), (True, target)):
+        x = Log(log.reward, log.time, log.propensity, heavy, log.action, log.impression)
+        ess = x.weight.sum() ** 2 / (x.weight**2).sum()
+        notes = [n for n in coverage_check(x, **counts).calibration["notes"] if "sample size" in n]
+        assert (ess < len(x) / 10) == low and len(notes) == low
+        if low:
+            assert notes[0].startswith(
+                f"the effective sample size of the weights is {ess:,.0f} of {len(x):,} rows, "
+                f"{ess / len(x):.1%}: "
+            )
+
+
 def test_a_log_without_impressions_takes_the_strength_of_its_sessions():
     log = clicks_log(5, 3_000)
     single = Log(

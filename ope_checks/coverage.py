@@ -18,7 +18,7 @@ from typing import Any, Literal
 import numpy as np
 
 from ope_checks import model, moments, reading
-from ope_checks.intervals import _integer, _seed, two_blocks
+from ope_checks.intervals import _integer, _seed, effective, two_blocks
 from ope_checks.log import Log, codes
 from ope_checks.resampling import Resampler
 
@@ -26,6 +26,8 @@ SCENARIOS = ("independent", "dependent")
 # With more than this share of a log's rows in impressions that last longer than any
 # session, the log is drawn without sessions (docs/DECISIONS.md, D009).
 MOST = 0.5
+# Below this share of the rows, a note gives the effective sample size (D013).
+LOW_ESS = 0.1
 
 
 @dataclass(frozen=True)
@@ -130,6 +132,14 @@ def coverage_check(
         calibration["notes"].append(
             f"no unit can read as adequate with {n_data_sets} data sets: no share of them has "
             f"its Wilson interval within {reading.BAND[0]} to {reading.BAND[1]}"
+        )
+    ess = effective(log.weight)
+    if ess < LOW_ESS * len(log):
+        calibration["notes"].append(
+            f"the effective sample size of the weights is {ess:,.0f} of {len(log):,} rows, "
+            f"{ess / len(log):.1%}: the check knows only the weights that the log holds, and "
+            "the heaviest may be missing, so under-covers can be trusted, adequate and "
+            "over-covers cannot"
         )
     n = {m: span // m for m in lengths}
     resampler = Resampler(
