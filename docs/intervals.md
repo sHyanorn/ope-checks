@@ -52,6 +52,36 @@ On All of the Open Bandit Dataset (1.37 million rows, and 12.4 million in the BT
 
 The result maps each unit to `Coverage(coverage, wilson, label, mean_width, predicted)` in the dependent scenario; `.independent` holds the same for the independent one, `.calibration` the statistics measured, the strengths, the known value and the notes, and `.seed` the seed, which repeats the check under the same numpy version and version of `ope_checks`: numpy 2.0 and 2.5 draw other replicates of rows and impressions, and 0.2.0 drew other replicates of rows for IPS. `wilson` is the 95% Wilson interval of the coverage, and `label` reads it against 0.925 to 0.975: "adequate" if it lies inside, "under-covers" if it lies below, "over-covers" if above, and "unresolved" otherwise. With too few data sets no share has its Wilson interval inside that band, so no unit can read as adequate, and a note in `calibration` says so ([D005](DECISIONS.md)). `predicted` is the coverage that second moments and a normal approximation give, without a simulation. Over the 576 cells of `obd_coverage` the prediction lay outside the Wilson interval of the simulated coverage in 147; the simulated coverage was below it by 0.004 on average, by up to 0.029, and above it by up to 0.016 ([its README](../obd_coverage/README.md#the-prediction-against-the-simulation)). With few blocks the two part further: on a log of 30 minutes with blocks of 10 minutes, the prediction was 0.952 and the simulation 0.757.
 
+## Users who come back
+
+The rewards of one user depend on each other however far apart the rounds lie. When one user can have several rounds in the log, pass the user's id as `impression`, in place of a request id, and add `"impressions"` to `units`: the check then draws that dependence, and also reads how intervals cover that resample users. Without the id it takes a user's rounds as independent wherever they lie more than minutes apart, and reads as adequate intervals that are too narrow.
+
+[`users.py`](users.py) draws weeks of 1,500 users with 20 rows each on average, at any time of the week, and a factor of each user's own on the click rate. The table gives how often the 95% intervals of 600 such weeks held the target's value, and the least and the largest coverage that `coverage_check` read on ten of them ([users.txt](users.txt)). Without the id no unit read under-covers on any of the ten; with it rows and both block lengths did on all ten.
+
+| Resampled | Intervals cover | Read without the id | Read with the id |
+|---|---|---|---|
+| rows | 0.863 | 0.933 to 0.951 | 0.838 to 0.881 |
+| blocks of 10 minutes | 0.862 | 0.937 to 0.956 | 0.837 to 0.884 |
+| blocks of 60 minutes | 0.855 | 0.941 to 0.955 | 0.832 to 0.887 |
+| users, `"impressions"` in `units` | 0.945 | not read | 0.932 to 0.956 |
+
+**When every length reads under-covers**, no block of time holds a user's rounds together, and the log needs intervals that resample users. `block_interval` gives them on a log in which each user has a minute of their own:
+
+```python
+user = np.unique(df.user_id, return_inverse=True)[1]
+by_user = Log(
+    reward=df.click,
+    time=60 * user,  # seconds
+    propensity=df.pscore,
+    target=df.new_policy_prob,
+)
+ci = block_interval(by_user, minutes=1, seed=7)
+```
+
+Each block of one minute then holds the rows of one user, and a replicate draws as many users as the log has, each with all their rows. These are the intervals of the table's last row. They take users as independent of each other, and so does the check with the id where users return over more than 10 minutes ([D008](DECISIONS.md)); the check without the id reads the dependence between rows within minutes of each other, whoever they belong to.
+
+**When a user's rounds all lie within a few minutes**, the check may stop with "too few impressions per minute", since its statistic needs several users to start in the same minute. Leave the id out: the synthetic sessions then hold the dependence. With each user's rows within five minutes, it read 0.802 to 0.935 for rows, whose intervals covered 0.863, 0.935 to 0.963 for blocks of 10 minutes, which covered 0.943, and 0.938 to 0.963 for blocks of 60 minutes, which covered 0.952.
+
 ## Limits
 
 - IPS and SNIPS only; the check takes rewards of 0 or 1 only.

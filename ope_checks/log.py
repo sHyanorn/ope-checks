@@ -16,7 +16,10 @@ class Log:
     or as seconds. `propensity` is the logging policy's probability of the logged
     action and `target` the target policy's; give neither for a log of the policy
     being evaluated (an on-policy log). `action` and `impression`, used only by
-    `coverage_check`, name the action of each row and the rows shown together.
+    `coverage_check`, name the action of each row and the rows shown together. Where
+    one user can have several rounds in the log, `impression` is the user's id: without
+    it the check takes rounds of one user hours apart as independent, and reads as
+    adequate intervals that are too narrow (docs/intervals.md, Users who come back).
     Any one-dimensional array works, columns of a DataFrame included.
     """
 

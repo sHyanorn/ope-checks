@@ -80,8 +80,9 @@ def coverage_check(
 ) -> CoverageCheck:
     """Coverage of the 95% intervals of `block_interval` and of row resampling on this log.
 
-    `units` holds "rows", "impressions" and block lengths in whole minutes. The log
-    needs `action` and rewards of 0 or 1; so does `reference`, an on-policy log.
+    `units` holds "rows", "impressions" and block lengths in whole minutes; where the
+    log's `impression` is a user's id, "impressions" resamples users. The log needs
+    `action` and rewards of 0 or 1; so does `reference`, an on-policy log.
     With IPS its time grows with the rewarded rows: on 1,000,000 rows, 6.4% of them
     rewarded, a data set took about 3.7 seconds and the defaults about an hour, while
     `units=(10, 60)` took 11.7 seconds for 308 data sets (docs/timing-1m.txt), the fewest

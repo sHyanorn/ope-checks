@@ -1,0 +1,117 @@
+Runs on a shared machine of 4 CPUs: the first four at once, then the last three at once. Those of c0258c5 and that of 992a5e7, the commit before it, each from a checkout of its commit.
+
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/users.py intervals 600 R
+ope_checks of commit c0258c50420b15246b4e9bb142569854d8a30132, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 1.0
+known value 0.050685
+R: of 600 logs, the share whose 95% interval holds the known value
+  rows: 0.863 (0.834 to 0.889)
+  blocks of 10 minutes: 0.862 (0.832 to 0.887)
+  blocks of 60 minutes: 0.855 (0.825 to 0.881)
+  users: 0.945 (0.924 to 0.961)
+R: 123 seconds
+
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/users.py intervals 600 V
+ope_checks of commit c0258c50420b15246b4e9bb142569854d8a30132, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 1.0
+known value 0.050685
+V: of 600 logs, the share whose 95% interval holds the known value
+  rows: 0.863 (0.834 to 0.889)
+  blocks of 10 minutes: 0.943 (0.922 to 0.959)
+  blocks of 60 minutes: 0.952 (0.931 to 0.966)
+  users: 0.958 (0.939 to 0.972)
+V: 126 seconds
+
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/users.py check 10 R
+ope_checks of commit c0258c50420b15246b4e9bb142569854d8a30132, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 1.0
+known value 0.050685
+R: what coverage_check reads without the id
+  log 0: rows 0.944 adequate, 10 0.948 adequate, 60 0.943 adequate
+  log 1: rows 0.951 adequate, 10 0.948 adequate, 60 0.955 adequate
+  log 2: rows 0.950 adequate, 10 0.956 adequate, 60 0.952 adequate
+  log 3: rows 0.940 unresolved, 10 0.937 unresolved, 60 0.941 unresolved
+  log 4: rows 0.951 adequate, 10 0.946 adequate, 60 0.955 adequate
+  log 5: rows 0.933 unresolved, 10 0.940 unresolved, 60 0.943 adequate
+  log 6: rows 0.949 adequate, 10 0.948 adequate, 60 0.947 adequate
+  log 7: rows 0.945 adequate, 10 0.950 adequate, 60 0.945 adequate
+  log 8: rows 0.949 adequate, 10 0.949 adequate, 60 0.954 adequate
+  log 9: rows 0.945 adequate, 10 0.945 adequate, 60 0.947 adequate
+R: what coverage_check reads with the id
+  log 0: rows 0.861 under-covers, 10 0.868 under-covers, 60 0.861 under-covers, impressions 0.946 adequate
+  log 1: rows 0.853 under-covers, 10 0.856 under-covers, 60 0.855 under-covers, impressions 0.946 adequate
+  log 2: rows 0.867 under-covers, 10 0.863 under-covers, 60 0.857 under-covers, impressions 0.956 adequate
+  log 3: rows 0.872 under-covers, 10 0.868 under-covers, 60 0.868 under-covers, impressions 0.948 adequate
+  log 4: rows 0.875 under-covers, 10 0.882 under-covers, 60 0.876 under-covers, impressions 0.936 unresolved
+  log 5: rows 0.838 under-covers, 10 0.837 under-covers, 60 0.832 under-covers, impressions 0.938 unresolved
+  log 6: rows 0.847 under-covers, 10 0.850 under-covers, 60 0.848 under-covers, impressions 0.932 unresolved
+  log 7: rows 0.863 under-covers, 10 0.859 under-covers, 60 0.854 under-covers, impressions 0.948 adequate
+  log 8: rows 0.881 under-covers, 10 0.884 under-covers, 60 0.887 under-covers, impressions 0.943 adequate
+  log 9: rows 0.876 under-covers, 10 0.874 under-covers, 60 0.869 under-covers, impressions 0.940 unresolved
+R: 138 seconds
+
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/users.py check 10 V
+ope_checks of commit c0258c50420b15246b4e9bb142569854d8a30132, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 1.0
+known value 0.050685
+V: what coverage_check reads without the id
+  log 0: rows 0.802 under-covers, 10 0.935 unresolved, 60 0.944 adequate
+  log 1: rows 0.935 unresolved, 10 0.942 adequate, 60 0.947 adequate
+  log 2: rows 0.882 under-covers, 10 0.940 unresolved, 60 0.943 adequate
+  log 3: rows 0.836 under-covers, 10 0.940 unresolved, 60 0.952 adequate
+  log 4: rows 0.908 under-covers, 10 0.963 adequate, 60 0.963 adequate
+  log 5: rows 0.856 under-covers, 10 0.946 adequate, 60 0.952 adequate
+  log 6: rows 0.885 under-covers, 10 0.954 adequate, 60 0.950 adequate
+  log 7: rows 0.875 under-covers, 10 0.945 adequate, 60 0.938 unresolved
+  log 8: rows 0.878 under-covers, 10 0.948 adequate, 60 0.948 adequate
+  log 9: rows 0.875 under-covers, 10 0.952 adequate, 60 0.946 adequate
+V: what coverage_check reads with the id
+  log 0: rows 0.863 under-covers, 10 0.934 unresolved, 60 0.940 unresolved, impressions 0.941 unresolved
+  log 1: too few impressions per minute to measure how rewards depend on each other: where the rows of an impression lie within a few minutes of each other, leave `impression` out of the log, and the check measures from their times how they depend on each other
+  log 2: rows 0.865 under-covers, 10 0.951 adequate, 60 0.948 adequate, impressions 0.948 unresolved
+  log 3: too few impressions per minute to measure how rewards depend on each other: where the rows of an impression lie within a few minutes of each other, leave `impression` out of the log, and the check measures from their times how they depend on each other
+  log 4: too few impressions per minute to measure how rewards depend on each other: where the rows of an impression lie within a few minutes of each other, leave `impression` out of the log, and the check measures from their times how they depend on each other
+  log 5: too few impressions per minute to measure how rewards depend on each other: where the rows of an impression lie within a few minutes of each other, leave `impression` out of the log, and the check measures from their times how they depend on each other
+  log 6: rows 0.873 under-covers, 10 0.939 unresolved, 60 0.947 adequate, impressions 0.947 adequate
+  log 7: rows 0.856 under-covers, 10 0.922 unresolved, 60 0.940 unresolved, impressions 0.926 unresolved
+  log 8: too few impressions per minute to measure how rewards depend on each other: where the rows of an impression lie within a few minutes of each other, leave `impression` out of the log, and the check measures from their times how they depend on each other
+  log 9: too few impressions per minute to measure how rewards depend on each other: where the rows of an impression lie within a few minutes of each other, leave `impression` out of the log, and the check measures from their times how they depend on each other
+V: 91 seconds
+
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/users.py predicted 40 R
+ope_checks of commit 992a5e7bf3c71b62dfdcfbc01ee9a269ea258de3, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 2.7
+known value 0.050685
+R: what coverage_check predicts without the id; it stops on 0 of 40 logs
+  rows: 0.942, 0.953, 0.955
+  10: 0.951, 0.953, 0.954
+  60: 0.952, 0.953, 0.954
+R: what coverage_check predicts with the id; it stops on 0 of 40 logs
+  rows: 0.589, 0.862, 0.894
+  10: 0.591, 0.862, 0.894
+  60: 0.596, 0.863, 0.894
+  impressions: 0.718, 0.952, 0.953
+R: 4 seconds
+
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/users.py predicted 40 R
+ope_checks of commit c0258c50420b15246b4e9bb142569854d8a30132, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 2.7
+known value 0.050685
+R: what coverage_check predicts without the id; it stops on 0 of 40 logs
+  rows: 0.942, 0.953, 0.955
+  10: 0.951, 0.953, 0.954
+  60: 0.952, 0.953, 0.954
+R: what coverage_check predicts with the id; it stops on 0 of 40 logs
+  rows: 0.847, 0.871, 0.894
+  10: 0.847, 0.871, 0.894
+  60: 0.848, 0.872, 0.894
+  impressions: 0.951, 0.952, 0.953
+R: 4 seconds
+
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/users.py predicted 40 V
+ope_checks of commit c0258c50420b15246b4e9bb142569854d8a30132, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 2.7
+known value 0.050685
+V: what coverage_check predicts without the id; it stops on 0 of 40 logs
+  rows: 0.776, 0.877, 0.937
+  10: 0.931, 0.951, 0.953
+  60: 0.949, 0.952, 0.953
+V: what coverage_check predicts with the id; it stops on 26 of 40 logs
+  rows: 0.835, 0.869, 0.882
+  10: 0.939, 0.944, 0.945
+  60: 0.950, 0.951, 0.951
+  impressions: 0.938, 0.950, 0.952
+V: 3 seconds

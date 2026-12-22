@@ -23,7 +23,7 @@ log = Log(
     propensity=df.pscore,
     target=df.new_policy_prob,
     action=df.item_id,
-    impression=df.request_id,
+    impression=df.request_id,  # df.user_id where a user can have several rounds
 )
 ci = block_interval(log, minutes=10, seed=7)
 print(f"IPS {ci.estimate:.5f}, 95% interval {ci.low:.5f} to {ci.high:.5f}")
@@ -47,7 +47,9 @@ On a log of 1,000,000 rows with 6.4% of them rewarded, the 308 data sets of the 
 - over-covers: its intervals held the known value too often on the simulated rewards, so they are wider than 95% intervals need to be.
 - unresolved: run `coverage_check` again with more data sets than the example's 308. More data sets can still leave a length unresolved: at 1,000, [docs/example.py](https://github.com/sHyanorn/ope-checks/blob/main/docs/example.py) reads blocks of 10 and 60 minutes unresolved.
 
-On synthetic weeks whose click rate follows an hourly factor or drifts within the day, `coverage_check` read 0.932 to 0.961 for rows and blocks of 10 to 180 minutes, while the intervals of those blocks covered the target's value with the factor at its mean, its value over many such weeks, in 0.705 to 0.785 of the weeks under the hourly factor and 0.907 for blocks of 10 minutes under the drift, as [docs/longdep.py](https://github.com/sHyanorn/ope-checks/blob/main/docs/longdep.py) reproduces from fixed seeds ([its output](https://github.com/sHyanorn/ope-checks/blob/main/docs/longdep.txt)).
+When one user can have several rounds in the log, pass the user's id as `impression` and add `"impressions"` to `units`. Without the id the check takes rounds of one user on different days as independent: on ten synthetic weeks of users who return at any time it read 0.933 to 0.956 for rows and blocks of 10 and 60 minutes, whose intervals covered 0.855 to 0.863 of 600 such weeks, and with the id 0.832 to 0.887. What to do when every length reads under-covers is in [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#users-who-come-back).
+
+The check draws no drift and no dependence between impressions more than 10 minutes apart. On synthetic weeks whose click rate follows an hourly factor it read 0.932 to 0.951 for blocks of 10 to 180 minutes, whose intervals covered the target's value over many such weeks in 0.705 to 0.785 of them ([Limits](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#limits)).
 
 ## The studies
 
