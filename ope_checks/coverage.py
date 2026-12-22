@@ -85,8 +85,7 @@ def coverage_check(
     `action` and rewards of 0 or 1; so does `reference`, an on-policy log.
     With IPS its time grows with the rewarded rows: on 1,000,000 rows, 6.4% of them
     rewarded, a data set took about 3.7 seconds and the defaults about an hour, while
-    `units=(10, 60)` took 11.7 seconds for 308 data sets (docs/timing-1m.txt), the fewest
-    from which every number of data sets can show a unit adequate.
+    `units=(10, 60)` took 22.8 seconds for the 1,000 data sets (docs/timing-1m.txt).
     """
     if estimator not in ("ips", "snips"):
         raise ValueError(f"estimator must be 'ips' or 'snips', got {estimator!r}")

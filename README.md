@@ -4,7 +4,7 @@
 
 ## Intervals for your own log
 
-The package `ope_checks` computes block-bootstrap intervals for off-policy estimates (IPS and SNIPS) from a log of your own, as the studies below do, and checks how often they cover on simulated rewards for its rows. It needs only numpy; the example below also reads its log with pandas and pyarrow (`pip install pandas pyarrow`).
+The package `ope_checks` computes block-bootstrap intervals for off-policy estimates (IPS and SNIPS) from a log of your own, as the studies below do, and checks how often they cover on simulated rewards for its rows. It needs only numpy; the example below also needs pandas and pyarrow (`pip install pandas pyarrow`).
 
 ```
 pip install "ope-checks @ git+https://github.com/sHyanorn/ope-checks"
@@ -28,26 +28,26 @@ log = Log(
 ci = block_interval(log, minutes=10, seed=7)
 print(f"IPS {ci.estimate:.5f}, 95% interval {ci.low:.5f} to {ci.high:.5f}")
 print(f"{ci.blocks:,} blocks of 10 minutes, ess {ci.ess:,.0f} of {len(log):,} rows")
-for unit, c in coverage_check(log, units=(10, 60), seed=7, n_data_sets=308).items():
+for unit, c in coverage_check(log, units=(10, 60), seed=7).items():
     print(unit, round(c.coverage, 3), c.wilson, c.label)
 ```
 
-[docs/example.py](https://github.com/sHyanorn/ope-checks/blob/main/docs/example.py) runs `block_interval` and `coverage_check` on a synthetic log of two days, so it needs no log of your own.
+[docs/example.py](https://github.com/sHyanorn/ope-checks/blob/main/docs/example.py) runs `block_interval` and `coverage_check` on a synthetic log of two days.
 
-`block_interval` needs the rows of the log in at least 12 blocks: with fewer, nominal 95% intervals covered less than 90% of the time ([decision log](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md#d001-block_interval-needs-rows-in-at-least-12-blocks)). From 12 to 48 blocks they still cover less than 95% on logs of independent rewards: 0.910 at 12 blocks, 0.928 at 24 and 0.942 at 48 with about 20 rewards a block, and 0.888 at 12 with about two.
+`block_interval` needs the rows of the log in at least 12 blocks: with fewer, nominal 95% intervals covered less than 90% of the time ([decision log](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md#d001-block_interval-needs-rows-in-at-least-12-blocks)). From 12 to 48 they still cover [0.910 to 0.942](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#block_interval) with about 20 rewards a block, less with fewer.
 
-`ess` is the effective sample size of the log's weights, (Σw)² / Σw², which is the number of rows when the weights are all equal; `block_interval` sets no threshold on it ([decision log](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md#d004-interval-gives-the-effective-sample-size-of-the-logs-weights)). When `ess` is well below the number of rows, the estimate rests on the few rows with the largest weights, so run `coverage_check` to see whether the intervals still cover.
+`ess` is the effective sample size of the log's weights, (Σw)² / Σw², which is the number of rows when the weights are all equal. Where it is well below that, the estimate rests on the few rows with the largest weights, so run `coverage_check` to see whether the intervals still cover.
 
-`coverage_check` keeps the rows, draws rewards of 0 or 1 at each action's rate, with the dependence that the log's rewards show, and labels each unit, here blocks of 10 and 60 minutes, by how often its 95% intervals hold the known value: adequate when the 95% Wilson interval of that share lies within 0.925 to 0.975. The 308 data sets of the example can show that a unit is adequate: no number of data sets below 274 can show that, and every number from 308 can. At 308 only a count of 294 reads adequate, so a unit whose intervals cover exactly 95% reads adequate in about 1 run in 10, and at 1,000 data sets in about 9 in 10. The model, its limits and the study's draws are in [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md).
+`coverage_check` keeps the rows, draws rewards of 0 or 1 at each action's rate, with the dependence that the log's rewards show, and labels each unit, here blocks of 10 and 60 minutes, by how often its 95% intervals hold the known value: adequate when the 95% Wilson interval of that share lies within 0.925 to 0.975. At the default of 1,000 data sets a unit whose intervals cover exactly 95% reads adequate in about 9 runs in 10, at `n_data_sets=308` in about 1 in 10. In your own CI, assert `label != "under-covers"`: at 1,000 data sets it catches intervals that cover 90% in 81% of runs and at 308 in 36%, while `label == "adequate"` at 308 fails for intervals that cover exactly 95% in 90% of runs. The model and its limits are in [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md).
 
-On a log of 1,000,000 rows with 6.4% of them rewarded, the 308 data sets of the example took 11.7 seconds on a shared machine of 4 CPUs ([timing-1m.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/timing-1m.txt)). Adding `"rows"` to `units` checks the resampling of rows too, at about 3.7 seconds a data set on that log, about 19 minutes for 308. What each label tells you to do ([decision log](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md#d006-the-readme-says-what-each-label-means-for-minutes-and-ranks-no-lengths)):
+On a log of 1,000,000 rows with 6.4% of them rewarded, the example's 1,000 data sets took 22.8 seconds and 424 MiB on a shared machine of 4 CPUs, and on one of 60,000 rows 3.8 seconds ([timing-1m.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/timing-1m.txt)). Adding `"rows"` to `units` checks rows too, at about 3.7 seconds a data set on 1,000,000 rows, about an hour for 1,000. What each label tells you to do ([decision log](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md#d006-the-readme-says-what-each-label-means-for-minutes-and-ranks-no-lengths)):
 
 - adequate: its intervals covered as 95% intervals should under the simulated dependence, within impressions and synthetic sessions of 1 to 10 minutes and without drift ([Limits](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#limits)); pass this length to `block_interval`.
 - under-covers: its intervals held the known value too rarely on the simulated rewards; pass another length.
 - over-covers: its intervals held the known value too often on the simulated rewards, so they are wider than 95% intervals need to be.
-- unresolved: run `coverage_check` again with more data sets than the example's 308. More data sets can still leave a length unresolved: at 1,000, [docs/example.py](https://github.com/sHyanorn/ope-checks/blob/main/docs/example.py) reads blocks of 10 and 60 minutes unresolved.
+- unresolved: run `coverage_check` with more than 1,000 data sets. A length can stay unresolved.
 
-When one user can have several rounds in the log, pass the user's id as `impression` and add `"impressions"` to `units`. Without the id the check takes rounds of one user on different days as independent: on ten synthetic weeks of users who return at any time it read 0.933 to 0.956 for rows and blocks of 10 and 60 minutes, whose intervals covered 0.855 to 0.863 of 600 such weeks, and with the id 0.832 to 0.887. What to do when every length reads under-covers is in [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#users-who-come-back).
+When one user can have several rounds in the log, pass the user's id as `impression` and add `"impressions"` to `units`. Without the id, on synthetic weeks of users who return at any time, the check read 0.933 to 0.956 for rows and blocks of 10 and 60 minutes, whose intervals covered 0.855 to 0.863; with it 0.832 to 0.887 ([what to do when every length reads under-covers](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#users-who-come-back)).
 
 The check draws no drift and no dependence between impressions more than 10 minutes apart. On synthetic weeks whose click rate follows an hourly factor it read 0.932 to 0.951 for blocks of 10 to 180 minutes, whose intervals covered the target's value over many such weeks in 0.705 to 0.785 of them ([Limits](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#limits)).
 
