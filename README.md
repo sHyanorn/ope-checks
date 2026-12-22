@@ -47,9 +47,9 @@ On a log of 1,000,000 rows with 6.4% of them rewarded, the example's 1,000 data 
 - over-covers: its intervals held the known value too often, so they are wider than 95% intervals need to be.
 - unresolved: run `coverage_check` with more than 1,000 data sets. A length can stay unresolved.
 
-When one user can have several rounds in the log, pass the user's id as `impression` and add `"impressions"` to `units`. Without the id, on synthetic weeks of returning users, the check read 0.933 to 0.956 for rows and blocks of 10 and 60 minutes, whose intervals covered 0.855 to 0.863; with it 0.832 to 0.887. When every length reads under-covers, `block_interval(log, minutes="impressions")` resamples users ([how it covers](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#users-who-come-back)).
+When one user can have several rounds in the log, pass the user's id as `impression` and add `"impressions"` to `units`. Without the id, on synthetic weeks of returning users, the check read 0.925 to 0.952 for rows and blocks of 10 and 60 minutes, whose intervals covered 0.855 to 0.863; with it 0.829 to 0.879. When every length reads under-covers, `block_interval(log, minutes="impressions")` resamples users ([how it covers](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#users-who-come-back)).
 
-The check draws no drift and no dependence between impressions more than 10 minutes apart. On synthetic weeks whose click rate follows an hourly factor it read 0.932 to 0.951 for blocks of 10 to 180 minutes, whose intervals covered the target's value over many such weeks in 0.705 to 0.785 of them ([Limits](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#limits)).
+The check draws no drift and no dependence between impressions more than 10 minutes apart. On synthetic weeks whose click rate follows an hourly factor it read 0.932 to 0.948 for blocks of 10 to 180 minutes, whose intervals covered the target's value over many such weeks in 0.705 to 0.785 of them ([Limits](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#limits)).
 
 ## The studies
 

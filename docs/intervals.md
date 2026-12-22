@@ -63,10 +63,10 @@ The rewards of one user depend on each other however far apart the rounds lie. W
 
 | Resampled | Intervals cover | Read without the id | Read with the id |
 |---|---|---|---|
-| rows | 0.863 | 0.933 to 0.951 | 0.838 to 0.881 |
-| blocks of 10 minutes | 0.862 | 0.937 to 0.956 | 0.837 to 0.884 |
-| blocks of 60 minutes | 0.855 | 0.941 to 0.955 | 0.832 to 0.887 |
-| users, `"impressions"` in `units` | 0.945 | not read | 0.932 to 0.956 |
+| rows | 0.863 | 0.925 to 0.950 | 0.834 to 0.877 |
+| blocks of 10 minutes | 0.862 | 0.936 to 0.952 | 0.831 to 0.877 |
+| blocks of 60 minutes | 0.855 | 0.935 to 0.952 | 0.829 to 0.879 |
+| users, `"impressions"` in `units` | 0.945 | not read | 0.929 to 0.952 |
 
 **When every length reads under-covers**, no block of time holds a user's rounds together. Resample users, whose intervals the check reads as `"impressions"`:
 
@@ -76,13 +76,13 @@ ci = block_interval(log, minutes="impressions", seed=7)
 
 These are the intervals of the table's last row. They take users as independent of each other, and so does the check with the id where users return over more than 10 minutes ([D009](DECISIONS.md)); the check without the id reads the dependence between rows within minutes of each other, whoever they belong to.
 
-**When a user's rounds all lie within a few minutes**, the check may stop with "too few impressions per minute", since its statistic needs several users to start in the same minute. Leave the id out: the synthetic sessions then hold the dependence. With each user's rows within five minutes, it read 0.802 to 0.935 for rows, whose intervals covered 0.863, 0.935 to 0.963 for blocks of 10 minutes, which covered 0.943, and 0.938 to 0.963 for blocks of 60 minutes, which covered 0.952.
+**When a user's rounds all lie within a few minutes**, the check may stop with "too few impressions per minute", since its statistic needs several users to start in the same minute. Leave the id out: the synthetic sessions then hold the dependence. With each user's rows within five minutes, it read 0.799 to 0.924 for rows, whose intervals covered 0.863, 0.937 to 0.958 for blocks of 10 minutes, which covered 0.943, and 0.940 to 0.953 for blocks of 60 minutes, which covered 0.952.
 
 ## Limits
 
 - IPS and SNIPS only; the check takes rewards of 0 or 1 only.
 - The dependent scenario gives all of the variance ratio at 10 minutes to dependence within sessions. If part of it comes from a reward rate that moves over time, the scenario overstates the short-range dependence, and rows and impressions cover more than it shows. It simulates no drift and no dependence beyond a session: on synthetic weeks whose click rate follows an hourly factor or drifts within the day, the check read 0.932 to 0.961 for rows and blocks of 10 to 180 minutes, while the intervals of those blocks covered the target's value with the factor at its mean, its value over many such weeks, in 0.705 to 0.785 of the weeks under the hourly factor and 0.907 for blocks of 10 minutes under the drift ([longdep.py](longdep.py), [longdep.txt](longdep.txt)).
-- Where the users who return hold at most half of the rows, the check still solves sessions from the times of the users' first rows, which is noise where users are independent and can only lower the coverage it reads: on 200 logs of a day on which 40% of the users return, the coverage it predicts for rows lay within 0.001 of the one without sessions in half of the logs, and in one of 20 it lay at least 0.289 below it with 1,500 users and 0.069 with 6,000 ([users.txt](users.txt)).
+- Where the users who return hold at most half of the rows, the check still solves sessions from the times of the users' first rows, which is noise where users are independent and can only lower the coverage it reads: on 200 logs of a day on which 40% of the users return, the coverage it predicts for rows lay within 0.001 of the one without sessions in half of the logs, and in one of 20 it lay at least 0.287 below it with 1,500 users and 0.069 with 6,000 ([users.txt](users.txt)).
 - A label describes the intervals under this model, for a log of rows like these. The known value moves with the draw of the rows alone, so the check cannot see what changes from week to week: where the target drew a new policy every hour, it read 0.940 to 0.948 for rows, whose intervals covered the target's value over many such weeks in 0.885 of 600 ([rates.txt](rates.txt)).
 - The simulated blocks start at the first row and run over whole periods of the least common multiple of 20 and the block lengths, in minutes, so their last blocks can be empty where those of `block_interval` end with the last row.
 - For IPS, resampling rows takes time in proportion to the number of rewarded rows, or to four times their distinct weights where that is fewer; for SNIPS, to the number of distinct weights in the log.

@@ -162,6 +162,8 @@ def test_the_coverage_under_longer_dependence_is_that_of_its_record():
     for line in record.splitlines():
         if starts := re.match(r"([CLD]): ", line):
             scenario = starts[1]
+        if "what coverage_check reads" in line:
+            read[scenario] = []  # of the last runs, on the check as it is
         if block := re.match(r"  blocks of (\d+) minutes: (0\.\d+) ", line):
             held[scenario, int(block[1])] = block[2]
         if line.startswith("  log "):
@@ -258,11 +260,11 @@ def test_the_figures_on_users_who_come_back_are_those_of_their_record():
         (
             "docs/DECISIONS.md",
             "the check predicted {} for rows and {} for impressions; without "
-            "sessions it predicts {} and {}.",
+            "sessions, at c0258c5, {} and {}.",
         ),
         (
             "CHANGELOG.md",
-            "it predicted {} for rows and {} for impressions, and now predicts {} and {}.",
+            "it predicted {} for rows and {} for impressions, and without them {} and {}.",
         ),
     ):
         assert says.format(*before, *after) in (README.parent / name).read_text(encoding="utf-8")
