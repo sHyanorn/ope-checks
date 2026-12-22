@@ -289,6 +289,50 @@ def test_the_limit_on_logs_where_some_users_return_is_that_of_the_record():
         assert abs(float(median)) < float(said[2]) and float(largest) <= 0
 
 
+def rates_record():
+    """From docs/rates.txt: how often the intervals of rows covered, by world, and what the
+    check read for rows, from the least to the largest, by commit, world and scenario."""
+    held: dict = {}
+    read: dict = {}
+    world = commit = ""
+    for line in (DOCS / "rates.txt").read_text(encoding="utf-8").splitlines():
+        if starts := re.match(r"ope_checks of commit (\w{7})", line):
+            commit = starts[1]
+        if starts := re.match(r"(\S+): (?:of|what) ", line):
+            world = starts[1]
+        if rows := re.match(r"  rows: (0\.\d+) \(", line):
+            held[world] = rows[1]
+        if rows := re.match(r"  log \d, (\w+): rows (0\.\d+) ([a-z-]+)", line):
+            read.setdefault((commit, world, rows[1]), []).append((rows[2], rows[3]))
+    return held, {key: span(values) for key, values in read.items()}
+
+
+def test_the_figures_at_high_rates_are_those_of_their_record():
+    held, read = rates_record()
+    before, after = read["ee75b25", "0.5", "independent"], read["fc9a645", "0.5", "independent"]
+    users, hour, weeks = (read["fc9a645", w, "dependent"] for w in ("users", "hour", "weeks"))
+    for name, sentences in {
+        "docs/intervals.md": (
+            f"covered {held['0.5']} of 600 logs, and with independent rewards the check read "
+            f"{after} for them on five, and {before} without the draw",
+            f"it read {weeks} for rows, whose intervals covered the target's value over many such "
+            f"weeks in {held['weeks']} of 600",
+        ),
+        "docs/DECISIONS.md": (
+            f"covered {held['0.5']}, and with independent rewards the check read {before} on five "
+            f"of them, over-covers for some; it now reads {after}",
+            f"rows covered {held['users']} and read {users}",
+            f"rows covered {held['hour']} and read {hour}",
+        ),
+        "CHANGELOG.md": (
+            f"it read {before} for rows of independent rewards, whose intervals covered "
+            f"{held['0.5']}, and now reads {after}",
+        ),
+    }.items():
+        text = (README.parent / name).read_text(encoding="utf-8")
+        assert all(sentence in text for sentence in sentences)
+
+
 def test_only_a_length_that_reads_adequate_is_passed_to_block_interval():
     text = README.read_text(encoding="utf-8")
     lines = dict(re.findall(r"^- ([a-z-]+): (.*)$", text, re.M))

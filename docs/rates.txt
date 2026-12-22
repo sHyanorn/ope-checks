@@ -1,0 +1,176 @@
+Runs on a shared machine of 4 CPUs, up to four at once: those of fc9a645, and those of ee75b25, the commit before it, each from a checkout of its commit.
+
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/rates.py intervals 600 0.005 0.2 0.5
+ope_checks of commit fc9a645cf4d977e1ae588bab2229cd9270d17ab0, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 0.8
+0.005: of 600 logs, the share whose 95% interval holds the known value
+  rows: 0.943 (0.922 to 0.959)
+  10: 0.948 (0.928 to 0.963)
+  60: 0.943 (0.922 to 0.959)
+0.005: 31 seconds
+0.2: of 600 logs, the share whose 95% interval holds the known value
+  rows: 0.943 (0.922 to 0.959)
+  10: 0.937 (0.914 to 0.954)
+  60: 0.938 (0.916 to 0.955)
+0.2: 45 seconds
+0.5: of 600 logs, the share whose 95% interval holds the known value
+  rows: 0.942 (0.920 to 0.958)
+  10: 0.940 (0.918 to 0.956)
+  60: 0.937 (0.914 to 0.954)
+0.5: 71 seconds
+
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/rates.py intervals 600 hour users weeks
+ope_checks of commit fc9a645cf4d977e1ae588bab2229cd9270d17ab0, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 0.8
+hour: of 600 logs, the share whose 95% interval holds the known value
+  rows: 0.962 (0.943 to 0.974)
+  10: 0.943 (0.922 to 0.959)
+  60: 0.948 (0.928 to 0.963)
+hour: 73 seconds
+users: of 600 logs, the share whose 95% interval holds the known value
+  rows: 0.860 (0.830 to 0.885)
+  10: 0.857 (0.826 to 0.882)
+  60: 0.860 (0.830 to 0.885)
+  impressions: 0.947 (0.926 to 0.962)
+users: 92 seconds
+weeks: of 600 logs, the share whose 95% interval holds the known value
+  rows: 0.885 (0.857 to 0.908)
+  10: 0.880 (0.852 to 0.904)
+  60: 0.935 (0.912 to 0.952)
+weeks: 71 seconds
+
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/rates.py check 5 0.005 0.2 0.5
+ope_checks of commit ee75b25260e53624c73de02dabb9d166e7875696, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 0.8
+0.005: what coverage_check reads under dependence, and with independent rewards
+  log 0, dependent: rows 0.931 unresolved, 10 0.933 unresolved, 60 0.929 unresolved
+  log 0, independent: rows 0.945 adequate, 10 0.942 adequate, 60 0.937 unresolved
+  log 1, dependent: rows 0.936 unresolved, 10 0.943 adequate, 60 0.951 adequate
+  log 1, independent: rows 0.941 unresolved, 10 0.935 unresolved, 60 0.941 unresolved
+  log 2, dependent: rows 0.944 adequate, 10 0.944 adequate, 60 0.949 adequate
+  log 2, independent: rows 0.946 adequate, 10 0.943 adequate, 60 0.946 adequate
+  log 3, dependent: rows 0.940 unresolved, 10 0.942 adequate, 60 0.937 unresolved
+  log 3, independent: rows 0.947 adequate, 10 0.946 adequate, 60 0.942 adequate
+  log 4, dependent: rows 0.934 unresolved, 10 0.935 unresolved, 60 0.931 unresolved
+  log 4, independent: rows 0.935 unresolved, 10 0.931 unresolved, 60 0.934 unresolved
+0.005: 19 seconds
+0.2: what coverage_check reads under dependence, and with independent rewards
+  log 0, dependent: rows 0.951 adequate, 10 0.949 adequate, 60 0.948 adequate
+  log 0, independent: rows 0.968 unresolved, 10 0.966 unresolved, 60 0.959 adequate
+  log 1, dependent: rows 0.946 adequate, 10 0.953 adequate, 60 0.947 adequate
+  log 1, independent: rows 0.963 adequate, 10 0.957 adequate, 60 0.957 adequate
+  log 2, dependent: rows 0.964 adequate, 10 0.962 adequate, 60 0.962 adequate
+  log 2, independent: rows 0.956 adequate, 10 0.952 adequate, 60 0.949 adequate
+  log 3, dependent: rows 0.953 adequate, 10 0.962 adequate, 60 0.957 adequate
+  log 3, independent: rows 0.956 adequate, 10 0.954 adequate, 60 0.946 adequate
+  log 4, dependent: rows 0.947 adequate, 10 0.949 adequate, 60 0.950 adequate
+  log 4, independent: rows 0.951 adequate, 10 0.954 adequate, 60 0.945 adequate
+0.2: 19 seconds
+0.5: what coverage_check reads under dependence, and with independent rewards
+  log 0, dependent: rows 0.984 unresolved, 10 0.987 over-covers, 60 0.985 over-covers
+  log 0, independent: rows 0.982 unresolved, 10 0.982 unresolved, 60 0.984 unresolved
+  log 1, dependent: rows 0.986 over-covers, 10 0.991 over-covers, 60 0.987 over-covers
+  log 1, independent: rows 0.983 unresolved, 10 0.986 over-covers, 60 0.985 over-covers
+  log 2, dependent: rows 0.984 unresolved, 10 0.980 unresolved, 60 0.979 unresolved
+  log 2, independent: rows 0.980 unresolved, 10 0.980 unresolved, 60 0.976 unresolved
+  log 3, dependent: rows 0.979 unresolved, 10 0.982 unresolved, 60 0.986 over-covers
+  log 3, independent: rows 0.987 over-covers, 10 0.985 over-covers, 60 0.986 over-covers
+  log 4, dependent: rows 0.986 over-covers, 10 0.989 over-covers, 60 0.991 over-covers
+  log 4, independent: rows 0.983 unresolved, 10 0.987 over-covers, 60 0.987 over-covers
+0.5: 21 seconds
+
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/rates.py check 5 0.005 0.2 0.5
+ope_checks of commit fc9a645cf4d977e1ae588bab2229cd9270d17ab0, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 0.8
+0.005: what coverage_check reads under dependence, and with independent rewards
+  log 0, dependent: rows 0.934 unresolved, 10 0.932 unresolved, 60 0.932 unresolved
+  log 0, independent: rows 0.946 adequate, 10 0.944 adequate, 60 0.937 unresolved
+  log 1, dependent: rows 0.938 unresolved, 10 0.938 unresolved, 60 0.949 adequate
+  log 1, independent: rows 0.944 adequate, 10 0.934 unresolved, 60 0.937 unresolved
+  log 2, dependent: rows 0.949 adequate, 10 0.944 adequate, 60 0.946 adequate
+  log 2, independent: rows 0.946 adequate, 10 0.943 adequate, 60 0.946 adequate
+  log 3, dependent: rows 0.940 unresolved, 10 0.940 unresolved, 60 0.939 unresolved
+  log 3, independent: rows 0.952 adequate, 10 0.946 adequate, 60 0.946 adequate
+  log 4, dependent: rows 0.934 unresolved, 10 0.932 unresolved, 60 0.933 unresolved
+  log 4, independent: rows 0.934 unresolved, 10 0.933 unresolved, 60 0.931 unresolved
+0.005: 19 seconds
+0.2: what coverage_check reads under dependence, and with independent rewards
+  log 0, dependent: rows 0.942 adequate, 10 0.939 unresolved, 60 0.932 unresolved
+  log 0, independent: rows 0.948 adequate, 10 0.949 adequate, 60 0.947 adequate
+  log 1, dependent: rows 0.929 unresolved, 10 0.930 unresolved, 60 0.931 unresolved
+  log 1, independent: rows 0.936 unresolved, 10 0.933 unresolved, 60 0.936 unresolved
+  log 2, dependent: rows 0.935 unresolved, 10 0.937 unresolved, 60 0.936 unresolved
+  log 2, independent: rows 0.948 adequate, 10 0.947 adequate, 60 0.935 unresolved
+  log 3, dependent: rows 0.936 unresolved, 10 0.945 adequate, 60 0.941 unresolved
+  log 3, independent: rows 0.942 adequate, 10 0.944 adequate, 60 0.933 unresolved
+  log 4, dependent: rows 0.936 unresolved, 10 0.938 unresolved, 60 0.935 unresolved
+  log 4, independent: rows 0.938 unresolved, 10 0.934 unresolved, 60 0.936 unresolved
+0.2: 20 seconds
+0.5: what coverage_check reads under dependence, and with independent rewards
+  log 0, dependent: rows 0.931 unresolved, 10 0.943 adequate, 60 0.943 adequate
+  log 0, independent: rows 0.947 adequate, 10 0.949 adequate, 60 0.950 adequate
+  log 1, dependent: rows 0.938 unresolved, 10 0.938 unresolved, 60 0.933 unresolved
+  log 1, independent: rows 0.946 adequate, 10 0.943 adequate, 60 0.934 unresolved
+  log 2, dependent: rows 0.950 adequate, 10 0.930 unresolved, 60 0.934 unresolved
+  log 2, independent: rows 0.934 unresolved, 10 0.928 unresolved, 60 0.934 unresolved
+  log 3, dependent: rows 0.939 unresolved, 10 0.936 unresolved, 60 0.943 adequate
+  log 3, independent: rows 0.940 unresolved, 10 0.938 unresolved, 60 0.933 unresolved
+  log 4, dependent: rows 0.949 adequate, 10 0.957 adequate, 60 0.957 adequate
+  log 4, independent: rows 0.940 unresolved, 10 0.948 adequate, 60 0.945 adequate
+0.5: 23 seconds
+
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/rates.py check 5 hour
+ope_checks of commit ee75b25260e53624c73de02dabb9d166e7875696, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 1.3
+hour: what coverage_check reads under dependence, and with independent rewards
+  log 0, dependent: rows 0.975 unresolved, 10 0.973 unresolved, 60 0.975 unresolved
+  log 0, independent: rows 0.988 unresolved, 10 0.983 unresolved, 60 0.988 unresolved
+  log 1, dependent: rows 0.985 unresolved, 10 0.988 unresolved, 60 0.988 unresolved
+  log 1, independent: rows 0.975 unresolved, 10 0.973 unresolved, 60 0.978 unresolved
+  log 2, dependent: rows 0.993 over-covers, 10 0.985 unresolved, 60 0.995 over-covers
+  log 2, independent: rows 0.970 unresolved, 10 0.975 unresolved, 60 0.975 unresolved
+  log 3, dependent: rows 0.980 unresolved, 10 0.975 unresolved, 60 0.978 unresolved
+  log 3, independent: rows 0.993 over-covers, 10 0.998 over-covers, 60 0.985 unresolved
+  log 4, dependent: rows 0.985 unresolved, 10 0.988 unresolved, 60 0.995 over-covers
+  log 4, independent: rows 0.988 unresolved, 10 0.993 over-covers, 60 0.990 unresolved
+hour: 172 seconds
+
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/rates.py check 5 hour
+ope_checks of commit fc9a645cf4d977e1ae588bab2229cd9270d17ab0, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 1.3
+hour: what coverage_check reads under dependence, and with independent rewards
+  log 0, dependent: rows 0.932 unresolved, 10 0.932 unresolved, 60 0.930 unresolved
+  log 0, independent: rows 0.938 unresolved, 10 0.940 unresolved, 60 0.945 unresolved
+  log 1, dependent: rows 0.958 adequate, 10 0.930 unresolved, 60 0.927 unresolved
+  log 1, independent: rows 0.943 unresolved, 10 0.935 unresolved, 60 0.927 unresolved
+  log 2, dependent: rows 0.943 unresolved, 10 0.955 adequate, 60 0.955 adequate
+  log 2, independent: rows 0.925 unresolved, 10 0.917 unresolved, 60 0.935 unresolved
+  log 3, dependent: rows 0.948 unresolved, 10 0.945 unresolved, 60 0.932 unresolved
+  log 3, independent: rows 0.950 unresolved, 10 0.943 unresolved, 60 0.945 unresolved
+  log 4, dependent: rows 0.953 adequate, 10 0.958 adequate, 60 0.953 adequate
+  log 4, independent: rows 0.948 unresolved, 10 0.943 unresolved, 60 0.955 adequate
+hour: 178 seconds
+
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/rates.py check 5 users
+ope_checks of commit fc9a645cf4d977e1ae588bab2229cd9270d17ab0, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 1.3
+users: what coverage_check reads under dependence, and with independent rewards
+  log 0, dependent: rows 0.873 under-covers, 10 0.848 under-covers, 60 0.845 under-covers, impressions 0.943 unresolved
+  log 0, independent: rows 0.973 unresolved, 10 0.968 unresolved, 60 0.960 unresolved, impressions 0.978 unresolved
+  log 1, dependent: rows 0.860 under-covers, 10 0.850 under-covers, 60 0.840 under-covers, impressions 0.945 unresolved
+  log 1, independent: rows 0.932 unresolved, 10 0.935 unresolved, 60 0.935 unresolved, impressions 0.932 unresolved
+  log 2, dependent: rows 0.868 under-covers, 10 0.870 under-covers, 60 0.868 under-covers, impressions 0.960 unresolved
+  log 2, independent: rows 0.907 unresolved, 10 0.907 unresolved, 60 0.912 unresolved, impressions 0.907 unresolved
+  log 3, dependent: rows 0.850 under-covers, 10 0.863 under-covers, 60 0.845 under-covers, impressions 0.948 unresolved
+  log 3, independent: rows 0.932 unresolved, 10 0.930 unresolved, 60 0.917 unresolved, impressions 0.938 unresolved
+  log 4, dependent: rows 0.833 under-covers, 10 0.828 under-covers, 60 0.812 under-covers, impressions 0.915 unresolved
+  log 4, independent: rows 0.927 unresolved, 10 0.932 unresolved, 60 0.930 unresolved, impressions 0.940 unresolved
+users: 90 seconds
+
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/rates.py check 5 weeks
+ope_checks of commit fc9a645cf4d977e1ae588bab2229cd9270d17ab0, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 1.3
+weeks: what coverage_check reads under dependence, and with independent rewards
+  log 0, dependent: rows 0.940 unresolved, 10 0.953 adequate, 60 0.990 unresolved
+  log 0, independent: rows 0.943 unresolved, 10 0.945 unresolved, 60 0.985 unresolved
+  log 1, dependent: rows 0.945 unresolved, 10 0.950 unresolved, 60 0.990 unresolved
+  log 1, independent: rows 0.955 adequate, 10 0.960 unresolved, 60 0.985 unresolved
+  log 2, dependent: rows 0.948 unresolved, 10 0.970 unresolved, 60 0.988 unresolved
+  log 2, independent: rows 0.958 adequate, 10 0.973 unresolved, 60 0.990 unresolved
+  log 3, dependent: rows 0.943 unresolved, 10 0.943 unresolved, 60 0.973 unresolved
+  log 3, independent: rows 0.948 unresolved, 10 0.953 adequate, 60 0.978 unresolved
+  log 4, dependent: rows 0.945 unresolved, 10 0.965 unresolved, 60 0.978 unresolved
+  log 4, independent: rows 0.920 unresolved, 10 0.960 unresolved, 60 0.980 unresolved
+weeks: 267 seconds
