@@ -4,6 +4,8 @@ Notable changes to the package `ope_checks`, in the form of [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-22
+
 ### Added
 
 - Python 3.14 among the versions the package declares and is tested on, with numpy 2.3.2, the oldest that has wheels for it.
@@ -21,7 +23,6 @@ Notable changes to the package `ope_checks`, in the form of [Keep a Changelog](h
 
 - `block_interval` takes `start` and `end` as datetimes, such as a pandas `Timestamp`, in UTC where they have a time zone, as it takes the same times as datetime64; it raised `ValueError` ("got dtype object") before.
 
-## [0.4.0] - DATE
 
 ### Added
 
