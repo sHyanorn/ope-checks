@@ -443,13 +443,24 @@ def _ends(name, interval, logs):
 
 def _follows(name, interval, logs, ends):
     """Stop unless the function gives `ends` again on `logs`, and others on other rewards."""
-    if _ends(name, interval, logs) != ends:
+
+    def same(others):
+        # to 1e-9 of the larger end: sums over threads can differ in the last bits
+        return np.allclose(others, ends, rtol=0, atol=1e-9 * max(map(abs, ends)))
+
+    if not same(_ends(name, interval, logs)):
         raise ValueError(
             f"the interval {name!r} gave other ends for the same data set when called again: "
             "it must draw from a fixed seed and keep nothing from one call to the next"
         )
     turned = [_rewarded(log, np.flatnonzero(log.reward == 0)) for log in logs]
-    if _ends(name, interval, turned) == ends:
+    try:
+        others = _ends(name, interval, turned)
+    except Exception:
+        # Turned, the rewards can leave no row with weight a reward, and the function may
+        # rightly stop. It took the true ones, so it reads the rewards it is given.
+        return
+    if same(others):
         raise ValueError(
             f"the interval {name!r} gave the same two ends whatever the rewards: it must take "
             "them from the log it is given"

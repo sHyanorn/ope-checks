@@ -684,6 +684,48 @@ def test_an_interval_that_does_not_follow_the_simulated_rewards_stops_the_check(
         assert len(calls) <= 3
 
 
+def test_an_interval_may_stop_on_the_rewards_turned_to_their_opposite():
+    # the target takes action 0 alone, whose rows are all rewarded: turned, no row with
+    # weight is, and block_interval stops
+    log = rated_log(0.5)
+    log = Log(
+        np.where(log.action == 0, 1, log.reward),
+        log.time,
+        log.propensity,
+        log.action == 0,
+        log.action,
+    )
+
+    def blocks(x):
+        ci = block_interval(x, minutes=60, n_replicates=50, seed=3)
+        return ci.low, ci.high
+
+    check = coverage_check(
+        log, units=(60,), intervals={"own": blocks}, n_data_sets=3, n_replicates=10, seed=1
+    )
+    assert np.isfinite(check["own"].mean_width)
+
+
+def test_ends_that_differ_in_the_last_bits_are_the_same():
+    log, calls = clicks_log(3, 2_000), []
+
+    def shaken(interval):
+        """As sums over threads: each call to another last bit."""
+
+        def called(x):
+            calls.append(x)
+            low, high = interval(x)
+            return low * (1 + 1e-15 * len(calls)), high * (1 - 1e-15 * len(calls))
+
+        return called
+
+    arguments: Any = {"units": (10,), "n_data_sets": 3, "n_replicates": 10, "seed": 1}
+    coverage_check(log, intervals={"own": shaken(normal_interval)}, **arguments)
+    assert len(calls) == 8
+    with pytest.raises(ValueError, match="the same two ends whatever the rewards"):
+        coverage_check(log, intervals={"own": shaken(lambda x: normal_interval(log))}, **arguments)
+
+
 @pytest.mark.parametrize("name", ["rows", 10])
 def test_an_interval_has_a_name_of_its_own(name):
     intervals: Any = {name: normal_interval}
