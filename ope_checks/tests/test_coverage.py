@@ -700,9 +700,10 @@ def test_an_interval_may_stop_on_the_rewards_turned_to_their_opposite():
         ci = block_interval(x, minutes=60, n_replicates=50, seed=3)
         return ci.low, ci.high
 
-    check = coverage_check(
-        log, units=(60,), intervals={"own": blocks}, n_data_sets=3, n_replicates=10, seed=1
-    )
+    with np.errstate(divide="ignore"):  # the estimate is the same in every data set
+        check = coverage_check(
+            log, units=(60,), intervals={"own": blocks}, n_data_sets=3, n_replicates=10, seed=1
+        )
     assert np.isfinite(check["own"].mean_width)
 
 

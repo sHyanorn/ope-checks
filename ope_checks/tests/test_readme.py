@@ -101,10 +101,10 @@ def test_the_readme_says_how_often_a_label_comes_out_as_the_binomial_does():
     said = re.search(
         r"with more data sets than the default of ([\d,]+)\. .*\n\nAt ([\d,]+) data sets a unit "
         r"whose intervals cover exactly 95% reads adequate in about (\d) runs in 10; at (\d+), in "
-        r"about (\d) in 10\.\n\nIn your own CI, assert `label != .under-covers.`\. At ([\d,]+) data sets "
-        r"this catches intervals that cover 90% in (\d+)% of runs, at (\d+) in (\d+)%\. Asserting "
-        r"`label == .adequate.` at (\d+) fails in (\d+)% of runs for intervals that cover exactly "
-        r"95%\.",
+        r"about (\d) in 10\.\n\nIn your own CI, assert `label != .under-covers.`\. At ([\d,]+) "
+        r"data sets this catches intervals that cover 90% in (\d+)% of runs, at (\d+) in (\d+)%\. "
+        r"Asserting `label == .adequate.` at (\d+) fails in (\d+)% of runs for intervals that "
+        r"cover exactly 95%\.",
         text,
     )
     assert said
