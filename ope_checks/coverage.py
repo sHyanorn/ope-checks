@@ -24,7 +24,7 @@ from ope_checks.resampling import Resampler
 
 SCENARIOS = ("independent", "dependent")
 # With more than this share of a log's rows in impressions that last longer than any
-# session, the log is drawn without sessions (docs/DECISIONS.md, D008).
+# session, the log is drawn without sessions (docs/DECISIONS.md, D009).
 MOST = 0.5
 
 
