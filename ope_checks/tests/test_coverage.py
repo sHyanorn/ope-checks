@@ -126,6 +126,84 @@ def test_the_span_of_the_sessions_is_the_one_that_fits_the_ratio_at_one_minute()
     assert check.calibration["sessions"] == [{"minutes": 10, "e": pytest.approx(3.4115345503971)}]
 
 
+def visits_log(seed, *, users=1_500, rounds=20, days=7, minutes=None):
+    """`rounds` rows on average of each of `users`, whose id is the impression, over `days`:
+    at any time, or with `minutes` within that many of each other. Each user has a
+    factor of their own on the click rate."""
+    rng = np.random.default_rng(seed)
+    n, span = users * rounds, days * 86_400
+    user = rng.integers(users, size=n)
+    time = rng.uniform(0, span, n)
+    if minutes is not None:
+        time = rng.uniform(0, span, users)[user] + rng.uniform(0, minutes * 60, n)
+    action = rng.integers(N_ACTIONS, size=n)
+    rate = np.linspace(0.02, 0.08, N_ACTIONS)[action] * rng.gamma(1, 1, users)[user]
+    return Log(
+        reward=rng.random(n) < rate,
+        time=time,
+        propensity=np.full(n, 1 / N_ACTIONS),
+        target=np.random.default_rng(1).dirichlet(np.ones(N_ACTIONS))[action],
+        action=action,
+        impression=user,
+    )
+
+
+def test_users_who_return_over_days_are_drawn_without_sessions():
+    # sessions solved from the times of the users' first rows gave a coverage of 0.876 when
+    # users are resampled
+    check = coverage_check(
+        visits_log(19), units=("rows", "impressions", 60), n_data_sets=400, n_replicates=200, seed=1
+    )
+    assert check["impressions"].predicted > 0.94 and check["impressions"].coverage > 0.92
+    assert check["rows"].predicted < 0.925 and check[60].predicted < 0.925
+    assert check.calibration["sessions"] == [{"minutes": None, "e": 0.0}]
+    assert check.calibration["notes"] == [
+        "100% of the rows of the log are in impressions that last more than 10 minutes, as "
+        "a user's rounds do: the check draws no sessions, so no dependence between impressions"
+    ]
+
+
+def test_users_who_return_need_no_impressions_near_in_time():
+    # 0.03 users a minute: no pair of minutes with two first rows each
+    log = visits_log(0, users=300, rounds=5)
+    check = coverage_check(log, units=("impressions",), n_data_sets=2, n_replicates=10, seed=1)
+    assert check.calibration["sessions"] == [{"minutes": None, "e": 0.0}]
+
+
+@pytest.mark.parametrize("reused, drawn", [(1, True), (1_470, True), (1_530, False)])
+def test_sessions_are_drawn_unless_most_rows_are_in_impressions_that_last(reused, drawn):
+    log = clicks_log(0)
+    # the first `reused` of 6,000 impressions share their ids with those of half a day later
+    impression = np.where(log.impression < 3_000 + reused, log.impression % 3_000, log.impression)
+    log = Log(log.reward, log.time, log.propensity, log.target, log.action, impression)
+    check = coverage_check(log, units=(10,), n_data_sets=2, n_replicates=10, seed=1)
+    (session,) = check.calibration["sessions"]
+    assert (session["e"] > 0) == drawn
+    assert any("no sessions" in note for note in check.calibration["notes"]) != drawn
+
+
+def test_too_few_impressions_a_minute_say_what_to_leave_out():
+    # 500 users in a week, each with 60 rows within five minutes
+    log = visits_log(0, users=500, rounds=60, minutes=5)
+    columns = {
+        name: getattr(log, name) for name in ("reward", "time", "propensity", "target", "action")
+    }
+    with pytest.raises(
+        ValueError,
+        match="too few impressions per minute .*: where the rows of an impression lie within a "
+        "few minutes of each other, leave `impression` out of the log",
+    ):
+        coverage_check(log, units=(10,), n_data_sets=2, n_replicates=10, seed=1)
+    check = coverage_check(
+        Log(**columns), units=("rows", 60), n_data_sets=400, n_replicates=200, seed=1
+    )
+    assert check["rows"].label == "under-covers" and check[60].predicted > 0.94
+    # with no impression to leave out, the message names what is missing alone
+    sparse = Log(**{name: x[::50] for name, x in columns.items()})
+    with pytest.raises(ValueError, match="too few impressions per minute .* on each other$"):
+        coverage_check(sparse, units=(10,), n_data_sets=2, n_replicates=10, seed=1)
+
+
 def test_an_understated_dependence_leaves_rows_and_impressions_unresolved():
     # e_I solves to -1 and is cut to 0, and so the strength of the sessions, which it bounds
     check = coverage_check(

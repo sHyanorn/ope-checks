@@ -23,6 +23,9 @@ from ope_checks.log import Log
 from ope_checks.resampling import Resampler
 
 SCENARIOS = ("independent", "dependent")
+# With more than this share of a log's rows in impressions that last longer than any
+# session, the log is drawn without sessions (docs/DECISIONS.md, D008).
+MOST = 0.5
 
 
 @dataclass(frozen=True)
@@ -104,8 +107,9 @@ def coverage_check(
     quantity = estimator + ("_ratio" if reference is not None else "")
     grid = {"span": int(span), "step": step}
 
-    measured = _measured(rows, clicks, quantity, grid)
-    calibration = _calibrate(rows, actions, clicks, quantity, measured, grid, seed)
+    lasting = [_lasting(r) for r in rows]
+    measured = _measured(logs, rows, clicks, quantity, lasting, grid)
+    calibration = _calibrate(rows, actions, clicks, quantity, measured, lasting, grid, seed)
     understated = calibration.pop("_understated")
     if not reading.can_be_adequate(n_data_sets):
         calibration["notes"].append(
@@ -222,7 +226,15 @@ def _codes(column, labels):
         raise
 
 
-def _measured(rows, clicks, quantity, grid):
+def _lasting(r):
+    """The share of the rows in impressions that last longer than the longest session."""
+    end = np.zeros(len(r.start), np.int64)
+    np.maximum.at(end, r.impression, r.t)
+    lasts = end - r.start > max(model.SPANS) * model.MINUTE_US
+    return float(r.size[lasts].sum() / len(r.t))
+
+
+def _measured(logs, rows, clicks, quantity, lasting, grid):
     """The statistics of the observed rewards that the strengths are solved from."""
 
     def variance(unit):
@@ -249,17 +261,23 @@ def _measured(rows, clicks, quantity, grid):
             }
             for r, c in zip(rows, clicks, strict=True)
         ]
-    if not all(np.isfinite(v) for x in ratios for v in x.values()):
-        raise ValueError(
-            "too few impressions per minute to measure how rewards depend on each other"
-        )
+    for log, share, x in zip(logs, lasting, ratios, strict=True):
+        if share <= MOST and not all(map(np.isfinite, x.values())):
+            message = "too few impressions per minute to measure how rewards depend on each other"
+            if log.impression is not None:
+                message += (
+                    ": where the rows of an impression lie within a few minutes of each other, "
+                    "leave `impression` out of the log, and the check measures from their times "
+                    "how they depend on each other"
+                )
+            raise ValueError(message)
     return {
         "impressions_over_rows": (variance(lambda r: r.impression) / by_rows) ** 0.5,
         "variance_ratio": ratios,
     }
 
 
-def _calibrate(rows, actions, clicks, quantity, measured, grid, seed):
+def _calibrate(rows, actions, clicks, quantity, measured, lasting, grid, seed):
     """Strengths of the dependence, solved as `obd_coverage` solves scenario M."""
     n_actions = int(max(a.max() for a in actions)) + 1
     rate = np.sum(
@@ -299,8 +317,19 @@ def _calibrate(rows, actions, clicks, quantity, measured, grid, seed):
         )
         e_i = noted("e_I", e_i, 0, np.inf)
     upper = e_i if with_impressions else 1 / rate.max() - 1
-    sessions, groups = [], []
+    sessions: list[dict[str, Any]] = []
+    groups: list[model.Groups | None] = []
     for i, (r, ratios) in enumerate(zip(rows, measured["variance_ratio"], strict=True)):
+        name = ("log", "reference")[i]
+        if lasting[i] > MOST:
+            sessions.append({"minutes": None, "e": 0.0})
+            groups.append(None)
+            notes.append(
+                f"{lasting[i]:.0%} of the rows of the {name} are in impressions that last more "
+                f"than {max(model.SPANS)} minutes, as a user's rounds do: the check draws no "
+                "sessions, so no dependence between impressions"
+            )
+            continue
         tried = {}
         for minutes in model.SPANS:
             rng = np.random.default_rng([*seed, 0, i])
@@ -315,8 +344,8 @@ def _calibrate(rows, actions, clicks, quantity, measured, grid, seed):
         best = min(tried, key=lambda m: abs(tried[m][1] - ratios[1]))
         # a session strength cut back to its bound: the scenario has less dependence
         understated = understated or not tried[best][0] <= upper
-        name = f"e_S of the {('log', 'reference')[i]} at {best} minutes"
-        sessions.append({"minutes": best, "e": noted(name, tried[best][0], 0, upper)})
+        e_s = noted(f"e_S of the {name} at {best} minutes", tried[best][0], 0, upper)
+        sessions.append({"minutes": best, "e": e_s})
         groups.append(tried[best][2])
     if understated:
         notes.append(

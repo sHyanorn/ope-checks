@@ -17,6 +17,9 @@ Notable changes to the package `ope_checks`, in the form of [Keep a Changelog](h
 - The README and docs/intervals.md say what `coverage_check` read on synthetic weeks whose click rate follows an hourly factor or drifts within the day, and how often the intervals covered there, from docs/longdep.py and its output in docs/longdep.txt.
 - `Log` says that numbers of seconds above 1e11 look like milliseconds, microseconds or nanoseconds, where it named milliseconds alone, and the README's example prints the number of blocks of its interval, which shows at once times in another unit than seconds below 1e11, such as milliseconds from the start of the log.
 
+- `coverage_check` draws no synthetic sessions, and says so in a note, where more than half of a log's rows are in impressions that last more than 10 minutes, as when `impression` holds the id of users who return over days ([D008](docs/DECISIONS.md)). It solved a session strength from the times of the users' first rows: over 40 synthetic logs of returning users it predicted 0.589 to 0.894 for rows and 0.718 to 0.953 for impressions, and now predicts 0.847 to 0.894 and 0.951 to 0.953. Logs whose impressions hold the rows of one request read as before.
+- The message "too few impressions per minute" of `coverage_check` says what to do when `impression` was given: leave it out where the rows of an impression lie within a few minutes of each other, and the check measures from their times how they depend on each other.
+
 ### Fixed
 
 - `block_interval` takes `start` and `end` as datetimes, such as a pandas `Timestamp`, in UTC where they have a time zone, as it takes the same times as datetime64; it raised `ValueError` ("got dtype object") before.
