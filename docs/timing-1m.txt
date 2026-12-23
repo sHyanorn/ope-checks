@@ -58,3 +58,31 @@ rows 1,000,000, rewarded 64,501 (0.064), strings, dependent, units ('impressions
   60: coverage 1.000, unresolved
 
 Per data set with impressions: (27.2 - 20.0) / 10 = 0.72 seconds; at the default 1,000 data sets, 720 seconds, 12 minutes.
+
+$ python docs/timing.py 60000 0.064 1000 impressions 10 60 strings dependent users
+commit 4990dd00bef3f20907fb7272ba56c2c10061415a, Python 3.13.18, numpy 2.5.5
+4 CPUs, Intel(R) Xeon(R) Processor @ 2.30GHz; load average at the start 1.0
+rows 60,000, rewarded 3,738 (0.064), strings, dependent, users, units ('impressions', 10, 60), data sets 1000: 21.5 seconds, peak 133 MiB; load average at the end 1.8
+  impressions: coverage 0.955, adequate
+  10: coverage 0.929, unresolved
+  60: coverage 0.925, unresolved
+$ python docs/timing.py 1000000 0.064 3 impressions 10 60 strings dependent users
+commit 4990dd00bef3f20907fb7272ba56c2c10061415a, Python 3.13.18, numpy 2.5.5
+4 CPUs, Intel(R) Xeon(R) Processor @ 2.30GHz; load average at the start 1.8
+rows 1,000,000, rewarded 64,467 (0.064), strings, dependent, users, units ('impressions', 10, 60), data sets 3: 5.2 seconds, peak 1138 MiB; load average at the end 2.0
+  impressions: coverage 1.000, unresolved
+  10: coverage 1.000, unresolved
+  60: coverage 1.000, unresolved
+$ python docs/timing.py 1000000 0.064 13 impressions 10 60 strings dependent users
+commit 4990dd00bef3f20907fb7272ba56c2c10061415a, Python 3.13.18, numpy 2.5.5
+4 CPUs, Intel(R) Xeon(R) Processor @ 2.30GHz; load average at the start 2.0
+rows 1,000,000, rewarded 64,467 (0.064), strings, dependent, users, units ('impressions', 10, 60), data sets 13: 9.0 seconds, peak 1143 MiB; load average at the end 2.3
+  impressions: coverage 0.923, unresolved
+  10: coverage 0.923, unresolved
+  60: coverage 0.923, unresolved
+$ python docs/timing.py 1000000 0.064 interval impressions strings dependent users
+commit 4990dd00bef3f20907fb7272ba56c2c10061415a, Python 3.13.18, numpy 2.5.5
+4 CPUs, Intel(R) Xeon(R) Processor @ 2.30GHz; load average at the start 2.3
+rows 1,000,000, rewarded 64,467 (0.064), strings, dependent, users, units ('impressions',), interval: 24.2 seconds, peak 496 MiB; load average at the end 1.9
+
+Per data set with users: (9.0 - 5.2) / 10 = 0.38 seconds; at the default 1,000 data sets, 380 seconds, 6 minutes.

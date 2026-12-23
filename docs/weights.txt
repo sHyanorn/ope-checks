@@ -115,3 +115,10 @@ what coverage_check reads for users
   rewards of the last 36 hours missing: 0.948 adequate, interval misses, not noted
   rewards of the last 36 hours missing: 0.809 under-covers, interval misses, not noted
 50 seconds
+
+The shares above are rounded to two decimals, too coarse for the rule of D014. The counts, from the same logs at the same commit: of each fault, the logs that missed, that were noted and that were both, for the target that follows the reward rates and for the one that goes against them; then the logs noted of those missed, over both targets.
+  propensities shifted by one row: 199, 199, 198 of 200 and 178, 134, 126 of 200; 324 of 377, 85.9%
+  propensities of another model: 200, 200, 200 of 200 and 200, 200, 200 of 200; 400 of 400, 100.0%
+  propensities and target swapped: 195, 199, 194 of 200 and 200, 200, 200 of 200; 394 of 395, 99.7%
+  propensities clipped at 0.10: 173, 181, 167 of 200 and 188, 184, 175 of 200; 342 of 361, 94.7%
+  propensities the shares of the actions: 199, 200, 199 of 200 and 184, 184, 169 of 200; 368 of 383, 96.1%

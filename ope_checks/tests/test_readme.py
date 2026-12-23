@@ -128,10 +128,10 @@ def test_the_times_of_the_readme_are_those_of_the_timing_record():
     record = RECORD.read_text(encoding="utf-8")
     default = inspect.signature(coverage_check).parameters["n_data_sets"].default
     runs: dict = {
-        (rows, units.replace("'", '"'), int(n)): (float(seconds), int(peak))
-        for rows, units, n, seconds, peak in re.findall(
-            r"^rows ([\d,]+), rewarded [\d,]+ \(0\.064\), strings, dependent, units \(([^)]*)\), "
-            r"data sets (\d+): (\d+\.\d) seconds, peak (\d+) MiB",
+        (rows, bool(users), units.replace("'", '"').rstrip(","), read): (float(seconds), int(peak))
+        for rows, users, units, read, seconds, peak in re.findall(
+            r"^rows ([\d,]+), rewarded [\d,]+ \(0\.064\), strings, dependent, (users, )?units "
+            r"\(([^)]*)\), (data sets \d+|interval): (\d+\.\d) seconds, peak (\d+) MiB",
             record,
             re.M,
         )
@@ -140,19 +140,25 @@ def test_the_times_of_the_readme_are_those_of_the_timing_record():
     assert set(re.findall(r"^(\d+) CPUs, ", record, re.M)) == {"4"}
     table = {
         (rows, units): time
-        for rows, units, time in re.findall(r"^\| ([\d,]+) \| `\((.*)\)` \| (.*) \|$", text, re.M)
+        for rows, units, time in re.findall(r"^\| ([\d,].*) \| `\((.*)\)` \| (.*) \|$", text, re.M)
     }
-    many = "1,000,000"
-    assert set(table) == {("60,000", example(text)), (many, "10, 60"), (many, example(text)),
-                          (many, '"rows", 10, 60')}  # fmt: skip
-    for key in (("60,000", example(text)), (many, "10, 60")):
-        assert table[key] == f"{runs[key + (default,)][0]:.0f} seconds"
+    many, units = "1,000,000", example(text)
+    of = {"users": f"{many} of 50,000 users", "impressions": f"{many} of 333,334 requests"}
+    few = "60,000 of 3,000 users"  # 20 rows each, and three to a request
+    assert set(table) == {(few, units), (many, "10, 60"), (many, '"rows", 10, 60'),
+                          *((rows, units) for rows in of.values())}  # fmt: skip
+    data_sets = f"data sets {default}"
+    assert table[few, units] == f"{runs['60,000', True, units, data_sets][0]:.0f} seconds"
+    assert table[many, "10, 60"] == f"{runs[many, False, '10, 60', data_sets][0]:.0f} seconds"
     # from the time of a data set, beside what the calibration takes
-    (seconds,) = re.findall(r"^Per data set with impressions: .* = (\S+) seconds", record, re.M)
-    peak = runs[(many, example(text), 13)][1]
-    assert table[many, example(text)] == (
-        f"about {float(seconds) * default / 60:.0f} minutes, {peak / 1024:.0f} GB of memory"
-    )
+    for name, rows in of.items():
+        (seconds,) = re.findall(rf"^Per data set with {name}: .* = (\S+) seconds", record, re.M)
+        peak = runs[many, name == "users", units, "data sets 13"][1]
+        assert table[rows, units] == (
+            f"about {float(seconds) * default / 60:.0f} minutes, {peak / 1024:.0f} GB of memory"
+        )
+    seconds = runs[many, True, '"impressions"', "interval"][0]
+    assert f"The interval over the 50,000 users takes {seconds:.0f} seconds." in text
     (seconds,) = re.findall(r"^Per data set: .* = (\S+) seconds", record, re.M)
     assert table[many, '"rows", 10, 60'] == "about an hour"
     assert round(float(seconds) * default / 3_600) == 1
@@ -337,6 +343,60 @@ def test_the_figures_at_high_rates_are_those_of_their_record():
     }.items():
         text = (README.parent / name).read_text(encoding="utf-8")
         assert all(sentence in text for sentence in sentences)
+
+
+def test_the_figures_on_wrong_probabilities_are_those_of_their_record():
+    record = (DOCS / "weights.txt").read_text(encoding="utf-8")
+    text = (DOCS / "intervals.md").read_text(encoding="utf-8")
+    clean = [
+        [int(x) for x in row]
+        for row in re.findall(r"^  .*: (\d+) and (\d+) of (\d+)$", record, re.M)
+    ]
+    outside, logs = sum(low + high for low, high, _ in clean), sum(n for *_, n in clean)
+    assert len(clean) == 32 and max(low + high for low, high, _ in clean) == 2
+    assert f"On {logs:,} logs with right probabilities" in text
+    assert f"the mean lay outside its range on {outside}." in text
+    # by fault, for the two targets: missed, noted, of those missed, stopped, the estimate
+    shares: dict = {}
+    for name, *row in re.findall(
+        r"^  (.+): (\S+), (\S+), (\S+), (0\.\d\d), (\d+\.\d{3})$", record, re.M
+    ):
+        shares.setdefault(name, []).append([float(x) for x in row])
+    table = re.findall(r"^\| (.+) \| (\d+)% / (\d+)% \| (\d+)% / (\d+)% \|$", text, re.M)
+    assert [name for name, *_ in table] == list(shares) and len(table) == 15
+    for name, *figures in table:
+        first, second = shares[name]
+        shown = (first[0], second[0], first[2], second[2])
+        assert [int(x) for x in figures] == [round(100 * x) for x in shown], name
+
+    def off(name):
+        """How far the estimate lay from the known value, in %, and how often the check stopped."""
+        over, stopped = ([row[i] for row in shares[name]] for i in (4, 3))
+        return sorted(round(100 * abs(x - 1)) for x in over), [round(100 * x) for x in stopped]
+
+    (low, high), stopped = off("3 in 10 rewarded rows twice")
+    assert f"the estimate was {low}% to {high}% too high" in text
+    assert f"The check stopped on {stopped[0]}% and {stopped[1]}% of these logs" in text
+    (low, high), _ = off("rewards of the last 36 hours missing")
+    assert f"the estimate was {low}% to {high}% too low" in text
+    read = re.findall(r"^  (?!none)(.+): \S+ (adequate|\S+), interval (\w+), ", record, re.M)
+    stops = re.findall(r"^  (?!none)(.+): stops, interval (\w+), ", record, re.M)
+    adequate = [holds for _, label, holds in read if label == "adequate"]
+    assert len(read) + len(stops) == 24 and set(adequate) == {"misses"}
+    assert f"the check read adequate on {len(adequate)}, and the intervals of all" in text
+    # the counts that decide, in the decision and the changelog
+    counts = {
+        name: (int(k), int(n))
+        for name, k, n in re.findall(r"^  (.+): .* of 200; (\d+) of (\d+), ", record, re.M)
+    }
+    decision = (DOCS / "DECISIONS.md").read_text(encoding="utf-8")
+    assert len(counts) == 5 and all(k >= 0.85 * n for k, n in counts.values())
+    assert all(f"on {k} of {n}" in decision for k, n in counts.values())
+    named = sorted(round(100 * k / n) for k, n in counts.values())
+    changes = (README.parent / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert f"with right probabilities on {outside} of {logs:,}." in changes
+    assert f"it came on {named[0]}% with propensities shifted by one row" in changes
+    assert f"and on {named[1]}% to {named[-1]}% with those of another model" in changes
 
 
 def test_only_a_length_that_reads_adequate_is_passed_to_block_interval():

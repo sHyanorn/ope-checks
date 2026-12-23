@@ -73,16 +73,17 @@ In your own CI, assert `label != "under-covers"`. At 1,000 data sets this catche
 
 ### What it costs
 
-Times for 1,000 data sets on a shared machine of 4 CPUs, with 6.4% of the rows rewarded ([timing-1m.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/timing-1m.txt)):
+Times for 1,000 data sets on a shared machine of 4 CPUs, with 6.4% of the rows rewarded ([timing-1m.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/timing-1m.txt)). The users come back over a week, the requests lie in one day:
 
 | Rows | `units` | Time |
 |---|---|---|
-| 60,000 | `("impressions", 10, 60)` | 31 seconds |
+| 60,000 of 3,000 users | `("impressions", 10, 60)` | 22 seconds |
+| 1,000,000 of 50,000 users | `("impressions", 10, 60)` | about 6 minutes, 1 GB of memory |
+| 1,000,000 of 333,334 requests | `("impressions", 10, 60)` | about 12 minutes, 2 GB of memory |
 | 1,000,000 | `(10, 60)` | 23 seconds |
-| 1,000,000 | `("impressions", 10, 60)` | about 12 minutes, 2 GB of memory |
 | 1,000,000 | `("rows", 10, 60)` | about an hour |
 
-`intervals={"mine": f}` checks an interval of your own beside these units. Every argument, the model and the study's draws are in [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md); the reasons are in the [decision log](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md).
+The interval over the 50,000 users takes 24 seconds. `intervals={"mine": f}` checks an interval of your own beside these units. Every argument, the model and the study's draws are in [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md); the reasons are in the [decision log](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md).
 
 ## Limits
 
