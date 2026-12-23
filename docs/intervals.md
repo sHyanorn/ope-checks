@@ -36,7 +36,7 @@ With `minutes="impressions"` it resamples the impressions of the log in place of
 
 It returns `Interval(estimate, low, high, replicates, blocks, undefined, seed, ess, mean_weight, mean_weight_range)`, where `blocks` is the number of blocks, or of impressions, that a replicate draws. Without a seed one is drawn, and `seed` repeats the draws. `ess` is the effective sample size of the log's weights w, (Σw)² / Σw² ([D004](DECISIONS.md)): the number of rows when every weight is the same, and near the number of the largest weights when a few of them hold most of the weight, as when the target favours actions that the logging policy rarely took. The estimate then rests on those few rows.
 
-`mean_weight` is the mean of the weights. It is about 1 when the propensities are right and the logging policy could take every action of the target, and `mean_weight_range` holds the two ends between which chance keeps it then ([D014](DECISIONS.md)). A mean outside them says that a column is wrong or that rows are missing, and that neither the estimate nor the interval can be trusted. A range that runs far below 1 says that the log cannot tell a mean weight that is too low from chance: a mean of 0.77 in a range from 0.13 to 1.03 brings no note, and is a reason to look at the columns. The range takes the rows of one of the units that are resampled as drawn together; where a user keeps an action and blocks of time are resampled, read the range of `coverage_check`, which has the user's id.
+`mean_weight` is the mean of the weights. It is about 1 when the propensities are right and the logging policy could take every action of the target, and `mean_weight_range` holds the two ends between which chance keeps it then ([D014](DECISIONS.md)). A mean outside them says that a column is wrong, that rows are missing, or that the target takes a rare action of which the log holds no row, and that neither the estimate nor the interval can be trusted. A range that runs far below 1 says that the log cannot tell a mean weight that is too low from chance: a mean of 0.77 in a range from 0.13 to 1.03 brings no note, and is a reason to look at the columns. The range takes the rows of one of the units that are resampled as drawn together; where a user keeps an action and blocks of time are resampled, read the range of `coverage_check`, which has the user's id.
 
 ## `coverage_check`
 
@@ -117,12 +117,14 @@ Each fault below was planted in 400 logs of 120,000 rows by 6,000 users over 336
 | rewards of the last 12 hours missing | 31% / 20% | 0% / 0% |
 | rewards of the last 36 hours missing | 89% / 52% | 0% / 0% |
 
-On 315,640 logs with right probabilities, of 12 to 6,000 users and with mild and heavy weights, the mean lay outside its range on 8. That holds for a log that gives the user's id where a user keeps an action; without the id each row counts as a draw of its own, and the note can come with right probabilities.
+On 315,640 logs with right probabilities, of 12 to 6,000 users and with mild and heavy weights, the mean lay outside its range on 8. That holds for a log that gives the user's id where a user keeps an action; without the id each row counts as a draw of its own, and the note can come with right probabilities. So it can where an action is drawn for an hour or a day and kept: give `units` a block of at least that length. With few such draws it can still come.
 
-Of these three the note misses the first two on nearly every log, and the third where it is small. What to do about each:
+The note misses the first four faults below on most logs or on all, and the last where it is small. What to do about each:
 
 - **Rewarded rows that are in the log twice**, as after a join with a table of clicks. With 3 in 10 of them twice the estimate was 26% to 27% too high. Give each row an id when the action is drawn, and remove the rows that share one. The check stopped on 14% and 67% of these logs because the dependence measured was more than the click rates allow, since a row and its copy look like strong dependence.
 - **Rewards that are not in yet.** Without those of the last 36 of 336 hours the estimate was 11% to 12% too low. End the log before the first hour whose rewards are still coming in.
+- **Rows left out because of their reward**, as when a tenth of the rows without a click is stored, or users who never clicked are dropped. The estimate is then too high. Log every row that was shown.
+- **The shares of the actions as propensities, with a target that is the same for every row.** The mean weight is then 1 whatever the policy did. Log the probability that the policy gave the action in that row.
 - **Probabilities that are slightly off**, as when a later version of the model computes them again. Log the probability at the moment of the draw, together with the action.
 
 ## Limits

@@ -409,11 +409,15 @@ def test_ess_falls_to_the_rows_that_hold_the_weight():
     assert block_interval(one, minutes=10, n_replicates=10, seed=0).ess < 10
 
 
-def test_the_mean_weight_and_its_range_are_those_of_the_formula():
+@pytest.mark.parametrize("likely", [False, True])
+def test_the_mean_weight_and_its_range_are_those_of_the_formula(likely):
     rng = np.random.default_rng(0)
     n, users = 3_000, 40
     user, time = rng.integers(users, size=n), np.arange(n) * MINUTE
     b, target = rng.uniform(0.05, 0.9, n), rng.uniform(0, 0.9, n) ** 2
+    if likely:  # every row got a likely action, and the least variance is the largest
+        b = rng.uniform(0.9, 0.95, n)
+        target = b * rng.uniform(0.94, 0.96, n)
     log = Log(np.arange(n) % 2, time, propensity=b, target=target, impression=user)
     w = target / b
     cut = np.minimum(w, n**0.5)

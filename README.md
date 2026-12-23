@@ -46,6 +46,8 @@ print(f"mean weight {ci.mean_weight:.3f}, {low:.3f} to {high:.3f} if the probabi
 
 [docs/example.py](https://github.com/sHyanorn/ope-checks/blob/main/docs/example.py) runs both functions on a synthetic log.
 
+The mean weight should be about 1. Where it is not, look at the columns first, also when it lies inside a wide range.
+
 ### Which id to pass as `impression`
 
 The id says which rewards depend on each other.
