@@ -35,6 +35,10 @@ class Interval:
     `mean_weight` is about 1 when the probabilities are right and the logging policy could
     take every action of the target; outside `mean_weight_range` it lies further from 1
     than chance explains, and the estimate cannot be trusted, nor its interval.
+    `equal_rewards` is on how many rewards of one size the estimate rests: where a few large
+    amounts, or one user, hold most of its spread it is near their number, and the interval
+    can miss the true value more often than it says. It is nan where the ids in `impression`
+    cannot be sorted.
     """
 
     estimate: float
@@ -47,6 +51,7 @@ class Interval:
     ess: float
     mean_weight: float
     mean_weight_range: tuple[float, float]
+    equal_rewards: float
 
 
 def block_interval(
@@ -139,7 +144,7 @@ def block_interval(
     if not (w * log.reward).any():
         raise ValueError("the log has no reward that the target gives weight to")
     unit = "impression" if minutes == "impressions" else "block"
-    weight = mean_weight(w, log.propensity, **{unit: block["log"]})
+    mean, within = mean_weight(w, log.propensity, **{unit: block["log"]})
 
     replicates = np.concatenate(
         [
@@ -166,13 +171,39 @@ def block_interval(
         undefined,
         seed,
         effective(w),
-        *weight,
+        mean,
+        within,
+        equal_rewards(logs, float(estimate), estimator),
     )
 
 
 def effective(w):
     """The effective sample size of the weights `w`, by Kish."""
     return float(w.sum() ** 2 / (w**2).sum())
+
+
+def equal_rewards(logs, estimate, estimator):
+    """How many equal parts would spread the estimate as the parts of the log do: the squared
+    sum of their squares over the sum of their fourth powers (docs/DECISIONS.md, D015).
+
+    A part is what an impression, or a row without one, adds to the estimate less what it
+    would add at the mean, to first order, whatever is resampled.
+    """
+    w, on = logs["log"].weight, logs.get("reference")
+    value = estimate if on is None else estimate * on.reward.mean()
+    size = np.ones(len(w)) if estimator == "ips" else w
+    parts = {"log": (w * logs["log"].reward - value * size) / size.sum()}
+    if on is not None:
+        parts["reference"] = estimate * (on.reward - on.reward.mean()) / len(on)
+    for name, x in parts.items():
+        ids = logs[name].impression
+        if ids is not None:
+            try:
+                parts[name] = np.bincount(codes("impression", {name: ids}), x)
+            except ValueError:  # ids that blocks of time do not need
+                return math.nan
+    squares = np.concatenate(list(parts.values())) ** 2
+    return float(squares.sum() ** 2 / (squares @ squares)) if squares.any() else math.nan
 
 
 def mean_weight(w, b, impression=None, block=None):
