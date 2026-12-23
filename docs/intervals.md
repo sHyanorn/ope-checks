@@ -8,7 +8,7 @@ pip install ope-checks
 
 This installs the newest [release](https://github.com/sHyanorn/ope-checks/releases); this page describes version 0.6.0.
 
-It looks at the interval of one policy. [push-lab-ope](https://github.com/sHyanorn/push-lab) looks at the difference between two policies on the same rows, so the two can part on one log: in a trial, a log whose target probabilities were 5% too low could not be trusted here and passed there.
+It looks at the interval of one policy. [push-lab-ope](https://github.com/sHyanorn/push-lab) looks at the difference between two policies on the same rows.
 
 [`example.py`](example.py) runs both functions on a synthetic log of users who come back over a week.
 
