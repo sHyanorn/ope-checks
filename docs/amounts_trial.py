@@ -3,8 +3,9 @@
 python docs/amounts_trial.py real LOGS OUT, from the root of the checkout,
 python docs/amounts_trial.py check LOGS OUT,
 python docs/amounts_trial.py largest LOGS OUT,
-python docs/amounts_trial.py table REAL CHECK, and
-python docs/amounts_trial.py alone REAL LARGEST
+python docs/amounts_trial.py table REAL CHECK,
+python docs/amounts_trial.py alone REAL LARGEST, and
+python docs/amounts_trial.py big LOGS
 
 A log holds 2,000, 20,000 or 200,000 rows over a week, 10 rows a user on average at any
 time, each row one of 20 actions logged uniformly, and a target that gives each action a
@@ -42,8 +43,10 @@ data sets (1,000 replicates), drawn in each of these ways:
 
 Beside them it keeps what the log shows of its tail: the share of the largest user in the sum
 of squares that the estimate's variance is made of, the skewness of that sum, and the two
-tail indices. `largest` gives that share alone, on the logs of `real`: of the largest user,
-row and block of 60 minutes. Every draw comes from a fixed seed.
+tail indices. `largest` gives that share, and how many equal parts would give the same
+(sum of x^2)^2 / sum of x^4, on the logs of `real`: by user, by row and by block. `big` gives the
+second on logs of small amounts where one user has a twentieth or a fifth of the rows.
+Every draw comes from a fixed seed.
 """
 
 import functools
@@ -136,21 +139,45 @@ def real(job):
     return {"world": world, "n": n, "i": i, "held": held}
 
 
+def counts(z, ids):
+    """The largest share one unit has in the sum of squares, and how many equal parts would
+    give the same (sum of x^2)^2 / sum of x^4."""
+    x = (z if ids is None else np.bincount(ids, z)) ** 2
+    return [float(x.max() / x.sum()), float(x.sum() ** 2 / (x @ x))]
+
+
 def largest(job):
-    """The largest share that one user, row or block has in the sum of squares."""
+    """Both measures of a long tail, by user, by row and by blocks of 60 and 240 minutes."""
     world, n, i = job
     x, _ = draw(world, n, i)
     z = x["reward"] * x["target"] / x["propensity"]
     z -= z.mean()
-    block = ((x["time"] - x["time"].min()) // 3_600).astype(int)
-    out = {"world": world, "n": n, "i": i}
-    for name, d in (
-        ("user", np.bincount(x["impression"], z)),
-        ("row", z),
-        ("60", np.bincount(block, z)),
-    ):
-        out[name] = float((d**2).max() / (d @ d))
-    return out
+    t = x["time"] - x["time"].min()
+    by = {"user": x["impression"], "row": None}
+    by |= {str(m): (t // (60 * m)).astype(int) for m in (60, 240)}
+    return {"world": world, "n": n, "i": i} | {name: counts(z, ids) for name, ids in by.items()}
+
+
+def big(job):
+    """The same measures on a log where one user has `share` of the rows, and whether the
+    intervals over users and over blocks of 60 minutes hold the target's mean reward."""
+    n, share, i = job
+    rng = np.random.default_rng([5, n, i])
+    users = n // 10
+    user = rng.integers(1, users, size=n)
+    user[rng.random(n) < share] = 0
+    action, factor = rng.integers(A, size=n), rng.gamma(2, 0.5, users)
+    bought = rng.random(n) < RATE[action] * factor[user]
+    reward = bought * np.exp(0.4 * rng.standard_normal(n) - 0.08)
+    t = rng.uniform(0, WEEK, n)
+    log = Log(reward, t, np.full(n, 1 / A), TARGET[action], action, user)
+    held = []
+    for unit in ("impressions", 60):
+        ci = block_interval(log, minutes=unit, n_replicates=500, seed=1)
+        held.append(ci.low <= TARGET @ RATE <= ci.high)
+    z = log.weight * reward
+    z -= z.mean()
+    return [*held, *(counts(z, x)[1] for x in (user, None, (t // 3_600).astype(int)))]
 
 
 def hill(top, u):
@@ -414,31 +441,49 @@ def table(real_path, check_path, least=0.1):
         )
 
 
-def alone(real_path, largest_path, least=0.1):
-    """By world, size and unit: the real coverage, the share of the logs in which one user
-    (then one row) holds more than `least` of the sum of squares, and the coverage in these
-    logs and in the others."""
+def alone(real_path, largest_path, least=0.1, few=20):
+    """By world and size: the real coverage of users; by user, row and block, the share of
+    the logs with more than `least` of the squares in one, the share with a count of equal
+    parts below `few`, and the median count; and the coverage of the logs whose count by
+    user is below `few`, and of the others."""
     held, seen = {}, {}
     for line in open(real_path):
         r = json.loads(line)
-        held[r["n"], r["world"], r["i"]] = {u: all(ends) for u, ends in r["held"].items()}
+        held[r["n"], r["world"], r["i"]] = all(r["held"]["impressions"])
     for line in open(largest_path):
         r = json.loads(line)
         seen.setdefault((r["n"], r["world"]), []).append((r, held[r["n"], r["world"], r["i"]]))
-    print(f"unit, real coverage; then by user and by row: logs with more than {least:.0%} in one,")
-    print("coverage in them, coverage in the others")
-    for (n, world), logs in sorted(seen.items()):
-        for unit in ("impressions", "60"):
-            ok = np.array([h[unit] for _, h in logs])
-            line = f"{n:>7} {world:<13}{unit:<12}{ok.mean():.3f}"
-            for by in ("user", "row"):
-                over = np.array([r[by] > least for r, _ in logs])
-                parts = [f"{ok[k].mean():.3f}" if k.any() else "  -  " for k in (over, ~over)]
-                line += f" | {over.mean():6.1%} {parts[0]} {parts[1]}"
-            print(line)
+    print(
+        f"real coverage of users; by unit: logs with more than {least:.0%} of the squares in one,"
+    )
+    print(f"logs with a count of equal parts below {few}, median count; and the coverage of the")
+    print(f"logs with a count by user below {few}, and of the others")
+    for (n, world), logs in sorted(seen.items(), key=lambda x: np.mean([ok for _, ok in x[1]])):
+        ok = np.array([h for _, h in logs])
+        line = f"{n:>7} {world:<13}{ok.mean():.3f}"
+        for by in ("user", "row", "60", "240"):
+            share, count = np.array([r[by] for r, _ in logs]).T
+            line += f" | {by}: {(share > least).mean():6.1%} {(count < few).mean():6.1%}"
+            line += f" {np.median(count):6.1f}"
+        under = np.array([r["user"][1] < few for r, _ in logs])
+        parts = [f"{ok[k].mean():.3f}" if k.any() else "  -  " for k in (under, ~under)]
+        print(line, "|", *parts)
+
+
+def bigs(n_logs):
+    print("one user with a share of the rows: the intervals over users and over blocks of 60")
+    print("minutes hold; median count of equal parts by user, row and block; logs with it below 20")
+    with Pool(4) as pool:
+        for n, share in ((20_000, 0.05), (20_000, 0.2), (200_000, 0.05), (200_000, 0.2)):
+            x = np.array(pool.map(big, [(n, share, i) for i in range(n_logs)], chunksize=4))
+            few = " ".join(f"{v:.0%}" for v in (x[:, 2:] < 20).mean(0))
+            median = " ".join(f"{v:.1f}" for v in np.median(x[:, 2:], 0))
+            print(f"{n:>7} {share:.0%}: {x[:, 0].mean():.3f} {x[:, 1].mean():.3f}; {median}; {few}")
 
 
 def main():
+    if sys.argv[1] == "big":
+        return bigs(int(sys.argv[2]))
     if sys.argv[1] in ("table", "alone"):
         of = {"table": table, "alone": alone}[sys.argv[1]]
         return of(sys.argv[2], sys.argv[3], *map(float, sys.argv[4:]))
