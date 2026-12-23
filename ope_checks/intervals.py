@@ -1,6 +1,7 @@
 """Percentile intervals from a bootstrap of clock blocks."""
 
 import datetime
+import math
 import operator
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -17,6 +18,9 @@ CHUNK = 1000  # replicates drawn at a time
 # peak memory by 339 MiB, to 433 MiB.
 CELLS = 40_000_000
 MIN_BLOCKS = 12  # with fewer, 95% intervals covered less than 90% (docs/DECISIONS.md, D001)
+# How far from 1 chance puts the mean weight (D014): this many standard errors, and at least
+# what rounding a probability can do; below 1 also this many of the largest weights the log allows.
+ERRORS, ROUNDING, UNSEEN = 5, 0.001, 10
 
 
 @dataclass(frozen=True, eq=False)
@@ -28,6 +32,9 @@ class Interval:
     `ess`, the effective sample size (sum of w)^2 / (sum of w^2) of the log's
     weights w, is the number of rows when the weights are equal, and falls toward
     the number of the largest weights where a few hold most of the weight.
+    `mean_weight` is about 1 when the probabilities are right and the logging policy could
+    take every action of the target; outside `mean_weight_range` it lies further from 1
+    than chance explains, and the estimate cannot be trusted, nor its interval.
     """
 
     estimate: float
@@ -38,6 +45,8 @@ class Interval:
     undefined: int
     seed: tuple[int, ...]
     ess: float
+    mean_weight: float
+    mean_weight_range: tuple[float, float]
 
 
 def block_interval(
@@ -106,7 +115,7 @@ def block_interval(
         first, length, n = clock(logs, minutes, start, end)
         block = {name: (_us(x.time) - first) // length for name, x in logs.items()}
         n_blocks = dict.fromkeys(logs, n)
-        held = len(np.unique(block["log"]))
+        held = np.count_nonzero(np.bincount(block["log"]))
         if held < MIN_BLOCKS:
             raise ValueError(
                 f"the log has rows in {held} of its blocks of {minutes} minutes; block_interval "
@@ -129,6 +138,8 @@ def block_interval(
         raise ValueError("the target gives no weight to any row")
     if not (w * log.reward).any():
         raise ValueError("the log has no reward that the target gives weight to")
+    unit = "impression" if minutes == "impressions" else "block"
+    weight = mean_weight(w, log.propensity, **{unit: block["log"]})
 
     replicates = np.concatenate(
         [
@@ -155,12 +166,51 @@ def block_interval(
         undefined,
         seed,
         effective(w),
+        *weight,
     )
 
 
 def effective(w):
     """The effective sample size of the weights `w`, by Kish."""
     return float(w.sum() ** 2 / (w**2).sum())
+
+
+def mean_weight(w, b, impression=None, block=None):
+    """The mean of the weights `w` of rows logged with the propensities `b`, None on an
+    on-policy log, and the range in which right probabilities keep it.
+
+    `impression` and `block` hold the code of each row's impression and block of time. The
+    rows of an impression may share one draw of the action (docs/DECISIONS.md, D014).
+    """
+    if b is None:
+        return 1.0, (1.0, 1.0)
+    odds = 1 - b
+    np.divide(b, odds, out=odds, where=odds > 0)
+    n, off, units = len(w), w - 1, [x for x in (impression, block) if x is not None]
+    size, mean = [np.bincount(x) for x in units], float(1 + off.mean())
+
+    def error():
+        """Of the mean of `off`, and how many rows of an impression act as one."""
+        centre, squares, together = off.mean(), off @ off, 1.0
+        if impression is not None and squares:
+            together = max(together, (np.bincount(impression, off) ** 2).sum() / squares)
+        # at least the variance that the logged action gives against all the others
+        least = together * np.einsum("i,i,i", off, off, odds)
+        spread = [least, squares - n * centre**2]
+        for unit, rows in zip(units, size, strict=True):
+            rest = 1 - rows / n
+            moved = np.bincount(unit, off) - centre * rows  # over `rest`, by leaving a unit out
+            moved = np.divide(moved, rest, out=np.full(len(rows), np.inf), where=rest > 0)
+            spread.append(moved @ moved)
+        return math.sqrt(max(spread)) / n, together
+
+    # Weights are never below 0: rows that chance kept out of the log can only lower the mean.
+    sd, together = error()
+    low = 1 - max(ROUNDING, ERRORS * sd + UNSEEN * together / (n * b.min()))
+    # A few heavy weights can raise it. Cut at any height, its expected value is at most 1.
+    np.minimum(off, math.sqrt(n) - 1, out=off)
+    high = mean - float(off.mean()) + max(ROUNDING, ERRORS * error()[0])
+    return mean, (float(max(low, 0)), high)
 
 
 def two_blocks(block, minutes):

@@ -20,6 +20,22 @@ def test_an_on_policy_log_has_weights_of_one():
     assert np.diff(log.time.astype(np.int64)).tolist() == [300_000_000]
 
 
+@pytest.mark.parametrize("start", [0, 1.7e9])
+def test_numbers_that_span_decades_are_not_seconds(start):
+    # four days of a row a minute, in milliseconds, and nine years of seconds
+    minutes = np.arange(4 * 1_440)
+    message = r"time\[5260\] is .*: seconds over more than ten years look like milliseconds, "
+    with pytest.raises(ValueError, match=message + "microseconds or nanoseconds"):
+        Log(reward=minutes % 2, time=start + minutes * 60_000.0)
+    nine_years = np.linspace(0, 9 * 365 * 86_400, 100)
+    assert len(Log(reward=np.ones(100), time=start + nine_years)) == 100
+
+
+def test_times_that_say_their_unit_may_span_decades():
+    log = Log(reward=[0, 1], time=np.array(["1990-01-01", "2026-01-01"], "M8[ms]"))
+    assert log.time[1] - log.time[0] == np.timedelta64(13_149, "D")
+
+
 def test_columns_of_a_data_frame_are_taken_as_they_are():
     pd = pytest.importorskip("pandas")
     frame = pd.DataFrame({"click": [0, 1], "ts": pd.to_datetime(["2026-01-01", "2026-01-02"])})
