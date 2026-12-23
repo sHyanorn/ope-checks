@@ -389,7 +389,7 @@ def table(real_path, check_path, least=0.1):
         logs, real = read[key], float(np.mean(held[key]))
         n, world, unit = key
         few = np.array([r["largest"] <= least for r in logs])
-        line = f"{n:>7} {world:<8}{unit:<12}{real:.3f} {1 - few.mean():5.0%} "
+        line = f"{n:>7} {world:<13}{unit:<12}{real:.3f} {1 - few.mean():5.0%} "
         for way in WAYS:
             said = [(r["said"].get(way) or {}).get(unit) for r in logs]
             if all(s is None for s in said):
