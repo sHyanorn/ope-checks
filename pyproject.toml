@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ope-checks"
-version = "0.5.0"
+version = "0.6.0"
 description = "Block-bootstrap intervals for off-policy estimates, and a check of their coverage"
 readme = "README.md"
 license = "MIT"

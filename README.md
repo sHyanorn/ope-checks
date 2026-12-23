@@ -7,7 +7,7 @@ Off-policy evaluation estimates, from the logs of one policy, what another would
 - `block_interval` gives the IPS or SNIPS estimate with a 95% interval that resamples blocks of time, or whole users.
 - `coverage_check` keeps the rows of your log, draws rewards for them whose true value is known, and counts how often such intervals hold it.
 
-To ask whether the new policy is better than the current one, use [push-lab-ope](https://github.com/sHyanorn/push-lab), which compares two policies on the same rows; this package says whether an interval can be trusted. Its columns `target_prob` and `cluster` are `target` and `impression` here.
+This package looks at the interval of one policy, [push-lab-ope](https://github.com/sHyanorn/push-lab) at the difference between two on the same rows. Use that one to ask whether the new policy is better than the current one; its columns `target_prob` and `cluster` are `target` and `impression` here. The two can part on one log: in a trial, a log whose `target_prob` was 5% too low could not be trusted here and passed there.
 
 The repository also holds the [studies](#the-studies) of the Open Bandit Dataset from which the package grew.
 
@@ -17,7 +17,7 @@ The repository also holds the [studies](#the-studies) of the Open Bandit Dataset
 pip install ope-checks
 ```
 
-This installs the newest [release](https://github.com/sHyanorn/ope-checks/releases). The package needs Python 3.10 or later and numpy; the example below needs version 0.5.0 or later, pandas and pyarrow.
+This installs the newest [release](https://github.com/sHyanorn/ope-checks/releases). The package needs Python 3.10 or later and numpy; the examples below need version 0.6.0 or later, pandas and pyarrow.
 
 ```python
 import pandas as pd
