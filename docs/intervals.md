@@ -6,7 +6,9 @@ The package `ope_checks` holds the intervals that the studies of this repository
 pip install ope-checks
 ```
 
-This installs the newest [release](https://github.com/sHyanorn/ope-checks/releases); this page describes version 0.5.0.
+This installs the newest [release](https://github.com/sHyanorn/ope-checks/releases); this page describes version 0.6.0.
+
+It looks at the interval of one policy. [push-lab-ope](https://github.com/sHyanorn/push-lab) looks at the difference between two policies on the same rows, so the two can part on one log: in a trial, a log whose target probabilities were 5% too low could not be trusted here and passed there.
 
 [`example.py`](example.py) runs both functions on a synthetic log of users who come back over a week.
 
@@ -34,7 +36,7 @@ A value it cannot take stops the construction with a message that names the colu
 
 With `minutes="impressions"` it resamples the impressions of the log in place of blocks of time ([D011](DECISIONS.md)): a replicate draws as many impressions as the log has, each with all its rows, and with `reference` then as many of that log as it has. This is the unit `"impressions"` of `coverage_check`, and where `impression` is a user's id it resamples users. The log needs at least 12 impressions, and `start` and `end` have no place in it. Its time grows with the number of impressions.
 
-It returns `Interval(estimate, low, high, replicates, blocks, undefined, seed, ess, mean_weight, mean_weight_range)`, where `blocks` is the number of blocks, or of impressions, that a replicate draws. Without a seed one is drawn, and `seed` repeats the draws. `ess` is the effective sample size of the log's weights w, (Σw)² / Σw² ([D004](DECISIONS.md)): the number of rows when every weight is the same, and near the number of the largest weights when a few of them hold most of the weight, as when the target favours actions that the logging policy rarely took. The estimate then rests on those few rows.
+It returns `Interval(estimate, low, high, replicates, blocks, undefined, seed, ess, mean_weight, mean_weight_range, equal_rewards)`, where `blocks` is the number of blocks, or of impressions, that a replicate draws. Without a seed one is drawn, and `seed` repeats the draws. `ess` is the effective sample size of the log's weights w, (Σw)² / Σw² ([D004](DECISIONS.md)): the number of rows when every weight is the same, and near the number of the largest weights when a few of them hold most of the weight, as when the target favours actions that the logging policy rarely took. The estimate then rests on those few rows.
 
 `mean_weight` is the mean of the weights. It is about 1 when the propensities are right and the logging policy could take every action of the target, and `mean_weight_range` holds the two ends between which chance keeps it then ([D014](DECISIONS.md)). A mean outside them says that a column is wrong, that rows are missing, or that the target takes a rare action of which the log holds no row, and that neither the estimate nor the interval can be trusted. A range that runs far below 1 says that the log cannot tell a mean weight that is too low from chance: a mean of 0.77 in a range from 0.13 to 1.03 brings no note, and is a reason to look at the columns. The range takes the rows of one of the units that are resampled as drawn together; where a user keeps an action and blocks of time are resampled, read the range of `coverage_check`, which has the user's id.
 
