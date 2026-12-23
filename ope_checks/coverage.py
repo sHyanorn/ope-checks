@@ -28,6 +28,9 @@ SCENARIOS = ("independent", "dependent")
 MOST = 0.5
 # Below this share of the rows, a note gives the effective sample size (D013).
 LOW_ESS = 0.1
+# For the notes on rewards twice in the log or missing at its end (D016): the most rows that
+# may be rewarded and the fewest copies for the one, the fewest rewards missing for the other.
+SELDOM, COPIES, LATE = 0.2, 5, 30
 
 
 @dataclass(frozen=True)
@@ -131,19 +134,20 @@ def coverage_check(
         None if log.impression is None else rows[0].impression,
         rows[0].t // (max(lengths) * model.MINUTE_US) if lengths else None,
     )
-    wrong = _wrong(mean, low, high)
+    said = [_wrong(mean, low, high)] if not low <= mean <= high else []
+    for name, x, r, a in zip(("log", "reference"), logs, rows, actions, strict=False):
+        said += _twice(name, x, r, a) + _late(name, x, r)
     lasting = [_lasting(r) for r in rows]
     try:
         measured = _measured(logs, rows, clicks, quantity, lasting, grid)
         calibration = _calibrate(rows, actions, clicks, quantity, measured, lasting, grid, seed)
-    except ValueError as error:  # wrong weights can be what stops it
-        if not wrong:
+    except ValueError as error:  # a fault in the log can be what stops it
+        if not said:
             raise
-        raise ValueError(f"{error}. Besides, {wrong}") from error
+        raise ValueError(f"{error}. Besides, {'. And '.join(said)}") from error
     calibration |= {"mean_weight": mean, "mean_weight_range": (low, high)}
     understated = calibration.pop("_understated")
-    if wrong:
-        calibration["notes"].insert(0, wrong)
+    calibration["notes"][:0] = said
     if not reading.can_be_adequate(n_data_sets):
         calibration["notes"].append(
             f"no unit can read as adequate with {n_data_sets} data sets: no share of them has "
@@ -205,9 +209,7 @@ def coverage_check(
 
 
 def _wrong(mean, low, high):
-    """What to say of a mean weight outside its range, and nothing within it (D014)."""
-    if low <= mean <= high:
-        return ""
+    """What to say of a mean weight outside its range (docs/DECISIONS.md, D014)."""
     return (
         f"the mean weight is {mean:.3f}, where right probabilities keep it within {low:.3f} to "
         f"{high:.3f}: neither the estimate nor its interval can be trusted, whatever the labels "
@@ -216,6 +218,43 @@ def _wrong(mean, low, high):
         "probability of the same action) and for rows left out of the log"
         + (", and for actions of the target that the logging policy never took" * (mean < 1))
     )
+
+
+def _twice(name, log, r, action):
+    """What to say where rows alike in all but the reward are mostly pairs of rewarded ones,
+    and rewards are too few for chance to pair them (docs/DECISIONS.md, D016). Without the
+    impressions no rows are alike."""
+    if log.reward.mean() > SELDOM:
+        return []
+    columns = (log.reward, r.cell, action, r.impression, r.t)
+    order = np.lexsort(columns)
+    alike = np.logical_and.reduce([np.diff(x[order]) == 0 for x in columns[1:]])
+    pair = log.reward[order]
+    k, rewarded = int((alike * pair[1:] * pair[:-1]).sum()), int(pair.sum())
+    if k < COPIES or k <= 0.01 * rewarded or 2 * k <= alike.sum():
+        return []
+    return [
+        f"{k:,} of the {rewarded:,} rewarded rows of the {name} are exact copies of another, with "
+        "its impression, action and time, as after a join with a table of clicks: the estimate is "
+        "then too high. Remove the copies"
+    ]
+
+
+def _late(name, log, r):
+    """What to say of a last stretch without a reward that chance does not explain (D016)."""
+    order = np.lexsort((log.reward, r.t))  # rows at one time as if its rewards came last
+    at = np.flatnonzero(log.reward[order])
+    last = len(log) - 1 - at[-1]
+    expected = last * len(at) / (at[-1] + 1)
+    if expected < LATE or last <= 3 * np.diff(at, prepend=-1).max():
+        return []
+    hours = (r.t.max() - r.t[order[at[-1]]]) / (60 * model.MINUTE_US)
+    return [
+        f"the last {last:,} rows of the {name}, over {hours:.3g} hours, hold no reward, where "
+        f"{expected:,.0f} would come at the rate before them: rewards that come late may be "
+        "missing, and the estimate too low. End the log before the first hour whose rewards are "
+        "still coming in"
+    ]
 
 
 def _checked(log, reference, units):
@@ -230,7 +269,12 @@ def _checked(log, reference, units):
         bad = (x.reward != 0) & (x.reward != 1)
         if bad.any():
             i = int(np.argmax(bad))
-            raise ValueError(f"reward[{i}] of the {name} is {x.reward[i]}: rewards must be 0 or 1")
+            raise ValueError(
+                f"reward[{i}] of the {name} is {x.reward[i]}: rewards must be 0 or 1. For amounts, "
+                "check whether each row was rewarded (reward != 0), and look at `equal_rewards` of "
+                "`block_interval` for the amounts, or cut them at a level fixed before the log "
+                "(docs/intervals.md, Amounts)"
+            )
         if not (x.weight * x.reward).any():
             raise ValueError(f"the {name} has no reward that the target gives weight to")
     if not units:

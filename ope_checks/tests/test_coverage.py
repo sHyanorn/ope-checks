@@ -1,3 +1,4 @@
+import re
 import tracemalloc
 from types import SimpleNamespace
 from typing import Any
@@ -815,6 +816,107 @@ def test_the_error_names_the_mean_weight_where_the_check_stops():
         coverage_check(Log(**x), units=("impressions",), **FEW)
 
 
+def notes_of(log, reference=None):
+    """What the check says of rewards that are twice in the log or missing at its end."""
+    notes = coverage_check(log, reference=reference, units=(10,), **FEW).calibration["notes"]
+    return [note for note in notes if "exact copies" in note or "hold no reward" in note]
+
+
+def again(x, rows):
+    """The log with these rows a second time, at its end."""
+    return {name: np.r_[column, column[rows]] for name, column in x.items()}
+
+
+def test_rewarded_rows_that_are_in_the_log_twice_are_named():
+    x = chosen_log()
+    rewarded, others = np.flatnonzero(x["reward"]), np.flatnonzero(~x["reward"])
+    assert notes_of(Log(**x)) == []
+    (said,) = notes_of(Log(**again(x, rewarded[:40])))
+    assert said.startswith(
+        f"40 of the {len(rewarded) + 40:,} rewarded rows of the log are exact copies of another, "
+        "with its impression, action and time, "
+    )
+    assert "the estimate is then too high. Remove the copies" in said
+    # without the user's id rows of two users can look alike
+    assert notes_of(Log(**again(x, rewarded[:40]) | {"impression": None})) == []
+    # rows that differ in one column are no copies
+    for column, change in (("time", 1.0), ("target", 1e-3), ("action", 1), ("impression", 1)):
+        x2 = again(x, rewarded[:40])
+        x2[column] = x2[column].copy()
+        x2[column][-40:] = (
+            (x2[column][-40:] + change) % N_ACTIONS
+            if column == "action"
+            else np.abs(x2[column][-40:] - change)
+        )
+        assert notes_of(Log(**x2)) == [], column
+    # nor does the note come where the other rows are in the log twice as often, or where so
+    # many rows are rewarded that chance pairs them
+    both = np.r_[rewarded[:40], others[: len(others) * 40 // len(rewarded)]]
+    assert notes_of(Log(**again(x, both))) == []
+    many = x | {"reward": np.random.default_rng(1).random(len(x["reward"])) < 0.3}
+    assert notes_of(Log(**again(many, np.flatnonzero(many["reward"])[:400]))) == []
+
+
+def test_times_cut_to_the_day_make_no_copies_of_rewarded_rows_alone():
+    x = chosen_log(users=60, rounds=200)
+    x["time"] = x["time"] // 86_400 * 86_400
+    log = Log(**x)
+    rows, actions, _ = coverage._rows([log], log.time.min().astype(np.int64), 10)
+    key = np.column_stack([rows[0].impression, actions[0], rows[0].t])
+    assert len(np.unique(key, axis=0)) < len(log) / 2  # most rows look like another
+    assert coverage._twice("log", log, rows[0], actions[0]) == []
+
+
+def test_a_last_stretch_without_rewards_is_named():
+    x = chosen_log()
+    assert notes_of(Log(**x)) == []
+    late = x["time"] >= 129_600  # the last 12 of 48 hours
+    (said,) = notes_of(Log(**x | {"reward": x["reward"] & ~late}))
+    found = re.match(
+        r"the last ([\d,]+) rows of the log, over (\S+) hours, hold no reward, where ([\d,]+) "
+        r"would come at the rate before them: ",
+        said,
+    )
+    assert found
+    n, hours, expected = (float(v.replace(",", "")) for v in found.groups())
+    assert n == pytest.approx(late.sum(), rel=0.02) and hours == pytest.approx(12, abs=0.1)
+    assert expected == pytest.approx(0.1 * n, rel=0.1)
+    assert "estimate too low" in said and "End the log before" in said
+    # a gap as long earlier in the log is the way of this log, not of its end
+    night = (x["time"] >= 43_200) & (x["time"] < 86_400)
+    assert notes_of(Log(**x | {"reward": x["reward"] & ~late & ~night})) == []
+    # at a rare reward the same stretch is what chance leaves
+    rare = x["reward"] & (np.arange(len(late)) % 20 == 0)
+    assert 0 < (rare & late).sum() < 20
+    assert notes_of(Log(**x | {"reward": rare & ~late})) == []
+
+
+def test_rows_of_one_time_do_not_look_like_a_stretch_without_rewards():
+    # times cut to the day, most rows on the last one, and the rewarded rows stored first
+    x = chosen_log(users=60, rounds=200)
+    x["time"] = np.where(x["time"] < 7_200, 0.0, 86_400)
+    order = np.argsort(~x["reward"], kind="stable")
+    log = Log(**{name: column[order] for name, column in x.items()})
+    rows, _, _ = coverage._rows([log], log.time.min().astype(np.int64), 10)
+    assert coverage._late("log", log, rows[0]) == []
+
+
+def test_what_is_wrong_with_the_rewards_of_the_reference_is_named_too():
+    log, on = clicks_log(3, 2_000), clicks_log(4, 2_000, logged=False)
+    end = on.time > np.quantile(on.time.astype(np.int64), 0.7).astype("datetime64[us]")
+    late = Log(np.where(end, 0, on.reward), on.time, None, None, on.action, on.impression)
+    assert notes_of(log, on) == []
+    (said,) = notes_of(log, late)
+    assert "rows of the reference, over" in said
+
+
+def test_the_error_names_rewards_that_are_twice_in_the_log_where_the_check_stops():
+    x = chosen_log(rounds=1, users=12_000)
+    x = again(x, np.flatnonzero(x["reward"]))
+    with pytest.raises(ValueError, match=r"allow\. Besides, 1,\d+ of the 2,\d+ rewarded rows"):
+        coverage_check(Log(**x), units=("impressions",), **FEW)
+
+
 def test_the_mean_weight_is_judged_by_the_impressions_and_the_longest_blocks():
     # the action is drawn once for each user, or once for each hour, and kept
     x = chosen_log(users=60)
@@ -959,7 +1061,9 @@ def with_none(labels, i):
         (lambda x: {"action": None}, "the log needs the action of each row"),
         (
             lambda x: {"reward": np.where(np.arange(len(x)) == 0, 0.5, x.reward)},
-            r"reward\[0\] of the log is 0.5: rewards must be 0 or 1",
+            r"reward\[0\] of the log is 0.5: rewards must be 0 or 1\. For amounts, check whether "
+            r"each row was rewarded \(reward != 0\), and look at `equal_rewards` of "
+            r"`block_interval` for the amounts, or cut them at a level fixed before the log",
         ),
         (
             lambda x: {"target": np.where(x.reward == 1, 0.0, x.target)},
