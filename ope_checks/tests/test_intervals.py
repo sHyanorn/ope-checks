@@ -409,6 +409,83 @@ def test_ess_falls_to_the_rows_that_hold_the_weight():
     assert block_interval(one, minutes=10, n_replicates=10, seed=0).ess < 10
 
 
+def amounts_log(rng, n, users=None, logged=True):
+    """Rows of ten actions with a long-tailed amount each, by `users` where given."""
+    weights = {"propensity": np.full(n, 0.5), "target": rng.uniform(0, 1, n)} if logged else {}
+    return Log(
+        reward=np.exp(1.5 * rng.standard_normal(n)),
+        time=np.arange(n) * MINUTE,
+        impression=None if users is None else rng.integers(users, size=n),
+        **weights,
+    )
+
+
+@pytest.mark.parametrize("users", [None, 30])
+@pytest.mark.parametrize("with_reference", [False, True])
+@pytest.mark.parametrize("estimator", ["ips", "snips"])
+def test_equal_rewards_counts_what_each_user_or_row_moves_the_estimate(
+    estimator, with_reference, users
+):
+    rng = np.random.default_rng(4)
+    log = amounts_log(rng, 240, users)
+    reference = amounts_log(rng, 300, users, logged=False) if with_reference else None
+
+    def estimate(rows, on_rows):
+        """With these numbers of copies of the rows of the log and of the reference."""
+        value = (rows * log.weight * log.reward).sum()
+        value /= (rows if estimator == "ips" else rows * log.weight).sum()
+        if reference is not None:
+            value /= (on_rows * reference.reward).sum() / on_rows.sum()
+        return value
+
+    step, moves = 1e-6, []
+    for which, x in enumerate([log] if reference is None else [log, reference]):
+        ids = np.arange(len(x)) if x.impression is None else x.impression
+        for i in np.unique(ids):
+            rows = [np.ones(240), np.ones(300)]
+            for sign in (1, -1):
+                rows[which] = 1 + sign * step * (ids == i)
+                moves.append(sign * estimate(*rows))
+    move = np.array(moves).reshape(-1, 2).sum(axis=1)
+    expected = (move**2).sum() ** 2 / (move**4).sum()
+    # the same whether users or blocks of time are resampled
+    for minutes in (10, "impressions") if users else (10,):
+        ci = block_interval(
+            log,
+            minutes=minutes,
+            reference=reference,
+            estimator=estimator,
+            n_replicates=10,
+            seed=0,
+        )
+        assert ci.equal_rewards == pytest.approx(expected, rel=1e-4)
+
+
+def test_one_large_amount_or_one_user_leaves_few_equal_rewards():
+    n = 1_200
+    columns = {"time": np.arange(n) * MINUTE, "propensity": np.ones(n), "target": np.ones(n)}
+    reward = (np.arange(n) % 2).astype(float)
+
+    def equal(reward, impression=None):
+        log = Log(reward=reward, impression=impression, **columns)
+        return block_interval(log, minutes=60, n_replicates=10, seed=0).equal_rewards
+
+    assert equal(reward) == pytest.approx(n)
+    assert equal(np.where(np.arange(n) == 7, 1e4, reward)) == pytest.approx(1, abs=0.01)
+    # one user with a quarter of the rows, all of them rewarded, in every block of an hour
+    user = np.where(np.arange(n) % 4 == 1, 0, np.arange(n))
+    assert equal(reward) == pytest.approx(n) and equal(reward, user) < 2
+
+
+def test_ids_that_cannot_be_sorted_leave_the_interval_of_blocks_as_it_was():
+    log = amounts_log(np.random.default_rng(5), 240)
+    ids = np.array([None, *(f"u{i % 30}" for i in range(239))], dtype=object)
+    named = Log(log.reward, log.time, log.propensity, log.target, impression=ids)
+    one, other = (block_interval(x, minutes=10, n_replicates=50, seed=1) for x in (log, named))
+    assert (one.low, one.high) == (other.low, other.high)
+    assert one.equal_rewards > 0 and np.isnan(other.equal_rewards)
+
+
 @pytest.mark.parametrize("likely", [False, True])
 def test_the_mean_weight_and_its_range_are_those_of_the_formula(likely):
     rng = np.random.default_rng(0)
