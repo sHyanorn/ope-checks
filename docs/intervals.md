@@ -36,7 +36,7 @@ With `minutes="impressions"` it resamples the impressions of the log in place of
 
 It returns `Interval(estimate, low, high, replicates, blocks, undefined, seed, ess, mean_weight, mean_weight_range)`, where `blocks` is the number of blocks, or of impressions, that a replicate draws. Without a seed one is drawn, and `seed` repeats the draws. `ess` is the effective sample size of the log's weights w, (Σw)² / Σw² ([D004](DECISIONS.md)): the number of rows when every weight is the same, and near the number of the largest weights when a few of them hold most of the weight, as when the target favours actions that the logging policy rarely took. The estimate then rests on those few rows.
 
-`mean_weight` is the mean of the weights. It is about 1 when the propensities are right and the logging policy could take every action of the target, and `mean_weight_range` holds the two ends between which chance keeps it then ([D014](DECISIONS.md)). A mean outside them says that a column is wrong or that rows are missing, and that neither the estimate nor the interval can be trusted. A range that starts at 0 says that the log cannot tell a mean weight that is too low from chance. The range takes the rows of one of the units that are resampled as drawn together; where a user keeps an action and blocks of time are resampled, read the range of `coverage_check`, which has the user's id.
+`mean_weight` is the mean of the weights. It is about 1 when the propensities are right and the logging policy could take every action of the target, and `mean_weight_range` holds the two ends between which chance keeps it then ([D014](DECISIONS.md)). A mean outside them says that a column is wrong or that rows are missing, and that neither the estimate nor the interval can be trusted. A range that runs far below 1 says that the log cannot tell a mean weight that is too low from chance: a mean of 0.77 in a range from 0.13 to 1.03 brings no note, and is a reason to look at the columns. The range takes the rows of one of the units that are resampled as drawn together; where a user keeps an action and blocks of time are resampled, read the range of `coverage_check`, which has the user's id.
 
 ## `coverage_check`
 
@@ -93,14 +93,36 @@ These are the intervals of the table's last row. They take users as independent 
 
 ## What the check cannot see
 
-The check takes the weights of the log as right and draws the rewards itself. A label says how often such intervals hold the true value then. It stays adequate where a column of the log is wrong, and the interval of that log can miss the true value all the same.
+The check takes the weights of the log as right and draws the rewards itself. A label says how often such intervals hold the true value then. It can stay adequate where a column of the log is wrong. On 24 logs with propensities shifted by one row, with rewarded rows twice or without the last rewards, the check read adequate on 8, and the intervals of all 8 missed the true value.
 
 One sign of wrong probabilities is in the weights: their mean lies away from 1. Where it lies further away than chance explains, `coverage_check` says so in its first note ([D014](DECISIONS.md), [weights.py](weights.py)). The note stays silent about a fault that moves the mean weight by less than its range is wide, and about every fault in the rewards. The range is wide on small logs and, below 1, on logs with a propensity near 0.
 
-No rule on the weights finds these three. What to do about each:
+Each fault below was planted in 400 logs of 120,000 rows by 6,000 users over 336 hours, each with a world and policies of its own ([weights.txt](weights.txt)). The first figure is for a target that follows the reward rates, the second for one that goes against them.
 
-- **Rewarded rows that are in the log twice**, as after a join with a table of clicks. The estimate is too high. Give each row an id when the action is drawn, and remove the rows that share one.
-- **Rewards that are not in yet.** The estimate is too low. End the log before the first hour whose rewards are still coming in.
+| Fault in the log | Interval misses | Named, of those |
+|---|---|---|
+| none | 4% / 12% | 0% / 0% |
+| propensities shifted by one row | 99% / 89% | 99% / 71% |
+| propensities of another model | 100% / 100% | 100% / 100% |
+| propensities and target swapped | 97% / 100% | 99% / 100% |
+| propensities clipped at 0.10 | 86% / 94% | 97% / 93% |
+| propensities the shares of the actions | 99% / 92% | 100% / 92% |
+| propensities of a model slightly off | 71% / 33% | 85% / 79% |
+| propensities clipped at 0.05 | 67% / 79% | 92% / 91% |
+| target times 1.05 | 40% / 20% | 91% / 64% |
+| target times 0.95 | 52% / 23% | 32% / 24% |
+| an action never logged | 53% / 48% | 53% / 49% |
+| half the rows of an action left out | 62% / 21% | 30% / 26% |
+| 3 in 10 rewarded rows twice | 99% / 72% | 7% / 0% |
+| rewards of the last 12 hours missing | 31% / 20% | 0% / 0% |
+| rewards of the last 36 hours missing | 89% / 52% | 0% / 0% |
+
+On 315,640 logs with right probabilities, of 12 to 6,000 users and with mild and heavy weights, the mean lay outside its range on 8. That holds for a log that gives the user's id where a user keeps an action; without the id each row counts as a draw of its own, and the note can come with right probabilities.
+
+Of these three the note misses the first two on nearly every log, and the third where it is small. What to do about each:
+
+- **Rewarded rows that are in the log twice**, as after a join with a table of clicks. With 3 in 10 of them twice the estimate was 26% to 27% too high. Give each row an id when the action is drawn, and remove the rows that share one. The check stopped on 14% and 67% of these logs because the dependence measured was more than the click rates allow, since a row and its copy look like strong dependence.
+- **Rewards that are not in yet.** Without those of the last 36 of 336 hours the estimate was 11% to 12% too low. End the log before the first hour whose rewards are still coming in.
 - **Probabilities that are slightly off**, as when a later version of the model computes them again. Log the probability at the moment of the draw, together with the action.
 
 ## Limits
