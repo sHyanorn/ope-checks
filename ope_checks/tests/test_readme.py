@@ -47,21 +47,19 @@ def test_the_python_blocks_of_the_readme_run_on_a_log_of_their_columns(
 ):
     pd = pytest.importorskip("pandas")
     pytest.importorskip("pyarrow")
-    # three rows to a request over twelve hours, as a parquet file of one's own would hold them
+    # users who come back over two days, as a parquet file of one's own would hold them
     rng = np.random.default_rng(0)
     n = 6_000
-    request = np.arange(n) // 3
-    start = np.sort(rng.uniform(0, 12 * 3_600, n // 3))
     item = rng.integers(20, size=n)
     pd.DataFrame(
         {
             "click": (rng.random(n) < 0.05).astype(int),
             "timestamp": pd.Timestamp("2026-11-01", tz="UTC")
-            + pd.to_timedelta(start[request], unit="s"),
+            + pd.to_timedelta(rng.uniform(0, 172_800, n), unit="s"),
             "pscore": np.full(n, 1 / 20),
             "new_policy_prob": rng.dirichlet(np.ones(20))[item],
             "item_id": [f"item-{i}" for i in item],
-            "request_id": [f"r{r}" for r in request],
+            "user_id": [f"u{u}" for u in rng.integers(300, size=n)],
         }
     ).to_parquet(tmp_path / "bandit_log.parquet")
     monkeypatch.chdir(tmp_path)
@@ -72,10 +70,13 @@ def test_the_python_blocks_of_the_readme_run_on_a_log_of_their_columns(
     for block in blocks:
         # padded so that an error names the line of README.md
         exec(compile("\n" * text.count("\n", 0, block.start(1)) + block[1], README, "exec"), names)
-    # the interval as printed runs from its low end to its high end
-    ci = names["ci"]
-    printed = re.findall(r"95% interval (\S+) to (\S+)$", capsys.readouterr().out, re.M)
+    # the interval as printed runs from its low end to its high end, and the mean weight of
+    # right probabilities lies in its range
+    ci, out = names["ci"], capsys.readouterr().out
+    printed = re.findall(r"95% interval (\S+) to (\S+)$", out, re.M)
     assert ci.low < ci.high and printed == [(f"{ci.low:.5f}", f"{ci.high:.5f}")]
+    ((mean, low, high),) = re.findall(r"^mean weight (\S+), (\S+) to (\S+) if", out, re.M)
+    assert float(low) < float(mean) < float(high)
 
 
 def test_the_data_sets_that_adequate_needs_are_those_the_texts_say():

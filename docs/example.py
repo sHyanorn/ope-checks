@@ -1,7 +1,7 @@
-"""An interval and its coverage on a synthetic log of two days.
+"""An interval and its coverage on a synthetic log of users who come back over a week.
 
-Clicks come in bursts: the click rate of every action moves with a factor drawn
-for each ten minutes, so rows near in time are not independent.
+Each user has a factor of their own on the click rate, so the rewards of one user depend on
+each other however far apart they are, and intervals of blocks of time are too narrow.
 """
 
 import numpy as np
@@ -9,21 +9,25 @@ import numpy as np
 from ope_checks import Log, block_interval, coverage_check
 
 rng = np.random.default_rng(0)
-n, n_actions = 60_000, 10
-time = np.sort(rng.uniform(0, 2 * 86_400, n))  # seconds
+n, n_users, n_actions = 60_000, 3_000, 10
+user = rng.integers(n_users, size=n)
 action = rng.integers(n_actions, size=n)  # the logging policy draws actions uniformly
-burst = rng.lognormal(0, 0.5, 2 * 144)[(time // 600).astype(int)]
-click = rng.random(n) < np.linspace(0.02, 0.06, n_actions)[action] * burst
+rate = np.linspace(0.02, 0.06, n_actions)[action] * rng.gamma(1, 1, n_users)[user]
 new_policy = rng.dirichlet(np.ones(n_actions))  # its probability of each action
 
 log = Log(
-    reward=click,
-    time=time,
+    reward=rng.random(n) < rate,
+    time=rng.uniform(0, 7 * 86_400, n),  # seconds
     propensity=np.full(n, 1 / n_actions),
     target=new_policy[action],
     action=action,
+    impression=user,
 )
-ci = block_interval(log, minutes=10, seed=7)
-print(f"IPS {ci.estimate:.5f}, 95% interval {ci.low:.5f} to {ci.high:.5f}")
-for unit, c in coverage_check(log, seed=7).items():
+check = coverage_check(log, units=("impressions", 10, 60), seed=7)
+for unit, c in check.items():
     print(unit, round(c.coverage, 3), c.wilson, c.label)
+print(*check.calibration["notes"], sep="\n")
+ci = block_interval(log, minutes="impressions", seed=7)
+print(f"IPS {ci.estimate:.5f}, 95% interval {ci.low:.5f} to {ci.high:.5f}")
+low, high = ci.mean_weight_range
+print(f"mean weight {ci.mean_weight:.3f}, expected within {low:.3f} to {high:.3f}")
