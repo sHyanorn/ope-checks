@@ -65,7 +65,7 @@ print(f"IPS {money.estimate:.4f}, 95% interval {money.low:.4f} to {money.high:.4
 print(f"on about {money.equal_rewards:,.0f} equal rewards")
 ```
 
-A handful means that a few large orders, or one user, decide the estimate, and that the interval misses more often than it says. In logs with about 40 purchases of varied amounts the number was 4 to 6, and the intervals held the true value on 64% to 90% of them ([rewards.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/rewards.txt)). Then ask a question the log can answer:
+A handful means that a few large orders, or one user, decide the estimate, and that the interval can miss more often than it says. In logs with about 40 purchases of varied amounts the number was 4 to 6, and the intervals held the true value on 64% to 90% of them ([rewards.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/rewards.txt)). Then ask a question the log can answer:
 
 - Did the row bring a purchase? Pass `reward=df.revenue != 0` to both functions.
 - What do amounts bring up to a level fixed before the log? Cut them there. Cut at the 99th percentile, the mean was 9% to 22% lower in trials. With 20,000 rows the intervals then held on 92% to 95% of the logs, against 81% to 90%; with 2,000 rows on only 78% to 87% ([amounts_trial.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/amounts_trial.txt)).
