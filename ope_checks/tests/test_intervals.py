@@ -465,7 +465,8 @@ def chance(name):
         return w, b, np.repeat(np.arange(12), 20), None
     if name == "one account has most of the rows and keeps its action":
         user = np.r_[np.zeros(9_000, int), np.repeat(np.arange(1, 101), 5)]
-        return *rows_of([0.5, 0.5], [0.8, 0.2], user % 2), user, None
+        w, b = rows_of([0.02] * 50, [0.025] * 25 + [0.015] * 25, user % 50)
+        return w, b, user, None
     if name == "the action is kept for an hour":
         hour = np.repeat(np.arange(48), 100)
         return *rows_of([0.5, 0.5], [1, 0], (hour >= 30) * 1), None, hour
@@ -475,7 +476,8 @@ def chance(name):
     if name == "the probabilities are rounded":
         return np.full(100_000, 1.0005), np.full(100_000, 0.3333), None, None
     if name == "the log has one user":
-        return *rows_of([0.5, 0.5], [0.9, 0.1], np.zeros(500, int)), np.zeros(500, int), None
+        w, b = rows_of([0.02] * 50, [0.025] * 25 + [0.015] * 25, np.zeros(500, int))
+        return w, b, np.zeros(500, int), None
 
 
 @pytest.mark.parametrize(
