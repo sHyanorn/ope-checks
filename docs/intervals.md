@@ -40,6 +40,8 @@ It returns `Interval(estimate, low, high, replicates, blocks, undefined, seed, e
 
 `mean_weight` is the mean of the weights. It is about 1 when the propensities are right and the logging policy could take every action of the target, and `mean_weight_range` holds the two ends between which chance keeps it then ([D014](DECISIONS.md)). A mean outside them says that a column is wrong, that rows are missing, or that the target takes a rare action of which the log holds no row, and that neither the estimate nor the interval can be trusted. A range that runs far below 1 says that the log cannot tell a mean weight that is too low from chance: a mean of 0.77 in a range from 0.13 to 1.03 brings no note, and is a reason to look at the columns. The range takes the rows of one of the units that are resampled as drawn together; where a user keeps an action and blocks of time are resampled, read the range of `coverage_check`, which has the user's id.
 
+`equal_rewards` says on how many rewards of one size the estimate rests ([D015](DECISIONS.md)): (Σx²)² / Σx⁴, where x is what a user, or a row in a log without `impression`, adds to the estimate less what it would add at the mean. It is the number of users or rows where all add the same, and near 1 where one amount or one user holds most of the spread. It goes by the ids in `impression` also where blocks of time are resampled, and is nan where they cannot be sorted. See [Amounts](#amounts).
+
 ## `coverage_check`
 
 `coverage_check(log, *, units=("rows", 10, 60), reference=None, estimator="ips", intervals=None, n_data_sets=1_000, n_replicates=2_000, seed=None)`
@@ -59,6 +61,31 @@ It keeps the rows of the log and of the reference, with their times, actions, im
 On All of the Open Bandit Dataset (1.37 million rows, and 12.4 million in the BTS log as the reference), the check with its defaults took about 20 seconds to calibrate and 0.2 seconds per data set, in one process with numpy on one thread: about 7 minutes in all. With IPS its time grows with the rewarded rows: on 1,000,000 rows with 6.4% of them rewarded it took about 3.7 seconds per data set in one process on a shared machine of 4 CPUs with a load average of 15 to 17 ([timing-1m.txt](timing-1m.txt)): about 19 minutes for 308 data sets, and about an hour at the default of 1,000. With blocks alone, `units=(10, 60)`, 1,000 data sets took 22.8 seconds on such a log, whose actions and impressions are strings and whose rewards depend on each other within impressions, and 11.7 seconds for 308 on that log, with integers and independent rewards. On 200,000 rows over one day, three to an impression and each with a propensity of its own, it took 1.2 minutes with 0.6% of the rows rewarded, 5.3 with 2.1% and 14.8 with 6.4%, in one process on a shared machine of 4 CPUs with a load average of 15 to 25; version 0.2.0 took 171 seconds for 2 data sets at 6.4%, about a day in all.
 
 The result maps each unit to `Coverage(coverage, wilson, label, mean_width, predicted)` in the dependent scenario; `.independent` holds the same for the independent one, `.calibration` the statistics measured, the strengths, the known value at the rows kept (`truth`), the spread of its draw (`truth_sd`), the mean weight (`mean_weight`) with its range (`mean_weight_range`) and the notes, and `.seed` the seed, which repeats the check under the same numpy version and version of `ope_checks`: numpy 2.0 and 2.5 draw other replicates of rows and impressions, and 0.2.0 drew other replicates of rows for IPS. `wilson` is the 95% Wilson interval of the coverage, and `label` reads it against 0.925 to 0.975: "adequate" if it lies inside, "under-covers" if it lies below, "over-covers" if above, and "unresolved" otherwise. With too few data sets no share has its Wilson interval inside that band, so no unit can read as adequate, and a note in `calibration` says so ([D005](DECISIONS.md)): below 274 data sets none can, and from 308 on every number can. `predicted` is the coverage that second moments and a normal approximation give, without a simulation. Over the 576 cells of `obd_coverage` the prediction lay outside the Wilson interval of the simulated coverage in 147; the simulated coverage was below it by 0.004 on average, by up to 0.029, and above it by up to 0.016 ([its README](../obd_coverage/README.md#the-prediction-against-the-simulation)). With few blocks the two part further: on a log of 30 minutes with blocks of 10 minutes, the prediction was 0.952 and the simulation 0.757.
+
+## Amounts
+
+`block_interval` takes amounts: revenue, minutes, a margin that can be negative. `coverage_check` takes 0 or 1 alone. It would have to draw amounts, and a log does not say how large those are that it has not seen. Of seven ways to draw them ([amounts_trial.py](amounts_trial.py), [amounts_trial.txt](amounts_trial.txt)), the four that keep the rows or redraw users read 0.914 to 0.932 on logs of 200,000 rows whose intervals held the true value in 0.807, and adequate on 7% to 27% of them.
+
+Read `equal_rewards` instead. The table gives it for 1,000 logs of 2,000 and of 20,000 rows and 500 of 200,000, with 2% of the rows rewarded and 10 rows a user, and how often the 95% intervals over users held the target's value ([rewards.py](rewards.py), [rewards.txt](rewards.txt)):
+
+| Amounts | Median, 2,000 rows | Held | 20,000 rows | Held | 200,000 rows | Held |
+|---|---|---|---|---|---|---|
+| all 1, clicks | 12.1 | 0.928 | 101.4 | 0.948 | 973.1 | 0.962 |
+| exponential | 5.0 | 0.898 | 27.0 | 0.928 | 219.5 | 0.960 |
+| lognormal, sigma 0.8, 8% of them refunds | 5.4 | 0.892 | 23.8 | 0.930 | 151.4 | 0.936 |
+| lognormal, sigma 1.2 | 3.6 | 0.850 | 9.8 | 0.936 | 35.9 | 0.940 |
+| Pareto, index 2 | 5.8 | 0.879 | 13.5 | 0.939 | 26.4 | 0.946 |
+| 1 in 100 orders 50 times as large | 5.8 | 0.635 | 2.4 | 0.814 | 8.8 | 0.942 |
+
+- Where the log has not seen the largest amounts, the estimate and its interval lie too low.
+- No line parts the good logs from the bad. A line at 20 was registered and not met: it caught the cells below 0.90, and warned of 99% of the logs in the last cell of the table, whose intervals held ([D015](DECISIONS.md)).
+- A large number vouches for nothing. Of the logs of 20,000 rows with Pareto amounts, those that had not seen a very large one gave 20 or more, and their intervals held on 0.875, against 0.973 of the others.
+- One user with 30% of the rows brings the number to 1.9 at 20,000 rows and 1.1 at 200,000, where intervals of blocks of 60 minutes held on 0.470 and 0.154, and those over users on 0.925 and 0.922. Without the user's id the number shows nothing of it: pass the id.
+
+Where the number is small, ask what the log can answer:
+
+- **Whether there was a purchase**: pass `reward != 0` as the reward to both functions.
+- **The mean of amounts cut at a level fixed before the log.** Taken from the log itself, the level moves with the amounts it should tame. Cut at the 99th percentile of a purchase, the mean was 9% lower with lognormal amounts of sigma 1.5, 16% with Pareto amounts of index 1.5 and 22% with sigma 2. With 20,000 rows the intervals then held on 0.938, 0.945 and 0.917 of the logs, against 0.896, 0.806 and 0.838 without the cut; with 2,000 rows on 0.850, 0.874 and 0.775 ([amounts_trial.txt](amounts_trial.txt)).
 
 ## Users who come back
 
@@ -97,11 +124,11 @@ These are the intervals of the table's last row. They take users as independent 
 
 The check takes the weights of the log as right and draws the rewards itself. A label says how often such intervals hold the true value then. It can stay adequate where a column of the log is wrong. On 24 logs with propensities shifted by one row, with rewarded rows twice or without the last rewards, the check read adequate on 8, and the intervals of all 8 missed the true value.
 
-One sign of wrong probabilities is in the weights: their mean lies away from 1. Where it lies further away than chance explains, `coverage_check` says so in its first note ([D014](DECISIONS.md), [weights.py](weights.py)). The note stays silent about a fault that moves the mean weight by less than its range is wide, and about every fault in the rewards. The range is wide on small logs and, below 1, on logs with a propensity near 0.
+One sign of wrong probabilities is in the weights: their mean lies away from 1. Where it lies further away than chance explains, `coverage_check` says so in its first note ([D014](DECISIONS.md), [weights.py](weights.py)). The note stays silent about a fault that moves the mean weight by less than its range is wide, and about every fault in the rewards, two of which have notes of their own, below. The range is wide on small logs and, below 1, on logs with a propensity near 0.
 
 Each fault below was planted in 400 logs of 120,000 rows by 6,000 users over 336 hours, each with a world and policies of its own ([weights.txt](weights.txt)). The first figure is for a target that follows the reward rates, the second for one that goes against them.
 
-| Fault in the log | Interval misses | Named, of those |
+| Fault in the log | Interval misses | Named by the mean weight, of those |
 |---|---|---|
 | none | 4% / 12% | 0% / 0% |
 | propensities shifted by one row | 99% / 89% | 99% / 71% |
@@ -121,9 +148,14 @@ Each fault below was planted in 400 logs of 120,000 rows by 6,000 users over 336
 
 On 315,640 logs with right probabilities, of 12 to 6,000 users and with mild and heavy weights, the mean lay outside its range on 8. That holds for a log that gives the user's id where a user keeps an action; without the id each row counts as a draw of its own, and the note can come with right probabilities. So it can where an action is drawn for an hour or a day and kept: give `units` a block of at least that length. With few such draws it can still come.
 
-The note misses the first four faults below on most logs or on all, and the last where it is small. What to do about each:
+**Two notes on the rewards** follow it ([D016](DECISIONS.md)). One says that rewarded rows are in the log twice: with the impression, action, time and weight of another rewarded row. The other says that the last rows hold no reward where at least 30 would come. With 3 in 10 rewarded rows twice, or the rewards of the last 12 or 36 of 336 hours missing, they came on every one of the 680 logs, of 1,200, whose interval missed, and on none of 21,000 logs without a fault, among them logs with a reward every few hours, logs that end at night and logs with times cut to the minute ([rewards.py](rewards.py), [rewards.txt](rewards.txt)). They stay silent on:
 
-- **Rewarded rows that are in the log twice**, as after a join with a table of clicks. With 3 in 10 of them twice the estimate was 26% to 27% too high. Give each row an id when the action is drawn, and remove the rows that share one. The check stopped on 14% and 67% of these logs because the dependence measured was more than the click rates allow, since a row and its copy look like strong dependence.
+- copies in a log without `impression`, where rows of two users can look alike, in a log with more than a fifth of its rows rewarded, or with times so coarse that rows without a reward are alike too;
+- rewards that come in one by one and leave the last hours with fewer, but not without any.
+
+No note comes on the third and fourth fault below on most logs, nor on the last where it is small. What to do about each:
+
+- **Rewarded rows that are in the log twice**, as after a join with a table of clicks. With 3 in 10 of them twice the estimate was 26% to 27% too high. Give each row an id when the action is drawn, and remove the rows that share one. The check stopped on 14% and 67% of these logs, and its error then holds the note, because the dependence measured was more than the click rates allow, since a row and its copy look like strong dependence.
 - **Rewards that are not in yet.** Without those of the last 36 of 336 hours the estimate was 11% to 12% too low. End the log before the first hour whose rewards are still coming in.
 - **Rows left out because of their reward**, as when a tenth of the rows without a click is stored, or users who never clicked are dropped. The estimate is then too high. Log every row that was shown.
 - **The shares of the actions as propensities, with a target that is the same for every row.** The mean weight is then 1 whatever the policy did. Log the probability that the policy gave the action in that row.

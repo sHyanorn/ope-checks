@@ -35,7 +35,7 @@ log = Log(
 check = coverage_check(log, units=("impressions", 10, 60), seed=7)
 for unit, c in check.items():
     print(unit, round(c.coverage, 3), c.wilson, c.label)
-print(*check.calibration["notes"], sep="\n")  # read first: whether the probabilities look wrong
+print(*check.calibration["notes"], sep="\n")  # read first: whether a column looks wrong
 
 ci = block_interval(log, minutes="impressions", seed=7)  # a unit that reads adequate
 print(f"IPS {ci.estimate:.5f}, 95% interval {ci.low:.5f} to {ci.high:.5f}")
@@ -47,6 +47,30 @@ print(f"mean weight {ci.mean_weight:.3f}, {low:.3f} to {high:.3f} if the probabi
 [docs/example.py](https://github.com/sHyanorn/ope-checks/blob/main/docs/example.py) runs both functions on a synthetic log.
 
 The mean weight should be about 1. Where it is not, look at the columns first, also when it lies inside a wide range.
+
+### Revenue, minutes and other amounts
+
+`block_interval` takes any reward. `coverage_check` takes 0 or 1 alone: one log cannot say how large the amounts are that it has not seen. For amounts, print on how many equal rewards the estimate rests:
+
+```python
+revenue = Log(
+    reward=df.revenue,
+    time=df.timestamp,
+    propensity=df.pscore,
+    target=df.new_policy_prob,
+    impression=df.user_id,
+)
+money = block_interval(revenue, minutes="impressions", seed=7)
+print(f"IPS {money.estimate:.4f}, 95% interval {money.low:.4f} to {money.high:.4f}, ", end="")
+print(f"on about {money.equal_rewards:,.0f} equal rewards")
+```
+
+A handful means that a few large orders, or one user, decide the estimate, and that the interval misses more often than it says. In logs with about 40 purchases of varied amounts the number was 4 to 6, and the intervals held the true value on 64% to 90% of them ([rewards.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/rewards.txt)). Then ask a question the log can answer:
+
+- Did the row bring a purchase? Pass `reward=df.revenue != 0` to both functions.
+- What do amounts bring up to a level fixed before the log? Cut them there. Cut at the 99th percentile, the mean was 9% to 22% lower in trials. With 20,000 rows the intervals then held on 92% to 95% of the logs, against 81% to 90%; with 2,000 rows on only 78% to 87% ([amounts_trial.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/amounts_trial.txt)).
+
+A large number is no proof either: it knows only the amounts in the log.
 
 ### Which id to pass as `impression`
 
@@ -93,7 +117,7 @@ The interval over the 50,000 users takes 24 seconds. `intervals={"mine": f}` che
 - **Few heavy weights.** Where the effective sample size `ess` is below 10% of the rows, do not trust "adequate" or "over-covers": the log may miss the heaviest weights. A note says so. On logs with a median of 3.5%, blocks of 10 minutes covered 0.871 and read adequate on 7 of 14.
 - **Few blocks.** `block_interval` needs rows in at least 12 blocks. From 12 to 48 blocks its intervals still cover 0.910 to 0.942, and less where rewards are rare.
 - **Few users.** With 12 or 30 users the reading of `"impressions"` can lie far from the real coverage.
-- **Rewards.** The check takes rewards of 0 or 1, and both functions take IPS and SNIPS alone.
+- **Rewards.** The check takes rewards of 0 or 1, and both functions take IPS and SNIPS alone. No number of `block_interval` sees large amounts that are not in the log.
 - **The studies** rest on one week of one site's logs. Their labels describe resampling or simulation within that week. The technical reports are not peer-reviewed.
 
 [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#limits) has the full list for the package, and each study's README its own.
