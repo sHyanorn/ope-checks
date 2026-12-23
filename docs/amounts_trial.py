@@ -1,8 +1,10 @@
 """Trials for a check of logs of amounts: what ways of drawing them say, and what is true.
 
 python docs/amounts_trial.py real LOGS OUT, from the root of the checkout,
-python docs/amounts_trial.py check LOGS OUT, and
-python docs/amounts_trial.py table REAL CHECK
+python docs/amounts_trial.py check LOGS OUT,
+python docs/amounts_trial.py largest LOGS OUT,
+python docs/amounts_trial.py table REAL CHECK, and
+python docs/amounts_trial.py alone REAL LARGEST
 
 A log holds 2,000, 20,000 or 200,000 rows over a week, 10 rows a user on average at any
 time, each row one of 20 actions logged uniformly, and a target that gives each action a
@@ -40,7 +42,8 @@ data sets (1,000 replicates), drawn in each of these ways:
 
 Beside them it keeps what the log shows of its tail: the share of the largest user in the sum
 of squares that the estimate's variance is made of, the skewness of that sum, and the two
-tail indices. Every draw comes from a fixed seed.
+tail indices. `largest` gives that share alone, on the logs of `real`: of the largest user,
+row and block of 60 minutes. Every draw comes from a fixed seed.
 """
 
 import functools
@@ -131,6 +134,23 @@ def real(job):
         ci = block_interval(log, minutes=unit, n_replicates=R, seed=[SEED, 1, i])
         held[str(unit)] = [bool(ci.low <= known), bool(known <= ci.high)]
     return {"world": world, "n": n, "i": i, "held": held}
+
+
+def largest(job):
+    """The largest share that one user, row or block has in the sum of squares."""
+    world, n, i = job
+    x, _ = draw(world, n, i)
+    z = x["reward"] * x["target"] / x["propensity"]
+    z -= z.mean()
+    block = ((x["time"] - x["time"].min()) // 3_600).astype(int)
+    out = {"world": world, "n": n, "i": i}
+    for name, d in (
+        ("user", np.bincount(x["impression"], z)),
+        ("row", z),
+        ("60", np.bincount(block, z)),
+    ):
+        out[name] = float((d**2).max() / (d @ d))
+    return out
 
 
 def hill(top, u):
@@ -394,15 +414,41 @@ def table(real_path, check_path, least=0.1):
         )
 
 
+def alone(real_path, largest_path, least=0.1):
+    """By world, size and unit: the real coverage, the share of the logs in which one user
+    (then one row) holds more than `least` of the sum of squares, and the coverage in these
+    logs and in the others."""
+    held, seen = {}, {}
+    for line in open(real_path):
+        r = json.loads(line)
+        held[r["n"], r["world"], r["i"]] = {u: all(ends) for u, ends in r["held"].items()}
+    for line in open(largest_path):
+        r = json.loads(line)
+        seen.setdefault((r["n"], r["world"]), []).append((r, held[r["n"], r["world"], r["i"]]))
+    print(f"unit, real coverage; then by user and by row: logs with more than {least:.0%} in one,")
+    print("coverage in them, coverage in the others")
+    for (n, world), logs in sorted(seen.items()):
+        for unit in ("impressions", "60"):
+            ok = np.array([h[unit] for _, h in logs])
+            line = f"{n:>7} {world:<13}{unit:<12}{ok.mean():.3f}"
+            for by in ("user", "row"):
+                over = np.array([r[by] > least for r, _ in logs])
+                parts = [f"{ok[k].mean():.3f}" if k.any() else "  -  " for k in (over, ~over)]
+                line += f" | {over.mean():6.1%} {parts[0]} {parts[1]}"
+            print(line)
+
+
 def main():
-    if sys.argv[1] == "table":
-        return table(sys.argv[2], sys.argv[3], *map(float, sys.argv[4:]))
+    if sys.argv[1] in ("table", "alone"):
+        of = {"table": table, "alone": alone}[sys.argv[1]]
+        return of(sys.argv[2], sys.argv[3], *map(float, sys.argv[4:]))
     part, n_logs, path = sys.argv[1], int(sys.argv[2]), sys.argv[3]
     sizes = [int(s) for s in sys.argv[4].split(",")] if len(sys.argv) > 4 else SIZES
     worlds = sys.argv[5].split(",") if len(sys.argv) > 5 else WORLDS
     jobs = [(w, n, i) for n in sizes for w in worlds for i in range(n_logs)]
+    each = {"real": real, "check": check, "largest": largest}[part]
     with Pool(4) as pool, open(path, "a") as f:
-        for r in pool.imap(real if part == "real" else check, jobs, chunksize=4):
+        for r in pool.imap(each, jobs, chunksize=4):
             f.write(json.dumps(r) + "\n")
             f.flush()
 
