@@ -2,7 +2,7 @@
 
 Notable changes to the package `ope_checks`, in the form of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.5.0] - 2026-12-23
 
 Changes since 0.4.0. Code that ran with 0.4.0 needs no change, unless its `time` holds numbers that span more than ten years, the first entry. With the same seed every estimate, interval, coverage and label is that of 0.4.0.
 
@@ -15,7 +15,7 @@ Changes since 0.4.0. Code that ran with 0.4.0 needs no change, unless its `time`
 
 - `coverage_check` says when the mean weight lies further from 1 than right probabilities and chance explain, as with propensities of another row or another model. The note is the first in `calibration["notes"]` and names the columns to look at; where the check stops on such a log, the error says the same. On synthetic logs it came with right probabilities on 8 of 315,640. Of the logs whose interval missed the true value, it came on 86% with propensities shifted by one row and on 95% to 100% with those of another model, swapped with the target, clipped at 0.10 or the shares of the actions. No label changes ([D014](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md)).
 - `Interval.mean_weight` and `Interval.mean_weight_range`, the mean of the log's weights and the range that right probabilities keep it in. `calibration` holds both too.
-- [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#what-the-check-cannot-see) says what the check cannot see, and what to do about rows that are in the log twice, rewards that are not in yet and probabilities that are slightly off. The README says that a label takes the probabilities of the log as right, and that `time` as numbers is in seconds.
+- [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#what-the-check-cannot-see) says what the check cannot see, and what to do about rows that are in the log twice or left out because of their reward, rewards that are not in yet, and probabilities that are the shares of the actions or slightly off. The README says that a label takes the probabilities of the log as right, and that `time` as numbers is in seconds.
 
 ## [0.4.0] - 2026-12-23
 
@@ -47,4 +47,5 @@ Changes since 0.2.0. The first four entries can stop code that ran with 0.2.0 or
 - `coverage_check` refuses nan among the labels of `action` or `impression` in a column of objects, such as whole numbers with one missing, and names its row; it took one user's rows for several before.
 - `Log` takes a pandas column of pyarrow timestamps with a time zone, and `block_interval` takes `start` and `end` as datetimes, such as a pandas `Timestamp`, both in UTC; they raised `ValueError` ("got dtype object") before.
 
+[0.5.0]: https://github.com/sHyanorn/ope-checks/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/sHyanorn/ope-checks/compare/v0.2.0...v0.4.0
