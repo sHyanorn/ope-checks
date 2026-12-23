@@ -18,7 +18,7 @@ from typing import Any, Literal
 import numpy as np
 
 from ope_checks import model, moments, reading
-from ope_checks.intervals import _integer, _seed, effective, two_blocks
+from ope_checks.intervals import _integer, _seed, effective, mean_weight, two_blocks
 from ope_checks.log import Log, codes
 from ope_checks.resampling import Resampler
 
@@ -54,8 +54,9 @@ class CoverageCheck(Mapping[str | int, Coverage]):
     As a mapping, unit, or name of an interval of one's own, to `Coverage`.
     `independent` holds the same with rewards drawn independently, `calibration` the
     strengths, the statistics they were solved from, the known value (`truth`) with the
-    spread that the draw of the rows gives it (`truth_sd`), and notes, and `seed` the seed
-    that repeats the check.
+    spread that the draw of the rows gives it (`truth_sd`), the mean weight with the range
+    that right probabilities keep it in, and notes, and `seed` the seed that repeats the
+    check.
     """
 
     dependent: dict[str | int, Coverage]
@@ -124,10 +125,25 @@ def coverage_check(
     quantity = estimator + ("_ratio" if reference is not None else "")
     grid = {"span": int(span), "step": step}
 
+    mean, (low, high) = mean_weight(
+        log.weight,
+        log.propensity,
+        None if log.impression is None else rows[0].impression,
+        rows[0].t // (max(lengths) * model.MINUTE_US) if lengths else None,
+    )
+    wrong = _wrong(mean, low, high)
     lasting = [_lasting(r) for r in rows]
-    measured = _measured(logs, rows, clicks, quantity, lasting, grid)
-    calibration = _calibrate(rows, actions, clicks, quantity, measured, lasting, grid, seed)
+    try:
+        measured = _measured(logs, rows, clicks, quantity, lasting, grid)
+        calibration = _calibrate(rows, actions, clicks, quantity, measured, lasting, grid, seed)
+    except ValueError as error:  # wrong weights can be what stops it
+        if not wrong:
+            raise
+        raise ValueError(f"{error}. Besides, {wrong}") from error
+    calibration |= {"mean_weight": mean, "mean_weight_range": (low, high)}
     understated = calibration.pop("_understated")
+    if wrong:
+        calibration["notes"].insert(0, wrong)
     if not reading.can_be_adequate(n_data_sets):
         calibration["notes"].append(
             f"no unit can read as adequate with {n_data_sets} data sets: no share of them has "
@@ -186,6 +202,20 @@ def coverage_check(
             if c is not None and c.label in ("adequate", "over-covers"):
                 out["dependent"][unit] = dataclasses.replace(c, label="unresolved")
     return CoverageCheck(out["dependent"], out["independent"], calibration, seed)
+
+
+def _wrong(mean, low, high):
+    """What to say of a mean weight outside its range, and nothing within it (D014)."""
+    if low <= mean <= high:
+        return ""
+    return (
+        f"the mean weight is {mean:.3f}, where right probabilities keep it within {low:.3f} to "
+        f"{high:.3f}: neither the estimate nor its interval can be trusted, whatever the labels "
+        "say. Look at the propensity column (the logging policy's probability of the logged "
+        "action, in its own row and not clipped), at the target column (the new policy's "
+        "probability of the same action) and for rows left out of the log"
+        + (", and for actions of the target that the logging policy never took" * (mean < 1))
+    )
 
 
 def _checked(log, reference, units):

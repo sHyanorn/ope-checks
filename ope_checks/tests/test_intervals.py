@@ -407,3 +407,122 @@ def test_ess_falls_to_the_rows_that_hold_the_weight():
     propensity[7] = 1e-6  # a weight of 500,000 among weights of 1
     one = Log(reward=reward, time=time, propensity=propensity, target=target)
     assert block_interval(one, minutes=10, n_replicates=10, seed=0).ess < 10
+
+
+def test_the_mean_weight_and_its_range_are_those_of_the_formula():
+    rng = np.random.default_rng(0)
+    n, users = 3_000, 40
+    user, time = rng.integers(users, size=n), np.arange(n) * MINUTE
+    b, target = rng.uniform(0.05, 0.9, n), rng.uniform(0, 0.9, n) ** 2
+    log = Log(np.arange(n) % 2, time, propensity=b, target=target, impression=user)
+    w = target / b
+    cut = np.minimum(w, n**0.5)
+    units: dict = {"impressions": user, 60: np.arange(n) // 60}
+    for minutes, unit in units.items():
+
+        def together(w, unit=unit, minutes=minutes):
+            x = w - 1
+            by_unit = sum(x[unit == u].sum() ** 2 for u in np.unique(unit)) / (x**2).sum()
+            return by_unit if minutes == "impressions" else 1
+
+        def error(w, unit=unit, together=together):
+            left_out = [w.mean() - w[unit != u].mean() for u in np.unique(unit)]
+            least = together(w) * ((w - 1) ** 2 * b / (1 - b)).sum() / n**2
+            return max(np.square(left_out).sum(), least, w.var() / n) ** 0.5
+
+        low = 1 - 5 * error(w) - 10 * together(w) / (n * b.min())
+        high = 1 + 5 * error(cut) + (w - cut).mean()
+        got = block_interval(log, minutes=minutes, n_replicates=10, seed=0)
+        assert low > 0 and (minutes == 60 or together(w) > 1)
+        assert got.mean_weight == pytest.approx(w.mean())
+        assert got.mean_weight_range == pytest.approx((low, high))
+
+
+def test_an_on_policy_log_has_a_mean_weight_of_one():
+    got = block_interval(a_and_b()[1], minutes=10, n_replicates=10, seed=0)
+    assert (got.mean_weight, got.mean_weight_range) == (1, (1, 1))
+
+
+def rows_of(b, target, action):
+    """The weights and the propensities of rows that took `action` where every row had the
+    probabilities `b` under the logging policy and `target` under the target."""
+    b, target = np.array(b), np.array(target)
+    return target[action] / b[action], b[action]
+
+
+def chance(name):
+    """Weights, propensities, impressions and blocks of a log with right probabilities whose
+    mean weight lies far from 1 by chance, for one reason each."""
+    if name == "the action of the target was not drawn, but one as rare was":
+        # 996 rows of two actions, 4 of one at 0.004 and none of another at 0.004
+        w, b = rows_of([0.496, 0.496, 0.004, 0.004], [0.3, 0, 0, 0.7], np.arange(996) % 2)
+        return np.r_[w, np.zeros(4)], np.r_[b, np.full(4, 0.004)], None, None
+    if name == "no user but got the best action":
+        return *rows_of([0.98, 0.02], [0.5, 0.5], np.zeros(60, int)), np.arange(60), None
+    if name == "no user got the action of the target":
+        # 12 users with 20 rows each, who keep their action
+        w, b = rows_of([0.1] * 10, [0.91] + [0.01] * 9, np.repeat(np.arange(1, 13) % 9 + 1, 20))
+        return w, b, np.repeat(np.arange(12), 20), None
+    if name == "one account has most of the rows and keeps its action":
+        user = np.r_[np.zeros(9_000, int), np.repeat(np.arange(1, 101), 5)]
+        return *rows_of([0.5, 0.5], [0.8, 0.2], user % 2), user, None
+    if name == "the action is kept for an hour":
+        hour = np.repeat(np.arange(48), 100)
+        return *rows_of([0.5, 0.5], [1, 0], (hour >= 30) * 1), None, hour
+    if name == "one row has a heavy weight":
+        w, b = rows_of([0.9999, 0.0001], [0.5, 0.5], np.r_[np.zeros(9_999, int), 1])
+        return w * np.r_[np.full(9_999, 1.9), 1], b, None, None
+    if name == "the probabilities are rounded":
+        return np.full(100_000, 1.0005), np.full(100_000, 0.3333), None, None
+    if name == "the log has one user":
+        return *rows_of([0.5, 0.5], [0.9, 0.1], np.zeros(500, int)), np.zeros(500, int), None
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "the action of the target was not drawn, but one as rare was",
+        "no user but got the best action",
+        "no user got the action of the target",
+        "one account has most of the rows and keeps its action",
+        "the action is kept for an hour",
+        "one row has a heavy weight",
+        "the probabilities are rounded",
+        "the log has one user",
+    ],
+)
+def test_a_mean_weight_that_chance_explains_lies_in_its_range(name):
+    mean, (low, high) = intervals.mean_weight(*chance(name))
+    assert low <= mean <= high
+    assert abs(mean - 1) > 0.0004
+
+
+def fault(name):
+    """The weights and propensities of 20,000 rows with a fault in the probabilities."""
+    rng = np.random.default_rng(1)
+    b, target = [0.4, 0.3, 0.2, 0.1], [0.1, 0.1, 0.3, 0.5]
+    action = rng.choice(4, size=20_000, p=b)
+    w, p = rows_of(b, target, action)
+    if name == "a few propensities near 0":
+        p = np.where(action == 0, 0.2, p)  # 0.4 written as 0.2, and 20 rows at 1e-7
+        p[::1000] = 1e-7
+        return w * np.array(b)[action] / p, p
+    if name == "an action never logged":
+        return rows_of([0.5, 0.3, 0.2, 1], target, action[action < 3])
+    return w * {"target too high": 1.05, "target too low": 0.9}[name], p
+
+
+@pytest.mark.parametrize(
+    "name, side",
+    [
+        ("target too high", 1),
+        ("target too low", -1),
+        ("an action never logged", -1),
+        ("a few propensities near 0", 1),
+    ],
+)
+def test_a_mean_weight_that_a_fault_moves_lies_outside_its_range(name, side):
+    w, b = fault(name)
+    for users in (None, np.arange(len(w)) // 10):
+        mean, (low, high) = intervals.mean_weight(w, b, users, np.arange(len(w)) // 500)
+        assert mean > high if side > 0 else mean < low

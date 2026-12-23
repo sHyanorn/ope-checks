@@ -7,6 +7,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 US = 1_000_000  # microseconds in a second
+DECADE = 10 * 365.25 * 86_400  # seconds: no log is as long
 
 
 @dataclass(frozen=True, eq=False, init=False)
@@ -14,13 +15,14 @@ class Log:
     """The rows of one log, one row per action shown.
 
     `reward` is the reward of each row and `time` when it was logged, as datetime64
-    or as seconds. `propensity` is the logging policy's probability of the logged
-    action and `target` the target policy's; give neither for a log of the policy
-    being evaluated (an on-policy log). `action` and `impression`, used only by
-    `coverage_check`, name the action of each row and the rows shown together. Where
-    one user can have several rounds in the log, `impression` is the user's id: without
-    it the check takes rounds of one user hours apart as independent, and reads as
-    adequate intervals that are too narrow (docs/intervals.md, Users who come back).
+    or as seconds: a number of minutes is taken for seconds, and nothing says so.
+    `propensity` is the logging policy's probability of the logged action and `target`
+    the target policy's; give neither for a log of the policy being evaluated (an
+    on-policy log). `action` and `impression`, used only by `coverage_check`, name the
+    action of each row and the rows shown together. Where one user can have several
+    rounds in the log, `impression` is the user's id: without it the check takes rounds
+    of one user hours apart as independent, and reads as adequate intervals that are too
+    narrow (docs/intervals.md, Users who come back).
     Any one-dimensional array works, columns of a DataFrame included.
     """
 
@@ -90,6 +92,12 @@ def to_time(name, x):
         seconds,
         np.abs(seconds) > 1e11,
         "seconds above 1e11 look like milliseconds, microseconds or nanoseconds",
+    )
+    _first(
+        name,
+        seconds,
+        seconds - seconds.min() > DECADE,
+        "seconds over more than ten years look like milliseconds, microseconds or nanoseconds",
     )
     return np.round(seconds * US).astype(np.int64).astype("datetime64[us]")
 

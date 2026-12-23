@@ -756,6 +756,83 @@ def test_a_low_effective_sample_size_is_noted_and_changes_no_label():
                 assert said[0].endswith("so adequate and over-covers cannot be trusted")
 
 
+FEW: dict = {"n_data_sets": 2, "n_replicates": 10, "seed": 1}
+
+
+def chosen_log(seed=0, *, users=600, rounds=20):
+    """Users who return over two days, whose action the logging policy picks by a feature of
+    theirs, and a target that picks by it too."""
+    rng = np.random.default_rng(seed)
+    user = np.repeat(np.arange(users), rounds)
+    score = rng.normal(size=(users, 1)) * np.linspace(-1, 1, N_ACTIONS)
+    logging, target = (np.exp(k * score) for k in (1, 2))
+    logging, target = (p / p.sum(axis=1, keepdims=True) for p in (logging, target))
+    action = (rng.random(len(user))[:, None] > logging[user].cumsum(axis=1)).sum(axis=1)
+    action = action.clip(max=N_ACTIONS - 1)
+    return {
+        "reward": rng.random(len(user)) < 0.1,
+        "time": rng.uniform(0, 172_800, len(user)),
+        "propensity": logging[user, action],
+        "target": target[user, action],
+        "action": action,
+        "impression": user,
+    }
+
+
+@pytest.mark.parametrize("fault", ["none", "above", "below"])
+def test_a_mean_weight_away_from_one_is_the_first_note(fault):
+    x = chosen_log()
+    b = x["propensity"]
+    changed = {"none": b, "above": np.roll(b, 7), "below": np.maximum(b, 0.3)}[fault]
+    log = Log(**x | {"propensity": changed})
+    check = coverage_check(log, units=("impressions", 10), **FEW)
+    mean, (low, high) = (check.calibration[f"mean_weight{x}"] for x in ("", "_range"))
+    assert mean == pytest.approx(log.weight.mean())
+    assert {"none": low <= mean <= high, "above": mean > high, "below": mean < low}[fault]
+    said = [i for i, note in enumerate(check.calibration["notes"]) if "mean weight" in note]
+    assert said == ([] if fault == "none" else [0])
+    if said:
+        note = check.calibration["notes"][0]
+        assert note.startswith(
+            f"the mean weight is {mean:.3f}, where right probabilities keep it within {low:.3f} "
+            f"to {high:.3f}: "
+        )
+        for word in ("propensity column", "target column", "rows left out"):
+            assert word in note
+        # an action that was never taken cannot raise the mean
+        assert ("never took" in note) == (fault == "below")
+
+
+def test_the_error_names_the_mean_weight_where_the_check_stops():
+    # every row of a twentieth of the users is rewarded, more than the click model can hold
+    x = chosen_log()
+    x["reward"] = x["impression"] < 30
+    message = r"click rates up to 0\.\d+ allow"
+    with pytest.raises(ValueError, match=message + "$"):
+        coverage_check(Log(**x), units=("impressions",), **FEW)
+    x["propensity"] = np.roll(x["propensity"], 7)
+    with pytest.raises(ValueError, match=message + r"\. Besides, the mean weight is 1\.\d+, where"):
+        coverage_check(Log(**x), units=("impressions",), **FEW)
+
+
+def test_the_mean_weight_is_judged_by_the_impressions_and_the_longest_blocks():
+    # the action is drawn once for each user, or once for each hour, and kept
+    x = chosen_log(users=60)
+    rng = np.random.default_rng(3)
+    for unit, units in ((x["impression"], ("rows",)), (x["time"] // 3_600, (10, 60))):
+        kept = rng.permutation(np.arange(unit.max() + 1) % 10 < 7)[unit.astype(int)]
+        columns = x | {"propensity": np.full(len(kept), 0.5), "target": kept * 1.0, "action": kept}
+        if units == ("rows",):
+            by_unit, apart = Log(**columns), Log(**columns | {"impression": None})
+            checks = [coverage_check(log, units=("rows",), **FEW) for log in (by_unit, apart)]
+        else:
+            log = Log(**columns | {"impression": None})
+            checks = [coverage_check(log, units=u, **FEW) for u in ((10, 60), (10,))]
+        said = ["mean weight" in "".join(c.calibration["notes"]) for c in checks]
+        assert checks[0].calibration["mean_weight"] == pytest.approx(1.4, abs=0.1)
+        assert said == [False, True]
+
+
 @pytest.mark.parametrize("column", ["action", "impression"])
 @pytest.mark.parametrize("which", ["log", "reference"])
 def test_nan_among_the_labels_of_either_log_is_named_by_its_row(which, column):
