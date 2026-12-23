@@ -17,6 +17,8 @@ probability of its own. The worlds:
 - minutes: a lognormal amount in every row, sigma 1.
 - margin: these purchases with a lognormal amount (sigma 1) times a margin from a normal
   distribution with mean 0.15 and standard deviation 0.2, below 0 in 23% of them.
+- "ln2 capped" and the like: amounts cut at the 99th percentile of a purchase in that world,
+  and the known value is the mean of what is left.
 
 `real` counts how many 95% intervals of `block_interval` hold the target's mean reward over
 LOGS logs, with users and with blocks of 60 minutes resampled (1,000 replicates).
@@ -41,6 +43,7 @@ of squares that the estimate's variance is made of, the skewness of that sum, an
 tail indices. Every draw comes from a fixed seed.
 """
 
+import functools
 import json
 import os
 import sys
@@ -64,6 +67,35 @@ LEVEL = (LEVEL - LEVEL.mean()) / LEVEL.std()
 D, R = 1_000, 1_000  # data sets, replicates
 
 
+def amounts(rng, world, action, h):
+    """Amounts of rows with these actions and user effects `h`, and the mean by action."""
+    n, e = len(action), rng.standard_normal(len(action))
+    if world == "click":
+        return np.ones(n), np.ones(A)
+    if world == "pareto":
+        x = np.exp(0.4 * LEVEL[action] + 0.5 * h - 0.125) * (1 - rng.random(n)) ** (-1 / 1.5)
+        return x, np.exp(0.4 * LEVEL) * 3
+    s = float(world[2:]) if world.startswith("ln") else 1.0
+    x = np.exp(s * (0.2**0.5 * LEVEL[action] + 0.3**0.5 * h + 0.5**0.5 * e))
+    mean = np.exp(s * 0.2**0.5 * LEVEL + 0.4 * s**2)
+    if world == "margin":
+        return x * rng.normal(0.15, 0.2, n), mean * 0.15
+    return x, mean
+
+
+@functools.cache
+def cap(world):
+    """The 99th percentile of a purchase's amount, and the mean by action of amounts cut there."""
+    rng = np.random.default_rng([SEED, 8])
+    action = np.repeat(np.arange(A), 200_000)
+    x, _ = amounts(rng, world, action, rng.standard_normal(len(action)))
+    # a purchase is of an action in proportion to its rate
+    order = np.argsort(x)
+    share = np.cumsum(RATE[action][order])
+    most = x[order][np.searchsorted(share, 0.99 * share[-1])]
+    return most, np.bincount(action, np.minimum(x, most)) / 200_000
+
+
 def draw(world, n, i):
     """Log i of a world and the target's mean reward in it."""
     rng = np.random.default_rng([SEED, i, n, *world.encode()])
@@ -71,19 +103,11 @@ def draw(world, n, i):
     user = rng.integers(users, size=n)
     action = rng.integers(A, size=n)
     bought = rng.random(n) < RATE[action] * rng.gamma(1, 1, users)[user]
-    h, e = rng.standard_normal(users)[user], rng.standard_normal(n)
-    mean = np.ones(A)
-    if world == "click":
-        x = np.ones(n)
-    elif world == "pareto":
-        x = np.exp(0.4 * LEVEL[action] + 0.5 * h - 0.125) * (1 - rng.random(n)) ** (-1 / 1.5)
-        mean = np.exp(0.4 * LEVEL) * 3
-    else:
-        s = float(world[2:]) if world.startswith("ln") else 1.0
-        x = np.exp(s * (0.2**0.5 * LEVEL[action] + 0.3**0.5 * h + 0.5**0.5 * e))
-        mean = np.exp(s * 0.2**0.5 * LEVEL + 0.4 * s**2)
-        if world == "margin":
-            x, mean = x * rng.normal(0.15, 0.2, n), mean * 0.15
+    name, _, cut = world.partition(" ")
+    x, mean = amounts(rng, name, action, rng.standard_normal(users)[user])
+    if cut:
+        most, mean = cap(name)
+        x = np.minimum(x, most)
     if world == "minutes":
         bought, known = np.ones(n, bool), TARGET @ mean
     else:
