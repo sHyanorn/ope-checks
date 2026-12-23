@@ -1,7 +1,7 @@
-Runs on a shared machine of 4 CPUs, from a checkout of commit 4947f81, which holds the registration of D014.
+Runs on a shared machine of 4 CPUs, from a checkout of commit 66e700a, which holds the registration of D014.
 
 $ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/weights.py clean 10000
-ope_checks of commit 4947f818ceb158d63b74333cd6f10e57ec00ce77, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 0.9
+ope_checks of commit 66e700af71e2ce4e6a6d00657ba5a420feefd97c, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 0.9
 logs outside the range, below and above, of those whose target has weight
   12 fresh mild: 0 and 0 of 9750
   12 fresh sharp: 0 and 0 of 9557
@@ -44,7 +44,7 @@ the policies of these logs:
 240 seconds
 
 $ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/weights.py faults 200
-ope_checks of commit 4947f818ceb158d63b74333cd6f10e57ec00ce77, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 5.1
+ope_checks of commit 66e700af71e2ce4e6a6d00657ba5a420feefd97c, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 5.1
 target that follows the reward rates: missed, noted, noted of those missed, stopped, estimate over the known value
   none: 0.04, 0.00, 0.00, 0.00, 1.001
   propensities shifted by one row: 0.99, 0.99, 0.99, 0.04, 3.000
@@ -80,7 +80,7 @@ target that goes against the reward rates: missed, noted, noted of those missed,
 571 seconds
 
 $ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/weights.py labels 8
-ope_checks of commit 4947f818ceb158d63b74333cd6f10e57ec00ce77, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 3.9
+ope_checks of commit 66e700af71e2ce4e6a6d00657ba5a420feefd97c, Python 3.13.18, numpy 2.5.5; 4 CPUs, load average at the start 3.9
 what coverage_check reads for users
   none: 0.948 adequate, interval holds, not noted
   none: 0.932 unresolved, interval holds, not noted
