@@ -2,6 +2,21 @@
 
 Notable changes to the package `ope_checks`, in the form of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+Changes since 0.4.0. Code that ran with 0.4.0 needs no change, unless its `time` holds numbers that span more than ten years, the first entry. With the same seed every estimate, interval, coverage and label is that of 0.4.0.
+
+### Changed
+
+- `Log` raises `ValueError` where `time` holds numbers that span more than ten years. Milliseconds counted from 0 were taken for seconds, and `coverage_check` then ran on decades of empty blocks. Give a log that does span decades as datetime64.
+- The README's example passes the user's id as `impression` and resamples users, as the README advises when in doubt, and [docs/example.py](https://github.com/sHyanorn/ope-checks/blob/main/docs/example.py) runs on users who come back.
+
+### Added
+
+- `coverage_check` says when the mean weight lies further from 1 than right probabilities and chance explain, as with propensities of another row or another model. The note is the first in `calibration["notes"]` and names the columns to look at; where the check stops on such a log, the error says the same. No label changes ([D014](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md)).
+- `Interval.mean_weight` and `Interval.mean_weight_range`, the mean of the log's weights and the range that right probabilities keep it in. `calibration` holds both too.
+- [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#what-the-check-cannot-see) says what the check cannot see, and what to do about rows that are in the log twice, rewards that are not in yet and probabilities that are slightly off. The README says that a label takes the probabilities of the log as right, and that `time` as numbers is in seconds.
+
 ## [0.4.0] - 2026-12-23
 
 Changes since 0.2.0. The first four entries can stop code that ran with 0.2.0 or give it other numbers.

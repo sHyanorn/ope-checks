@@ -7,6 +7,8 @@ Off-policy evaluation estimates, from the logs of one policy, what another would
 - `block_interval` gives the IPS or SNIPS estimate with a 95% interval that resamples blocks of time, or whole users.
 - `coverage_check` keeps the rows of your log, draws rewards for them whose true value is known, and counts how often such intervals hold it.
 
+To ask whether the new policy is better than the current one, use [push-lab-ope](https://github.com/sHyanorn/push-lab), which compares two policies on the same rows; this package says whether an interval can be trusted. Its columns `target_prob` and `cluster` are `target` and `impression` here.
+
 The repository also holds the [studies](#the-studies) of the Open Bandit Dataset from which the package grew.
 
 ## Example
@@ -15,7 +17,7 @@ The repository also holds the [studies](#the-studies) of the Open Bandit Dataset
 pip install ope-checks
 ```
 
-This installs the newest [release](https://github.com/sHyanorn/ope-checks/releases). The package needs Python 3.10 or later and numpy; the example below needs version 0.4.0 or later, pandas and pyarrow.
+This installs the newest [release](https://github.com/sHyanorn/ope-checks/releases). The package needs Python 3.10 or later and numpy; the example below needs version 0.5.0 or later, pandas and pyarrow.
 
 ```python
 import pandas as pd
@@ -24,20 +26,22 @@ from ope_checks import Log, block_interval, coverage_check
 df = pd.read_parquet("bandit_log.parquet")
 log = Log(
     reward=df.click,
-    time=df.timestamp,
+    time=df.timestamp,  # datetime64, or seconds as numbers
     propensity=df.pscore,  # of the policy that made the log
     target=df.new_policy_prob,  # of the policy to evaluate
     action=df.item_id,
-    impression=df.request_id,  # or df.user_id: see below
+    impression=df.user_id,  # or df.request_id: see below
 )
 check = coverage_check(log, units=("impressions", 10, 60), seed=7)
 for unit, c in check.items():
     print(unit, round(c.coverage, 3), c.wilson, c.label)
-print(*check.calibration["notes"], sep="\n")  # what to know before trusting a label
+print(*check.calibration["notes"], sep="\n")  # read first: whether the probabilities look wrong
 
-ci = block_interval(log, minutes=10, seed=7)  # a unit that reads adequate
+ci = block_interval(log, minutes="impressions", seed=7)  # a unit that reads adequate
 print(f"IPS {ci.estimate:.5f}, 95% interval {ci.low:.5f} to {ci.high:.5f}")
-print(f"{ci.blocks:,} blocks, effective sample size {ci.ess:,.0f} of {len(log):,} rows")
+print(f"{ci.blocks:,} users, effective sample size {ci.ess:,.0f} of {len(log):,} rows")
+low, high = ci.mean_weight_range
+print(f"mean weight {ci.mean_weight:.3f}, {low:.3f} to {high:.3f} if the probabilities are right")
 ```
 
 [docs/example.py](https://github.com/sHyanorn/ope-checks/blob/main/docs/example.py) runs both functions on a synthetic log.
@@ -56,7 +60,7 @@ The choice matters. On synthetic weeks of returning users, intervals of rows and
 
 ### How to read a label
 
-Each unit gets a label from the share of its simulated 95% intervals that hold the true value, and from the 95% Wilson interval of that share.
+Each unit gets a label from the share of its simulated 95% intervals that hold the true value, and from the 95% Wilson interval of that share. It takes the probabilities and the rewards of the log as right: "adequate" says nothing about a wrong propensity column, a wrong target or rewards that are not in yet ([what the check cannot see](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#what-the-check-cannot-see)).
 
 - adequate: the Wilson interval lies within 0.925 to 0.975. Pass this unit to `block_interval`, as `minutes=10` or `minutes="impressions"`.
 - under-covers: it lies below. The intervals hold the true value too rarely; choose another unit.
