@@ -146,7 +146,12 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   - Reported and not read: `pareto2`, whose variance is infinite. No number taken from one log sees the amounts that are not in it. The texts say how many of its logs go without a warning
   - No other rule is tried under D015. The seeds are [20261229, ...], used by no trial
 - What was known when the rule was set, after the trials: a first version asked for 90% in every world, Pareto included, and for at most 10% at 200,000 rows. On the trial's logs no line on either measure met both. The first version also asked for 90% of all logs with a big user. With a fifth of 20,000 rows held by one user the intervals of blocks held on 58% of the logs and N was below 20 on 79% of all, since such a user can come out near the average and then moves little. The rule now asks for the logs whose interval misses. A false warning costs a look at the purchases or a cap, a missing one a wrong interval, so the rule is looser on the first
-- Result: open
+- Result: the rule is not met, so no line is named and the field stays with what it says. The run took 25 minutes at 0164f61, pushed before it with this entry ([rewards.txt](rewards.txt))
+  - Below 0.90, met: in the five cells where the intervals held on 0.635 to 0.898 of the logs, N was below 20 on 96.4% to 100%
+  - At 200,000 rows, not met: with `bulk`, whose intervals held on 0.942, N was below 20 on 99.2% of the logs, and with `ln1.2`, at 0.940, on 22.8%, where 20% was allowed. With `exponential` and `minutes` it was on none. About 40 bulk orders hold most of the spread in such a log of `bulk`. They differ in size and weight, so N has a median of 8.8 where the intervals already hold
+  - `click` and `minutes` from 20,000 rows, met: on none and on 0.4% at most
+  - `big user`, met: of the logs whose interval over blocks missed, N was below 20 on 190 of 190, 96.6% of 530 and 99.1% of 423, and of all logs on 100%, 86.7% and 95.0%. The intervals of blocks held on 0.810, 0.470 and 0.154, those over users on 0.904 to 0.925
+  - `pareto2`, reported: the intervals held on 0.879, 0.939 and 0.946, and N was 20 or more on 0.1%, 34.5% and 58.0% of the logs. In the last two sizes the intervals of these logs held on 0.875 and 0.928, against 0.973 and 0.971 of the others: a log that has not seen the large amounts looks better and is worse
 
 ## D016 `coverage_check` notes rewards that are twice in the log or missing at its end
 - Date: 2026-12-23
@@ -160,4 +165,8 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   - Of the logs whose 95% interval over users misses the true value, over both targets together, the note comes on at least 90%: with 3 in 10 rewarded rows twice, with the rewards of the last 12 hours missing, and with those of the last 36
   - Reported and not read: 1 in 20 rewarded rows twice, and the last 3 hours missing
 - Known before the run: with 990017 in place of the seed, on 10,500 logs without a fault and 40 with each, no false note came and every fault was named
-- Result: open
+- Result: both parts of the rule are met, so the notes stay. The run took 9 minutes at 73f29b7, whose package and scripts are those of 0164f61 ([rewards.txt](rewards.txt))
+  - Neither note came on any of 21,000 logs without a fault, 3,000 of each kind
+  - Of the logs whose interval missed, the note came on all: 342 with 3 in 10 rewarded rows twice, 90 with the rewards of the last 12 hours missing and 248 with those of the last 36
+  - Reported: 1 in 20 rewarded rows twice was named on 400 of 400 logs, 118 of which had an interval that missed, and the last 3 of 336 hours missing on 400 of 400
+- What stays silent: rows twice in a log without an id, with more than a fifth of the rows rewarded, or whose times are so coarse that most rows alike are not pairs of rewarded ones; rewards that come late one by one and thin out the end without emptying it; and a stretch in which fewer than 30 rewards would come
