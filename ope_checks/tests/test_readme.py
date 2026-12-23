@@ -60,6 +60,7 @@ def test_the_python_blocks_of_the_readme_run_on_a_log_of_their_columns(
             "new_policy_prob": rng.dirichlet(np.ones(20))[item],
             "item_id": [f"item-{i}" for i in item],
             "user_id": [f"u{u}" for u in rng.integers(300, size=n)],
+            "revenue": np.where(rng.random(n) < 0.05, rng.exponential(size=n), 0),
         }
     ).to_parquet(tmp_path / "bandit_log.parquet")
     monkeypatch.chdir(tmp_path)
@@ -77,6 +78,10 @@ def test_the_python_blocks_of_the_readme_run_on_a_log_of_their_columns(
     assert ci.low < ci.high and printed == [(f"{ci.low:.5f}", f"{ci.high:.5f}")]
     ((mean, low, high),) = re.findall(r"^mean weight (\S+), (\S+) to (\S+) if", out, re.M)
     assert float(low) < float(mean) < float(high)
+    # and for amounts, the count that says how far to trust the interval
+    money = names["money"]
+    assert money.low < money.estimate < money.high
+    assert f"{money.high:.4f}, on about {money.equal_rewards:,.0f} equal rewards\n" in out
 
 
 def test_the_data_sets_that_adequate_needs_are_those_the_texts_say():
@@ -230,7 +235,8 @@ def span(*lists):
 def test_the_figures_on_users_who_come_back_are_those_of_their_record():
     held, read, predicted = users_record()
     text = (DOCS / "intervals.md").read_text(encoding="utf-8")
-    table = re.findall(r"^\| (.+) \| (0\.\d+) \| (.*) \| (.*) \|$", text, re.M)
+    section = text.split("\n## Users who come back\n")[1].split("\n## ")[0]
+    table = re.findall(r"^\| (.+) \| (0\.\d+) \| (.*) \| (.*) \|$", section, re.M)
     without, with_id = read["R", "without"], read["R", "with"]
     assert [row[1:] for row in table] == [
         (held["R"][u], span(without[u]) if u in without else "not read", span(with_id[u]))
@@ -397,6 +403,97 @@ def test_the_figures_on_wrong_probabilities_are_those_of_their_record():
     assert f"with right probabilities on {outside} of {logs:,}." in changes
     assert f"it came on {named[0]}% with propensities shifted by one row" in changes
     assert f"and on {named[1]}% to {named[-1]}% with those of another model" in changes
+
+
+def test_the_figures_on_amounts_are_those_of_their_records():
+    record = (DOCS / "rewards.txt").read_text(encoding="utf-8")
+    text = (DOCS / "intervals.md").read_text(encoding="utf-8")
+    decision = (DOCS / "DECISIONS.md").read_text(encoding="utf-8")
+    readme = README.read_text(encoding="utf-8")
+    # rows and world: held over users, over blocks, below 20 in %, the median, held of the others
+    cells = {
+        (int(n.replace(",", "")), world): (held, blocks, float(few), median, below, others)
+        for n, world, held, blocks, few, median, below, others in re.findall(
+            r"^  ([\d,]+), (\w+(?:\.\d| user)?): (\S+), (\S+); (\S+)%, (\S+), \S+; (\S+), (\S+); ",
+            record,
+            re.M,
+        )
+    }
+    sizes = (2_000, 20_000, 200_000)
+    assert len(cells) == 24
+    rows = re.findall(r"^\| (.+) \|((?: [\d.]+ \|){6})$", text, re.M)
+    worlds = ("click", "exponential", "refunds", "ln1.2", "pareto2", "bulk")
+    assert len(rows) == len(worlds)
+    for world, (_, figures) in zip(worlds, rows, strict=True):
+        shown = [x for n in sizes for x in (cells[n, world][3], cells[n, world][0])]
+        assert re.findall(r"[\d.]+", figures) == shown, world
+    below, others = cells[20_000, "pareto2"][4:]
+    assert f"their intervals held on {others}, against {below} of the others" in text
+    few, many = cells[20_000, "big user"], cells[200_000, "big user"]
+    assert f"brings the number to {few[3]} at 20,000 rows and {many[3]} at 200,000" in text
+    assert f"held on {few[1]} and {many[1]}, and those over users on {few[0]} and {many[0]}" in text
+    # why no line is named: the rule of D015 on the cells it reads
+    amounts = ("exponential", "ln1.2", "bulk", "refunds")
+    low = [cells[n, w] for n in sizes for w in amounts if float(cells[n, w][0]) < 0.9]
+    assert len(low) == 5 and all(x[2] >= 90 for x in low)
+    good = [cells[200_000, w] for w in amounts if float(cells[200_000, w][0]) >= 0.94]
+    assert sorted(x[2] for x in good) == [0, 22.8, 99.2]
+    assert "N was below 20 on 99.2% of the logs, and with `ln1.2`, at 0.940, on 22.8%" in decision
+    # of logs of 2,000 rows with varied amounts, in the README
+    small = [cells[2_000, w] for w in (*amounts, "pareto2")]
+    medians, held = (sorted(float(x[i]) for x in small) for i in (3, 0))
+    assert (
+        f"the number was {medians[0]:.0f} to {medians[-1]:.0f}, and the intervals held the true "
+        f"value on {100 * held[0]:.0f}% to {100 * held[-1]:.0f}% of them"
+    ) in readme
+    # amounts cut at a level fixed before the log
+    trial = (DOCS / "amounts_trial.txt").read_text(encoding="utf-8")
+    part = trial.split("alone real.jsonl largest.jsonl\n")[1]
+    covered = dict(re.findall(r"^ *(\d+ \S+(?: capped)?) *(0\.\d+) \| user", part, re.M))
+    left = re.findall(r"^(\S+) capped: (\S+) of the mean is left$", trial, re.M)
+    lost = {world: f"{100 * (1 - float(x)):.0f}%" for world, x in left}
+    names = ("ln1.5", "pareto", "ln2")
+    first, second, third = (lost[w] for w in names)
+    assert (
+        f"{first} lower with lognormal amounts of sigma 1.5, {second} with Pareto amounts of "
+        f"index 1.5 and {third} with sigma 2"
+    ) in text
+    assert f"the mean was {first} to {third} lower in trials" in readme
+    cut, uncut, few_rows = (
+        "{}, {} and {}".format(*(covered[f"{n} {w}{x}"] for w in names))
+        for n, x in ((20_000, " capped"), (20_000, ""), (2_000, " capped"))
+    )
+    assert f"then held on {cut} of the logs, against {uncut} without the cut" in text
+    assert f"with 2,000 rows on {few_rows} " in text
+
+
+def test_the_figures_on_rewards_twice_or_missing_are_those_of_their_record():
+    record = (DOCS / "rewards.txt").read_text(encoding="utf-8")
+    clean = re.findall(r"^  [a-z ]+: ([\d,]+), (\d+) and (\d+) \[", record, re.M)
+    assert len(clean) == 7 and all(k == "0" for _, *said in clean for k in said)
+    logs = sum(int(n.replace(",", "")) for n, *_ in clean)
+    missed: dict = {}
+    for name, share, k in re.findall(r"^  (.*): \S+, \S+, (1\.000) \((\d+)\)$", record, re.M):
+        assert float(share) == 1
+        missed.setdefault(name, []).append(int(k))
+    judged = [
+        sum(missed[name])
+        for name in (
+            "3 in 10 rewarded rows twice",
+            "rewards of the last 12 hours missing",
+            "rewards of the last 36 hours missing",
+        )
+    ]
+    said = "{} with 3 in 10 rewarded rows twice, {} with the rewards of the last 12 hours missing "
+    decision = (DOCS / "DECISIONS.md").read_text(encoding="utf-8")
+    assert said.format(*judged) + f"and {judged[2]} with those of the last 36" in decision
+    text = (DOCS / "intervals.md").read_text(encoding="utf-8")
+    assert f"on every one of the {sum(judged)} logs, of 1,200, whose interval missed" in text
+    assert f"on none of {logs:,} logs without a fault" in text
+    changes = (README.parent / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert (
+        f"none of {logs:,} synthetic logs" in changes and f"every one of {sum(judged)}" in changes
+    )
 
 
 def test_only_a_length_that_reads_adequate_is_passed_to_block_interval():

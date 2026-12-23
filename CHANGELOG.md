@@ -2,6 +2,20 @@
 
 Notable changes to the package `ope_checks`, in the form of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.6.0] - DATE
+
+Changes since 0.5.0. Code that ran with 0.5.0 needs no change. With the same seed every estimate, interval, coverage and label is that of 0.5.0.
+
+### Added
+
+- `Interval.equal_rewards`, on how many rewards of one size the estimate rests, for logs of revenue, minutes or other amounts: near 1 where one amount or one user decides it. It goes by the ids in `impression`, and by rows without them. No line says how many are enough: the one registered, 20, did not meet its rule ([D015](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md)). The README and [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#amounts) say what to do where the number is small.
+- `coverage_check` says when rewarded rows are in the log twice, as after a join with a table of clicks, and when the last rows hold no reward although many would come, as when late rewards are missing. The notes follow that on the mean weight in `calibration["notes"]`, and where the check stops, the error holds them. They came on none of 21,000 synthetic logs without a fault, and on every one of 680 with 3 in 10 rewarded rows twice or without the rewards of the last 12 or 36 hours whose interval missed the true value ([D016](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md)).
+- The README says how this package and push-lab-ope differ: one looks at the interval of one policy, the other at the difference between two.
+
+### Changed
+
+- `coverage_check` still refuses rewards other than 0 and 1. Its error now says what to do with amounts: check whether each row was rewarded, look at `equal_rewards`, or cut them at a level fixed before the log.
+
 ## [0.5.0] - 2026-12-23
 
 Changes since 0.4.0. Code that ran with 0.4.0 needs no change, unless its `time` holds numbers that span more than ten years, the first entry. With the same seed every estimate, interval, coverage and label is that of 0.4.0.
@@ -47,5 +61,6 @@ Changes since 0.2.0. The first four entries can stop code that ran with 0.2.0 or
 - `coverage_check` refuses nan among the labels of `action` or `impression` in a column of objects, such as whole numbers with one missing, and names its row; it took one user's rows for several before.
 - `Log` takes a pandas column of pyarrow timestamps with a time zone, and `block_interval` takes `start` and `end` as datetimes, such as a pandas `Timestamp`, both in UTC; they raised `ValueError` ("got dtype object") before.
 
+[0.6.0]: https://github.com/sHyanorn/ope-checks/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/sHyanorn/ope-checks/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/sHyanorn/ope-checks/compare/v0.2.0...v0.4.0
