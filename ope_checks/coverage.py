@@ -549,32 +549,35 @@ def _simulate(resampler, rows, setting, n_data_sets, seed, x, j, logs=(), own=No
     estimate = np.empty(n_data_sets)
     low, high, sd = (np.full((n_data_sets, n_units + len(own)), np.nan) for _ in range(3))
     undefined = np.zeros(n_units, np.int64)
-    for s in range(n_data_sets):
-        rng = np.random.default_rng([*seed, 1, x, s])
-        clicked = [
-            model.draw(rng, q, r.impression, g, e)
-            for r, q, g, e in zip(
-                rows, setting["q"], setting["groups"], setting["excess"], strict=True
-            )
-        ]
-        simulated = [_rewarded(log, c) for log, c in zip(logs, clicked, strict=False)]
-        for u, (name, interval) in enumerate(own.items(), n_units):
-            low[s, u], high[s, u] = _ends(name, interval, simulated)
-            if x == s == 0:
-                _follows(name, interval, simulated, (low[s, u], high[s, u]))
-        if len(clicked) == 1:
-            clicked.append(None)
+    for first in range(0, n_data_sets, resampler.together):
+        data_sets = range(first, min(first + resampler.together, n_data_sets))
+        drawn = []
+        for s in data_sets:
+            rng = np.random.default_rng([*seed, 1, x, s])
+            clicked = [
+                model.draw(rng, q, r.impression, g, e)
+                for r, q, g, e in zip(
+                    rows, setting["q"], setting["groups"], setting["excess"], strict=True
+                )
+            ]
+            simulated = [_rewarded(log, c) for log, c in zip(logs, clicked, strict=False)]
+            for u, (name, interval) in enumerate(own.items(), n_units):
+                low[s, u], high[s, u] = _ends(name, interval, simulated)
+                if x == s == 0:
+                    _follows(name, interval, simulated, (low[s, u], high[s, u]))
+            if len(clicked) == 1:
+                clicked.append(None)
+            drawn.append((*clicked, np.random.default_rng([*seed, 2, x, s])))
         with np.errstate(divide="ignore", invalid="ignore"):  # undefined ones are counted
-            values, replicates = resampler.replicates(
-                *clicked, np.random.default_rng([*seed, 2, x, s])
-            )
-        estimate[s] = values[j]
-        r = replicates[:, :, j]
-        bad = ~np.isfinite(r)
-        undefined += bad.sum(axis=1)
-        r = np.where(bad, np.nan, r)
-        low[s, :n_units], high[s, :n_units] = np.nanpercentile(r, [2.5, 97.5], axis=1)
-        sd[s, :n_units] = np.nanstd(r, axis=1, ddof=1)
+            values, replicates = resampler.each(drawn)
+        for s, value, of_units in zip(data_sets, values, replicates, strict=True):
+            estimate[s] = value[j]
+            r = of_units[:, :, j]
+            bad = ~np.isfinite(r)
+            undefined += bad.sum(axis=1)
+            r = np.where(bad, np.nan, r)
+            low[s, :n_units], high[s, :n_units] = np.nanpercentile(r, [2.5, 97.5], axis=1)
+            sd[s, :n_units] = np.nanstd(r, axis=1, ddof=1)
     share = undefined / (n_data_sets * resampler.n)
     for unit, value in zip(resampler.units, share, strict=True):
         if value > 0.01:
