@@ -3,6 +3,7 @@
 import datetime
 import math
 import operator
+import warnings
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Literal, cast
@@ -24,6 +25,7 @@ ERRORS, ROUNDING, UNSEEN = 5, 0.001, 10
 # For the note on rewarded rows twice in the log (D016): the most rows that may be rewarded and
 # the fewest copies.
 SELDOM, COPIES = 0.2, 5
+COPIED = "are exact copies of another"
 
 
 @dataclass(frozen=True, eq=False)
@@ -43,8 +45,9 @@ class Interval:
     can miss the true value more often than it says. It is nan where the ids in `impression`
     cannot be sorted.
     `notes` says where rewarded rows are in the log more than once, as after a join with a table
-    of order lines: the estimate is then wrong, and its interval with it. It is empty where
-    nothing is found, and needs the ids in `impression`. With `action` it finds more.
+    of order lines, and what to do; the estimate can then be far off, and its interval with it.
+    `block_interval` warns of it too. It is empty where nothing is found, and needs the ids in
+    `impression`. With `action` it finds more.
     """
 
     estimate: float
@@ -171,6 +174,8 @@ def block_interval(
     # rounded so that a level of 0.95 gives the percentiles 2.5 and 97.5 exactly
     tail = round(50 * (1 - level), 12)
     low, high = np.percentile(defined, [tail, 100 - tail])
+    for text in said:  # for those who read no more than the two ends (D017)
+        warnings.warn(text, stacklevel=2)
     return Interval(
         float(estimate),
         float(low),
@@ -223,11 +228,21 @@ def twice(name, log, impression, action):
         return []
     adds = log.weight * log.reward
     high = (adds[order][1:][copies].mean() > adds.mean()) == (name == "log")
+    if (log.reward[rewarded] == 1).all():
+        rest = (
+            "clicks or of order lines: the estimate is then too "
+            f"{'high' if high else 'low'}. Remove the copies"
+        )
+    else:
+        rest = (
+            "order lines. If each copy repeats the order's total, the estimate is too "
+            f"{'high' if high else 'low'}: keep one. If each holds its own line's amount, sum "
+            "them into one row"
+        )
     return [
-        f"{k:,} of the {n:,} rewarded rows of the {name} are exact copies of another, with "
+        f"{k:,} of the {n:,} rewarded rows of the {name} {COPIED}, with "
         f"its impression{', action' if action is not None else ''} and time, as after a join with "
-        "a table of clicks or of order lines: the estimate is then too "
-        f"{'high' if high else 'low'}. Remove the copies"
+        f"a table of {rest}"
     ]
 
 
