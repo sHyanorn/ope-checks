@@ -85,7 +85,10 @@ def to_time(name, x):
         _first(name, x, np.isnat(x), "not a time")
         return x.astype("datetime64[us]")
     if x.dtype.kind not in "biuf":
-        raise ValueError(f"{name} must be datetime64 or seconds, got dtype {x.dtype}")
+        raise ValueError(
+            f"{name} must be datetime64 or seconds, got dtype {x.dtype}: "
+            "pandas.to_datetime turns text into datetime64"
+        )
     seconds = _numbers(name, x)
     _first(
         name,
