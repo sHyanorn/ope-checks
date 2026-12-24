@@ -1,5 +1,5 @@
 $ python docs/rewards.py amounts 1000 500
-commit 0164f61837e23883cccf1230c356eac37de9b6a1, Python 3.13.18, numpy 2.5.3
+commit 81f73eeb22cbfa5200014d6842cdf3e6dc3d1b3d, Python 3.13.18, numpy 2.5.3
 rows, world: the true value is held over users, over blocks of 60 minutes;
 equal_rewards below 20, its median, below 20 without the user's id;
 held over users by the logs below and by the others; below of those that blocks miss
@@ -30,7 +30,7 @@ held over users by the logs below and by the others; below of those that blocks 
 1496 seconds
 
 $ python docs/rewards.py notes 3000 200
-commit 73f29b7ccf69fd721bc9d8f75222f67e5d0afcfb, Python 3.13.18, numpy 2.5.3
+commit 2eb06db9a7499d5e0506d3c3b99ad6609197e161, Python 3.13.18, numpy 2.5.3
 logs without a fault: how many, and how many say twice and late
   even: 3,000, 0 and 0 [] []
   visits: 3,000, 0 and 0 [] []
