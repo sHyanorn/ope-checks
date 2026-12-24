@@ -95,14 +95,18 @@ revenue = Log(
     time=df.timestamp,
     propensity=df.pscore,
     target=df.new_policy_prob,
+    action=df.item_id,
     impression=df.user_id,
 )
 money = block_interval(revenue, minutes="impressions", seed=7)
+print(*money.notes, sep="\n")  # read first: whether orders are in the log more than once
 print(f"IPS {money.estimate:.4f}, 95% interval {money.low:.4f} to {money.high:.4f}, ", end="")
 print(f"on about {money.equal_rewards:,.0f} equal rewards")
 ```
 
-If it prints a handful, a few large orders or one user decide the estimate, and the interval can miss too often. At 4 to 6, it held the true value on 64% to 90% of simulated logs ([rewards.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/rewards.txt)). Then ask a question the log can answer:
+A note says that the log holds copies of its orders, as after a join with a table of order lines. The estimate is then too high: remove the copies.
+
+If it prints a handful of equal rewards, a few large orders or one user decide the estimate, and the interval can miss too often. At 4 to 6, it held the true value on 64% to 90% of simulated logs ([rewards.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/rewards.txt)). Then ask a question the log can answer:
 
 - Did the row bring a purchase? Pass `reward=df.revenue != 0` to both functions.
 - What do amounts bring up to a fixed level? Choose the level before you see the log, and cut them there. In trials the mean was then 9% to 22% lower, and the intervals held on 92% to 95% of logs of 20,000 rows, but on only 78% to 87% of those of 2,000 ([amounts_trial.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/amounts_trial.txt)).
