@@ -9,12 +9,15 @@ Changes since 0.5.0. Code that ran with 0.5.0 needs no change. With the same see
 ### Added
 
 - `Interval.equal_rewards`, on how many rewards of one size the estimate rests, for logs of revenue, minutes or other amounts: near 1 where one amount or one user decides it. It goes by the ids in `impression`, and by rows without them. No line says how many are enough: the one registered, 20, did not meet its rule ([D015](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md)). The README and [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#amounts) say what to do where the number is small.
+- `Interval.notes` says when orders or other rewarded rows are in the log more than once, as after a join with a table of order lines, which can double the estimate while the mean weight stays in its range. It is the note that `coverage_check` gives for rewards of 0 and 1, now for amounts too, and an empty tuple where there is nothing to say. It needs `impression`, and finds more with `action`. It came on none of 20,433 synthetic logs without a copy, and on 300 of 304 joined ones with times to the minute or finer whose interval missed the true value. It needs at least 5 copies, and with times cut to the day it stays silent ([D017](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md)).
 - `coverage_check` says when rewarded rows are in the log twice, as after a join with a table of clicks, and when the last rows hold no reward although many would come, as when late rewards are missing. The notes follow that on the mean weight in `calibration["notes"]`, and where the check stops, the error holds them. They came on none of 21,000 synthetic logs without a fault, and on every one of 680 with 3 in 10 rewarded rows twice or without the rewards of the last 12 or 36 hours whose interval missed the true value ([D016](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md)).
 - The README says how this package and push-lab-ope differ: one looks at the interval of one policy, the other at the difference between two.
 
 ### Changed
 
 - `coverage_check` still refuses rewards other than 0 and 1. Its error now says what to do with amounts: check whether each row was rewarded, look at `equal_rewards`, or cut them at a level fixed before the log.
+- `coverage_check` takes less time on logs of a long span, with the same results to the last bit: 60,000 rows over eight weeks take 25.8 seconds where they took 58.8, and over one week 13.8 where they took 16.9 ([D018](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md)). The README says that the time grows with the number of blocks, empty ones included.
+- `Log` still refuses times as text. Its error now names `pandas.to_datetime`, which turns them into datetime64.
 
 ## [0.5.0] - 2026-12-23
 

@@ -119,11 +119,13 @@ On a million rows the check takes 23 seconds to 12 minutes, or an hour if you ad
 
 | Rows | `units` | Time |
 |---|---|---|
-| 60,000 of 3,000 users | `("impressions", 10, 60)` | 22 seconds |
+| 60,000 of 3,000 users | `("impressions", 10, 60)` | 14 seconds |
 | 1,000,000 of 50,000 users | `("impressions", 10, 60)` | about 6 minutes, 1 GB of memory |
 | 1,000,000 of 333,334 requests | `("impressions", 10, 60)` | about 12 minutes, 2 GB of memory |
 | 1,000,000 | `(10, 60)` | 23 seconds |
 | 1,000,000 | `("rows", 10, 60)` | about an hour |
+
+The time also grows with the number of blocks, empty ones included, and so with the span of the log: the 60,000 rows above lie in one week, and spread over eight weeks they take 26 seconds. The check prints nothing meanwhile.
 
 The interval over the 50,000 users takes 24 seconds.
 

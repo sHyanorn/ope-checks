@@ -161,6 +161,20 @@ def test_the_times_of_the_readme_are_those_of_the_timing_record():
     data_sets = f"data sets {default}"
     assert table[few, units] == f"{runs['60,000', True, units, data_sets][0]:.0f} seconds"
     assert table[many, "10, 60"] == f"{runs[many, False, '10, 60', data_sets][0]:.0f} seconds"
+    # the same rows over eight weeks, before and after D018
+    spans = {
+        long: [float(x) for x in re.findall(
+            rf"^rows 60,000, .* users, {long}units \S.*: (\S+) seconds, peak", record, re.M
+        )[-2:]]
+        for long in ("", "long, ")
+    }  # fmt: skip
+    (_, week), (before, weeks) = spans.values()
+    assert f"spread over eight weeks they take {weeks:.0f} seconds." in text
+    reference = (DOCS / "intervals.md").read_text(encoding="utf-8")
+    assert f"took {week} seconds over one week" in reference
+    assert f"and {weeks} seconds over eight weeks" in reference
+    changes = (README.parent / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert f"over eight weeks take {weeks} seconds where they took {before}" in changes
     # from the time of a data set, beside what the calibration takes
     for name, rows in of.items():
         (seconds,) = re.findall(rf"^Per data set with {name}: .* = (\S+) seconds", record, re.M)
@@ -501,6 +515,28 @@ def test_the_figures_on_rewards_twice_or_missing_are_those_of_their_record():
     assert (
         f"none of {logs:,} synthetic logs" in changes and f"every one of {sum(judged)}" in changes
     )
+
+
+def test_the_figures_on_orders_a_join_repeats_are_those_of_their_record():
+    record = (DOCS / "copies.txt").read_text(encoding="utf-8")
+    clean = re.findall(r"^  [a-z]+: ([\d,]{4,}), (\d+) and (\d+) \[", record, re.M)
+    assert len(clean) == 7 and all(k == "0" for _, *said in clean for k in said)
+    logs = sum(int(n.replace(",", "")) for n, *_ in clean)
+    cells = re.findall(
+        r"^  ([\d,]+), (few|many), minute: .*; (\S+), (\S+) \((\d+)\)$", record, re.M
+    )
+    assert len(cells) == 6
+    # the cell of about 4 copies, where the note needs 5, is not read
+    read = [cell for cell in cells if cell[:2] != ("2,000", "few")]
+    assert all(with_action == without == "1.000" for *_, with_action, without, _ in read)
+    decision = (DOCS / "DECISIONS.md").read_text(encoding="utf-8")
+    assert f"none of {logs:,} logs without a copy" in decision
+    assert f"all {sum(int(k) for *_, k in read)} joined logs whose interval missed" in decision
+    missed = sum(int(k) for *_, k in cells)
+    noted = sum(round(float(without) * int(k)) for *_, without, k in cells)
+    for name in ("intervals.md", "../CHANGELOG.md"):
+        text = (DOCS / name).read_text(encoding="utf-8")
+        assert f"none of {logs:,} " in text and f"on {noted} of {missed} " in text, name
 
 
 def test_only_a_length_that_reads_adequate_is_passed_to_block_interval():
