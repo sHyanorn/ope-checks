@@ -78,7 +78,7 @@ def test_a_pyarrow_column_with_a_time_zone_is_taken_as_its_numpy_column():
         ({"reward": ["1", "0", "1"]}, "reward must be numbers, got dtype <U1"),
         ({"time": [0, np.inf, 1]}, r"time\[1\] is inf: not a finite number"),
         ({"time": np.array(["2026", "NaT", "2026"], "M8[s]")}, r"time\[1\] is NaT: not a time"),
-        ({"time": ["a", "b", "c"]}, "time must be datetime64 or seconds, got dtype <U1"),
+        ({"time": ["a", "b", "c"]}, r"seconds, got dtype <U1: pandas\.to_datetime"),
         (
             {"time": [1.7e12, 1.7e12 + 6e4, 1.7e12 + 1.2e5]},
             r"time\[0\] is 1700000000000.0: seconds above 1e11 look like milliseconds, "
