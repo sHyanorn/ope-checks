@@ -264,14 +264,15 @@ def test_the_figures_on_users_who_come_back_are_those_of_their_record():
     )
     said = re.search(
         r"of returning users, intervals of rows and of blocks of 10 and 60 minutes held the true "
-        r"value in (.{14}) of the weeks\. The check read (.{14}) without the id and (.{14}) with ",
+        r"value in (.{14}) of the weeks\. The check sees this only with the id: it read (.{14}) "
+        r"with it and (.{14}) without ",
         README.read_text(encoding="utf-8"),
     )
     covered = [held["R"][u] for u in units]
     assert said and said.groups() == (
         f"{min(covered)} to {max(covered)}",
-        span(*(without[u] for u in units)),
         span(*(with_id[u] for u in units)),
+        span(*(without[u] for u in units)),
     )
     # before and after the rule on sessions, in the decision and the changelog
     before, after = (

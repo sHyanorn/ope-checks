@@ -23,13 +23,13 @@ IPS 0.04184, 95% interval 0.03910 to 0.04468
 mean weight 1.004, expected within 0.977 to 1.021
 ```
 
-Act on the first line: intervals that resample whole users held the true value in 96% of 1,000 simulated data sets, so you can report the one on the `IPS` line. Those that resample blocks of 10 or 60 minutes held it in about 91%.
+Act on the first line: intervals that resample whole users held the true value in 96% of 1,000 simulated data sets, so you can report the one on the `IPS` line. Those that resample blocks of 10 or 60 minutes held it in about 91%; `unresolved` says that chance leaves open whether they reach the 92.5% that `adequate` asks for.
 
 To ask whether a new policy beats the current one, use [push-lab-ope](https://github.com/sHyanorn/push-lab). It looks at the difference between two policies, and this package at the interval of one.
 
 ## Check your own log
 
-`coverage_check` says which interval to trust, and `block_interval` computes it. `Log` takes one row per logged action. This needs Python 3.10 or later, version 0.6.0 or later, pandas and pyarrow:
+`coverage_check` says which interval to trust, and `block_interval` computes it. `Log` takes one row per logged action. You need ope-checks 0.6.0 and Python 3.10, or later, with pandas and pyarrow:
 
 ```python
 import pandas as pd
@@ -56,7 +56,7 @@ low, high = ci.mean_weight_range
 print(f"mean weight {ci.mean_weight:.3f}, {low:.3f} to {high:.3f} if the probabilities are right")
 ```
 
-The mean weight should be about 1. If it is not, check the columns before anything else, even when it lies inside the printed range.
+The mean weight should be about 1. If it is not, check the columns first. On a short log the printed range is wide, and a mean inside it can still be wrong.
 
 The estimate is the mean reward weighted by `target / propensity`, known as IPS. `estimator="snips"` gives SNIPS. [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md) explains every argument and the model behind the check.
 
@@ -68,7 +68,7 @@ When in doubt, pass the user's id and resample users with `minutes="impressions"
 - Within one visit of a user: the visit's id.
 - Over all rounds of a user, however far apart: the user's id.
 
-Without the user's id the check cannot see that a user's visits depend on each other, and its labels are too good. On synthetic weeks of returning users, intervals of rows and of blocks of 10 and 60 minutes held the true value in 0.855 to 0.863 of the weeks. The check read 0.925 to 0.952 without the id and 0.829 to 0.879 with it ([more on users](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#users-who-come-back)).
+Without the user's id the check cannot see that a user's visits depend on each other, and its labels are too good. On synthetic weeks of returning users, intervals of rows and of blocks of 10 and 60 minutes held the true value in 0.855 to 0.863 of the weeks. The check sees this only with the id: it read 0.829 to 0.879 with it and 0.925 to 0.952 without ([more on users](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#users-who-come-back)).
 
 ## How to read a label
 
