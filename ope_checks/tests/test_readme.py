@@ -86,7 +86,7 @@ def test_the_python_blocks_of_the_readme_run_on_a_log_of_their_columns(
 
 def test_the_data_sets_that_adequate_needs_are_those_the_texts_say():
     text = README.read_text(encoding="utf-8")
-    band = re.search(r"adequate: the Wilson interval lies within (\d\.\d+) to (\d\.\d+)\.", text)
+    band = re.search(r"adequate: the range lies within (\d\.\d+) to (\d\.\d+)\.", text)
     assert band and tuple(map(float, band.groups())) == reading.BAND
     said = re.search(
         r"below (\d+) data sets none can, and from (\d+) on every number can",
@@ -101,31 +101,37 @@ def test_the_data_sets_that_adequate_needs_are_those_the_texts_say():
     assert all(reading.can_be_adequate(m) for m in range(every, 1_001))
 
 
-def test_the_readme_says_how_often_a_label_comes_out_as_the_binomial_does():
-    text = README.read_text(encoding="utf-8")
+def test_the_texts_say_how_often_a_label_comes_out_as_the_binomial_does():
+    text = (DOCS / "intervals.md").read_text(encoding="utf-8")
     default = inspect.signature(coverage_check).parameters["n_data_sets"].default
     said = re.search(
-        r"with more data sets than the default of ([\d,]+)\. .*\n\nAt ([\d,]+) data sets a unit "
-        r"whose intervals cover exactly 95% reads adequate in about (\d) runs in 10; at (\d+), in "
-        r"about (\d) in 10\.\n\nIn your own CI, assert `label != .under-covers.`\. At ([\d,]+) "
-        r"data sets this catches intervals that cover 90% in (\d+)% of runs, at (\d+) in (\d+)%\. "
-        r"Asserting `label == .adequate.` at (\d+) fails in (\d+)% of runs for intervals that "
-        r"cover exactly 95%\.",
+        r"At ([\d,]+) data sets a unit whose intervals cover exactly 95% reads adequate in about "
+        r"(\d) runs in 10; at (\d+), in about (\d) in 10\. A test that asserts "
+        r"`label != .under-covers.` catches intervals that cover 90% in (\d+)% of runs at ([\d,]+) "
+        r"data sets and in (\d+)% at (\d+)\. Asserting `label == .adequate.` at (\d+) fails in "
+        r"(\d+)% of runs for intervals that cover exactly 95%\.",
         text,
     )
     assert said
     counts = [int(x.replace(",", "")) for x in said.groups()]
-    many, few = default, counts[3]
-    assert counts[0] == counts[1] == counts[5] == many and counts[7] == counts[9] == few
+    many, few = default, counts[2]
+    assert counts[0] == counts[5] == many and counts[7] == counts[8] == few
 
     def adequate(label):
         return label == "adequate"
 
-    assert [counts[2], counts[4]] == [round(10 * share(n, 0.95, adequate)) for n in (many, few)]
-    assert [counts[6], counts[8]] == [
+    assert [counts[1], counts[3]] == [round(10 * share(n, 0.95, adequate)) for n in (many, few)]
+    assert [counts[4], counts[6]] == [
         round(100 * share(n, 0.90, lambda label: label == "under-covers")) for n in (many, few)
     ]
-    assert counts[10] == round(100 * share(few, 0.95, lambda label: not adequate(label)))
+    assert counts[9] == round(100 * share(few, 0.95, lambda label: not adequate(label)))
+    # the README has the assertion for a CI at the default alone
+    readme = README.read_text(encoding="utf-8")
+    assert f"with more data sets than the default of {many:,}." in readme
+    assert (
+        f'keep the default of {many:,} data sets and assert `label != "under-covers"`. This '
+        f"catches intervals that cover 90% in {counts[4]}% of runs."
+    ) in readme
 
 
 def test_the_times_of_the_readme_are_those_of_the_timing_record():
@@ -195,8 +201,8 @@ def test_the_coverage_under_longer_dependence_is_that_of_its_record():
     long = [value for _, value in read["L"] + read["D"]]
     assert said.groups() == (min(long), max(long), min(hourly), max(hourly), held["D", 10])
     said = re.search(
-        r"Under an hourly factor on the click rate it read (0\.\d+) to (0\.\d+) for blocks whose "
-        r"intervals covered (0\.\d+) to (0\.\d+)\.",
+        r"a click rate that drifts over hours\. There it read (0\.\d+) to (0\.\d+) for blocks "
+        r"whose intervals held the true value in (0\.\d+) to (0\.\d+) of cases\.",
         README.read_text(encoding="utf-8"),
     )
     blocks = [value for unit, value in read["L"] if unit != "rows"]
@@ -257,8 +263,8 @@ def test_the_figures_on_users_who_come_back_are_those_of_their_record():
         x for u in units for x in (span(visits[u]), held["V"][u])
     )
     said = re.search(
-        r"of returning users, intervals of rows and of blocks of 10 and 60 minutes covered (.{14})"
-        r"\. Without the user's id the check read (.{14}) for them; with it, (.{14}) ",
+        r"of returning users, intervals of rows and of blocks of 10 and 60 minutes held the true "
+        r"value in (.{14}) of the weeks\. The check read (.{14}) without the id and (.{14}) with ",
         README.read_text(encoding="utf-8"),
     )
     covered = [held["R"][u] for u in units]
@@ -443,8 +449,8 @@ def test_the_figures_on_amounts_are_those_of_their_records():
     small = [cells[2_000, w] for w in (*amounts, "pareto2")]
     medians, held = (sorted(float(x[i]) for x in small) for i in (3, 0))
     assert (
-        f"the number was {medians[0]:.0f} to {medians[-1]:.0f}, and the intervals held the true "
-        f"value on {100 * held[0]:.0f}% to {100 * held[-1]:.0f}% of them"
+        f"At {medians[0]:.0f} to {medians[-1]:.0f}, it held the true value on "
+        f"{100 * held[0]:.0f}% to {100 * held[-1]:.0f}% of simulated logs"
     ) in readme
     # amounts cut at a level fixed before the log
     trial = (DOCS / "amounts_trial.txt").read_text(encoding="utf-8")
@@ -458,7 +464,7 @@ def test_the_figures_on_amounts_are_those_of_their_records():
         f"{first} lower with lognormal amounts of sigma 1.5, {second} with Pareto amounts of "
         f"index 1.5 and {third} with sigma 2"
     ) in text
-    assert f"the mean was {first} to {third} lower in trials" in readme
+    assert f"In trials the mean was then {first} to {third} lower" in readme
     cut, uncut, few_rows = (
         "{}, {} and {}".format(*(covered[f"{n} {w}{x}"] for w in names))
         for n, x in ((20_000, " capped"), (20_000, ""), (2_000, " capped"))
@@ -508,12 +514,13 @@ def test_only_a_length_that_reads_adequate_is_passed_to_block_interval():
     assert passed == ["adequate"]
 
 
-def test_after_its_example_the_readme_points_to_one_that_needs_no_log_of_ones_own():
+def test_the_readme_opens_with_an_example_that_needs_no_log_of_ones_own():
     text = README.read_text(encoding="utf-8")
-    after = text.split("```python\n", 1)[1].split("```\n", 1)[1].lstrip("\n")
-    link = re.match(
-        r"\[docs/example\.py\]\(https://github\.com/sHyanorn/ope-checks/blob/main/(\S+)\) runs ",
-        after,
+    first = text.split("```\n", 2)[1]
+    link = re.search(
+        r"^curl -O \"https://raw\.githubusercontent\.com/sHyanorn/ope-checks/main/(\S+)\"$",
+        first,
+        re.M,
     )
     assert link and link[1] == "docs/example.py" and (README.parent / link[1]).is_file()
 
@@ -589,7 +596,3 @@ def test_the_limits_on_users_and_weights_are_those_of_their_records():
         f"{int(n):,} logs, and the check read them adequate, at {span(fine)}, on {len(fine)} of "
         f"{len(ten)} "
     ) in said
-    assert (
-        f"On logs with a median of {ess}, blocks of 10 minutes covered {covered} and read adequate "
-        f"on {len(fine)} of {len(ten)}."
-    ) in limits("README.md")
