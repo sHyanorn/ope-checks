@@ -206,7 +206,8 @@ def twice(name, log, impression, action):
     """What to say where rows alike in all but the reward are mostly pairs of rewarded ones with
     the same reward, and rewards are too few for chance to pair them (docs/DECISIONS.md, D016
     and D017). `impression` and `action` hold the code of each row, or None: without the
-    impressions no rows are alike."""
+    impressions no rows are alike. The estimate is divided by the mean of the reference, so
+    copies there move it the other way, as copies of amounts below 0 do."""
     rewarded = log.reward != 0
     if impression is None or rewarded.mean() > SELDOM:
         return []
@@ -216,13 +217,17 @@ def twice(name, log, impression, action):
     order = np.lexsort(columns)
     same, *others = (x[order][1:] == x[order][:-1] for x in columns)
     alike, pair = np.logical_and.reduce(others), rewarded[order][1:]
-    k, n = int((alike & same & pair).sum()), int(rewarded.sum())
+    copies = alike & same & pair
+    k, n = int(copies.sum()), int(rewarded.sum())
     if k < COPIES or k <= 0.01 * n or 2 * k <= alike.sum():
         return []
+    adds = log.weight * log.reward
+    high = (adds[order][1:][copies].mean() > adds.mean()) == (name == "log")
     return [
         f"{k:,} of the {n:,} rewarded rows of the {name} are exact copies of another, with "
         f"its impression{', action' if action is not None else ''} and time, as after a join with "
-        "a table of clicks or of order lines: the estimate is then too high. Remove the copies"
+        "a table of clicks or of order lines: the estimate is then too "
+        f"{'high' if high else 'low'}. Remove the copies"
     ]
 
 

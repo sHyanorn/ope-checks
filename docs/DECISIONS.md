@@ -189,6 +189,7 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   - In the five cells of the rule it came on all 299 joined logs whose interval missed, with `action` and without. With 1 + Poisson(1) lines the estimate was 1.92 to 1.97 times that of the log before the join, and the intervals held on 0.602, 0.110 and none of the logs of 2,000, 20,000 and 100,000 rows
   - Reported: with 2,000 rows and a second line for 1 order in 10 it came on 0.423 of the logs. With times cut to the hour it came with `action` on every log with 1 + Poisson(1) lines and without `action` on 0.470 to 0.535 of them, and on at most 0.152 of those with few copies. With times cut to the day it came on none
 - What stays silent: what D016 names, and orders that a join repeats with the amount of each line in place of the total, since their amounts differ
+- Changed on 2026-12-24, after the run: both notes of D016 now say the way in which the estimate moves. They said "too high" of copies and "too low" of missing rewards whichever log they were in, while in the reference, whose mean reward divides the estimate, copies make the ratio too low and missing rewards make it too high. Copies of amounts below 0 also move it the other way. When a note comes has not changed
 
 ## D018 The check turns the counts of blocks into floats once for 16 data sets
 - Date: 2026-12-24

@@ -915,6 +915,29 @@ def test_what_is_wrong_with_the_rewards_of_the_reference_is_named_too():
     assert "rows of the reference, over" in said
 
 
+@pytest.mark.parametrize("which", ["log", "reference"])
+@pytest.mark.parametrize("fault", ["twice", "late"])
+def test_the_notes_say_the_way_in_which_the_ratio_moves(which, fault):
+    names = ("reward", "time", "propensity", "target", "action", "impression")
+    logs = {"log": clicks_log(3, 4_000), "reference": clicks_log(4, 4_000, logged=False)}
+    x = {name: getattr(logs[which], name) for name in names}
+    if fault == "twice":
+        rows = np.r_[np.arange(len(x["reward"])), np.flatnonzero(x["reward"])[::5]]
+        x = {name: None if column is None else column[rows] for name, column in x.items()}
+    else:
+        end = x["time"] > np.quantile(x["time"].astype(np.int64), 0.7).astype("datetime64[us]")
+        x["reward"] = np.where(end, 0, x["reward"])
+    faulty = logs | {which: Log(**x)}
+    right, wrong = (
+        block_interval(**y, minutes=10, n_replicates=10, seed=0) for y in (logs, faulty)
+    )
+    assert abs(wrong.estimate / right.estimate - 1) > 0.1
+    way = "high" if wrong.estimate > right.estimate else "low"
+    (said,) = notes_of(faulty["log"], faulty["reference"])
+    assert f"rows of the {which}" in said and re.findall("too (high|low)", said) == [way]
+    assert wrong.notes == ((said,) if fault == "twice" else ())
+
+
 def test_the_error_names_rewards_that_are_twice_in_the_log_where_the_check_stops():
     x = chosen_log(rounds=1, users=12_000)
     x = again(x, np.flatnonzero(x["reward"]))

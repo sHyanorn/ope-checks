@@ -104,7 +104,7 @@ print(f"IPS {money.estimate:.4f}, 95% interval {money.low:.4f} to {money.high:.4
 print(f"on about {money.equal_rewards:,.0f} equal rewards")
 ```
 
-A note says that the log holds copies of its orders, as after a join with a table of order lines. The estimate is then too high: remove the copies.
+A note says that the log holds copies of its orders, as after a join with a table of order lines, and whether the estimate is then too high or too low. Remove the copies.
 
 If it prints a handful of equal rewards, a few large orders or one user decide the estimate, and the interval can miss too often. At 4 to 6, it held the true value on 64% to 90% of simulated logs ([rewards.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/rewards.txt)). Then ask a question the log can answer:
 
