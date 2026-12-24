@@ -232,8 +232,8 @@ def _late(name, log, r):
     return [
         f"the last {last:,} rows of the {name}, over {hours:.3g} hours, hold no reward, where "
         f"{expected:,.0f} would come at the rate before them: rewards that come late may be "
-        "missing, and the estimate too low. End the log before the first hour whose rewards are "
-        "still coming in"
+        f"missing, and the estimate too {'low' if name == 'log' else 'high'}. End the log before "
+        "the first hour whose rewards are still coming in"
     ]
 
 

@@ -530,9 +530,9 @@ def test_orders_that_a_join_repeats_are_named(minutes, action):
     columns = ("time", "propensity", "target", "action", "impression")
     lines = {name: getattr(log, name) for name in columns}
     assert said(Log(reward=apart, **lines)) == ()
-    # an amount below 0 is a reward as well
+    # an amount below 0 is a reward as well, and its copies lower the estimate
     (refunds,) = said(Log(reward=-log.reward, **lines))
-    assert refunds == note
+    assert refunds == note.replace("too high", "too low")
     on = Log(log.reward, log.time, action=log.action, impression=log.impression)
     # without weights only the action tells the items of a visit apart
     of_reference = f"{copies} of the {n + copies:,} rewarded rows of the reference are exact copies"
