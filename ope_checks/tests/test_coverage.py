@@ -16,6 +16,7 @@ from ope_checks import (
     reading,
     resampling,
 )
+from ope_checks.intervals import twice
 from ope_checks.resampling import Resampler
 
 N_ACTIONS = 10
@@ -868,7 +869,7 @@ def test_times_cut_to_the_day_make_no_copies_of_rewarded_rows_alone():
     rows, actions, _ = coverage._rows([log], log.time.min().astype(np.int64), 10)
     key = np.column_stack([rows[0].impression, actions[0], rows[0].t])
     assert len(np.unique(key, axis=0)) < len(log) / 2  # most rows look like another
-    assert coverage._twice("log", log, rows[0], actions[0]) == []
+    assert twice("log", log, rows[0].impression, actions[0]) == []
 
 
 def test_a_last_stretch_without_rewards_is_named():

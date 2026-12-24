@@ -172,6 +172,19 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   - Reported: 1 in 20 rewarded rows twice was named on 400 of 400 logs, 118 of which had an interval that missed, and the last 3 of 336 hours missing on 400 of 400
 - What stays silent: rows twice in a log without an id, with more than a fifth of the rows rewarded, or whose times are so coarse that most rows alike are not pairs of rewarded ones; rewards that come late one by one and thin out the end without emptying it; and a stretch in which fewer than 30 rewards would come
 
+## D017 `block_interval` notes orders that are in the log more than once
+- Date: 2026-12-24
+- Decision, kept only if the run below meets its rule: `Interval` holds `notes`, a tuple of texts, empty where there is nothing to say. It holds the note of D016 on rewarded rows that are in the log twice, for the log and for the reference, from the function that `coverage_check` calls. Nothing is printed, as with `mean_weight`, and no interval changes
+  - A row is rewarded where its reward is not 0, and a copy has the same reward, so the amounts must agree. For rewards of 0 and 1 this is the rule of D016, with the same limits: at least 5 copies, more than 1% of the rewarded rows, more than half of all pairs of rows alike, and at most a fifth of the rows rewarded
+  - Without `action` the rows alike are those with the same impression, time and weight, and the note leaves the action out. Without `impression`, or with ids that cannot be sorted, there is no note
+- Rationale: a join with the table of order lines repeats the row of an order, with the total of the order, once for each line. The estimate is then about twice too high where an order has two lines on average, the mean weight stays in its range, and the interval of `block_interval` misses. `coverage_check` named such rows, but it takes no amounts, so nobody who passes amounts to `block_interval` alone could see it
+- Alternatives: the mean weight's note in `notes` as well (with blocks of time the range knows nothing of the user's id, and a user who keeps an action can lie outside it with right probabilities, as D014 says); a warning (it passes unnoticed in a pipeline, as D001 says, and this package gives none)
+- Rule for the run, fixed before it: `python docs/copies.py 3000 100` draws 3,000 logs without a copy of each of seven kinds, given in the script, with amounts from lists of 1 to 20 prices, and 100 logs in each of 18 cells in which a join repeated the orders. The seeds are [20261230, ...], used by no trial
+  - The note comes on at most 3 of the logs of each kind, 0.1%, with `action` and without
+  - In each cell with times to the minute or finer, it comes on at least 90% of the joined logs whose 95% interval over users misses the true value, with `action` and without. The cell of 2,000 rows with a second line for 1 order in 10 is left out: it has about 4 copies, and the note needs 5
+  - Reported and not read: that cell, and times cut to the hour or to the day, where D016 says that the note can stay silent
+- Known before the run: with 990018 in place of the seed, 1,023 logs without a copy got no note. In the cells of the rule every joined log whose interval missed got it, in a trial of 16 logs a cell with the target that spreads over the items and in one of 40 with both targets. In the first, times cut to the day gave no note on any joined log, and times cut to the hour gave none at 100,000 rows with a second line for 1 order in 10
+
 ## D018 The check turns the counts of blocks into floats once for 16 data sets
 - Date: 2026-12-24
 - Decision: `coverage_check` draws 16 data sets at a time, fewer where a period has many steps, turns each part of the counts of blocks into floats once for all of them and multiplies it with the sums of each data set by a product of its own. Every result keeps every bit: the products are those of before, of the same shapes, in the same order

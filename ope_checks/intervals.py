@@ -21,6 +21,9 @@ MIN_BLOCKS = 12  # with fewer, 95% intervals covered less than 90% (docs/DECISIO
 # How far from 1 chance puts the mean weight (D014): this many standard errors, and at least
 # what rounding a probability can do; below 1 also this many of the largest weights the log allows.
 ERRORS, ROUNDING, UNSEEN = 5, 0.001, 10
+# For the note on rewarded rows twice in the log (D016): the most rows that may be rewarded and
+# the fewest copies.
+SELDOM, COPIES = 0.2, 5
 
 
 @dataclass(frozen=True, eq=False)
@@ -39,6 +42,9 @@ class Interval:
     amounts, or one user, hold most of its spread it is near their number, and the interval
     can miss the true value more often than it says. It is nan where the ids in `impression`
     cannot be sorted.
+    `notes` says where rewarded rows are in the log more than once, as after a join with a table
+    of order lines: the estimate is then wrong, and its interval with it. It is empty where
+    nothing is found, and needs the ids in `impression`. With `action` it finds more.
     """
 
     estimate: float
@@ -52,6 +58,7 @@ class Interval:
     mean_weight: float
     mean_weight_range: tuple[float, float]
     equal_rewards: float
+    notes: tuple[str, ...]
 
 
 def block_interval(
@@ -159,6 +166,8 @@ def block_interval(
             f"{undefined:,} replicates of {n_replicates:,} are undefined, over 1%: "
             "their blocks hold no rows, with SNIPS no weight, or no reward of the reference"
         )
+    ids = {name: _ids("impression", x) for name, x in logs.items()}
+    said = [y for name, x in logs.items() for y in twice(name, x, ids[name], _ids("action", x))]
     # rounded so that a level of 0.95 gives the percentiles 2.5 and 97.5 exactly
     tail = round(50 * (1 - level), 12)
     low, high = np.percentile(defined, [tail, 100 - tail])
@@ -173,7 +182,8 @@ def block_interval(
         effective(w),
         mean,
         within,
-        equal_rewards(logs, float(estimate), estimator),
+        equal_rewards(logs, ids, float(estimate), estimator),
+        tuple(said),
     )
 
 
@@ -182,12 +192,47 @@ def effective(w):
     return float(w.sum() ** 2 / (w**2).sum())
 
 
-def equal_rewards(logs, estimate, estimator):
+def _ids(column, log):
+    """The code of each row's label, or None without labels or where they cannot be sorted:
+    blocks of time do not need them."""
+    x = getattr(log, column)
+    try:
+        return None if x is None else codes(column, {"log": x})
+    except ValueError:
+        return None
+
+
+def twice(name, log, impression, action):
+    """What to say where rows alike in all but the reward are mostly pairs of rewarded ones with
+    the same reward, and rewards are too few for chance to pair them (docs/DECISIONS.md, D016
+    and D017). `impression` and `action` hold the code of each row, or None: without the
+    impressions no rows are alike."""
+    rewarded = log.reward != 0
+    if impression is None or rewarded.mean() > SELDOM:
+        return []
+    columns = [log.reward, log.weight, impression, log.time]
+    if action is not None:
+        columns.append(action)
+    order = np.lexsort(columns)
+    same, *others = (x[order][1:] == x[order][:-1] for x in columns)
+    alike, pair = np.logical_and.reduce(others), rewarded[order][1:]
+    k, n = int((alike & same & pair).sum()), int(rewarded.sum())
+    if k < COPIES or k <= 0.01 * n or 2 * k <= alike.sum():
+        return []
+    return [
+        f"{k:,} of the {n:,} rewarded rows of the {name} are exact copies of another, with "
+        f"its impression{', action' if action is not None else ''} and time, as after a join with "
+        "a table of clicks or of order lines: the estimate is then too high. Remove the copies"
+    ]
+
+
+def equal_rewards(logs, ids, estimate, estimator):
     """How many equal parts would spread the estimate as the parts of the log do: the squared
     sum of their squares over the sum of their fourth powers (docs/DECISIONS.md, D015).
 
     A part is what an impression, or a row without one, adds to the estimate less what it
-    would add at the mean, to first order, whatever is resampled.
+    would add at the mean, to first order, whatever is resampled. `ids` holds the code of each
+    row's impression, or None.
     """
     w, on = logs["log"].weight, logs.get("reference")
     value = estimate if on is None else estimate * on.reward.mean()
@@ -196,12 +241,10 @@ def equal_rewards(logs, estimate, estimator):
     if on is not None:
         parts["reference"] = estimate * (on.reward - on.reward.mean()) / len(on)
     for name, x in parts.items():
-        ids = logs[name].impression
-        if ids is not None:
-            try:
-                parts[name] = np.bincount(codes("impression", {name: ids}), x)
-            except ValueError:  # ids that blocks of time do not need
-                return math.nan
+        if ids[name] is not None:
+            parts[name] = np.bincount(ids[name], x)
+        elif logs[name].impression is not None:  # ids that cannot be sorted
+            return math.nan
     squares = np.concatenate(list(parts.values())) ** 2
     return float(squares.sum() ** 2 / (squares @ squares)) if squares.any() else math.nan
 
