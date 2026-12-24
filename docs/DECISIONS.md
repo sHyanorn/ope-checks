@@ -171,3 +171,12 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   - Of the logs whose interval missed, the note came on all: 342 with 3 in 10 rewarded rows twice, 90 with the rewards of the last 12 hours missing and 248 with those of the last 36
   - Reported: 1 in 20 rewarded rows twice was named on 400 of 400 logs, 118 of which had an interval that missed, and the last 3 of 336 hours missing on 400 of 400
 - What stays silent: rows twice in a log without an id, with more than a fifth of the rows rewarded, or whose times are so coarse that most rows alike are not pairs of rewarded ones; rewards that come late one by one and thin out the end without emptying it; and a stretch in which fewer than 30 rewards would come
+
+## D018 The check turns the counts of blocks into floats once for 16 data sets
+- Date: 2026-12-24
+- Decision: `coverage_check` draws 16 data sets at a time, fewer where a period has many steps, turns each part of the counts of blocks into floats once for all of them and multiplies it with the sums of each data set by a product of its own. Every result keeps every bit: the products are those of before, of the same shapes, in the same order
+- Rationale: a data set takes a product of the counts, replicates times blocks, with the sums over the blocks. The counts grow with the period of the log and not with its rows: eight weeks are 8,064 blocks of 10 minutes, and with 2,000 replicates 16 million counts, turned from integers into floats again for each of 2,000 data sets. Empty blocks count as much as full ones
+- Alternatives:
+  - one product with the columns of all data sets: it is much faster, but its last bits differ from those of a product of three columns on some shapes and OpenBLAS kernels, since the kernels sum the columns and rows at the edge of a matrix in another order
+  - leaving out the empty blocks: it moves the boundaries of the parts in which OpenBLAS sums, and so the last bits
+  - keeping the counts as floats: on a year of 10-minute blocks, 52,560 of them, they take 802 MiB

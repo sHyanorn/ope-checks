@@ -5,12 +5,12 @@ Three rows to an impression over one day, each with a propensity of its own and 
 of 80 actions, and a share RATE of them rewarded. Each UNIT is rows, impressions or
 a block length in minutes; without them the check takes its default units. Two runs
 that differ only in DATA_SETS give the time of one data set, without the
-calibration. Three options make the log more like one of a real site: with `strings` its
+calibration. Four options make the log more like one of a real site: with `strings` its
 actions and impressions are strings, and integers without; with `dependent` two rows of
 an impression are both rewarded twice as often as independent ones, and as often without;
-with `users` an impression is a user with 20 rows at any time of a week. With `interval`
-in place of DATA_SETS it times `block_interval` for the one UNIT given. Peak memory as
-Linux reports it.
+with `users` an impression is a user with 20 rows at any time of a week, and with `long` as
+well at any time of eight weeks. With `interval` in place of DATA_SETS it times
+`block_interval` for the one UNIT given. Peak memory as Linux reports it.
 """
 
 import os
@@ -36,7 +36,7 @@ def cpu():
 
 n, rate = int(sys.argv[1]), float(sys.argv[2])
 n_data_sets = 0 if sys.argv[3] == "interval" else int(sys.argv[3])
-options = [x for x in ("strings", "dependent", "users") if x in sys.argv[4:]]
+options = [x for x in ("strings", "dependent", "users", "long") if x in sys.argv[4:]]
 named = [u for u in sys.argv[4:] if u not in options]
 units = tuple(u if u in ("rows", "impressions") else int(u) for u in named)
 commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout
@@ -48,7 +48,8 @@ impression = np.arange(n) // 3
 start = 1.7e9 + np.sort(rng.uniform(0, 86_400, n // 3 + 1))
 when = start[impression]
 if "users" in options:
-    impression, when = np.arange(n) // 20, 1.7e9 + rng.uniform(0, 7 * 86_400, n)
+    days = 56 if "long" in options else 7
+    impression, when = np.arange(n) // 20, 1.7e9 + rng.uniform(0, days * 86_400, n)
 propensity = rng.uniform(0.01, 0.5, n)
 action = rng.integers(0, 80, n)
 reward = (rng.random(n) < rate).astype(float)

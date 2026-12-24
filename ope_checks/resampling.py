@@ -3,6 +3,7 @@
 import numpy as np
 
 CELLS = 4_000_000  # counts of blocks turned into floats at a time, at most about 31 MiB
+TOGETHER = 16  # data sets that share those floats, fewer where a period has many steps
 
 
 def ratios(r, b):
@@ -72,6 +73,7 @@ class Resampler:
     ):
         self.random, self.bts, self.n, self.ips_only = random, bts, n_replicates, ips_only
         self.units, self.step, n_steps = units, step, span // step
+        self.together = max(1, min(TOGETHER, CELLS // n_steps))
         self.r_fixed = np.stack(
             [
                 np.bincount(random.step, random.weight, n_steps),
@@ -124,6 +126,7 @@ class Resampler:
         return r_sums, np.column_stack([clicks, self.b_rows])
 
     def blocks(self, r_sums, b_sums, minutes):
+        """Replicates from the sums of a data set, or of several on a first axis."""
         drawn = self.drawn[minutes]
         k = minutes // self.step
         b = None if b_sums is None else _product(drawn, _by_block(b_sums, k))
@@ -198,21 +201,33 @@ class Resampler:
         `rng` draws the replicates of rows (logged log, then on-policy log) and then
         of the impressions of the on-policy log.
         """
-        r_sums, b_sums = self.sums(r_clicked, b_clicked)
+        estimates, replicates = self.each([(r_clicked, b_clicked, rng)])
+        return estimates[0], replicates[0]
+
+    def each(self, data_sets):
+        """What `replicates` gives for the arguments of each data set, on a first axis."""
+        sums = [self.sums(r, b) for r, b, _ in data_sets]
+        r_sums = np.stack([r for r, _ in sums])
+        b_sums = None if self.bts is None else np.stack([b for _, b in sums])
         by_unit = []
         for unit in self.units:
             if unit == "rows":
-                by_unit.append(self.rows(r_clicked, b_clicked, rng))
+                by_unit.append(np.stack([self.rows(*x) for x in data_sets]))
             elif unit == "impressions":
-                by_unit.append(self.impressions(r_clicked, b_clicked, rng))
+                by_unit.append(np.stack([self.impressions(*x) for x in data_sets]))
             else:
                 by_unit.append(self.blocks(r_sums, b_sums, unit))
-        b_total = None if b_sums is None else b_sums.sum(axis=0)
-        return quantities(r_sums.sum(axis=0), b_total), np.stack(by_unit)
+        b_total = None if b_sums is None else b_sums.sum(axis=1)
+        return quantities(r_sums.sum(axis=1), b_total), np.stack(by_unit, axis=1)
 
 
 def _product(drawn, sums):
     """`drawn @ sums`, with the counts of a part of the replicates at a time as floats.
+
+    `sums` is [block, column], or [data set, block, column]: a part is then turned into
+    floats once for all data sets, and multiplied with each by a product of its own. One
+    product of all their columns would be faster and give other last bits (docs/DECISIONS.md,
+    D018).
 
     The parts are of about equal size, at most about `CELLS` counts, and each is
     written into the same array. Parts of at least about 2 million counts, as each
@@ -228,9 +243,9 @@ def _product(drawn, sums):
         x = floats[: len(part)]
         x[...] = part
         products.append(x @ sums)
-    return np.concatenate(products)
+    return np.concatenate(products, axis=-2)
 
 
 def _by_block(x, k):
-    """Sums over blocks of `k` steps."""
-    return x.reshape(-1, k, *x.shape[1:]).sum(axis=1)
+    """Sums over blocks of `k` steps, which are the last axis but one."""
+    return x.reshape(*x.shape[:-2], -1, k, x.shape[-1]).sum(axis=-2)

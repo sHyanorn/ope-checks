@@ -405,7 +405,11 @@ def test_a_resample_of_impressions_holds_the_rows_of_the_impressions_it_draws(mo
 def test_the_simulated_intervals_run_from_percentile_2_5_to_97_5():
     # replicates evenly spaced from 0 to 1, in place of those of a log
     even = np.random.default_rng(0).permutation(1_001).reshape(1, -1, 1) / 1_000
-    spaced = SimpleNamespace(units=("rows",), n=1_001, replicates=lambda *_: (np.zeros(1), even))
+
+    def each(data_sets):
+        return np.zeros((len(data_sets), 1)), np.stack([even] * len(data_sets))
+
+    spaced = SimpleNamespace(units=("rows",), n=1_001, together=2, each=each)
     setting: dict = {"q": [], "groups": [], "excess": []}
     _, low, high, _ = coverage._simulate(spaced, [], setting, 2, (0,), 0, 0)
     assert low.ravel().tolist() == pytest.approx([0.025, 0.025])
@@ -993,6 +997,48 @@ def test_the_counts_turned_into_floats_a_part_at_a_time_give_the_product_of_them
     got = resampling._product(drawn, sums)
     assert drawn.size > 2 * resampling.CELLS
     assert got.tobytes() == (drawn.astype(float) @ sums).tobytes()
+
+
+@pytest.mark.parametrize("sparse", [False, True])
+@pytest.mark.parametrize("with_reference", [False, True])
+def test_data_sets_that_share_their_floats_give_the_check_of_each_on_its_own(
+    monkeypatch, sparse, with_reference
+):
+    logs = [clicks_log(3, 2_000), clicks_log(4, 2_000, logged=False)][: 1 + with_reference]
+    if sparse:  # four quarters of a day, 18 days apart: most blocks of eight weeks are empty
+        for log in logs:
+            quarter = (log.time - log.time.min()) // np.timedelta64(6, "h")
+            log.time[:] += quarter * np.timedelta64(18, "D")
+    products = []
+
+    def former(drawn, sums):
+        """As in 0.5.0: each part turned into floats again for each data set."""
+        assert sums.ndim == 2 or len(sums) == 1
+        parts = np.array_split(drawn, -(-drawn.size // resampling.CELLS))
+        return np.concatenate([x.astype(float) @ sums for x in parts], axis=-2)
+
+    def counted(drawn, sums, product=resampling._product):
+        products.append(len(sums))
+        return product(drawn, sums)
+
+    def check():
+        c = coverage_check(
+            *logs[:1],
+            reference=logs[1] if with_reference else None,
+            units=("rows", 10, 60),
+            n_data_sets=20,
+            n_replicates=700,
+            seed=1,
+        )
+        return repr([dict(c), c.independent, c.calibration])
+
+    monkeypatch.setattr(resampling, "_product", counted)
+    together = check()
+    # 20 data sets in 2 goes of 2 lengths in 2 scenarios
+    assert sorted(products) == [4] * len(logs) * 4 + [16] * len(logs) * 4
+    monkeypatch.setattr(resampling, "_product", former)
+    monkeypatch.setattr(resampling, "TOGETHER", 1)
+    assert check() == together
 
 
 def test_each_simulated_replicate_draws_as_many_blocks_as_there_are(monkeypatch):
