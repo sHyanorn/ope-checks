@@ -1,7 +1,7 @@
-Runs from a checkout of commit 7b59d12, which holds the registration of D017. A restart of the machine stopped the first after the logs without a copy; the second draws the joined logs, with the seeds that the first would have used.
+Runs from a checkout of commit 9fb776d, which holds the registration of D017. A restart of the machine stopped the first after the logs without a copy; the second draws the joined logs, with the seeds that the first would have used.
 
 $ python docs/copies.py 3000 100
-commit 7b59d12ba4c3389342ea053fa9c6a9f3da907ed4, Python 3.13.18, numpy 2.5.5
+commit 9fb776df32a839daf037feaf26e82d2a34a17450, Python 3.13.18, numpy 2.5.5
 logs without a copy: how many, and how many get the note, with action and without
   even: 2,877, 0 and 0 [] []
   visits: 2,903, 0 and 0 [] []
@@ -12,7 +12,7 @@ logs without a copy: how many, and how many get the note, with action and withou
   items: 3,000, 0 and 0 [] []
 
 $ python docs/copies.py 0 100
-commit 7b59d12ba4c3389342ea053fa9c6a9f3da907ed4, Python 3.13.18, numpy 2.5.5
+commit 9fb776df32a839daf037feaf26e82d2a34a17450, Python 3.13.18, numpy 2.5.5
 joined logs, by rows, lines and times: how many; the interval holds before the join
 and after; the estimate after over that before; the note is given, with action and
 without; it is given of those missed, with action and without, and how many missed

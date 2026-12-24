@@ -87,7 +87,7 @@ rows 1,000,000, rewarded 64,467 (0.064), strings, dependent, users, units ('impr
 
 Per data set with users: (9.0 - 5.2) / 10 = 0.38 seconds; at the default 1,000 data sets, 380 seconds, 6 minutes.
 
-Before and after the change of D018, with docs/timing.py of 7b59d12, on logs of users over one week and, with long, over eight. The first of each pair is 13ed5a8, the second 7b59d12.
+Before and after the change of D018, with docs/timing.py of 9fb776d, on logs of users over one week and, with long, over eight. The first of each pair is 13ed5a8, the second 9fb776d.
 
 $ python docs/timing.py 21144 0.064 1000 impressions 10 60 strings dependent users long
 commit 13ed5a8c28e9689ebb21dd125d155e1be57c408e, Python 3.13.18, numpy 2.5.5
@@ -97,7 +97,7 @@ rows 21,144, rewarded 1,269 (0.064), strings, dependent, users, long, units ('im
   10: coverage 0.886, under-covers
   60: coverage 0.884, under-covers
 $ python docs/timing.py 21144 0.064 1000 impressions 10 60 strings dependent users long
-commit 7b59d12ba4c3389342ea053fa9c6a9f3da907ed4, Python 3.13.18, numpy 2.5.5
+commit 9fb776df32a839daf037feaf26e82d2a34a17450, Python 3.13.18, numpy 2.5.5
 4 CPUs, Intel(R) Xeon(R) Processor @ 2.10GHz; load average at the start 3.5
 rows 21,144, rewarded 1,269 (0.064), strings, dependent, users, long, units ('impressions', 10, 60), data sets 1000: 17.6 seconds, peak 127 MiB; load average at the end 3.6
   impressions: coverage 0.947, adequate
@@ -111,7 +111,7 @@ rows 60,000, rewarded 3,738 (0.064), strings, dependent, users, units ('impressi
   10: coverage 0.929, unresolved
   60: coverage 0.925, unresolved
 $ python docs/timing.py 60000 0.064 1000 impressions 10 60 strings dependent users
-commit 7b59d12ba4c3389342ea053fa9c6a9f3da907ed4, Python 3.13.18, numpy 2.5.5
+commit 9fb776df32a839daf037feaf26e82d2a34a17450, Python 3.13.18, numpy 2.5.5
 4 CPUs, Intel(R) Xeon(R) Processor @ 2.10GHz; load average at the start 3.7
 rows 60,000, rewarded 3,738 (0.064), strings, dependent, users, units ('impressions', 10, 60), data sets 1000: 13.8 seconds, peak 131 MiB; load average at the end 3.6
   impressions: coverage 0.955, adequate
@@ -125,7 +125,7 @@ rows 60,000, rewarded 3,738 (0.064), strings, dependent, users, long, units ('im
   10: coverage 0.930, unresolved
   60: coverage 0.929, unresolved
 $ python docs/timing.py 60000 0.064 1000 impressions 10 60 strings dependent users long
-commit 7b59d12ba4c3389342ea053fa9c6a9f3da907ed4, Python 3.13.18, numpy 2.5.5
+commit 9fb776df32a839daf037feaf26e82d2a34a17450, Python 3.13.18, numpy 2.5.5
 4 CPUs, Intel(R) Xeon(R) Processor @ 2.10GHz; load average at the start 3.9
 rows 60,000, rewarded 3,738 (0.064), strings, dependent, users, long, units ('impressions', 10, 60), data sets 1000: 25.8 seconds, peak 178 MiB; load average at the end 3.9
   impressions: coverage 0.955, adequate
