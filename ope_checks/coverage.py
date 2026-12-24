@@ -11,6 +11,7 @@ interval holds it can be counted for each resampling unit.
 import copy
 import dataclasses
 import math
+import warnings
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
@@ -18,7 +19,7 @@ from typing import Any, Literal
 import numpy as np
 
 from ope_checks import model, moments, reading
-from ope_checks.intervals import _integer, _seed, effective, mean_weight, twice, two_blocks
+from ope_checks.intervals import COPIED, _integer, _seed, effective, mean_weight, twice, two_blocks
 from ope_checks.log import Log, codes
 from ope_checks.resampling import Resampler
 
@@ -186,9 +187,12 @@ def coverage_check(
         moved = np.random.default_rng([*seed, 5, x]).standard_normal(n_data_sets)
         known = truth + truth_sd * moved
         j = ("ips", "snips").index(estimator)  # the place of the estimate among the quantities
-        estimate, low, high, sd = _simulate(
-            resampler, rows, setting, n_data_sets, seed, x, j, logs, own
-        )
+        with warnings.catch_warnings():
+            # an interval of one's own may call `block_interval`, and the notes say it once
+            warnings.filterwarnings("ignore", f".*{COPIED}")
+            estimate, low, high, sd = _simulate(
+                resampler, rows, setting, n_data_sets, seed, x, j, logs, own
+            )
         expected = [
             moments.coverage(moments.bootstrap_variance(parts, unit, **grid) / variance)
             for unit in units

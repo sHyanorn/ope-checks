@@ -1,5 +1,6 @@
 import datetime
 import tracemalloc
+import warnings
 
 import numpy as np
 import pytest
@@ -511,9 +512,13 @@ def joined(seed, lines, action=True):
 @pytest.mark.parametrize("action", [False, True])
 def test_orders_that_a_join_repeats_are_named(minutes, action):
     def said(log, reference=None):
-        return block_interval(
-            log, minutes=minutes, reference=reference, n_replicates=10, seed=0
-        ).notes
+        """The notes, which are the warnings as well, each once and at the line of the call."""
+        with warnings.catch_warnings(record=True) as warned:
+            warnings.simplefilter("always")
+            ci = block_interval(log, minutes=minutes, reference=reference, n_replicates=10, seed=0)
+        assert [str(w.message) for w in warned] == list(ci.notes)
+        assert all(w.category is UserWarning and w.filename == __file__ for w in warned)
+        return ci.notes
 
     once, _ = joined(6, lambda i: 1, action)
     assert said(once) == ()
@@ -523,7 +528,14 @@ def test_orders_that_a_join_repeats_are_named(minutes, action):
     assert note == (
         f"{copies} of the {n + copies:,} rewarded rows of the log are exact copies of another, "
         f"with its impression{', action' * action} and time, as after a join with a table of "
-        "clicks or of order lines: the estimate is then too high. Remove the copies"
+        "order lines. If each copy repeats the order's total, the estimate is too high: keep one. "
+        "If each holds its own line's amount, sum them into one row"
+    )
+    # rewards of 1 have no amount to share out
+    lines = {name: getattr(log, name) for name in ("time", "propensity", "target", "action")}
+    (clicks,) = said(Log(reward=log.reward != 0, impression=log.impression, **lines))
+    assert clicks == note.replace("table of order", "table of clicks or of order").replace(
+        note[note.index(". If each copy") :], ": the estimate is then too high. Remove the copies"
     )
     # rows of one order with amounts of their own are no copies
     apart = log.reward * (1 + 1e-3 * np.random.default_rng(1).random(len(log)))

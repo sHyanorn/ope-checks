@@ -23,7 +23,7 @@ IPS 0.04184, 95% interval 0.03910 to 0.04468
 mean weight 1.004, expected within 0.977 to 1.021
 ```
 
-Act on the first line: intervals that resample whole users held the true value in 96% of 1,000 simulated data sets, so you can report the one on the `IPS` line. Those that resample blocks of 10 or 60 minutes held it in about 91%; `unresolved` says that chance leaves open whether they reach the 92.5% that `adequate` asks for.
+Act on the first line: intervals that resample whole users held the true value in 96% of 1,000 simulated data sets, so you can report the one on the `IPS` line. Those that resample blocks of 10 or 60 minutes held it in about 91%; `unresolved`: 1,000 data sets are too few to say whether they reach 92.5%, the least that `adequate` allows.
 
 To ask whether a new policy beats the current one, use [push-lab-ope](https://github.com/sHyanorn/push-lab). It looks at the difference between two policies, and this package at the interval of one.
 
@@ -104,7 +104,7 @@ print(f"IPS {money.estimate:.4f}, 95% interval {money.low:.4f} to {money.high:.4
 print(f"on about {money.equal_rewards:,.0f} equal rewards")
 ```
 
-A note says that the log holds copies of its orders, as after a join with a table of order lines, and whether the estimate is then too high or too low. Remove the copies.
+A note says that the log holds copies of its orders, as after a join with a table of order lines, and `block_interval` warns of it too. If each copy repeats the order's total, the estimate is too high: keep one. If each holds its own line's amount, sum them into one row.
 
 If it prints a handful of equal rewards, a few large orders or one user decide the estimate, and the interval can miss too often. At 4 to 6, it held the true value on 64% to 90% of simulated logs ([rewards.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/rewards.txt)). Then ask a question the log can answer:
 

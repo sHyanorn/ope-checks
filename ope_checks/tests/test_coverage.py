@@ -1,5 +1,6 @@
 import re
 import tracemalloc
+import warnings
 from types import SimpleNamespace
 from typing import Any
 
@@ -832,6 +833,18 @@ def again(x, rows):
     return {name: np.r_[column, column[rows]] for name, column in x.items()}
 
 
+def copied_interval(log):
+    """That of `block_interval` with a tenth of the rows, all rewarded, in the log twice, and a
+    warning of its own."""
+    warnings.warn("of one's own", stacklevel=2)
+    rows = np.r_[np.arange(len(log)), np.flatnonzero(log.reward)]
+    names = ("reward", "time", "propensity", "target", "action", "impression")
+    log = Log(**{name: getattr(log, name)[rows] for name in names})
+    ci = block_interval(log, minutes=10, n_replicates=10, seed=0)
+    assert ci.notes
+    return ci.low, ci.high
+
+
 def test_rewarded_rows_that_are_in_the_log_twice_are_named():
     x = chosen_log()
     rewarded, others = np.flatnonzero(x["reward"]), np.flatnonzero(~x["reward"])
@@ -842,6 +855,16 @@ def test_rewarded_rows_that_are_in_the_log_twice_are_named():
         "with its impression, action and time, "
     )
     assert "the estimate is then too high. Remove the copies" in said
+    # said once, in the notes: an interval of one's own that is given these rows adds nothing
+    with warnings.catch_warnings(record=True) as warned:
+        warnings.simplefilter("always")
+        coverage_check(
+            Log(**again(x, rewarded[:40])),
+            units=(10,),
+            intervals={"copied": copied_interval},
+            **FEW,
+        )
+    assert [str(w.message) for w in warned] == ["of one's own"] * 6
     # without the user's id rows of two users can look alike
     assert notes_of(Log(**again(x, rewarded[:40]) | {"impression": None})) == []
     # rows that differ in one column are no copies
@@ -915,6 +938,7 @@ def test_what_is_wrong_with_the_rewards_of_the_reference_is_named_too():
     assert "rows of the reference, over" in said
 
 
+@pytest.mark.filterwarnings("ignore:.*are exact copies of another")
 @pytest.mark.parametrize("which", ["log", "reference"])
 @pytest.mark.parametrize("fault", ["twice", "late"])
 def test_the_notes_say_the_way_in_which_the_ratio_moves(which, fault):

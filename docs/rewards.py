@@ -48,6 +48,7 @@ import platform
 import subprocess
 import sys
 import time
+import warnings
 from multiprocessing import Pool
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
@@ -57,6 +58,7 @@ from weights import faulted
 
 from ope_checks import Log, block_interval, coverage_check
 
+warnings.filterwarnings("ignore", ".*are exact copies of another")  # here they are planted
 SEED = 20261229
 WEEK, DAY, A = 7 * 86_400, 86_400, 10
 FEW = 20
