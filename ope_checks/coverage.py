@@ -18,7 +18,7 @@ from typing import Any, Literal
 import numpy as np
 
 from ope_checks import model, moments, reading
-from ope_checks.intervals import _integer, _seed, effective, mean_weight, two_blocks
+from ope_checks.intervals import _integer, _seed, effective, mean_weight, twice, two_blocks
 from ope_checks.log import Log, codes
 from ope_checks.resampling import Resampler
 
@@ -28,9 +28,8 @@ SCENARIOS = ("independent", "dependent")
 MOST = 0.5
 # Below this share of the rows, a note gives the effective sample size (D013).
 LOW_ESS = 0.1
-# For the notes on rewards twice in the log or missing at its end (D016): the most rows that
-# may be rewarded and the fewest copies for the one, the fewest rewards missing for the other.
-SELDOM, COPIES, LATE = 0.2, 5, 30
+# For the note on rewards missing at the end of the log (D016): the fewest missing.
+LATE = 30
 
 
 @dataclass(frozen=True)
@@ -136,7 +135,8 @@ def coverage_check(
     )
     said = [_wrong(mean, low, high)] if not low <= mean <= high else []
     for name, x, r, a in zip(("log", "reference"), logs, rows, actions, strict=False):
-        said += _twice(name, x, r, a) + _late(name, x, r)
+        said += twice(name, x, None if x.impression is None else r.impression, a)
+        said += _late(name, x, r)
     lasting = [_lasting(r) for r in rows]
     try:
         measured = _measured(logs, rows, clicks, quantity, lasting, grid)
@@ -218,26 +218,6 @@ def _wrong(mean, low, high):
         "probability of the same action) and for rows left out of the log"
         + (", and for actions of the target that the logging policy never took" * (mean < 1))
     )
-
-
-def _twice(name, log, r, action):
-    """What to say where rows alike in all but the reward are mostly pairs of rewarded ones,
-    and rewards are too few for chance to pair them (docs/DECISIONS.md, D016). Without the
-    impressions no rows are alike."""
-    if log.reward.mean() > SELDOM:
-        return []
-    columns = (log.reward, r.cell, action, r.impression, r.t)
-    order = np.lexsort(columns)
-    alike = np.logical_and.reduce([np.diff(x[order]) == 0 for x in columns[1:]])
-    pair = log.reward[order]
-    k, rewarded = int((alike * pair[1:] * pair[:-1]).sum()), int(pair.sum())
-    if k < COPIES or k <= 0.01 * rewarded or 2 * k <= alike.sum():
-        return []
-    return [
-        f"{k:,} of the {rewarded:,} rewarded rows of the {name} are exact copies of another, with "
-        "its impression, action and time, as after a join with a table of clicks: the estimate is "
-        "then too high. Remove the copies"
-    ]
 
 
 def _late(name, log, r):

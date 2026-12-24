@@ -484,6 +484,59 @@ def test_ids_that_cannot_be_sorted_leave_the_interval_of_blocks_as_it_was():
     one, other = (block_interval(x, minutes=10, n_replicates=50, seed=1) for x in (log, named))
     assert (one.low, one.high) == (other.low, other.high)
     assert one.equal_rewards > 0 and np.isnan(other.equal_rewards)
+    assert one.notes == other.notes == ()
+
+
+def joined(seed, lines, action=True):
+    """A log of orders at three list prices, often with several items shown to a user at one time,
+    in which each order stands `lines(order)` times, as after a join with the table of its lines."""
+    rng = np.random.default_rng(seed)
+    n = 20_000
+    visit = np.sort(rng.integers(n // 2, size=n))
+    item = (rng.integers(10, size=n)[visit] + np.arange(n)) % 10  # each once in a visit
+    x = {
+        "reward": np.where(rng.random(n) < 0.03, np.array([9.9, 19.9, 49.9])[item % 3], 0),
+        "time": rng.integers(7 * 1_440, size=n)[visit] * MINUTE,
+        "propensity": np.full(n, 0.1),
+        "target": rng.dirichlet(np.ones(10))[item],
+        "impression": rng.integers(2_000, size=n)[visit],
+    } | ({"action": item} if action else {})
+    order = np.flatnonzero(x["reward"])
+    times = np.ones(n, int)
+    times[order] = lines(np.arange(len(order)))
+    return Log(**{name: np.repeat(column, times) for name, column in x.items()}), len(order)
+
+
+@pytest.mark.parametrize("minutes", [60, "impressions"])
+@pytest.mark.parametrize("action", [False, True])
+def test_orders_that_a_join_repeats_are_named(minutes, action):
+    def said(log, reference=None):
+        return block_interval(
+            log, minutes=minutes, reference=reference, n_replicates=10, seed=0
+        ).notes
+
+    once, _ = joined(6, lambda i: 1, action)
+    assert said(once) == ()
+    log, n = joined(6, lambda i: 1 + i % 3, action)  # 0, 1 or 2 copies
+    copies = sum(i % 3 for i in range(n))
+    (note,) = said(log)
+    assert note == (
+        f"{copies} of the {n + copies:,} rewarded rows of the log are exact copies of another, "
+        f"with its impression{', action' * action} and time, as after a join with a table of "
+        "clicks or of order lines: the estimate is then too high. Remove the copies"
+    )
+    # rows of one order with amounts of their own are no copies
+    apart = log.reward * (1 + 1e-3 * np.random.default_rng(1).random(len(log)))
+    columns = ("time", "propensity", "target", "action", "impression")
+    lines = {name: getattr(log, name) for name in columns}
+    assert said(Log(reward=apart, **lines)) == ()
+    # an amount below 0 is a reward as well
+    (refunds,) = said(Log(reward=-log.reward, **lines))
+    assert refunds == note
+    on = Log(log.reward, log.time, action=log.action, impression=log.impression)
+    # without weights only the action tells the items of a visit apart
+    of_reference = f"{copies} of the {n + copies:,} rewarded rows of the reference are exact copies"
+    assert [note.startswith(of_reference) for note in said(once, on)] == [True] * action
 
 
 @pytest.mark.parametrize("likely", [False, True])
