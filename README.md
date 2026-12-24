@@ -23,7 +23,7 @@ IPS 0.04184, 95% interval 0.03910 to 0.04468
 mean weight 1.004, expected within 0.977 to 1.021
 ```
 
-Act on the first line: intervals that resample whole users held the true value in 96% of 1,000 simulated data sets, so you can report the one on the `IPS` line. Those that resample blocks of 10 or 60 minutes held it in about 91%; `unresolved`: 1,000 data sets are too few to say whether they reach 92.5%, the least that `adequate` allows.
+Act on the first line: intervals that resample whole users held the true value in 96% of 1,000 simulated data sets, so you can report the one on the `IPS` line. Those that resample blocks of 10 or 60 minutes held it in about 91%. `unresolved` means that 1,000 data sets are too few to say whether they reach 92.5%, the least that `adequate` allows.
 
 To ask whether a new policy beats the current one, use [push-lab-ope](https://github.com/sHyanorn/push-lab). It looks at the difference between two policies, and this package at the interval of one.
 
