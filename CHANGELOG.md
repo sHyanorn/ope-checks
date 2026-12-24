@@ -2,7 +2,7 @@
 
 Notable changes to the package `ope_checks`, in the form of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.6.0] - DATE
+## [0.6.0] - 2026-12-30
 
 Changes since 0.5.0. Code that ran with 0.5.0 needs no change. With the same seed every estimate, interval, coverage and label is that of 0.5.0.
 
