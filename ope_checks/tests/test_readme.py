@@ -681,14 +681,46 @@ def test_the_figures_on_wrong_directions_are_those_of_their_record():
             ("user", "by blocks, no ids"),
         )
     )
-    assert f"on {by_users[1]} of 1,000 logs of 10,000 users by users" in readme
-    assert f"and on {moves[1]} by blocks of an hour" in readme
     assert (
         f"on {by_users[0]} of 1,000 logs of 2,000 users and on {by_users[1]} of 1,000 of "
         f"10,000 users. With blocks of 60 minutes it was {moves[0]} and {moves[1]}"
     ) in text
-    assert {f"{x / 1_000:.0%}" for x in none} == {"7%"} and "7% by blocks of an hour" in readme
     assert (
         f"on {none[0]} and {none[1]} of 1,000 logs without the users' id, and on {ids[0]} and "
         f"{ids[1]} with it"
     ) in text
+
+
+def test_the_figures_on_pitfalls_are_those_of_their_record():
+    record = (DOCS / "pitfalls.txt").read_text(encoding="utf-8")
+    readme = README.read_text(encoding="utf-8")
+    text = (DOCS / "intervals.md").read_text(encoding="utf-8")
+    ends, later = (
+        dict(re.findall(r"'(\w+)': (\d+)", x)) for x in re.findall(r"^late, .*$", record, re.M)
+    )
+    assert f"was `target_worse` on {ends['target_worse']} of 500 logs" in readme
+    assert f"was called worse on {ends['target_worse']} of 500 logs" in text
+    assert (
+        f"it was called worse on {later['target_worse']} and better on {later['target_better']}"
+    ) in text
+    units = re.findall(
+        r"^units, effects that move with ([a-z ]+), ([\d,]+) users: a direction on (\d+) of 500 by "
+        r"users, (\d+) by blocks of 60 minutes, (\d+) by both; labels on 20: .*?(?:users adequate "
+        r"(\d+))",
+        record,
+        re.M,
+    )
+    table = re.findall(r"^  \| ([a-z ]+) \| ([\d,]+) \| (\d+) \| (\d+) \| (\d+) \|$", text, re.M)
+    assert table == [x[:-1] for x in units] and len(table) == 6
+    _, _, by_users, _, both, adequate = units[1]
+    assert f"on {adequate} of 20 logs of 10,000 users" in readme
+    assert (
+        f"on {int(by_users) / 500:.0%} by users alone and on {int(both) / 500:.0%} by both"
+        in readme
+    )
+    off = re.findall(
+        r"; the new policy ([\d.]+) times .*, the difference ([\d.]+) times$", record, re.M
+    )
+    shown = re.findall(r"^  \| .* \| ([\d.]+) times.* \| ([\d.]+) times \|$", text, re.M)
+    assert shown == off[1:] and len(shown) == 4 and off[0] == ("1.00", "1.00")
+    assert f"seemed to earn {float(off[1][0]):.1f} times what it does" in readme
