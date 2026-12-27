@@ -245,18 +245,20 @@ def compare_policies(
             "the rows of an impression depend on each other over more than a block, and by "
             "impressions the difference can lie on either side of 0: use minutes='impressions'",
         )
-    if _thin(apart, side):
-        other = log.reward != usual
-        hidden, k, r = _hidden(apart, other, side)
-        shift = hidden * np.abs(log.reward - usual)[other].mean() / n
+    few, sign = _scarce(apart, side)
+    lacking = np.maximum(sign * (log.reward - usual), 0)
+    if lacking.any():
+        hidden, k, r = _hidden(np.maximum(few * apart, 0), lacking > 0)
+        shift = hidden * lacking[lacking > 0].mean() / n
         if min(d.low if side > 0 else -d.high for d in found.values()) <= shift:
-            whose = "current" if side > 0 else "new"
+            whose = "new" if few > 0 else "current"
+            does, where = ("earns", "above") if sign > 0 else ("loses", "below")
             return told(
                 "cannot_tell",
-                f"the log may hide what the {whose} policy earns: the log holds only {k:,} rows "
-                f"whose action it prefers most, and they brought {r:,} rewards. Take those actions "
-                f"more often in the system that you log, or log more users, or try the {whose} "
-                "policy on some of the users",
+                f"the log may hide what the {whose} policy {does}: the log holds only {k:,} rows "
+                f"whose action it prefers most, and they brought {r:,} rewards {where} {usual:g}. "
+                "Take those actions more often in the system that you log, or log more users, or "
+                f"try the {whose} policy on some of the users",
             )
     where, verdict = ("above", "target_better") if side > 0 else ("below", "target_worse")
     return told(
@@ -299,9 +301,10 @@ def _astray(log, name, w, ids, by_time, segment):
 
 
 def _usual(reward):
-    """The most common reward, the lowest of them if there are several."""
+    """The most common reward, the nearest to 0 of them if there are several."""
     values, counts = np.unique(reward, return_counts=True)
-    return values[counts.argmax()]
+    values = values[counts == counts.max()]
+    return values[np.abs(values).argmin()] + 0.0  # -0.0 would be shown as -0
 
 
 def _alike(away):
@@ -309,16 +312,21 @@ def _alike(away):
     return effective(away) >= (1 - 1e-9) * np.count_nonzero(away)
 
 
-def _thin(apart, side):
-    """Whether fewer rows show the policy that a direction on this side of 0 is against."""
-    return side * (effective(np.maximum(-apart, 0)) - effective(np.maximum(apart, 0))) < 0
+def _scarce(apart, side):
+    """The policy that fewer rows show, 1 for the target and -1 for the current one, and which
+    rewards its rows may lack so that a direction on this side of 0 is wrong: 1 for those above the
+    most common one, if the direction is against it, and -1 for those below, if it is for it (D031
+    and D033). Both are 0 where as many rows show either."""
+    now, new = (effective(np.maximum(x, 0)) for x in (-apart, apart))
+    few = int(new < now) - int(now < new)
+    return few, -few * side
 
 
-def _hidden(apart, other, side):
-    """The most that rewards which the log does not hold could add to the policy that a direction is
-    against, as a sum over the rows of weight times rewards, and on how many rows, with how many
-    rewards (docs/DECISIONS.md, D031). `other` marks the rows with a reward."""
-    b = np.maximum(-side * apart, 0)
+def _hidden(b, other):
+    """The most that rewards which the log does not hold could move the difference, as a sum over
+    the rows of weight times rewards, and on how many rows, with how many rewards
+    (docs/DECISIONS.md, D031). `b` is by how much each row speaks for the policy that fewer rows
+    show, and `other` marks the rows with such a reward."""
     order = np.argsort(-b, kind="stable")[: np.count_nonzero(b)]
     b, seen = b[order], np.cumsum(other[order])
     # rows with the same weight, but for rounding, count together
@@ -360,10 +368,11 @@ def _lacks(reward, usual, apart, units, side, longer):
         ),
     ]
     alike = _alike(away)
-    # A log lacks its largest rewards first, and then understates the policy that fewer rows show
-    if not alike and rewards_seen and _thin(apart, side):
-        share = effective(away) / other.sum()
-        equal = (far @ away) ** 2 / squares(apart * (reward - usual)) * share
+    # A log lacks its largest rewards first, and its largest losses, in the rows that are few
+    lacking = np.maximum(_scarce(apart, side)[1] * (reward - usual), 0)
+    if rewards_seen and far @ lacking and not _alike(lacking):
+        share = effective(lacking) / np.count_nonzero(lacking)
+        equal = (far @ lacking) ** 2 / squares(apart * lacking) * share
         counts.append(
             (
                 equal,

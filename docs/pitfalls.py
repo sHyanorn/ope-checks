@@ -103,12 +103,14 @@ def shop(
     cost=0.0,
     hourly=0.0,
     taste=0.0,
+    loss=0.0,
 ):
     """The columns of a log, the arguments of its comparison, and what the new policy and the one
     that made the log earn a row. `rate` is the chance of a reward for a user in the middle, one for
     all or one for each group and action. `effect` is by how much the action of the new policy
     moves the logit of a reward, and `hourly` and `taste` are the spreads of what each action adds
-    to it in an hour and for a user."""
+    to it in an hour and for a user. `loss`, given as `rate`, is the chance that a row without a
+    reward brings one below 0."""
     many = rng.integers(1, rows + 1, users) if rows != "tail" else 1 + rng.pareto(1.1, users)
     user = np.repeat(np.arange(users), np.minimum(many, 500).astype(int))
     n, group = len(user), rng.choice(len(groups), users, p=groups)[user]
@@ -124,6 +126,9 @@ def shop(
     chance = 1 / (1 + np.exp(-logit))
     new = np.eye(k)[list(best)] if target is None else np.array(target)
     reward = (rng.random(n) < chance[np.arange(n), a]).astype(float)
+    lost = np.broadcast_to(loss, chances.shape)[group]
+    if np.any(loss):
+        reward -= (reward == 0) & (rng.random(n) < lost[np.arange(n), a])
     if size:
         reward = reward * np.exp(rng.normal(0, size, n))
     columns = {
@@ -139,7 +144,9 @@ def shop(
         arguments["current"] = (a == np.array(current)[group]).astype(float)
     if cost:  # the same for every action, so that the policies still earn the same
         arguments["cost"] = np.full(n, cost)
-    values = [(x[group] * chance).sum(axis=1).mean() for x in (new, chances)]
+    values = [
+        (x[group] * (chance - (1 - chance) * lost)).sum(axis=1).mean() for x in (new, chances)
+    ]
     return columns, arguments, values
 
 
