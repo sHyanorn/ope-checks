@@ -254,6 +254,7 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   - Wrong directions where the policies do not earn the same: 249 of 82,700 logs of `rewards`, and 245 there. The highest cell is 29 of 1,000, against 31 there
   - A target that sells fewer and larger and earns the same got a direction on 204 of 6,400 logs, against 201 there. The highest cell is 72 of 400, against 74 there: 0.4 orders for one of the current policy, with a longer tail
   - Logs joined with a table of order lines gave a wrong direction on 386 of 800 there and on none here
+  - 400,000 rows of 20,000 users, twice the rows of the bound, took 10.5 seconds with the default settings in each of three rounds, and `block_interval` took 10.5 in turn with it ([timing-1m.txt](timing-1m.txt))
 
 ## D022 What of push-lab-ope `compare_policies` leaves out
 - Date: 2026-12-27
@@ -300,6 +301,8 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   - It is right on at least 75% of the 180 logs and on at least 60% in each world. Otherwise the note says only that the rewards are too few, and how many the log holds
   - No other number is tried. The seeds are [20270107, ...]
 - Amended 2026-12-27, before the number of any log was judged: with the worlds as first written, 24 logs of a trial of two of them gave the note once, and the check refused all 12 of the third as too sparse. The targets of the first two are now further from the logging policy, the rewards of the third fewer, and the logs shorter in time. The rule for the number and its bounds stay
+- Result: the rule is not met, so the note says only that the rewards are too few and how many the log holds ([few.txt](few.txt)). The number was right on 112 of 180 logs, 62%, where 75% were asked, and on 38, 36 and 38 of the 60 of each world. It was too large on 48 logs and too small on 20. The run took 87 minutes at b6569f9, pushed before it with this entry
+  - [few.py](few.py) now works out the number by itself, since the note no longer holds it. On the first 12 logs of each world it gives the numbers of the run
 
 ## D026 One README that begins with the verdict
 - Date: 2026-12-27

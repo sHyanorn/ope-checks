@@ -1,16 +1,16 @@
-"""Whether `coverage_check` says rightly how much more log it takes where the rewards are too few
-for every unit (D025).
+"""Whether a number can say how much more log it takes where `coverage_check` says that the rewards
+are too few for every unit (D025). It was right too seldom, so the note does not give it.
 
 python docs/few.py NOTED, from the root of the checkout
 
-It draws logs of each world of `WORLDS` until NOTED of them get the note, reads each with the
-defaults of the check but 1,000 replicates, and then draws two more logs of the same world, half and
-twice as long as the number of the note says, at the same rows a day. The number is right if the
-best unit of the shorter one covers less than 0.935 with independent rewards and that of the longer
-one 0.935 or more, by blocks of 10 and 60 minutes, 4,000 data sets and 1,000 replicates. A line a
-world gives the logs drawn, the median of the number, and how often it was right, too small (the
-longer log falls short) and too large (the shorter one is enough). Every draw comes from a fixed
-seed.
+It draws logs of each world of `WORLDS` until NOTED of them get the note, and reads each with the
+defaults of the check but 1,000 replicates. The number is (0.95 - c) / 0.015, where c is the highest
+coverage of a unit with independent rewards. Then it draws two more logs of the same world, half and
+twice as long as the number says, at the same rows a day. The number is right if the best unit of
+the shorter one covers less than 0.935 with independent rewards and that of the longer one 0.935 or
+more, by blocks of 10 and 60 minutes, 4,000 data sets and 1,000 replicates. A line a world gives
+the logs drawn, the median of the number, and how often it was right, too small (the longer log
+falls short) and too large (the shorter one is enough). Every draw comes from a fixed seed.
 """
 
 import os
@@ -18,7 +18,6 @@ import os
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 import platform
-import re
 import subprocess
 import sys
 import time
@@ -28,8 +27,8 @@ import numpy as np
 
 import ope_checks
 from ope_checks import Log, coverage_check
-from ope_checks.coverage import ENOUGH
 
+ENOUGH = 0.935  # the coverage of the best unit on a log that is long enough
 SEED = int(os.environ.get("FEW_SEED", 20270107))  # another one for a trial
 WORLDS = ("uniform, 10,000 rows", "softmax, 2,000 rows", "best action, 5,000 rows")
 
@@ -62,26 +61,32 @@ def drawn(world, i, times, part):
     )
 
 
-def best(log, i):
+def best(check):
     """The highest coverage of a unit with independent rewards."""
-    check = coverage_check(log, units=(10, 60), n_data_sets=4_000, n_replicates=1_000, seed=i)
     return max(c.coverage for c in check.independent.values())
 
 
+def again(log, i):
+    """The same of a longer or a shorter log."""
+    check = coverage_check(log, units=(10, 60), n_data_sets=4_000, n_replicates=1_000, seed=i)
+    return best(check)
+
+
 def read(task):
-    """The number of the note on log i of a world and whether it is right, or None without one."""
+    """The number for log i of a world and whether it is right, or None without the note."""
     world, i = task
     try:
         check = coverage_check(drawn(world, i, 1, 0), n_replicates=1_000, seed=i)
     except ValueError:  # no reward that counts
         return task, None, None
-    said = re.findall(r"about ([\d.]+) times as much log", " ".join(check.calibration["notes"]))
-    if not said:
+    if not any("rewards are too few" in note for note in check.calibration["notes"]):
         return task, None, None
-    times = float(said[0])
-    if best(drawn(world, i, times / 2, 1), i) >= ENOUGH:
+    times = (0.95 - best(check)) / (0.95 - ENOUGH)
+    times = round(times, 0 if times >= 10 else 1)
+    if again(drawn(world, i, times / 2, 1), i) >= ENOUGH:
         return task, times, "too large"
-    return task, times, "right" if best(drawn(world, i, 2 * times, 2), i) >= ENOUGH else "too small"
+    enough = again(drawn(world, i, 2 * times, 2), i) >= ENOUGH
+    return task, times, "right" if enough else "too small"
 
 
 if __name__ == "__main__":

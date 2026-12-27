@@ -9,7 +9,7 @@ Code that ran with 0.6.0 needs no change. With the same seed every estimate, int
 ### Added
 
 - `compare_policies` says whether the new policy beats the current one, by how much and why, or why the log cannot tell. It takes over the verdict of push-lab-ope 0.5.0, so one package is enough. The current policy is the one that made the log, or with `current` another one. `cost` takes the cost of each action off the reward, and `segment` names the groups by which the logging policy chose its probabilities ([D021](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md)). [docs/from-push-lab-ope.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/from-push-lab-ope.md) says what each column and field of push-lab-ope is called here.
-- `coverage_check` says when the rewards are too few for every unit, and about how much more log it takes ([D025](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md)).
+- `coverage_check` says when the rewards are too few for every unit, so that no other unit helps, and how many the log holds ([D025](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md)).
 
 ## [0.6.0] - 2026-12-30
 
