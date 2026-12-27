@@ -49,6 +49,7 @@ It returns `Comparison(verdict, reason, ips, snips, blocks, seed)`. `ips` and `s
    - The log holds too little: fewer than 50 effective rows in which the policies differ, or fewer than 20 rewards there other than the most common one. The rows of an impression that share a draw count as one. A direction against the policy that fewer rows show, mostly the new one, also needs rewards that count by size as 20 equal ones, since a log lacks its largest rewards first. `reason` names the count that is furthest from enough, and how many times as many users, or how many times as long a log, would hold it, with a quarter to spare. More rows of the same users help less.
    - An interval of the difference holds 0.
    - Blocks of time are resampled, and with the rows of an impression taken together the difference can lie on either side of 0.
+   - The log may hide what the policy earns that the direction is against: the rows whose action it prefers are rare and brought few rewards, and as many more as they could have brought unseen would move an interval to 0 ([D031](DECISIONS.md)). Take those actions more often in the system that you log, or try the policy on some of the users.
 3. "target_better" or "target_worse", where the intervals of the difference by IPS and by SNIPS both lie above 0, or both below.
 
 What it still gets wrong, and how often, is in [compare.py](compare.py) and its output, on the logs of push-lab-ope and on logs in blocks of time:
