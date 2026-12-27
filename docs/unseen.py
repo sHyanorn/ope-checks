@@ -12,7 +12,8 @@ python docs/unseen.py PART..., from the root of the checkout
 The logs are those of `shop` in docs/pitfalls.py. The rule only turns a direction into
 `cannot_tell`, and `reason` then starts with `HIDDEN`, so one run of a log shows both. Every
 interval takes 1,000 resamples, and every draw comes from a fixed seed. The part `rule` of
-docs/compare.py tells which verdicts of D021 change.
+docs/compare.py tells which verdicts of D021 change. With UNSEEN_SLICE=1/3 `rare` runs the first of
+every three cells, with 2/3 the second, so that a run of hours can be cut. The logs stay the same.
 """
 
 import os
@@ -72,7 +73,8 @@ def rare_cells():
         cell("8 times the rewards there, ", p, 0.15, 0.02, lift=8)
         cell("amounts, sigma 1, ", p, 0.15, 0.05, bound=60, size=1.0)
     cell("a cost for each action, ", 0.02, 0.15, 0.05, cost=0.02)
-    return cells
+    first, step = map(int, os.environ.get("UNSEEN_SLICE", "1/1").split("/"))
+    return dict(list(cells.items())[first - 1 :: step])
 
 
 def rare_log(task):
