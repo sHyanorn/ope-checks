@@ -9,6 +9,7 @@ from typing import Any, Literal
 import numpy as np
 from numpy.typing import ArrayLike
 
+from ope_checks.coverage import LOW_ESS
 from ope_checks.intervals import (
     CHUNK,
     ESTIMATORS,
@@ -161,19 +162,20 @@ def compare_policies(
     wrong += copies or []
     apart = new - now
     differ = np.count_nonzero(np.bincount(block, apart != 0))
-    if differ < FEW:
-        unit = "impressions" if minutes == "impressions" else f"blocks of {minutes} minutes"
-        wrong.append(
-            f"the two policies differ in {differ} {unit}, where intervals need {FEW} to hold the "
-            "true difference as often as they say. Log more of them, since more rows in the same "
-            "ones hardly help"
-        )
+    unit, longer = "users", "times as many users"
+    if by_time is not None:
+        unit, longer = f"blocks of {minutes} minutes", "times as long a log"
+    short = []  # what a sound log lacks as well if it is only short (D032)
+    if 0 < differ < FEW:
+        short.append(f"the two policies differ in {differ} {unit}, and {FEW} are needed")
     for name, w in weights.items():
-        if not effective(w) >= FEW:
-            wrong.append(
-                f"the effective sample size of the {name} policy is {effective(w):.3g}, below "
-                f"{FEW}: a few rows with heavy weights decide what it earns"
-            )
+        size = effective(w)
+        text = f"the effective sample size of the {name} policy is {size:.3g}, "
+        if FEW > size >= LOW_ESS * n:
+            short.append(f"{text}and {FEW} are needed")
+        elif not size >= FEW:
+            text += f"below {FEW}: a few rows with heavy weights decide what it earns"
+            wrong.append(text)
     usual = _usual(log.reward)
     if usual < 0 and paid.any():
         wrong.append(
@@ -182,7 +184,9 @@ def compare_policies(
         )
     units = [block] if by_time is None or ids is None else [block, ids]
     side = sides["ips"] if sides["ips"] == sides["snips"] else 0
-    lacks = _lacks(log.reward, usual, apart, units, side)
+    lacks = _lacks(log.reward, usual, apart, units, side, longer)
+    if short:
+        lacks = f"too little log: {', and '.join(short)}. More rows of the same {unit} hardly help"
     if not lacks and sides["ips"] * sides["snips"] < 0:
         wrong.append(
             "the intervals of the difference by IPS and by SNIPS lie on opposite sides of 0: the "
@@ -217,12 +221,14 @@ def compare_policies(
             (name for name in found if not sides[name]),
             key=lambda name: found[name].high - found[name].low,
         )
-        return told(
-            "cannot_tell",
+        reason = (
             f"the difference can lie on either side of 0: its interval by {name.upper()} goes "
-            f"from {found[name].low:.3g} to {found[name].high:.3g}. Four times as much log would "
-            "halve it",
+            f"from {found[name].low:.3g} to {found[name].high:.3g}"
         )
+        # with rewards of several sizes the largest are yet to come, and widen it again
+        if _alike(np.abs(log.reward - usual)):
+            reason += f". Four {longer} would about halve it"
+        return told("cannot_tell", reason)
     if len(units) > 1 and not _by_ids(found, new, now, gain, ids):
         return told(
             "cannot_tell",
@@ -275,10 +281,16 @@ def _usual(reward):
     return values[counts.argmax()]
 
 
-def _lacks(reward, usual, apart, units, side):
+def _alike(away):
+    """Whether all that lie away from the most common reward lie as far from it."""
+    return effective(away) >= (1 - 1e-9) * np.count_nonzero(away)
+
+
+def _lacks(reward, usual, apart, units, side, longer):
     """What the log holds too little of for a direction even where its probabilities are right, or
     None (docs/DECISIONS.md, D021). `apart` is by how much the weights of the two policies differ,
-    and `side` is 1 or -1 where every interval of the difference lies above or below 0."""
+    and `side` is 1 or -1 where every interval of the difference lies above or below 0. `longer`
+    is what a multiple of the log is a multiple of."""
 
     def squares(x):
         """Of the rows, or of their sums over a unit: its rows can depend on each other."""
@@ -293,7 +305,7 @@ def _lacks(reward, usual, apart, units, side):
     rows = 2 * min(more.sum(), less.sum()) * far.sum() / squares(apart)
     rewards = rows * (far @ other) / far.sum()
     rewards_seen = min(rewards, effective(far * other))
-    # Each count, how many are needed, how many times as much log would hold them, and its name
+    # Each count, how many are needed, how many times the log would hold them, and its name
     counts = [
         (rows, FEW, FEW / max(rows, 1e-9), "rows in which the two policies differ"),
         (
@@ -303,7 +315,7 @@ def _lacks(reward, usual, apart, units, side):
             f"rewards other than {usual:g} where the two policies differ",
         ),
     ]
-    alike = effective(away) >= (1 - 1e-9) * other.sum()
+    alike = _alike(away)
     # A log lacks its largest rewards first, and then understates the policy that fewer rows show
     if not alike and rewards_seen and side * (effective(less) - effective(more)) < 0:
         share = effective(away) / other.sum()
@@ -327,7 +339,7 @@ def _lacks(reward, usual, apart, units, side):
     count = min(count, rewards_seen if name.startswith("rewards") else count, needed - 1)
     text = (
         f"too little log: it holds about {count:.0f} {name}, and {needed} are needed. "
-        f"{said[0].upper()}{said[1:]} times as much log would hold enough"
+        f"{said[0].upper()}{said[1:]} {longer} would hold enough"
     )
     if large:
         text += ", and often it takes far more"

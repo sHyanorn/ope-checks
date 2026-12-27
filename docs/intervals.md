@@ -39,13 +39,14 @@ It returns `Comparison(verdict, reason, ips, snips, blocks, seed)`. `ips` and `s
 1. "unreadable", where something looks wrong in the log:
    - The mean weight of a policy lies outside the range that right probabilities keep it in, on the log or in a segment ([below](#block_interval), [D023](DECISIONS.md)).
    - The intervals of one policy by IPS and by SNIPS do not overlap, or those of the difference lie on opposite sides of 0 in a log that holds enough for a direction. A factor on a policy's probabilities moves IPS and leaves SNIPS as it is.
-   - The two policies differ in fewer than 50 impressions, or blocks, or the effective sample size of one is below 50.
+   - The effective sample size of a policy is below 50 and below a tenth of the rows, so that a few rows with heavy weights decide what it earns.
    - Rewarded rows are in the log more than once, as after a join with a table of order lines ([D017](DECISIONS.md)).
    - `cost` is given and the most common reward is below 0, so that the cost is most likely taken off twice.
 2. "cannot_tell", where the log leaves it open:
    - The log gives no `action`, and some rewarded rows are either copies of others or items shown at the same time ([D030](DECISIONS.md)).
    - One id holds more than a fifth of the rows ([D024](DECISIONS.md)).
-   - The log holds too little: fewer than 50 effective rows in which the policies differ, or fewer than 20 rewards there other than the most common one. The rows of an impression that share a draw count as one. A direction against the policy that fewer rows show, mostly the new one, also needs rewards that count by size as 20 equal ones, since a log lacks its largest rewards first. `reason` names the count that is furthest from enough, and how many times as much log would hold it, with a quarter to spare.
+   - The log is short: the two policies differ in fewer than 50 users, or blocks of time, or the effective sample size of one is below 50 though no weights are heavy ([D032](DECISIONS.md)). A log of 36 hours holds 36 blocks of an hour. Compare it by users, or log for longer.
+   - The log holds too little: fewer than 50 effective rows in which the policies differ, or fewer than 20 rewards there other than the most common one. The rows of an impression that share a draw count as one. A direction against the policy that fewer rows show, mostly the new one, also needs rewards that count by size as 20 equal ones, since a log lacks its largest rewards first. `reason` names the count that is furthest from enough, and how many times as many users, or how many times as long a log, would hold it, with a quarter to spare. More rows of the same users help less.
    - An interval of the difference holds 0.
    - Blocks of time are resampled, and with the rows of an impression taken together the difference can lie on either side of 0.
 3. "target_better" or "target_worse", where the intervals of the difference by IPS and by SNIPS both lie above 0, or both below.

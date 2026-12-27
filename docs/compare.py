@@ -25,7 +25,8 @@ A line gives the logs of a cell with a wrong direction / the right one / `cannot
 `unreadable` in this package and, where it can judge them, in push-lab-ope, with 1,000 resamples in
 both, and whether the bound is met. Where the policies earn the same every direction is wrong. Then
 it counts the logs with two verdicts by why: `range`, one of the two rules on the mean weight; `one
-id`, the rule on an id with many rows; `copies`, that on rows twice in the log; `no snips`, a
+id`, the rule on an id with many rows; `copies`, that on rows twice in the log; `short`, a log that
+is only short, which push-lab-ope calls `unreadable` (D032); `no snips`, a
 resample without weight, for which push-lab-ope gives no verdict; `draws`, where another of eleven
 seeds of either package gives the other verdict; or `?`. docs/compare-differences.txt lists them.
 At the end stand the largest distance between the estimates of the two packages, and that between
@@ -274,6 +275,8 @@ def why(log, seed, t, a, b):
         return "one id"
     if "are exact copies" in b.reason:
         return "copies"
+    if a["verdict"] == "unreadable" and "too little log: the" in b.reason:
+        return "short"
     warning = a.get("warning", "")
     if (AWAY[0] in warning) != (AWAY[1] in b.reason):
         return "range"

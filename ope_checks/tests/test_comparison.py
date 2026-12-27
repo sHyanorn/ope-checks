@@ -85,8 +85,15 @@ def test_the_verdict_names_the_policy_that_earns_more(minutes):
 
 
 def test_a_difference_that_can_lie_on_either_side_of_0_gives_no_direction():
-    got = judged(shop(effect=0)[0])
+    columns, _ = shop(effect=0)
+    got = judged(columns)
     assert got.verdict == "cannot_tell" and got.reason.startswith("the difference can lie")
+    assert got.reason.endswith("Four times as many users would about halve it")
+    # amounts of several sizes can bring a larger one, which widens it again
+    amounts = judged(columns | {"reward": columns["reward"] * (1 + columns["impression"] % 3)})
+    assert amounts.reason.startswith("the difference can lie") and "Four" not in amounts.reason
+    same = judged(columns | {"target": columns["propensity"]})
+    assert same.verdict == "cannot_tell" and "are the same in every row" in same.reason
     low, high = (
         float(x) for x in got.reason.split("goes from ")[1].split(". Four")[0].split(" to ")
     )
@@ -117,15 +124,34 @@ def test_a_log_with_too_few_rows_in_which_the_policies_differ_gives_no_direction
     # 160 rows, the same for both, so 40 rows tell them apart
     columns = rows(np.ones(20), np.zeros(20))
     columns = {name: np.concatenate([x, np.repeat(x[-1:], 160)]) for name, x in columns.items()}
-    columns["impression"] = np.arange(200) % 100  # 50 users or more in which they differ
+    columns["impression"] = np.arange(200)
     now = 1 - columns["target"]
     columns["target"][40:] = now[40:] = 0.5
-    got = judged(columns, current=now)
-    assert got.verdict == "unreadable" and "differ in 40 impressions" in got.reason
-    columns["impression"] = np.arange(200)
-    columns["propensity"][:60], now[40:60] = 0.5, 0.45  # 60 rows, 20 of them hardly
+    now[40:60] = 0.45  # 60 rows, 20 of them hardly
     got = judged(columns, current=now)
     assert got.verdict == "cannot_tell" and "and 50 are needed" in got.reason
+    # 15 rows where the target is likelier and 45 where the other is: right probabilities would
+    # give as many of both, so the smaller side counts, twice
+    at = np.arange(200)
+    columns["target"] = np.select([at < 15, at >= 170], [1, 0], 0.5)
+    now = np.select([(at >= 15) & (at < 60), at >= 170], [1, 0], 0.5)
+    columns["reward"][:60] = 1
+    got = judged(columns, current=now)
+    assert "it holds about 30 rows in which the two policies differ" in got.reason
+
+
+@pytest.mark.parametrize("minutes, unit", [("impressions", "users"), (60, "blocks of 60 minutes")])
+def test_a_log_that_is_only_short_is_not_unreadable(minutes, unit):
+    """40 users with two rows each, or 40 hours."""
+    columns = rows(np.arange(40) % 2, np.zeros(40))
+    columns |= {"impression": np.arange(80) % 40, "time": np.arange(80) % 40 * 3_600.0}
+    got = judged(columns, minutes)
+    assert got.verdict == "cannot_tell"
+    assert f"the two policies differ in 40 {unit}, and 50 are needed" in got.reason
+    # 90 rows with weights of 0 and 2 hold 45, and no weight is heavy
+    got = judged(rows(np.arange(45) % 2, np.zeros(45)))
+    assert got.verdict == "cannot_tell"
+    assert "effective sample size of the target policy is 45, and 50 are needed" in got.reason
 
 
 def test_a_log_with_too_few_rewards_gives_no_direction_and_says_how_much_longer():
@@ -134,9 +160,20 @@ def test_a_log_with_too_few_rewards_gives_no_direction_and_says_how_much_longer(
     assert min(got.ips.low, got.snips.low) > 0
     assert got.verdict == "cannot_tell"
     assert "about 15 rewards other than 0 where the two policies differ, and 20" in got.reason
-    assert "About 1.7 times as much log" in got.reason
+    assert "About 1.7 times as many users" in got.reason
+    by_time = judged(rows(np.arange(100) < 15, np.zeros(100)), 1)
+    assert "About 1.7 times as long a log" in by_time.reason
     enough = judged(rows(np.arange(100) < 25, np.zeros(100)))
     assert enough.verdict == "target_better"
+    # 70 rewards, but 60 of them where the policies hardly differ
+    columns = rows(np.arange(150) % 5 == 0, np.arange(150) % 5 == 0)
+    now = np.where(np.arange(300) % 5 == 0, 0.5 + 0.02 * (columns["target"] - 0.5), 0.5)
+    strong = np.arange(300) % 5 == 1
+    columns["reward"][strong] = np.arange(60) < 10
+    now[strong] = 1 - columns["target"][strong]
+    columns["target"] = np.where(strong, columns["target"], 0.5)
+    got = judged(columns, current=now)
+    assert "rewards other than 0 where the two policies differ, and 20" in got.reason
 
 
 def test_a_few_large_rewards_give_no_direction_against_the_policy_that_fewer_rows_show():
@@ -150,6 +187,10 @@ def test_a_few_large_rewards_give_no_direction_against_the_policy_that_fewer_row
     assert max(large.ips.high, large.snips.high) < 0
     assert large.verdict == "cannot_tell" and "equal rewards" in large.reason
     assert "At least" in large.reason
+    # 60 rewards that weigh as 33 equal ones: a log like it holds that share of what it should
+    sizes[:60] = np.where(np.arange(60) < 10, 50, 10)
+    got = judged(rows(np.zeros(200), sizes, (0.2, 0.8)))
+    assert got.verdict == "cannot_tell" and "about 19 equal rewards" in got.reason
 
 
 def test_propensities_that_hold_on_the_whole_log_alone_show_in_a_segment():
@@ -262,6 +303,11 @@ def test_heavy_weights_on_a_few_rows_are_unreadable():
     got = judged(columns)
     assert got.verdict == "unreadable"
     assert "the effective sample size of the target policy is 1.01, below 50" in got.reason
+    other = int(np.flatnonzero(columns["target"] == 0)[0])
+    changed = columns | {"propensity": columns["propensity"].copy()}
+    changed["propensity"][[i, other]] = 0.5, 1e-6
+    got = judged(changed, current=np.where(columns["target"] > 0, 0.1, 0.5))
+    assert "the effective sample size of the current policy is 1.0" in got.reason
     columns["propensity"][i] = 1e-200  # whose weight has no finite square
     with np.errstate(all="ignore"):
         assert judged(columns).verdict == "unreadable"
