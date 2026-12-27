@@ -58,13 +58,14 @@ for unit, c in check.items():
     print(unit, round(c.coverage, 3), c.label)
 print(*check.calibration["notes"], sep="\n")
 
-result = compare_policies(log, minutes="impressions", seed=7)  # a unit that reads adequate
-print(result.verdict, result.reason, sep="\n")
-d = result.ips
-print(f"difference {d.difference:+.5f}, 95% interval {d.low:+.5f} to {d.high:+.5f}")
+for minutes in ("impressions", 60):  # whole users, then blocks of an hour
+    result = compare_policies(log, minutes=minutes, seed=7)
+    print(minutes, result.verdict, result.reason, sep="\n")
+    d = result.ips
+    print(f"difference {d.difference:+.5f}, 95% interval {d.low:+.5f} to {d.high:+.5f}")
 ```
 
-First run the check and choose a unit that reads adequate. Then compare with that unit: `minutes="impressions"` for users, `minutes=60` for blocks of an hour. For amounts skip the check, which takes rewards of 0 and 1 alone, and resample users.
+Act on a direction only if users and hours both give it, and quote the wider interval. For amounts skip the check, which takes rewards of 0 and 1 alone.
 
 Decide how long you log before you start, and read the verdict once. Whoever looks every day and stops at the first direction gets a wrong one more often.
 
@@ -87,25 +88,27 @@ Four arguments of `compare_policies` fit it to your case:
 
 ## Which unit to resample
 
-Rows of one user depend on each other, and so may rows of one hour. An interval that takes them as independent is too narrow. The check says for each unit how often its intervals hold the true value:
+Rows of one user depend on each other, and so may rows of one hour. Intervals that ignore it are too narrow. So compare by both. The check does not replace that: where an action works well in one hour and badly in the next it read users as adequate on 20 of 20 logs of 10,000 users, and policies that earn the same got a direction on 9% by users alone and on 2% by both.
 
-- adequate: in 92.5% to 97.5%, as they should. Pass this unit to `compare_policies` or `block_interval`.
-- under-covers: too rarely. Choose another unit. Where all units read so, a note says whether the rewards are too few. Then log for longer.
-- over-covers: more often than they claim, so they are wider than they need to be.
-- unresolved: 1,000 simulated logs are too few to say. Run the check with more, as `n_data_sets=4_000`.
+The check says for each unit how often its intervals hold the true value:
 
-Pass the user's id as `impression` when in doubt. Give each visitor without an account an id of their own: where one id holds more than a fifth of the rows, a wrong probability can stay unseen, and the verdict is `cannot_tell`.
+- adequate: in 92.5% to 97.5%, as they should. Pass this unit to `block_interval`.
+- under-covers: too rarely. If all units read so, a note says whether the rewards are too few. Then log for longer.
+- over-covers: more often than they claim, so they are wider than need be.
+- unresolved: 1,000 simulated logs are too few to say. Give the check `n_data_sets=4_000`.
+
+Give each visitor without an account an id of their own in `impression`: where one id holds more than a fifth of the rows, a wrong probability can stay unseen, and the verdict is `cannot_tell`.
 
 ## What can still be wrong
 
-The figures count simulated logs ([compare.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/compare.txt)).
+The figures count simulated logs ([compare.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/compare.txt), [pitfalls.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/pitfalls.txt)).
 
 - **Chance.** Two policies that earn the same got a direction on 2% to 3% of the logs.
 - **Probabilities that are wrong and look right.** Shares of the actions in the log, written as `propensity` while your policy went by the user's group, have a mean weight of 1. The verdict was wrong on 200 of 200 such logs, and `unreadable` on all with the group as `segment`. New probabilities 5% too low hide a difference: the right direction came on 7% of the logs in place of 43%.
 - **An action your policy never took** for a tenth of the users, beside another that it takes one time in a hundred: wrong on 104 of 200 logs of 2,000 users.
 - **A new policy that sells fewer and larger.** The log may not hold its largest orders yet, and the verdict can call it worse. One that sold 0.4 orders for one of the current policy, and earned the same, got a direction on up to 18% of the logs of 2,000 users. Look at its largest orders before you drop it.
-- **Effects that move with time.** Where an action works well in one half hour and badly in the next, policies that earn the same got a direction on 118 of 1,000 logs of 10,000 users by users, and on 38 by blocks of an hour. The check does not show it. Compare by both, and trust a direction only if both give it.
-- **An action drawn once for a user and kept**, in a log without the user's id: 7% by blocks of an hour, for policies that earn the same.
+- **Rewards that are not in yet.** Two actions earned the same, and the new policy's paid after two days in place of six hours: on the day the log ended the verdict was `target_worse` on 500 of 500 logs. Wait until all rewards are in, or drop the last days.
+- **Numbers that are off though the direction is right.** With half of the rows without a click left out, the new policy seemed to earn 1.8 times what it does. [Four such faults](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#compare_policies) show in no reason.
 
 It can also call a sound log `unreadable`, on about 1 in 100 where a few users hold most of the rows.
 
@@ -113,7 +116,7 @@ It can also call a sound log `unreadable`, on about 1 in 100 where a few users h
 
 - [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md) explains every argument, `block_interval` for the interval of one policy, amounts, what the check takes in time, and all limits.
 - Coming from push-lab-ope? [Its columns and fields here](https://github.com/sHyanorn/ope-checks/blob/main/docs/from-push-lab-ope.md).
-- [Four studies](https://github.com/sHyanorn/ope-checks/blob/main/docs/studies.md) of the Open Bandit Dataset came before the package. On its logs, with simulated clicks, 95% intervals that treat rows as independent held the true value 85% to 87% of the time.
+- [Four studies](https://github.com/sHyanorn/ope-checks/blob/main/docs/studies.md) of the Open Bandit Dataset came before the package.
 - Why it works as it does is in the [decision log](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md), with the runs behind every figure.
 
 MIT licence.

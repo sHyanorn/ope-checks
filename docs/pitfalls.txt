@@ -1,0 +1,22 @@
+Runs on a shared machine of 4 CPUs, from a checkout of the commit that the first line names.
+
+$ python docs/pitfalls.py late numbers units
+ope_checks of commit 051b184ee4542128da9ef8cdca6cc5e6aefd35f2, Python 3.13.18, numpy 2.5.5; 4 CPUs
+late, read when it ends: {'target_worse': 500} of 500
+late, read ten days later: {'cannot_tell': 482, 'target_worse': 14, 'target_better': 4} of 500
+late: 94 seconds
+
+numbers, no fault: {'target_better': 200} of 200; the new policy 1.00 times what it earns, the difference 1.00 times
+numbers, half of the rows without a reward left out: {'target_better': 199, 'unreadable': 1} of 200; the new policy 1.78 times what it earns, the difference 1.77 times
+numbers, users without a reward left out: {'target_better': 198, 'unreadable': 2} of 200; the new policy 2.10 times what it earns, the difference 2.09 times
+numbers, rewards joined by user alone: {'target_better': 145, 'cannot_tell': 55} of 200; the new policy 2.85 times what it earns, the difference 0.42 times
+numbers, 3 in 10 rewarded rows twice, at another time: {'target_better': 200} of 200; the new policy 1.25 times what it earns, the difference 1.25 times
+numbers: 74 seconds
+
+units, effects that move with hours, 2,000 users: a direction on 27 of 500 by users, 20 by blocks of 60 minutes, 20 by both; labels on 20: blocks adequate 4, blocks unresolved 16, users adequate 17, users unresolved 3
+units, effects that move with hours, 10,000 users: a direction on 44 of 500 by users, 9 by blocks of 60 minutes, 9 by both; labels on 20: blocks adequate 7, blocks unresolved 13, users adequate 20
+units, effects that move with users, 2,000 users: a direction on 17 of 500 by users, 15 by blocks of 60 minutes, 15 by both; labels on 20: blocks adequate 1, blocks under-covers 3, blocks unresolved 16, users adequate 16, users unresolved 4
+units, effects that move with users, 10,000 users: a direction on 17 of 500 by users, 17 by blocks of 60 minutes, 14 by both; labels on 20: blocks under-covers 2, blocks unresolved 18, users adequate 19, users unresolved 1
+units, effects that move with hours and users, 2,000 users: a direction on 21 of 500 by users, 16 by blocks of 60 minutes, 15 by both; labels on 20: blocks under-covers 6, blocks unresolved 14, users adequate 13, users unresolved 7
+units, effects that move with hours and users, 10,000 users: a direction on 40 of 500 by users, 19 by blocks of 60 minutes, 19 by both; labels on 20: blocks adequate 1, blocks under-covers 2, blocks unresolved 17, users adequate 19, users unresolved 1
+units: 924 seconds
