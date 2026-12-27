@@ -30,7 +30,7 @@ from ope_checks.moments import Z
 # as large an effective sample size of each, as many rows in which they differ, and rewards there.
 FEW, REWARDS = 50, 20
 # One id with more of the rows hides an action that was never taken: five standard errors of the
-# mean weight then reach from 1 to 0 (D021).
+# mean weight then reach from 1 to 0 (D024).
 MOST = 0.2
 SPARE = 1.25  # a log just as long as the counts ask for falls short again about as often as not
 
