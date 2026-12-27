@@ -98,12 +98,16 @@ Pass the user's id as `impression` when in doubt. Give each visitor without an a
 
 ## What can still be wrong
 
-- **Chance.** Two policies that earn the same still get a direction now and then, as with any 95% interval.
-- **Probabilities that are wrong and look right.** Shares of the actions in the log, written as `propensity` while your policy went by the user's group, have a mean weight of 1. Pass the group as `segment`. An error of a few per cent can stay unseen and mostly hides a difference.
-- **An action your policy never took** in a small group of users, when it takes other actions there one time in a hundred. The log cannot show what the new policy would earn there.
+The figures count simulated logs ([compare.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/compare.txt)).
+
+- **Chance.** Two policies that earn the same got a direction on 2% to 3% of the logs.
+- **Probabilities that are wrong and look right.** Shares of the actions in the log, written as `propensity` while your policy went by the user's group, have a mean weight of 1. The verdict was wrong on 200 of 200 such logs, and `unreadable` on all with the group as `segment`. New probabilities 5% too low hide a difference: the right direction came on 7% of the logs in place of 43%.
+- **An action your policy never took** for a tenth of the users, beside another that it takes one time in a hundred: wrong on 104 of 200 logs of 2,000 users.
 - **A new policy that sells fewer and larger.** The log may not hold its largest orders yet, and the verdict can call it worse. Look at its largest orders before you drop it.
-- **Effects that move with time.** Where an action works well in one half hour and badly in the next, resampling users is not enough, and the check does not show it. Compare once more with blocks of an hour, and trust a direction only if both give it.
-- **An action drawn once for a user and kept**, in a log without the user's id.
+- **Effects that move with time.** Where an action works well in one half hour and badly in the next, policies that earn the same got a direction on 118 of 1,000 logs of 10,000 users by users, and on 38 by blocks of an hour. The check does not show it. Compare by both, and trust a direction only if both give it.
+- **An action drawn once for a user and kept**, in a log without the user's id: 7% by blocks of an hour, for policies that earn the same.
+
+It can also call a sound log `unreadable`, on about 1 in 100 where a few users hold most of the rows.
 
 ## Going further
 

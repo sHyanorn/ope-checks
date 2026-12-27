@@ -625,3 +625,58 @@ def test_the_limits_on_users_and_weights_are_those_of_their_records():
         f"{int(n):,} logs, and the check read them adequate, at {span(fine)}, on {len(fine)} of "
         f"{len(ten)} "
     ) in said
+
+
+def compared():
+    """From docs/compare.txt, by cell: the logs with a wrong direction, the right one,
+    `cannot_tell` and `unreadable`, by the form that was judged."""
+    cells: dict = {}
+    for line in (DOCS / "compare.txt").read_text(encoding="utf-8").splitlines():
+        if cell := re.match(r"(.+), ([\d,]+) users, ([\d,]+) logs: (.*)", line):
+            for form, *counts in re.findall(
+                r"(?:^|; )([a-z, ]+) (\d+) / (\d+) / (\d+) / (\d+)", cell[4]
+            ):
+                cells[cell[1], int(cell[2].replace(",", "")), form] = [int(x) for x in counts]
+    return cells
+
+
+def test_the_figures_on_wrong_directions_are_those_of_their_record():
+    cells = compared()
+    readme = README.read_text(encoding="utf-8")
+    text = (DOCS / "intervals.md").read_text(encoding="utf-8")
+    few, many = 2_000, 10_000
+    chance = [cells["verdict, equal", n, "ours"][0] / 1_000 for n in (few, 20_000)]
+    assert f"on {min(chance):.0%} to {max(chance):.0%} of the logs." in readme
+    shares = "segments, (ii) shares of the log"
+    assert cells[f"{shares}, no groups", few, "ours"][0] == 200
+    assert cells[shares, few, "ours"][3] == 200
+    assert "on 200 of 200 such logs" in readme and "on 200 of 200 logs of 2,000 users" in text
+    right = [
+        cells[f"factors, {fault}, 20 rows a user", 6_000, "ours"][1] / 1_200
+        for fault in ("target_prob times 0.95", "none")
+    ]
+    assert f"on {right[0]:.0%} of the logs in place of {right[1]:.0%}" in readme
+    rare = "segments, (iii) never sent, second world, an action at 1%"
+    wrong = cells[rare, few, "ours"][0]
+    assert f"on {wrong} of 200 logs of 2,000 users" in readme
+    assert f"wrong on {wrong} of 200 logs" in text
+    by_users = [cells["units, equal, moves", n, "by users"][0] for n in (few, many)]
+    moves, ids, none = (
+        [cells[f"blocks, equal, {kind}", n, form][0] for n in (few, many)]
+        for kind, form in (
+            ("moves", "by blocks"),
+            ("user", "by blocks"),
+            ("user", "by blocks, no ids"),
+        )
+    )
+    assert f"on {by_users[1]} of 1,000 logs of 10,000 users by users" in readme
+    assert f"and on {moves[1]} by blocks of an hour" in readme
+    assert (
+        f"on {by_users[0]} of 1,000 logs of 2,000 users and on {by_users[1]} of 1,000 of "
+        f"10,000 users. With blocks of 60 minutes it was {moves[0]} and {moves[1]}"
+    ) in text
+    assert {f"{x / 1_000:.0%}" for x in none} == {"7%"} and "7% by blocks of an hour" in readme
+    assert (
+        f"on {none[0]} and {none[1]} of 1,000 logs without the users' id, and on {ids[0]} and "
+        f"{ids[1]} with it"
+    ) in text
