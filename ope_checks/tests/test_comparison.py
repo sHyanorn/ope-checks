@@ -1,0 +1,280 @@
+import numpy as np
+import pytest
+
+from ope_checks import Log, block_interval, compare_policies
+
+SENDER = np.array([[0.5, 0.25, 0.25], [0.6, 0.2, 0.2], [0.25, 0.25, 0.5]])  # by group and action
+BEST = np.array([1, 2, 2])
+
+
+def shop(seed=0, users=1_500, effect=0.6, kept=False, **changed):
+    """The columns of a log of users with 4 rows each over a week. The target takes the action of
+    `BEST` in each group, which moves the logit of the reward by `effect`; with `kept` a user gets
+    one action in all rows. `changed` replaces columns."""
+    rng = np.random.default_rng(seed)
+    user = np.repeat(np.arange(users), 4)
+    group = rng.choice(3, users, p=[0.5, 0.3, 0.2])[user]
+    u = rng.random(users)[user] if kept else rng.random(len(user))
+    a = (u[:, None] > SENDER[group].cumsum(axis=1)[:, :-1]).sum(axis=1)
+    logit = np.array([-2.5, -2.0, -1.2])[group] + effect * (a == BEST[group])
+    logit = logit + rng.normal(size=users)[user]
+    columns = {
+        "reward": (rng.random(len(a)) < 1 / (1 + np.exp(-logit))).astype(float),
+        "time": rng.random(len(a)) * 7 * 86_400,
+        "propensity": SENDER[group, a],
+        "target": (a == BEST[group]).astype(float),
+        "action": a,
+        "impression": user,
+    }
+    return columns | changed, group
+
+
+def judged(columns, minutes="impressions", n_replicates=500, **arguments):
+    """The comparison on a log of `columns`."""
+    return compare_policies(
+        Log(**columns), minutes=minutes, n_replicates=n_replicates, seed=1, **arguments
+    )
+
+
+def rows(plus, minus, weights=(0.5, 0.5)):
+    """One row a user: the target's action has the first of `weights` as its propensity and the
+    rewards `plus`, the other action the second and the rewards `minus`."""
+    n = len(plus) + len(minus)
+    took = np.arange(n) < len(plus)
+    return {
+        "reward": np.concatenate([plus, minus]),
+        "time": np.arange(n) * 60.0,
+        "propensity": np.where(took, *weights),
+        "target": took.astype(float),
+        "impression": np.arange(n),
+    }
+
+
+def test_both_policies_are_drawn_from_the_blocks_that_block_interval_draws():
+    columns, _ = shop(users=300)
+    now = np.where(columns["action"] == 0, 0.9, 0.05)
+    got = judged(columns, minutes=60, current=now, start=-600)
+    draws: dict = {"minutes": 60, "start": -600, "n_replicates": 500, "seed": 1}
+    for estimator in ("ips", "snips"):
+        found = getattr(got, estimator)
+        new, old = (
+            block_interval(Log(**columns | {"target": p}), estimator=estimator, **draws)
+            for p in (columns["target"], now)
+        )
+        assert (found.target, found.current) == pytest.approx((new.estimate, old.estimate))
+        assert found.difference == pytest.approx(new.estimate - old.estimate)
+        apart = np.percentile(new.replicates - old.replicates, [2.5, 97.5])
+        assert (found.low, found.high) == pytest.approx(tuple(apart))
+        assert got.blocks == new.blocks and got.seed == (1,)
+
+
+def test_without_current_the_policy_that_made_the_log_is_the_current_one():
+    columns, _ = shop(users=300)
+    got = judged(columns)
+    assert got.ips.current == got.snips.current == pytest.approx(columns["reward"].mean())
+    assert got.ips == judged(columns, current=columns["propensity"]).ips
+
+
+@pytest.mark.parametrize("minutes", ["impressions", 60])
+def test_the_verdict_names_the_policy_that_earns_more(minutes):
+    better, worse = (judged(shop(effect=x)[0], minutes=minutes) for x in (0.6, -0.6))
+    assert better.verdict == "target_better" and "above 0" in better.reason
+    assert min(better.ips.low, better.snips.low) > 0
+    assert worse.verdict == "target_worse" and "below 0" in worse.reason
+    assert max(worse.ips.high, worse.snips.high) < 0
+
+
+def test_a_difference_that_can_lie_on_either_side_of_0_gives_no_direction():
+    got = judged(shop(effect=0)[0])
+    assert got.verdict == "cannot_tell" and got.reason.startswith("the difference can lie")
+    low, high = (
+        float(x) for x in got.reason.split("goes from ")[1].split(". Four")[0].split(" to ")
+    )
+    assert low < 0 < high
+
+
+def test_a_cost_is_taken_off_and_does_not_count_as_a_reward():
+    columns, _ = shop()
+    cost = np.array([0, 0.02, 0.05])[columns["action"]]
+    got = judged(columns, cost=cost)
+    net = judged(columns | {"reward": columns["reward"] - cost})
+    assert got.ips.difference == pytest.approx(net.ips.difference)
+    assert (got.snips.low, got.snips.high) == pytest.approx((net.snips.low, net.snips.high))
+    # 200 rows of which 15 have a reward: the cost of the others is no reward
+    few = rows(np.arange(100) < 10, np.arange(100) < 5)
+    assert "holds about 15 rewards" in judged(few, cost=np.full(200, 0.1)).reason
+
+
+def test_a_cost_that_the_reward_holds_already_is_not_taken_off_twice():
+    columns, _ = shop()
+    cost = np.full(len(columns["reward"]), 0.1)
+    got = judged(columns | {"reward": columns["reward"] - cost}, cost=cost)
+    assert got.verdict == "unreadable" and "taken off twice" in got.reason
+
+
+def test_a_log_with_too_few_rows_in_which_the_policies_differ_gives_no_direction():
+    # the target takes one action always and the current policy the other: weights 0 and 2 or, in
+    # 160 rows, the same for both, so 40 rows tell them apart
+    columns = rows(np.ones(20), np.zeros(20))
+    columns = {name: np.concatenate([x, np.repeat(x[-1:], 160)]) for name, x in columns.items()}
+    columns["impression"] = np.arange(200) % 100  # 50 users or more in which they differ
+    now = 1 - columns["target"]
+    columns["target"][40:] = now[40:] = 0.5
+    got = judged(columns, current=now)
+    assert got.verdict == "unreadable" and "differ in 40 impressions" in got.reason
+    columns["impression"] = np.arange(200)
+    columns["propensity"][:60], now[40:60] = 0.5, 0.45  # 60 rows, 20 of them hardly
+    got = judged(columns, current=now)
+    assert got.verdict == "cannot_tell" and "and 50 are needed" in got.reason
+
+
+def test_a_log_with_too_few_rewards_gives_no_direction_and_says_how_much_longer():
+    # 15 rewards on weights 2 and 0 against 1, all of the target's action: 20 / 15 x 1.25 = 1.7
+    got = judged(rows(np.arange(100) < 15, np.zeros(100)))
+    assert min(got.ips.low, got.snips.low) > 0
+    assert got.verdict == "cannot_tell"
+    assert "about 15 rewards other than 0 where the two policies differ, and 20" in got.reason
+    assert "About 1.7 times as much log" in got.reason
+    enough = judged(rows(np.arange(100) < 25, np.zeros(100)))
+    assert enough.verdict == "target_better"
+
+
+def test_a_few_large_rewards_give_no_direction_against_the_policy_that_fewer_rows_show():
+    # the target's action in a fifth of the rows; the other brings 60 rewards, three of them large
+    sizes = np.zeros(800)
+    sizes[:60] = 10
+    small = judged(rows(np.zeros(200), sizes, (0.2, 0.8)))
+    assert small.verdict == "target_worse"
+    sizes[:3] = 200
+    large = judged(rows(np.zeros(200), sizes, (0.2, 0.8)))
+    assert max(large.ips.high, large.snips.high) < 0
+    assert large.verdict == "cannot_tell" and "equal rewards" in large.reason
+    assert "At least" in large.reason
+
+
+def test_propensities_that_hold_on_the_whole_log_alone_show_in_a_segment():
+    columns, group = shop(effect=0.2)
+    # the shares of the actions in the log, as if the policy went by nothing: the mean weight of a
+    # target that always takes action 2 is 1
+    share = np.bincount(columns["action"]) / len(group)
+    columns |= {"propensity": share[columns["action"]], "target": columns["action"] == 2}
+    assert judged(columns).verdict != "unreadable"
+    got = judged(columns, segment=np.array(["new", "casual", "active"])[group])
+    assert got.verdict == "unreadable"
+    assert "the mean weight of the target policy in segment active is" in got.reason
+
+
+def test_an_action_never_taken_in_a_segment_shows_beside_a_rare_action():
+    columns, group = shop(users=2_500, effect=0.2)
+    rng = np.random.default_rng(5)
+    # group 2 never got the action of the target, and every row gets a fourth action at 1%
+    never, rare = (group == 2) & (columns["action"] == 2), rng.random(len(group)) < 0.01
+    columns["action"] = np.where(rare, 3, np.where(never, 0, columns["action"]))
+    p = np.where(group == 2, np.array([0.75, 0.25, 1, 1])[columns["action"]], columns["propensity"])
+    columns["propensity"] = np.where(rare, 0.01, 0.99 * p)
+    columns["target"] = columns["action"] == BEST[group]
+    got = judged(columns, segment=group)
+    assert "the mean weight of the target policy in segment 2 is 0.000" in got.reason
+
+
+def test_the_columns_of_the_current_policy_are_judged_too():
+    columns, _ = shop()
+    now = (columns["action"] == 0).astype(float)
+    assert judged(columns, current=now).verdict == "target_better"
+    got = judged(columns, current=np.ones(len(now)))
+    assert got.verdict == "unreadable" and "the mean weight of the current policy is" in got.reason
+    assert "at the current column (the current policy's probability" in got.reason
+
+
+def written(factor, plus=0.95, minus=0.95):
+    """A log of 4,000 rows whose target is written `factor` times too high, which moves IPS and not
+    SNIPS. Its two actions bring a reward in the shares `plus` and `minus` of the rows."""
+    share = np.arange(2_000) / 2_000
+    columns = rows(share < plus, share < minus)
+    return columns | {"target": np.where(columns["target"] > 0, 0.8, 0.2) * factor}
+
+
+def test_ips_alone_gives_no_direction():
+    got = judged(written(1.025))
+    assert got.ips.low > 0 and got.snips.low < 0 < got.snips.high
+    assert got.verdict == "cannot_tell"
+    # the interval that it names is the one that holds 0, though the other is wider
+    assert got.ips.high - got.ips.low > got.snips.high - got.snips.low
+    assert "its interval by SNIPS goes from -" in got.reason
+
+
+def test_estimates_of_one_policy_that_do_not_overlap_are_unreadable():
+    got = judged(written(1.04))
+    assert got.verdict == "unreadable"
+    assert got.reason.startswith("the 95% intervals by IPS and by SNIPS of what the target policy")
+    assert "its mean weight is 1.040" in got.reason
+
+
+def test_intervals_on_opposite_sides_of_0_are_unreadable():
+    got = judged(written(1.04, 0.90))
+    assert got.ips.low > 0 > got.snips.high
+    assert got.verdict == "unreadable" and "opposite sides of 0" in got.reason
+
+
+def test_copies_of_rewarded_rows_are_unreadable():
+    columns, _ = shop()
+    columns["reward"][::2] = 0  # so that a tenth of the rows have one
+    # twice each reward of the target's action, as after a join
+    more = 1 + ((columns["reward"] > 0) & (columns["target"] > 0))
+    joined = {name: np.repeat(x, more) for name, x in columns.items()}
+    got = judged(joined)
+    assert got.verdict == "unreadable" and "are exact copies of another" in got.reason
+
+
+def test_heavy_weights_on_a_few_rows_are_unreadable():
+    columns, _ = shop()
+    i = int(np.flatnonzero(columns["target"])[0])
+    columns["propensity"][i] = 1e-6
+    got = judged(columns)
+    assert got.verdict == "unreadable"
+    assert "the effective sample size of the target policy is 1.01, below 50" in got.reason
+    columns["propensity"][i] = 1e-200  # whose weight has no finite square
+    with np.errstate(all="ignore"):
+        assert judged(columns).verdict == "unreadable"
+
+
+@pytest.mark.parametrize("minutes", ["impressions", 60])
+def test_an_id_with_more_than_a_fifth_of_the_rows_gives_no_direction(minutes):
+    columns, _ = shop()
+    user = columns["impression"]
+    guests = columns | {"impression": np.where(user < 375, 0, user)}
+    got = judged(guests, minutes=minutes)
+    assert got.verdict == "cannot_tell" and "one id in `impression` holds 25% of the" in got.reason
+    fewer = columns | {"impression": np.where(user < 225, 0, user)}
+    assert judged(fewer, minutes=minutes).verdict == "target_better"
+
+
+def test_blocks_of_time_give_no_direction_that_users_who_keep_an_action_do_not():
+    # equal policies, by a seed for which blocks alone would give a direction
+    columns, _ = shop(23, effect=0, kept=True)
+    got = judged(columns, minutes=60)
+    assert min(got.ips.low, got.snips.low) > 0 or max(got.ips.high, got.snips.high) < 0
+    assert got.verdict == "cannot_tell" and "use minutes='impressions'" in got.reason
+
+
+@pytest.mark.parametrize(
+    ("arguments", "message"),
+    [
+        ({"current": [0.5, 1.5]}, r"current\[1\] is 1.5: a probability must be between 0 and 1"),
+        ({"current": [0.5]}, "current has 1 rows and reward 1200"),
+        ({"current": [0.0, 0.0]}, "the current policy gives no weight to any row"),
+        ({"cost": [0.0, -1.0]}, r"cost\[1\] is -1.0: a cost must be 0 or more"),
+        ({"segment": [0]}, "segment has 1 rows and reward 1200"),
+        ({"n_replicates": 99}, "n_replicates must be at least 100, got 99"),
+    ],
+)
+def test_arguments_that_cannot_be_used_are_refused(arguments, message):
+    columns, _ = shop(users=300)
+    tiled = {k: np.tile(x, 600) if np.ndim(x) and len(x) > 1 else x for k, x in arguments.items()}
+    with pytest.raises(ValueError, match=message):
+        judged(columns, **tiled)
+
+
+def test_an_on_policy_log_is_refused():
+    with pytest.raises(ValueError, match="the log needs propensity and target"):
+        compare_policies(Log(reward=[1, 0], time=[0, 1]), minutes=10)

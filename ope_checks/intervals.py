@@ -111,35 +111,7 @@ def block_interval(
         if not reference.reward.any():
             raise ValueError("the reference has no reward, so its mean reward is 0")
         logs["reference"] = reference
-    if minutes == "impressions":
-        if start is not None or end is not None:
-            raise ValueError("minutes='impressions' takes no start or end: it cuts no time")
-        for name, x in logs.items():
-            if x.impression is None:
-                raise ValueError(
-                    f"minutes='impressions' needs the impression of each row of the {name}"
-                )
-        block = {name: codes("impression", {name: x.impression}) for name, x in logs.items()}
-        n_blocks = {name: int(b.max()) + 1 for name, b in block.items()}
-        if n_blocks["log"] < MIN_BLOCKS:
-            raise ValueError(
-                f"the log has {n_blocks['log']} impressions; block_interval needs at least "
-                f"{MIN_BLOCKS}, as with fewer its 95% intervals cover less than 90% of the time"
-            )
-    elif isinstance(minutes, str):
-        raise ValueError(f"minutes must be a number or 'impressions', got {minutes!r}")
-    else:
-        first, length, n = clock(logs, minutes, start, end)
-        block = {name: (_us(x.time) - first) // length for name, x in logs.items()}
-        n_blocks = dict.fromkeys(logs, n)
-        held = np.count_nonzero(np.bincount(block["log"]))
-        if held < MIN_BLOCKS:
-            raise ValueError(
-                f"the log has rows in {held} of its blocks of {minutes} minutes; block_interval "
-                f"needs at least {MIN_BLOCKS}, as with fewer its 95% intervals cover less than "
-                "90% of the time. Shorter blocks give more of them, and coverage_check shows "
-                "how often the intervals of a block length cover on this log"
-            )
+    block, n_blocks = blocks(logs, minutes, start, end)
 
     def sums(name, columns):
         return np.stack([np.bincount(block[name], c, n_blocks[name]) for c in columns], axis=1)
@@ -196,9 +168,43 @@ def block_interval(
     )
 
 
+def blocks(logs, minutes, start=None, end=None):
+    """The code of each row's block, or impression, and how many of them there are, by log."""
+    if minutes == "impressions":
+        if start is not None or end is not None:
+            raise ValueError("minutes='impressions' takes no start or end: it cuts no time")
+        for name, x in logs.items():
+            if x.impression is None:
+                raise ValueError(
+                    f"minutes='impressions' needs the impression of each row of the {name}"
+                )
+        block = {name: codes("impression", {name: x.impression}) for name, x in logs.items()}
+        n_blocks = {name: int(b.max()) + 1 for name, b in block.items()}
+        if n_blocks["log"] < MIN_BLOCKS:
+            raise ValueError(
+                f"the log has {n_blocks['log']} impressions; block_interval needs at least "
+                f"{MIN_BLOCKS}, as with fewer its 95% intervals cover less than 90% of the time"
+            )
+    elif isinstance(minutes, str):
+        raise ValueError(f"minutes must be a number or 'impressions', got {minutes!r}")
+    else:
+        first, length, n = clock(logs, minutes, start, end)
+        block = {name: (_us(x.time) - first) // length for name, x in logs.items()}
+        n_blocks = dict.fromkeys(logs, n)
+        held = np.count_nonzero(np.bincount(block["log"]))
+        if held < MIN_BLOCKS:
+            raise ValueError(
+                f"the log has rows in {held} of its blocks of {minutes} minutes; block_interval "
+                f"needs at least {MIN_BLOCKS}, as with fewer its 95% intervals cover less than "
+                "90% of the time. Shorter blocks give more of them, and coverage_check shows "
+                "how often the intervals of a block length cover on this log"
+            )
+    return block, n_blocks
+
+
 def effective(w):
-    """The effective sample size of the weights `w`, by Kish."""
-    return float(w.sum() ** 2 / (w**2).sum())
+    """The effective sample size of the weights `w`, by Kish; 0 where all are 0."""
+    return float(w.sum() ** 2 / (w**2).sum()) if w.any() else 0.0
 
 
 def _ids(column, log):
@@ -211,17 +217,21 @@ def _ids(column, log):
         return None
 
 
-def astray(mean, low, high):
-    """What to say of a mean weight outside its range (docs/DECISIONS.md, D014 and D019)."""
+def astray(mean, low, high, column="target", where=""):
+    """What to say of a mean weight outside its range (docs/DECISIONS.md, D014 and D019). `column`
+    holds the policy whose weights they are, and `where` names it and its rows if there are more."""
     if low <= mean <= high:
         return []
-    never = " for actions of the target that the logging policy never took," * (mean < 1)
+    whose, policy = {"target": ("target", "new"), "current": ("current policy", "current")}[column]
+    never = f" for actions of the {whose} that the logging policy never took," * (mean < 1)
     return [
-        f"{ASTRAY} {mean:.3f}, where right probabilities keep it within {low:.3f} to {high:.3f}: "
+        f"the mean weight{where} is {mean:.3f}, where right probabilities keep it within "
+        f"{low:.3f} to {high:.3f}: "
         "neither the estimate nor its interval can be trusted, whatever the labels of "
         "`coverage_check` say. Look at the propensity column (the probability with which the "
         "logging policy took the logged action at that time, in its own row and not clipped),"
-        f"{never} at the target column (the new policy's probability of the same action) and for "
+        f"{never} at the {column} column (the {policy} policy's probability of the same action) "
+        "and for "
         "rows left out of the log. If the logging policy drew an action once and kept it for a "
         "user or for hours, the probabilities can be right and the interval too narrow: resample "
         "users, with their id as `impression`, or blocks at least that long, with `start` at a "
@@ -291,12 +301,13 @@ def equal_rewards(logs, ids, estimate, estimator):
     return float(squares.sum() ** 2 / (squares @ squares)) if squares.any() else math.nan
 
 
-def mean_weight(w, b, impression=None, block=None):
+def mean_weight(w, b, impression=None, block=None, together=None):
     """The mean of the weights `w` of rows logged with the propensities `b`, None on an
     on-policy log, and the range in which right probabilities keep it.
 
     `impression` and `block` hold the code of each row's impression and block of time. The
-    rows of an impression may share one draw of the action (docs/DECISIONS.md, D014).
+    rows of an impression may share one draw of the action (docs/DECISIONS.md, D014). How many of
+    them act as one is taken from their weights, unless `together` says it.
     """
     if b is None:
         return 1.0, (1.0, 1.0)
@@ -307,22 +318,22 @@ def mean_weight(w, b, impression=None, block=None):
 
     def error():
         """Of the mean of `off`, and how many rows of an impression act as one."""
-        centre, squares, together = off.mean(), off @ off, 1.0
-        if impression is not None and squares:
-            together = max(together, (np.bincount(impression, off) ** 2).sum() / squares)
+        centre, squares, alike = off.mean(), off @ off, together or 1.0
+        if together is None and impression is not None and squares:
+            alike = max(alike, (np.bincount(impression, off) ** 2).sum() / squares)
         # at least the variance that the logged action gives against all the others
-        least = together * np.einsum("i,i,i", off, off, odds)
+        least = alike * np.einsum("i,i,i", off, off, odds)
         spread = [least, squares - n * centre**2]
         for unit, rows in zip(units, size, strict=True):
             rest = 1 - rows / n
             moved = np.bincount(unit, off) - centre * rows  # over `rest`, by leaving a unit out
             moved = np.divide(moved, rest, out=np.full(len(rows), np.inf), where=rest > 0)
             spread.append(moved @ moved)
-        return math.sqrt(max(spread)) / n, together
+        return math.sqrt(max(spread)) / n, alike
 
     # Weights are never below 0: rows that chance kept out of the log can only lower the mean.
-    sd, together = error()
-    low = 1 - max(ROUNDING, ERRORS * sd + UNSEEN * together / (n * b.min()))
+    sd, alike = error()
+    low = 1 - max(ROUNDING, ERRORS * sd + UNSEEN * alike / (n * b.min()))
     # A few heavy weights can raise it. Cut at any height, its expected value is at most 1.
     np.minimum(off, math.sqrt(n) - 1, out=off)
     high = mean - float(off.mean()) + max(ROUNDING, ERRORS * error()[0])
