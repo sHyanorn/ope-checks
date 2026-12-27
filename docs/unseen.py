@@ -125,7 +125,7 @@ def own_log(task):
     a = (rng.random(n)[:, None] > chances.cumsum(axis=1)[:, :-1]).sum(axis=1)
     best, at = rng.integers(6, size=n), np.arange(n)
     sure, rest = rates(chances[at, best], factor)
-    chance = np.where(a == best, sure, rest)
+    chance = np.where(a == best, sure, np.minimum(rest, 0.99))
     logit = np.log(chance / (1 - chance)) + rng.normal(size=users)[user]
     columns = {
         "reward": (rng.random(n) < 1 / (1 + np.exp(-logit))).astype(float),
