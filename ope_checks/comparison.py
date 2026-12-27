@@ -188,15 +188,17 @@ def compare_policies(
         )
 
     def told(verdict, reason):
-        if copies is None:
-            reason += (
-                ". Some rewarded rows look like copies, as after a join with a table of order "
-                "lines, and only `action` can tell: give it to `Log`"
-            )
         return Comparison(verdict, reason, found["ips"], found["snips"], n_blocks, seed)
 
     if wrong:
         return told("unreadable", ". And ".join(wrong))
+    if copies is None:
+        return told(
+            "cannot_tell",
+            "give `action` to `Log`: some rewarded rows are copies of others, as after a join with "
+            "a table of order lines, or other items shown at the same time, and only the action "
+            "can tell which",
+        )
     share = 0 if ids is None else np.bincount(ids).max() / n
     if share > MOST:
         return told(

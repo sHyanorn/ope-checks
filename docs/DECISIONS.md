@@ -350,9 +350,11 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
 ## D030 Copies among items shown at one time need the action
 - Date: 2026-12-27
 - Decision: `compare_policies` stops where a label in `action` is missing or the labels are of several types, as it does for `impression` (D029), and `block_interval` says in a note what it cannot find then. Its numbers stay. The error says to give every row its action, or a label such as "unknown" where it is lost
-  - Where the log gives no `action`, the verdict stays and `reason` asks for it, if at least 5 rewarded rows, and more than 1%, are alike in id, time, weight and reward, and most rows alike in the first three are not such pairs. Those are the lines of D017. With fewer such rows an action would not change what the rule on copies says
+  - Where the log gives no `action`, the verdict is "cannot_tell" and `reason` asks for it, if at least 5 rewarded rows, and more than 1%, are alike in id, time, weight and reward, and most rows alike in the first three are not such pairs. "unreadable" comes before it. Those are the lines of D017. With fewer such rows an action would not change what the rule on copies says
 - Rationale: three items were shown at one time, and a join with order lines doubled the rewards of the target's items, in logs whose two policies earn the same. With the actions a reader found all 60 logs "unreadable", which is right. With the action missing in 1% of the rows, 58 of 60 were "target_better", and as many without the column. The rule of D017 then takes two items shown together for rows that are alike, and copies are no longer most of these
+- What it costs: a log without copies, whose policies do differ, gives no direction either where rewarded items are shown at one time. It has its direction again with `action`
 - Alternatives:
+  - to keep the direction and only ask for the action in `reason`: whoever reads the verdict alone acts on a wrong one
   - to ask for `action` in every log: most logs show one item at a time, and copies are found there without it
   - to leave out only the rows without a label: those of an order that a join wrote twice can be among them
 - What stays silent: copies in a log with a reward on more than a fifth of its rows, as in D017
