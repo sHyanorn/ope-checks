@@ -37,23 +37,25 @@ WORLDS = ("uniform, 10,000 rows", "softmax, 2,000 rows", "best action, 5,000 row
 def drawn(world, i, times, part):
     """Log i of a world, `times` as long: its policies and rates do not change with `part`."""
     of, rng = (np.random.default_rng([SEED, world, i, x]) for x in (0, 1 + part))
-    n_actions = int(of.integers(34, 81)) if world == 0 else int(of.integers(5, 21))
-    rows = (10_000, 2_000, 5_000)[world]
-    rate = of.uniform(*((0.003, 0.006), (0.01, 0.03), (0.01, 0.01))[world])
-    rates = np.minimum(rate * np.exp(0.5 * of.normal(size=n_actions)), 1)
+    rows, days, rate, few, many = (
+        (10_000, 7, (0.003, 0.006), 34, 80),
+        (2_000, 1, (0.01, 0.03), 5, 20),
+        (5_000, 3, (0.005, 0.01), 5, 20),
+    )[world]
+    n_actions = int(of.integers(few, many + 1))
+    rates = np.minimum(of.uniform(*rate) * np.exp(0.5 * of.normal(size=n_actions)), 1)
     sender = np.full(n_actions, 1 / n_actions)
     if world == 1:
         sender = np.exp(of.normal(size=n_actions))
         sender /= sender.sum()
-    target = of.dirichlet(np.ones(n_actions))
+    target = of.dirichlet(np.full(n_actions, 0.1 if world == 0 else 0.5))
     if world == 2:
         target = 0.2 / n_actions + 0.8 * np.eye(n_actions)[rates.argmax()]
     n = round(rows * times)
     a = rng.choice(n_actions, n, p=sender)
-    days = 7 * times
     return Log(
         reward=(rng.random(n) < rates[a]).astype(float),
-        time=np.sort(rng.random(n)) * days * 86_400,
+        time=np.sort(rng.random(n)) * days * times * 86_400,
         propensity=sender[a],
         target=target[a],
         action=a,
