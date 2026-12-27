@@ -324,8 +324,11 @@ def test_a_missing_label_stops_the_comparison(minutes, nothing, name):
     labels = np.array([f"u{i}" for i in columns[name]], dtype=object)
     labels[[7, 30, 31]] = nothing
     message = f"`{name}` is missing in 3 of the 1,200 rows of the log, first in row 7. Give "
-    with pytest.raises(ValueError, match=message):
+    with pytest.raises(ValueError, match=message) as error:
         judged(columns | {name: labels}, minutes)
+    # one label for all lost actions would hide copies among them
+    assert ("One label" in str(error.value)) == (name == "action")
+    assert "unknown" not in str(error.value)
 
 
 def test_an_on_policy_log_is_refused():

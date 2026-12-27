@@ -7,7 +7,7 @@ Notable changes to the package `ope_checks`, in the form of [Keep a Changelog](h
 Code that ran with 0.6.0 needs no change, but for two cases under Changed:
 
 - A `Log` of pandas columns with the same index labels in different orders now raises `ValueError`. Take all columns from one data frame. Where a merge, `reset_index` or an array gave one of them new labels and the rows match as they stand, pass `.to_numpy()`.
-- `block_interval` now gives a `UserWarning` where a label in `action` is missing, and with blocks of time where an id in `impression` is. A pipeline that turns warnings into errors stops there. Give each visitor without an account an id of their own, and each lost action a label such as "unknown".
+- `block_interval` now gives a `UserWarning` where a label in `action` is missing, and with blocks of time where an id in `impression` is. A pipeline that turns warnings into errors stops there. Give each visitor without an account an id of their own, and every row its own action: one label for all that are lost can hide copies of orders.
 
 With the same seed every estimate, interval, coverage and label is that of 0.6.0.
 

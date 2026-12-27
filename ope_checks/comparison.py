@@ -119,7 +119,10 @@ def compare_policies(
             "time runs, but does not see that rows of one user depend on each other"
         )
     if action is None and log.action is not None:
-        raise ValueError(unusable("action", "log", log))
+        raise ValueError(
+            f"{unusable('action', 'log', log)}. Or leave `action` out, and `reason` says where the "
+            "verdict needs it"
+        )
     coded, counted = blocks({"log": log}, minutes, start)
     block, n_blocks = coded["log"], counted["log"]
 
