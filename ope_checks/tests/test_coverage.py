@@ -240,6 +240,30 @@ def test_too_few_impressions_a_minute_say_what_to_leave_out():
         coverage_check(sparse, units=(10,), n_data_sets=2, n_replicates=10, seed=1)
 
 
+def test_the_notes_say_when_the_rewards_are_too_few_for_every_unit():
+    rng, n = np.random.default_rng(0), 2_000
+    action = rng.integers(10, size=n)
+    log = Log(
+        reward=(rng.random(n) < 0.02).astype(float),
+        time=np.sort(rng.random(n)) * 86_400,
+        propensity=np.full(n, 0.1),
+        target=np.where(action == 0, 0.91, 0.01),
+        action=action,
+    )
+    counts: dict[str, Any] = dict(n_data_sets=1_000, n_replicates=200, seed=1)
+    check = coverage_check(log, units=("rows", 60), **counts)
+    assert [c.label for c in check.values()] == ["under-covers"] * 2
+    # the unit that would lack the least of 95% needs that much log to lack 1.5 points
+    times = (0.95 - max(c.coverage for c in check.independent.values())) / 0.015
+    note = check.calibration["notes"][-1]
+    assert f"{log.reward.sum():.0f} rewards are too few" in note
+    assert f"It takes about {times:.1f} times as much log" in note
+    # rows that under-cover only since they depend on each other need another unit
+    check = coverage_check(clicks_log(0), units=("rows",), **counts)
+    assert check["rows"].label == "under-covers"
+    assert not any("too few" in note for note in check.calibration["notes"])
+
+
 def test_an_understated_dependence_leaves_rows_and_impressions_unresolved():
     # e_I solves to -1 and is cut to 0, and so the strength of the sessions, which it bounds
     check = coverage_check(
