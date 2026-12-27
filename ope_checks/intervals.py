@@ -236,7 +236,8 @@ def unusable(column, name, log):
     if lost.any():
         do = {
             "impression": "Give each visitor without an account an id of their own",
-            "action": "Give every row its action, or a label such as 'unknown' where it is lost",
+            "action": "Give every row its own action. One label for all that are lost can hide "
+            "copies of rewarded rows",
         }[column]
         return (
             f"`{column}` is missing in {lost.sum():,} of the {len(log):,} rows of the {name}, "
