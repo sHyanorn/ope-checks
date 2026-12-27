@@ -242,12 +242,17 @@ def test_copies_among_items_shown_together_need_the_action():
     more = 1 + ((reward > 0) & (item < 4))
     joined = {name: np.repeat(x, more) for name, x in columns.items()}
     assert judged(joined).verdict == "unreadable"
-    said = "only `action` can tell"
     got = judged(joined | {"action": None})
-    assert got.verdict == "target_better" and said in got.reason
-    assert said not in judged(columns).reason
-    # nor is an action asked for that the log gives, here one for all
-    assert said not in judged(joined | {"action": 0 * joined["action"]}).reason
+    assert got.verdict == "cannot_tell" and got.reason.startswith("give `action` to `Log`")
+    # an action that the log gives is not asked for, here one for all rows
+    assert judged(joined | {"action": 0 * joined["action"]}).verdict == "target_better"
+    # nor is one where something else is wrong
+    wrong = joined | {"action": None, "propensity": joined["propensity"] / 2}
+    assert judged(wrong).verdict == "unreadable"
+    # items shown together can look like copies where none are, until the action tells
+    better = columns | {"reward": np.where(item < 4, rng.random(3 * visits) < 0.1, reward)}
+    assert judged(better | {"action": None}).reason == got.reason
+    assert judged(better).verdict == "target_better"
 
 
 def test_heavy_weights_on_a_few_rows_are_unreadable():

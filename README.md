@@ -73,7 +73,7 @@ Decide how long you log before you start, and read the verdict once. Whoever loo
 | `verdict` | It means | What to do |
 |---|---|---|
 | `target_better`, `target_worse` | the difference lies on one side of 0, and the log holds enough to say so | see [what can still be wrong](#what-can-still-be-wrong) |
-| `cannot_tell` | the log leaves it open. The policies need not be equal | `reason` says how much more log it takes |
+| `cannot_tell` | the log leaves it open. The policies need not be equal | `reason` says what is missing, mostly more log |
 | `unreadable` | something looks wrong in the log, and no number can be trusted | `reason` names the column to look at |
 
 `reason` goes by what a careful reader would ask: do the weights of the new policy have a mean of 1, as right probabilities give them? Do at least 50 users and 20 rewards tell the two policies apart? Do a few large orders decide it? Is an order in the log twice?
