@@ -106,7 +106,7 @@ print(f"on about {money.equal_rewards:,.0f} equal rewards")
 
 A note says one of two things, and `block_interval` warns of it too:
 
-- The mean weight lies further from 1 than right probabilities allow. Check the propensity column first: at half its true value it doubles the estimate and both ends.
+- The mean weight lies further from 1 than right probabilities allow. Check the propensity column first: at half its true value it doubles the IPS estimate and both ends.
 - The log holds copies of its orders, as after a join with a table of order lines. If each copy repeats the order's total, the estimate is too high: keep one. If each holds its own line's amount, sum them into one row.
 
 If it prints a handful of equal rewards, a few large orders or one user decide the estimate, and the interval can miss too often. At 4 to 6, it held the true value on 64% to 90% of simulated logs ([rewards.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/rewards.txt)). Then ask a question the log can answer:

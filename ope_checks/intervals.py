@@ -224,7 +224,8 @@ def astray(mean, low, high):
         f"{never} at the target column (the new policy's probability of the same action) and for "
         "rows left out of the log. If the logging policy drew an action once and kept it for a "
         "user or for hours, the probabilities can be right and the interval too narrow: resample "
-        "users, with their id as `impression`, or blocks at least that long"
+        "users, with their id as `impression`, or blocks at least that long, with `start` at a "
+        "draw. Neither will do with fewer than 12 draws"
     ]
 
 
