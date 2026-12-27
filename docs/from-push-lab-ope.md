@@ -6,10 +6,11 @@
 import pandas as pd
 from ope_checks import Log, compare_policies
 
-df = pd.read_csv("logs.csv")  # and a column `time`
+# with a column more than push-lab-ope read: `time`, when each action was taken
+df = pd.read_csv("logs.csv", parse_dates=["time"])
 log = Log(
     reward=df.reward,
-    time=pd.to_datetime(df.time),
+    time=df.time,
     propensity=df.propensity,
     target=df.target_prob,
     impression=df.cluster,
@@ -22,6 +23,7 @@ Leave `current` out if the current policy made the log.
 
 | Column there | Here |
 |---|---|
+| none | `time` of `Log`. If you have no times, `time=range(len(df))` will do to compare by users, but rows that a join wrote several times go unseen |
 | `cluster` | `impression` of `Log`, with `minutes="impressions"` |
 | `reward`, `propensity` | the same, of `Log` |
 | `target_prob` | `target` of `Log` |
@@ -47,6 +49,8 @@ What differs in the verdict:
 - **The mean weight** is judged by the range of this package. With right probabilities it calls fewer logs `unreadable`, and it finds a wrong column more often where some action is rare. A mean weight that got a `note` there can be `unreadable` here.
 - **One id with more than a fifth of the rows** gives `cannot_tell`. In such a log a wrong probability column can stay unseen.
 - **Rows that a join wrote several times** give `unreadable`, where the log holds the time and the user. Give `action` to `Log` too if you show several items at one time: without it the verdict is `cannot_tell` where rewarded rows may be copies.
+- **A log that is only short** gives `cannot_tell` in place of `unreadable`: fewer than 50 users in whom the policies differ, or an effective sample size below 50 without heavy weights.
+- **DR has no counterpart, and the resamples are others.** If your log had an outcome model, the verdict there went by DR too. The draws alone gave another verdict on 784 of 130,560 simulated logs, where another seed gives the same one.
 - **`propensity_target`** has no counterpart. If you had it, know what it found alone: an action that a small group of users never got, in a log where another action comes in 1% of the rows. Compare the policies on each group alone if you know of such a case.
 
-[DECISIONS.md](DECISIONS.md) has the reasons and the runs, D021 to D024.
+[DECISIONS.md](DECISIONS.md) has the reasons and the runs, D021 to D032.

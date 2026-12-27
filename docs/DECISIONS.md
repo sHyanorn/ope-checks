@@ -359,3 +359,13 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   - to leave out only the rows without a label: those of an order that a join wrote twice can be among them
 - What stays silent: copies in a log with a reward on more than a fifth of its rows, as in D017, and copies in a log whose lost actions all have one label, such as "unknown". Rows with that label at one time are alike again. With three items at one time and the label on 20% of the rows a reader got a wrong direction on 33 of 60 logs, and with six items and 15% on 36 of 60
   - Tried and left out: "cannot_tell" where most of the rows that are alike and hold no reward have one label. It also stopped 118 of 120 logs of a trial without copies, with two actions, four rows a user and dates for times. There one of the two actions always has most of the rows alike, and the user could do nothing about it
+
+## D032 A log that is only short is not unreadable
+- Date: 2026-12-27
+- Decision: where the policies differ in fewer than 50 users, or blocks of time, `compare_policies` says "cannot_tell" in place of "unreadable". So it does where the effective sample size of a policy is below 50 but at least a tenth of the rows. Below a tenth, the line of D013, a few heavy weights decide, and that stays "unreadable". `reason` starts with "too little log" and names the count
+  - It says no more that some times "as much log" is needed. It says as many times the users, or for blocks of time as many times as long a log, since more rows of the same users add little. That four times the users halve the interval is said only of rewards of one size. Where sizes differ, a larger one can come and widen it again
+- Rationale: "unreadable" sends the reader to look for a fault in a column. A reader compared a sound log of 36 hours by blocks of an hour, and all 500 of 500 were "unreadable". Nothing was wrong but the length
+- What it changes: no direction is given that was not given before. Logs of D021 that were "unreadable" for this reason alone are now "cannot_tell", as [compare.txt](compare.txt) does not show, since its runs came before. No bound of D021 on "unreadable" counts such logs
+- Alternatives:
+  - to call every effective sample size below 50 "cannot_tell": one propensity written as 0.000001 leaves a size of 1, and no other rule finds that column
+  - to keep push-lab-ope's word, for the same answers in both: the answer is the same, no direction, and the word misleads
