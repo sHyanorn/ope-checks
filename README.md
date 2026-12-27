@@ -2,11 +2,9 @@
 
 [![CI](https://github.com/sHyanorn/ope-checks/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sHyanorn/ope-checks/actions/workflows/ci.yml?query=branch%3Amain)
 
-`ope_checks` tells you how far to trust an off-policy estimate on your own log. Such an estimate says from the log of one policy, for example a recommender, what another would have earned. The package puts a 95% interval around it and tests how often such intervals hold the true value on a log like yours. It is for anyone who logs each action with its probability and its reward.
+`ope_checks` tells you from the log of the policy you run whether a new one would earn more, by how much, and how far to trust that answer. You need not show the new policy to anyone. It is for whoever picks an action for each user, at least partly at random, and logs its probability and what came of it: a shop, a news site, a sender of messages.
 
-Such intervals can be too narrow. On the logs of a fashion site, with simulated clicks, 95% intervals that treat rows as independent held the true value only [85% to 87% of the time](#the-studies).
-
-Try it on a synthetic log of 3,000 users who come back over a week:
+Try it on a synthetic log of 3,000 users of a shop:
 
 ```
 pip install ope-checks
@@ -15,144 +13,103 @@ python example.py
 ```
 
 ```
-impressions 0.961 (0.9471306895804986, 0.9713410390958196) adequate
-10 0.915 (0.8960871089966438, 0.9307366814603455) unresolved
-60 0.911 (0.8917426484378812, 0.9271117560869926) unresolved
+target_better: the 95% intervals of the difference by IPS and by SNIPS both lie above 0
+0.0377 clicks a row now, 0.0415 with the new policy
+difference +0.0037, 95% interval +0.0032 to +0.0042
+impressions 0.945 adequate
+10 0.88 under-covers
+60 0.879 under-covers
 ...
-IPS 0.04184, 95% interval 0.03910 to 0.04468
-mean weight 1.004, expected within 0.977 to 1.021
 ```
 
-Act on the first line: intervals that resample whole users held the true value in 96% of 1,000 simulated data sets, so you can report the one on the `IPS` line. Those that resample blocks of 10 or 60 minutes held it in about 91%. `unresolved` means that 1,000 data sets are too few to say whether they reach 92.5%, the least that `adequate` allows.
+- **Is the new policy better?** Yes, says the first line.
+- **By how much?** By 0.0037 clicks a row, about a tenth.
+- **How far to trust it?** The last lines come from 1,000 simulated logs like this one. 95% intervals of what the new policy earns held the true value in 94.5% of them where whole users are resampled, as they are here, and in 88% with blocks of 10 or 60 minutes.
 
-To ask whether a new policy beats the current one, use [push-lab-ope](https://github.com/sHyanorn/push-lab). It looks at the difference between two policies, and this package at the interval of one.
+## Your own log
 
-## Check your own log
+You need ope-checks 0.7.0, Python 3.10 or later, and here pandas with pyarrow. Write one row per action, with these columns:
 
-`coverage_check` says which interval to trust, and `block_interval` computes it. `Log` takes one row per logged action. You need ope-checks 0.6.0 and Python 3.10, or later, with pandas and pyarrow:
+| Column | What it holds |
+|---|---|
+| `reward` | what the action brought: 1 for a click, an amount, or 0 |
+| `time` | when, as a datetime or in seconds |
+| `propensity` | the probability with which your policy took this action at that moment |
+| `target` | the probability with which the new policy would take it: 1 or 0 if it does not pick at random |
+| `action` | which action |
+| `impression` | the user's id |
 
 ```python
 import pandas as pd
-from ope_checks import Log, block_interval, coverage_check
+from ope_checks import Log, compare_policies, coverage_check
 
-df = pd.read_parquet("bandit_log.parquet")
+df = pd.read_parquet("log.parquet")
 log = Log(
     reward=df.click,
-    time=df.timestamp,  # datetime64, or seconds as numbers
-    propensity=df.pscore,  # of the policy that made the log
-    target=df.new_policy_prob,  # of the policy to evaluate
-    action=df.item_id,
-    impression=df.user_id,  # or df.request_id: see below
-)
-check = coverage_check(log, units=("impressions", 10, 60), seed=7)
-for unit, c in check.items():
-    print(unit, round(c.coverage, 3), c.wilson, c.label)
-print(*check.calibration["notes"], sep="\n")  # read first: whether a column looks wrong
-
-ci = block_interval(log, minutes="impressions", seed=7)  # a unit that reads adequate
-print(f"IPS {ci.estimate:.5f}, 95% interval {ci.low:.5f} to {ci.high:.5f}")
-print(f"{ci.blocks:,} users, effective sample size {ci.ess:,.0f} of {len(log):,} rows")
-low, high = ci.mean_weight_range
-print(f"mean weight {ci.mean_weight:.3f}, {low:.3f} to {high:.3f} if the probabilities are right")
-```
-
-The mean weight should be about 1. Outside the printed range `block_interval` warns and says which columns to check. On a short log the range is wide, and a mean inside it can still be wrong.
-
-The estimate is the mean reward weighted by `target / propensity`, known as IPS. `estimator="snips"` gives SNIPS. [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md) explains every argument and the model behind the check.
-
-## Which id to pass as `impression`
-
-When in doubt, pass the user's id and resample users with `minutes="impressions"`. The id says which rewards depend on each other:
-
-- Within one request: the request's id.
-- Within one visit of a user: the visit's id.
-- Over all rounds of a user, however far apart: the user's id.
-
-Without the user's id the check cannot see that a user's visits depend on each other, and its labels are too good. On synthetic weeks of returning users, intervals of rows and of blocks of 10 and 60 minutes held the true value in 0.855 to 0.863 of the weeks. The check sees this only with the id: it read 0.829 to 0.879 with it and 0.925 to 0.952 without ([more on users](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#users-who-come-back)).
-
-## How to read a label
-
-Report an interval only if its unit reads adequate. For each unit the check prints the share of simulated intervals that hold the true value, the range that chance leaves for this share (its 95% Wilson interval), and a label:
-
-- adequate: the range lies within 0.925 to 0.975. Pass this unit to `block_interval`, as `minutes=10` or `minutes="impressions"`.
-- under-covers: the range lies below. The intervals hold the true value too rarely; choose another unit.
-- over-covers: the range lies above. The intervals are wider than they need to be.
-- unresolved: the range crosses an edge. Run the check with more data sets than the default of 1,000. Some units stay unresolved with any number.
-
-A label takes the probabilities and the rewards of the log as right. It says nothing about a wrong propensity column, a wrong target or rewards that are not in yet ([what the check cannot see](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#what-the-check-cannot-see)).
-
-In your own CI, keep the default of 1,000 data sets and assert `label != "under-covers"`. This catches intervals that cover 90% in 81% of runs.
-
-`intervals={"mine": f}` checks an interval of your own beside these units.
-
-## Revenue, minutes and other amounts
-
-`block_interval` takes any reward. `coverage_check` takes 0 or 1 alone: one log cannot say how large the amounts are that it has not seen. For amounts, print on how many equal rewards the estimate rests:
-
-```python
-revenue = Log(
-    reward=df.revenue,
     time=df.timestamp,
     propensity=df.pscore,
     target=df.new_policy_prob,
     action=df.item_id,
     impression=df.user_id,
 )
-money = block_interval(revenue, minutes="impressions", seed=7)
-print(*money.notes, sep="\n")  # read first: whether a column or the orders look wrong
-print(f"IPS {money.estimate:.4f}, 95% interval {money.low:.4f} to {money.high:.4f}, ", end="")
-print(f"on about {money.equal_rewards:,.0f} equal rewards")
+
+check = coverage_check(log, units=("impressions", 10, 60), seed=7)
+for unit, c in check.items():
+    print(unit, round(c.coverage, 3), c.label)
+print(*check.calibration["notes"], sep="\n")
+
+result = compare_policies(log, minutes="impressions", seed=7)  # a unit that reads adequate
+print(result.verdict, result.reason, sep="\n")
+d = result.ips
+print(f"difference {d.difference:+.5f}, 95% interval {d.low:+.5f} to {d.high:+.5f}")
 ```
 
-A note says one of two things, and `block_interval` warns of it too:
+First run the check and choose a unit that reads adequate. Then compare with that unit: `minutes="impressions"` for users, `minutes=60` for blocks of an hour. For amounts skip the check, which takes rewards of 0 and 1 alone, and resample users.
 
-- The mean weight lies further from 1 than right probabilities allow. Check the propensity column first: at half its true value it doubles the IPS estimate and both ends.
-- The log holds copies of its orders, as after a join with a table of order lines. If each copy repeats the order's total, the estimate is too high: keep one. If each holds its own line's amount, sum them into one row.
+Decide how long you log before you start, and read the verdict once. Whoever looks every day and stops at the first direction gets a wrong one more often.
 
-If it prints a handful of equal rewards, a few large orders or one user decide the estimate, and the interval can miss too often. At 4 to 6, it held the true value on 64% to 90% of simulated logs ([rewards.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/rewards.txt)). Then ask a question the log can answer:
+## The verdict
 
-- Did the row bring a purchase? Pass `reward=df.revenue != 0` to both functions.
-- What do amounts bring up to a fixed level? Choose the level before you see the log, and cut them there. In trials the mean was then 9% to 22% lower, and the intervals held on 92% to 95% of logs of 20,000 rows, but on only 78% to 87% of those of 2,000 ([amounts_trial.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/amounts_trial.txt)).
-
-A large number is no proof either: it knows only the amounts in the log.
-
-## What it costs
-
-On a million rows the check takes 23 seconds to 12 minutes, or an hour if you add `"rows"`. Times for 1,000 data sets on a shared machine of 4 CPUs, with 6.4% of the rows rewarded ([timing-1m.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/timing-1m.txt)):
-
-| Rows | `units` | Time |
+| `verdict` | It means | What to do |
 |---|---|---|
-| 60,000 of 3,000 users | `("impressions", 10, 60)` | 14 seconds |
-| 1,000,000 of 50,000 users | `("impressions", 10, 60)` | about 6 minutes, 1 GB of memory |
-| 1,000,000 of 333,334 requests | `("impressions", 10, 60)` | about 12 minutes, 2 GB of memory |
-| 1,000,000 | `(10, 60)` | 23 seconds |
-| 1,000,000 | `("rows", 10, 60)` | about an hour |
+| `target_better`, `target_worse` | the difference lies on one side of 0, and the log holds enough to say so | see [what can still be wrong](#what-can-still-be-wrong) |
+| `cannot_tell` | the log leaves it open. The policies need not be equal | `reason` says how much more log it takes |
+| `unreadable` | something looks wrong in the log, and no number can be trusted | `reason` names the column to look at |
 
-The time also grows with the number of blocks, empty ones included, and so with the span of the log: the 60,000 rows above lie in one week, and spread over eight weeks they take 26 seconds. The check prints nothing meanwhile.
+`reason` goes by what a careful reader would ask: do the weights of the new policy have a mean of 1, as right probabilities give them? Do at least 50 users and 20 rewards tell the two policies apart? Do a few large orders decide it? Is an order in the log twice?
 
-The interval over the 50,000 users takes 24 seconds.
+Four arguments of `compare_policies` fit it to your case:
 
-## Limits
+- `segment`: give it where your policy used other probabilities for other groups of users, or changed during the log. Name the group of each row. Probabilities that are right on average and wrong in a group show in no other way.
+- `current`: the policy you run is the one that made the log. To compare with another one, give its probability of each logged action.
+- `cost`: what the action of each row cost, known when you took it. The numbers are then of the reward less the cost.
+- `start`: where your policy drew an action once an hour or a day and kept it, resample blocks that long and start them at a draw.
 
-- **Drift.** The check cannot see a click rate that drifts over hours. There it read 0.932 to 0.948 for blocks whose intervals held the true value in 0.705 to 0.785 of cases.
-- **Few heavy weights.** Where the effective sample size `ess` is below 10% of the rows, do not trust "adequate" or "over-covers": the log may miss the heaviest weights. A note says so.
-- **Few blocks.** `block_interval` needs rows in at least 12 blocks. From 12 to 48 blocks its intervals still cover 0.910 to 0.942, and less where rewards are rare.
-- **Few users.** With 12 or 30 users the reading of `"impressions"` can lie far from the real coverage.
-- **The studies** rest on one week of one site's logs. Their technical reports are not peer-reviewed.
+## Which unit to resample
 
-[docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#limits) has the full list for the package, and each study's README its own.
+Rows of one user depend on each other, and so may rows of one hour. An interval that takes them as independent is too narrow. The check says for each unit how often its intervals hold the true value:
 
-## The studies
+- adequate: in 92.5% to 97.5%, as they should. Pass this unit to `compare_policies` or `block_interval`.
+- under-covers: too rarely. Choose another unit. Where all units read so, a note says whether the rewards are too few.
+- over-covers: more often than they claim, so they are wider than they need to be.
+- unresolved: 1,000 simulated logs are too few to say. Run the check with more, as `n_data_sets=4_000`.
 
-The package grew from four studies of the [Open Bandit Dataset](https://research.zozo.com/data.html), a week of a fashion site's logs under a random policy and under Bernoulli Thompson sampling (BTS). An estimate of BTS from the random log can be checked there against the click rate BTS really had. The rules of each study were committed before its results.
+Pass the user's id as `impression` when in doubt. Give each visitor without an account an id of their own: where one id holds more than a fifth of the rows, a wrong probability can stay unseen, and the verdict is `cannot_tell`.
 
-| Study | Question | Result |
-|---|---|---|
-| [`obd`](https://github.com/sHyanorn/ope-checks/blob/main/docs/obd-results.md) ([rules](https://github.com/sHyanorn/ope-checks/blob/main/obd/PREREGISTRATION.md), [report](https://github.com/sHyanorn/ope-checks/blob/main/obd/report.pdf)) | How much of the benchmark's gap comes from the target it evaluates? | On the two campaigns tested no gap was left to explain: IPS over the real click rate is 0.974 (0.915 to 1.036). The published target is not the policy that ran. |
-| [`obd_rescore`](https://github.com/sHyanorn/ope-checks/blob/main/obd_rescore/README.md) ([rules](https://github.com/sHyanorn/ope-checks/blob/main/obd_rescore/PREREGISTRATION.md), [report](https://github.com/sHyanorn/ope-checks/blob/main/obd_rescore/report.pdf)) | Do two published comparisons of estimators hold? | No. With each target probability on its own item and position, MIPS (w/ SLOPE) is closer than IPS in 91 of 500 runs; about 80% was published. "BLUE remains unbiased" is contradicted at the full size of the data. |
-| [`obd_rescore2`](https://github.com/sHyanorn/ope-checks/blob/main/obd_rescore2/README.md) ([rules](https://github.com/sHyanorn/ope-checks/blob/main/obd_rescore2/PREREGISTRATION.md)) | Do two later papers with the same target hold? | One does: learned MIPS stays closer than IPS in most runs. The other flips: CHIPS, published as ahead of MIPS (w/ SLOPE), is closer than IPS in 61 of 500 runs, and MIPS in 88. |
-| [`obd_coverage`](https://github.com/sHyanorn/ope-checks/blob/main/obd_coverage/README.md) ([rules](https://github.com/sHyanorn/ope-checks/blob/main/obd_coverage/PREREGISTRATION.md)) | Do intervals that resample rows cover 95%? | No. Under the dependence that the logs imply, rows cover 0.866 and 0.846 on two campaigns, and blocks of ten minutes 0.951 on both. Its rules were set with the results of `obd` known. |
+## What can still be wrong
 
-To rerun them, use a checkout, Python 3.12 or later and `pip install -e ".[study]"`. The commands are in each README and, for `obd`, in [docs/obd-results.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/obd-results.md#reproduce).
+- **Chance.** Two policies that earn the same still get a direction now and then, as with any 95% interval.
+- **Probabilities that are wrong and look right.** Shares of the actions in the log, written as `propensity` while your policy went by the user's group, have a mean weight of 1. Pass the group as `segment`. An error of a few per cent can stay unseen and mostly hides a difference.
+- **An action your policy never took** in a small group of users, when it takes other actions there one time in a hundred. The log cannot show what the new policy would earn there.
+- **A new policy that sells fewer and larger.** The log may not hold its largest orders yet, and the verdict can call it worse. Look at its largest orders before you drop it.
+- **Effects that move with time.** Where an action works well in one half hour and badly in the next, resampling users is not enough, and the check does not show it. Compare once more with blocks of an hour, and trust a direction only if both give it.
+- **An action drawn once for a user and kept**, in a log without the user's id.
 
-Why the package works as it does is in the [decision log](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md). MIT licence.
+## Going further
+
+- [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md) explains every argument, `block_interval` for the interval of one policy, amounts, what the check takes in time, and all limits.
+- Coming from push-lab-ope? [Its columns and fields here](https://github.com/sHyanorn/ope-checks/blob/main/docs/from-push-lab-ope.md).
+- [Four studies](https://github.com/sHyanorn/ope-checks/blob/main/docs/studies.md) of the Open Bandit Dataset came before the package. On its logs, with simulated clicks, 95% intervals that treat rows as independent held the true value 85% to 87% of the time.
+- Why it works as it does is in the [decision log](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md), with the runs behind every figure.
+
+MIT licence.

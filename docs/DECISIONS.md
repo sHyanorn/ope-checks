@@ -289,3 +289,12 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   - It is right on at least 75% of the 180 logs and on at least 60% in each world. Otherwise the note says only that the rewards are too few, and how many the log holds
   - No other number is tried. The seeds are [20270107, ...]
 - Amended 2026-12-27, before the number of any log was judged: with the worlds as first written, 24 logs of a trial of two of them gave the note once, and the check refused all 12 of the third as too sparse. The targets of the first two are now further from the logging policy, the rewards of the third fewer, and the logs shorter in time. The rule for the number and its bounds stay
+
+## D026 One README that begins with the verdict
+- Date: 2026-12-27
+- Decision: the README answers the question that users bring, whether the new policy is better, by how much, and how far to trust that. Its example prints the verdict first, and [example.py](example.py) runs `compare_policies` beside `coverage_check`. The code goes from a file to a verdict: check the units, then compare with one that reads adequate
+  - The studies have a page of their own, [studies.md](studies.md), with their sentences as they were
+  - What the README said of amounts, of the time that the check takes and of labels in a CI stands in [intervals.md](intervals.md)
+  - [from-push-lab-ope.md](from-push-lab-ope.md) names the columns and fields of push-lab-ope here
+- Rationale: the README of 0.6.0 began with the interval of one policy and sent whoever asked the usual question to another package. Someone who has never seen either package reads one page
+- Alternatives: a second page for the verdict (two pages again, and the choice between them)
