@@ -379,6 +379,7 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   - Reported without a line, since the reader found the rule's price there: logs in which every row has probabilities of its own, with 2,000, 10,000 and 50,000 users (200 logs), and a target that earns half or 20% less
   - If a line is not met this entry says which. No line is moved, and no other rule is tried under D031
 - Amended 2026-12-27, before the run: `UNSEEN_SLICE` cuts `rare` into three runs of about an hour. No log changes by it
+- Amended 2026-12-27, before any result of the part `rule` was read: it takes the parts `blocks` and `units` as well, and it lists each cell whose counts change, since the README counts wrong directions in some of them
 - Known before the run: a trial of the script without the rule, on 40 logs a cell of the 15% at 2,000 users and with the seed 990802, to see that the logs hold the fault. "target_worse" came on 9, 8 and 9 of 40 at 1%, and on 4, 2 and 0 at 2%
 
 ## D032 A log that is only short is not unreadable
