@@ -156,6 +156,22 @@ Each fault below was planted in 400 logs of 120,000 rows by 6,000 users over 336
 
 On 315,640 logs with right probabilities, of 12 to 6,000 users and with mild and heavy weights, the mean lay outside its range on 8. That holds for a log that gives the user's id where a user keeps an action; without the id each row counts as a draw of its own, and the note can come with right probabilities. So it can where an action is drawn for an hour or a day and kept: give `units` a block of at least that length. With few such draws it can still come.
 
+`block_interval` says the same of the mean weight, in `notes` and as a warning ([D019](DECISIONS.md)). With right probabilities it said so on 14 of 270,202 intervals over users and over blocks of 10 and 60 minutes, on logs like those above. Where the logging policy draws one action and keeps it, the probabilities can be right and the interval too narrow, since rows that share a draw count as many. The table gives 1,000 logs of 1,000 users over 14 days for each case ([weights.txt](weights.txt)):
+
+| One action for | Resampled | Noted | Interval holds |
+|---|---|---|---|
+| a user | users | 0.000 | 0.935 |
+| a user | 60 minutes | 0.000 | 0.858 |
+| a user, without the id | 60 minutes | 0.230 | 0.858 |
+| an hour | users | 0.503 | 0.722 |
+| an hour | 10 minutes | 0.040 | 0.788 |
+| an hour | 60 minutes | 0.000 | 0.937 |
+| a day | users | 0.899 | 0.238 |
+| a day | 60 minutes | 0.382 | 0.351 |
+| a day | 1440 minutes | 0.120 | 0.804 |
+
+Resample users where a user keeps an action, and otherwise blocks at least as long as an action is kept. Where a user keeps an action and the log holds the id, no note comes for blocks of time, though their intervals are too narrow too: the labels of `coverage_check` show that. They do not show it for an action kept for an hour or a day, since the check takes the rows of two users as drawn apart.
+
 **Two notes on the rewards** follow it ([D016](DECISIONS.md)). One says that rewarded rows are in the log twice: with the impression, action, time and weight of another rewarded row. `block_interval` gives this one too, in `notes`, and for amounts ([D017](DECISIONS.md)). The other says that the last rows hold no reward where at least 30 would come. With 3 in 10 rewarded rows twice, or the rewards of the last 12 or 36 of 336 hours missing, they came on every one of the 680 logs, of 1,200, whose interval missed, and on none of 21,000 logs without a fault, among them logs with a reward every few hours, logs that end at night and logs with times cut to the minute ([rewards.py](rewards.py), [rewards.txt](rewards.txt)). They stay silent on:
 
 - copies in a log without `impression`, where rows of two users can look alike, in a log with more than a fifth of its rows rewarded, or with times so coarse that rows without a reward are alike too;

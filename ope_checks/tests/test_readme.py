@@ -426,6 +426,28 @@ def test_the_figures_on_wrong_probabilities_are_those_of_their_record():
     assert f"and on {named[1]}% to {named[-1]}% with those of another model" in changes
 
 
+def test_the_figures_on_the_mean_weight_of_block_interval_are_those_of_their_record():
+    record = (DOCS / "weights.txt").read_text(encoding="utf-8")
+    counts = [(int(k), int(n)) for k, n in re.findall(r"by \w+, (\d+) of (\d+)", record)]
+    assert len(counts) == 92 and max(k for k, _ in counts) <= 3  # the rule of D019
+    noted, intervals = (sum(x) for x in zip(*counts, strict=True))
+    for name in ("intervals.md", "DECISIONS.md", "../CHANGELOG.md"):
+        text = (DOCS / name).read_text(encoding="utf-8")
+        assert f"on {noted} of {intervals:,} intervals" in text, name
+    kept = {
+        (span, way): (float(said), float(held))
+        for span, way, said, held in re.findall(
+            r"^  for (.+), by (.+): (\S+) noted; (\S+) held$", record, re.M
+        )
+    }
+    text = (DOCS / "intervals.md").read_text(encoding="utf-8")
+    table = re.findall(r"^\| (a user.*|an hour|a day) \| (\w+).* \| (\S+) \| (\S+) \|$", text, re.M)
+    assert len(table) == 9
+    for span, way, said, held in table:
+        way = {"users": "impressions"}.get(way, way) + " without the id" * (", " in span)
+        assert kept[span.split(",")[0], way] == (float(said), float(held)), (span, way)
+
+
 def test_the_figures_on_amounts_are_those_of_their_records():
     record = (DOCS / "rewards.txt").read_text(encoding="utf-8")
     text = (DOCS / "intervals.md").read_text(encoding="utf-8")

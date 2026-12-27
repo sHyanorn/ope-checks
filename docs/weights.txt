@@ -122,3 +122,56 @@ The shares above are rounded to two decimals, too coarse for the rule of D014. T
   propensities and target swapped: 195, 199, 194 of 200 and 200, 200, 200 of 200; 394 of 395, 99.7%
   propensities clipped at 0.10: 173, 181, 167 of 200 and 188, 184, 175 of 200; 342 of 361, 94.7%
   propensities the shares of the actions: 199, 200, 199 of 200 and 184, 184, 169 of 200; 368 of 383, 96.1%
+
+The run of D019, from a checkout of commit f9dc2d2, which holds its registration.
+
+$ OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python docs/weights.py intervals 3000 1000
+ope_checks of commit f9dc2d204293e38417f1a341d4bd03318717b738, Python 3.13.18, numpy 2.5.5; 2 CPUs, load average at the start 1.7
+logs with right probabilities whose mean weight block_interval notes, of those it takes
+  12 fresh mild: by impressions, 0 of 2923; by 10, 0 of 2873; by 60, 0 of 2591
+  12 fresh sharp: by impressions, 0 of 2832; by 10, 0 of 2751; by 60, 0 of 2524
+  12 kept mild: by impressions, 0 of 2805; by 10, 0 of 2755; by 60, 0 of 2483
+  12 kept sharp: by impressions, 0 of 2761; by 10, 0 of 2708; by 60, 0 of 2439
+  30 fresh mild: by impressions, 0 of 2964; by 10, 0 of 2964; by 60, 0 of 2964
+  30 fresh sharp: by impressions, 0 of 2917; by 10, 0 of 2917; by 60, 0 of 2917
+  30 kept mild: by impressions, 0 of 2912; by 10, 0 of 2912; by 60, 0 of 2912
+  30 kept sharp: by impressions, 0 of 2837; by 10, 0 of 2837; by 60, 0 of 2837
+  100 fresh mild: by impressions, 0 of 2997; by 10, 0 of 2997; by 60, 0 of 2997
+  100 fresh sharp: by impressions, 0 of 2958; by 10, 0 of 2958; by 60, 0 of 2958
+  100 kept mild: by impressions, 0 of 2982; by 10, 0 of 2982; by 60, 0 of 2982
+  100 kept sharp: by impressions, 0 of 2912; by 10, 0 of 2912; by 60, 0 of 2912
+  300 fresh mild: by impressions, 0 of 3000; by 10, 0 of 3000; by 60, 0 of 3000
+  300 fresh sharp: by impressions, 0 of 2976; by 10, 0 of 2976; by 60, 0 of 2976
+  300 kept mild: by impressions, 0 of 2999; by 10, 0 of 2999; by 60, 0 of 2999
+  300 kept sharp: by impressions, 0 of 2931; by 10, 0 of 2931; by 60, 0 of 2931
+  1000 fresh mild: by impressions, 0 of 3000; by 10, 0 of 3000; by 60, 0 of 3000
+  1000 fresh sharp: by impressions, 0 of 2987; by 10, 0 of 2987; by 60, 0 of 2987
+  1000 kept mild: by impressions, 0 of 3000; by 10, 0 of 3000; by 60, 0 of 3000
+  1000 kept sharp: by impressions, 1 of 2983; by 10, 1 of 2983; by 60, 1 of 2983
+  6000 fresh mild: by impressions, 0 of 3000; by 10, 0 of 3000; by 60, 0 of 3000
+  6000 fresh sharp: by impressions, 0 of 3000; by 10, 0 of 3000; by 60, 0 of 3000
+  6000 kept mild: by impressions, 0 of 3000; by 10, 0 of 3000; by 60, 0 of 3000
+  6000 kept sharp: by impressions, 3 of 2999; by 10, 3 of 2999; by 60, 3 of 2999
+  account fresh mild: by impressions, 0 of 3000; by 10, 0 of 3000; by 60, 0 of 3000
+  account fresh sharp: by impressions, 0 of 2979; by 10, 0 of 2979; by 60, 0 of 2979
+  account kept mild: by impressions, 0 of 3000; by 10, 0 of 3000; by 60, 0 of 3000
+  account kept sharp: by impressions, 0 of 2936; by 10, 0 of 2936; by 60, 0 of 2936
+  hours 24 mild: by 10, 0 of 3000; by 60, 0 of 3000
+  hours 336 mild: by 10, 0 of 3000; by 60, 0 of 3000
+  hours 24 sharp: by 10, 0 of 2982; by 60, 0 of 2982
+  hours 336 sharp: by 10, 1 of 2993; by 60, 1 of 2993
+1000 logs whose action is kept: the mean weight is noted, the interval holds
+  for a user, by impressions: 0.000 noted; 0.935 held
+  for a user, by 10: 0.000 noted; 0.867 held
+  for a user, by 60: 0.000 noted; 0.858 held
+  for a user, by 1440: 0.000 noted; 0.827 held
+  for a user, by 60 without the id: 0.230 noted; 0.858 held
+  for an hour, by impressions: 0.503 noted; 0.722 held
+  for an hour, by 10: 0.040 noted; 0.788 held
+  for an hour, by 60: 0.000 noted; 0.937 held
+  for an hour, by 1440: 0.000 noted; 0.901 held
+  for a day, by impressions: 0.899 noted; 0.238 held
+  for a day, by 10: 0.688 noted; 0.265 held
+  for a day, by 60: 0.382 noted; 0.351 held
+  for a day, by 1440: 0.120 noted; 0.804 held
+525 seconds
