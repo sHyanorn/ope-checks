@@ -77,6 +77,7 @@ FIRST = SEED % 1_000_000 * 1_000  # of the logs that push-lab draws by their num
 VERDICTS = ("wrong", "right", "cannot_tell", "unreadable")
 AWAY = "should be about 1 and is", "where right probabilities keep"  # of a mean weight, in each
 HIDDEN = "the log may hide"  # how the reason of D031 starts
+SHORT = "too little log: the|the same in every row"  # in the reasons of D032
 FAULTS = (
     ("none", 0.0),
     ("other model", 0.1),
@@ -281,7 +282,7 @@ def why(log, seed, t, a, b):
         return "one id"
     if "are exact copies" in b.reason:
         return "copies"
-    if a["verdict"] == "unreadable" and "too little log: the" in b.reason:
+    if a["verdict"] == "unreadable" and re.search(SHORT, b.reason):
         return "short"
     warning = a.get("warning", "")
     if (AWAY[0] in warning) != (AWAY[1] in b.reason):
@@ -598,7 +599,7 @@ def ruled(task):
             before, why = b.verdict, None
             if b.reason.startswith(HIDDEN):
                 before, why = ("target_better" if b.ips.low > 0 else "target_worse"), "D031"
-            elif "too little log: the" in b.reason:
+            elif re.search(SHORT, b.reason):
                 before, why = "unreadable", "D032"
             cell = f"{part}, {name}", users, form
             out.append((cell, named(before, better), named(b.verdict, better), before, why))

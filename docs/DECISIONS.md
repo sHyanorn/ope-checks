@@ -386,6 +386,7 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   - Line 3: where the target earns half, 927 of 971 right directions stay with 2,000 users and 998 of 1,000 with 10,000. Where it earns 20% less, 353 of 462 and 900 of 914. Two of these lie close to their line, 95.5% against 95% and 76.4% against 75%
   - Line 4: all 1,000 of 1,000 stay
 - Amended 2026-12-27, after a first run of `own` was read: the script holds the chance of a reward there at 0.99 or below. In a few rows it came out above 1, and numpy warned
+- Amended 2026-12-27, after the part `rule` was read for `rewards`: 178 of its 182 counts came back as recorded. In the other 4 cells the two policies are the same in every row of 5 logs in all. D032 made these "cannot_tell" too, with words that the script did not know. It knows them now, and `rewards` runs again
 
 ## D032 A log that is only short is not unreadable
 - Date: 2026-12-27
