@@ -45,11 +45,11 @@ It returns `Comparison(verdict, reason, ips, snips, blocks, seed)`. `ips` and `s
 2. "cannot_tell", where the log leaves it open:
    - The log gives no `action`, and some rewarded rows are either copies of others or items shown at the same time ([D030](DECISIONS.md)).
    - One id holds more than a fifth of the rows ([D024](DECISIONS.md)).
-   - The log is short: the two policies differ in fewer than 50 users, or blocks of time, or the effective sample size of one is below 50 though no weights are heavy ([D032](DECISIONS.md)). A log of 36 hours holds 36 blocks of an hour. Compare it by users, or log for longer.
+   - The log is short: the two policies differ in fewer than 50 users, or blocks of time, or the effective sample size of one is below 50 though no weights are heavy ([D032](DECISIONS.md)). A log of 36 hours holds 36 blocks of an hour. Compare it by users, or log for longer. With rows in fewer than 12 blocks the call stops with a `ValueError`, as the second round of the README's loop does on a log of 10 hours. The first round, by users, has given its verdict by then.
    - The log holds too little: fewer than 50 effective rows in which the policies differ, or fewer than 20 rewards there other than the most common one. The rows of an impression that share a draw count as one. A direction against the policy that fewer rows show, mostly the new one, also needs rewards that count by size as 20 equal ones, since a log lacks its largest rewards first. `reason` names the count that is furthest from enough, and how many times as many users, or how many times as long a log, would hold it, with a quarter to spare. More rows of the same users help less.
    - An interval of the difference holds 0.
    - Blocks of time are resampled, and with the rows of an impression taken together the difference can lie on either side of 0.
-   - The log may hide what the policy earns that the direction is against: the rows whose action it prefers are rare and brought few rewards, and as many more as they could have brought unseen would move an interval to 0 ([D031](DECISIONS.md)). Take those actions more often in the system that you log, or try the policy on some of the users.
+   - The log may hide what the policy earns that the direction is against: the rows whose action it prefers most brought few rewards, and as many more as they could have brought unseen would move an interval to 0 ([D031](DECISIONS.md)). Take those actions more often in the system that you log, or log more users, or try the policy on some of the users.
 3. "target_better" or "target_worse", where the intervals of the difference by IPS and by SNIPS both lie above 0, or both below.
 
 What it still gets wrong, and how often. Where no other run is named, the counts are those of [compare.txt](compare.txt), and of [rule.txt](rule.txt) in the cells that D031 or D032 changed:
@@ -83,6 +83,7 @@ What it still gets wrong, and how often. Where no other run is named, the counts
 - Users who keep an action, with blocks of 60 minutes: policies that earn the same got a direction on 72 and 66 of 1,000 logs without the users' id, and on 27 and 22 with it.
 - Right probabilities called wrong, where a few users hold most of the rows: 21 of 2,000 logs were unreadable for it ([D023](DECISIONS.md)).
 - Rewards that are not in yet. The rewards of two actions came after 6 and after 48 hours in the mean and were the same in the end. In a log of a week with 5,000 users that was read on its last day, the policy with the slow action was called worse on 500 of 500 logs. Read ten days later it was called worse on 14 and better on 4 ([pitfalls.txt](pitfalls.txt)).
+- Rewards in nearly every row. The mean weight then moves the interval by IPS and hardly that by SNIPS, and by chance the two part. With a reward in 97% to 99.5% of the rows 100 of 2,000 logs with right probabilities were unreadable. Count the rows without a reward instead: pass `1 - reward`, and `target_worse` says that the new policy has fewer of them.
 - Faults that leave the direction and move the numbers. A new policy was better in 200 logs for each. No fault turned the verdict, 3 logs in all were unreadable, and the third fault left 55 logs open ([pitfalls.txt](pitfalls.txt)):
 
   | Fault | The new policy seems to earn | The difference seems to be |

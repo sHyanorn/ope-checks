@@ -680,6 +680,15 @@ def test_the_figures_on_wrong_directions_are_those_of_their_record():
         f"{sum(row[0] for row in larger)} of {sum(map(sum, larger)):,} logs of 2,000 users. "
         f"The most were {most[0]} of {sum(most)}, with 0.4"
     ) in text
+    nearly = [
+        row
+        for (cell, _, form), row in cells.items()
+        if cell.startswith("rewards, 3: few, 97% to 99.5%") and form == "ours"
+    ]
+    assert (
+        f"in 97% to 99.5% of the rows {sum(row[3] for row in nearly)} of "
+        f"{sum(map(sum, nearly)):,} logs with right probabilities were unreadable"
+    ) in text
     by_users = [cells["units, equal, moves", n, "by users"][0] for n in (few, many)]
     moves, ids, none = (
         [cells[f"blocks, equal, {kind}", n, form][0] for n in (few, many)]
@@ -744,6 +753,11 @@ def test_the_figures_on_rare_actions_are_those_of_their_record():
         for less, users, *row in table
     )
     assert held["own", "0.5", "50,000"] == held["own", "0.8", "50,000"] == "200 of 200"
+    half, less = (int(held["own", x, "10,000"].split()[0]) / 1_000 for x in ("0.5", "0.8"))
+    assert (
+        f"earns half was called worse on {half:.0%} of the logs of 10,000 users, one that earns "
+        f"20% less on {less:.0%}, and both on all of 50,000"
+    ) in readme
 
 
 def test_the_figures_on_pitfalls_are_those_of_their_record():
@@ -767,12 +781,12 @@ def test_the_figures_on_pitfalls_are_those_of_their_record():
     )
     table = re.findall(r"^  \| ([a-z ]+) \| ([\d,]+) \| (\d+) \| (\d+) \| (\d+) \|$", text, re.M)
     assert table == [x[:-1] for x in units] and len(table) == 6
-    _, _, by_users, _, both, adequate = units[1]
-    assert f"on {adequate} of 20 logs of 10,000 users" in readme
+    assert f"on {units[1][-1]} of 20 logs of 10,000 users" in readme
+    alone, both = ([int(x[i]) / 500 for x in units] for i in (2, 4))
     assert (
-        f"on {int(by_users) / 500:.0%} by users alone and on {int(both) / 500:.0%} by both"
-        in readme
-    )
+        f"on {min(alone):.0%} to {max(alone):.0%} by users alone and {min(both):.0%} to "
+        f"{max(both):.0%} by both"
+    ) in readme
     off = re.findall(
         r"; the new policy ([\d.]+) times .*, the difference ([\d.]+) times$", record, re.M
     )
