@@ -643,9 +643,9 @@ def compared():
         (DOCS / "rule.txt").read_text(encoding="utf-8"),
         re.M,
     ):
-        cell = name, int(users.replace(",", "")), form
-        assert sum(cells[cell]) == sum(map(int, before.split(" / ")))
-        cells[cell] = [int(x) for x in now.split(" / ")]
+        key = name, int(users.replace(",", "")), form
+        assert cells[key] == [int(x) for x in before.split(" / ")]
+        cells[key] = [int(x) for x in now.split(" / ")]
     return cells
 
 
