@@ -226,6 +226,30 @@ def test_copies_of_rewarded_rows_are_unreadable():
     assert got.verdict == "unreadable" and "are exact copies of another" in got.reason
 
 
+def test_copies_among_items_shown_together_need_the_action():
+    rng, visits = np.random.default_rng(0), 4_500
+    item = (rng.integers(12, size=visits)[:, None] + np.arange(3)).ravel() % 12
+    reward = (rng.random(3 * visits) < 0.05).astype(float)
+    columns = {
+        "reward": reward,
+        "time": np.repeat(rng.random(visits) * 7 * 86_400, 3),
+        "propensity": np.full(3 * visits, 1 / 12),
+        "target": np.where(item < 4, 0.25, 0),
+        "action": item,
+        "impression": np.repeat(np.arange(visits) // 3, 3),
+    }
+    # the policies earn the same, and a join doubles the rewards of the target's actions
+    more = 1 + ((reward > 0) & (item < 4))
+    joined = {name: np.repeat(x, more) for name, x in columns.items()}
+    assert judged(joined).verdict == "unreadable"
+    said = "only `action` can tell"
+    got = judged(joined | {"action": None})
+    assert got.verdict == "target_better" and said in got.reason
+    assert said not in judged(columns).reason
+    # nor is an action asked for that the log gives, here one for all
+    assert said not in judged(joined | {"action": 0 * joined["action"]}).reason
+
+
 def test_heavy_weights_on_a_few_rows_are_unreadable():
     columns, _ = shop()
     i = int(np.flatnonzero(columns["target"])[0])
@@ -287,15 +311,16 @@ def test_an_argument_with_the_rows_of_the_log_in_another_order_is_refused(name):
 
 @pytest.mark.parametrize("minutes", [60, "impressions"])
 @pytest.mark.parametrize("nothing", [None, float("nan"), "NA"])
-def test_a_missing_id_stops_the_comparison(minutes, nothing):
+@pytest.mark.parametrize("name", ["impression", "action"])
+def test_a_missing_label_stops_the_comparison(minutes, nothing, name):
     if nothing == "NA":
         nothing = pytest.importorskip("pandas").NA
     columns, _ = shop(users=300)
-    ids = np.array([f"u{i}" for i in columns["impression"]], dtype=object)
-    ids[[7, 30, 31]] = nothing
-    message = "`impression` is missing in 3 of the 1,200 rows of the log, first in row 7. Give each"
+    labels = np.array([f"u{i}" for i in columns[name]], dtype=object)
+    labels[[7, 30, 31]] = nothing
+    message = f"`{name}` is missing in 3 of the 1,200 rows of the log, first in row 7. Give "
     with pytest.raises(ValueError, match=message):
-        judged(columns | {"impression": ids}, minutes)
+        judged(columns | {name: labels}, minutes)
 
 
 def test_an_on_policy_log_is_refused():

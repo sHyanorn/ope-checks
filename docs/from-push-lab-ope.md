@@ -46,7 +46,7 @@ What differs in the verdict:
 
 - **The mean weight** is judged by the range of this package. With right probabilities it calls fewer logs `unreadable`, and it finds a wrong column more often where some action is rare. A mean weight that got a `note` there can be `unreadable` here.
 - **One id with more than a fifth of the rows** gives `cannot_tell`. In such a log a wrong probability column can stay unseen.
-- **Rows that a join wrote several times** give `unreadable`, where the log holds the time and the user.
+- **Rows that a join wrote several times** give `unreadable`, where the log holds the time and the user. Give `action` to `Log` too if you show several items at one time: without it the copies can go unseen, and `reason` says so.
 - **`propensity_target`** has no counterpart. If you had it, know what it found alone: an action that a small group of users never got, in a log where another action comes in 1% of the rows. Compare the policies on each group alone if you know of such a case.
 
 [DECISIONS.md](DECISIONS.md) has the reasons and the runs, D021 to D024.

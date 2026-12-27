@@ -337,10 +337,22 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   - to align the columns by the index silently, as pandas does: right for the reader above and wrong for the code just named, again without a word
   - to refuse any two indexes that differ: a frame with order numbers beside predictions numbered from 0 is common and right
 - What stays silent: columns in different orders whose labels differ, and arrays
+- Amended 2026-12-27, after a reader followed the first error: it named the index first, and that turned a right log into a wrong one. The log was sorted by user and then merged with a table of costs. A merge numbers its rows from 0, so the numbers do not name the rows of the log, and `.loc` moved each cost to another row, after which nothing speaks. The error now says first to take all columns from one data frame. Then it asks where the labels come from: `.to_numpy()` for those of a merge, of `reset_index` or of an array, and `.loc` only for a column that was sorted on its own. Where a label stands twice `.loc` cannot put rows back, and the error gives the first way alone
 
 ## D029 Ids that cannot be used are named
 - Date: 2026-12-27
 - Decision: where `impression` is given and an id is missing, or the ids are of several types, `compare_policies` stops, by users and by blocks of time. The error says how many rows lack an id, which is the first, and what to do. `block_interval` with blocks of time gives the same numbers as in 0.6.0 and says in a note what it leaves out. `coverage_check`, and `block_interval` with impressions, stopped there before
 - Rationale: one missing id among strings switched off all that goes by users in a comparison by blocks of time: the rule on one id and the one on users who keep an action (D024), and the search for copies (D017). A reader found a direction on 14.5% of 200 logs whose policies earn the same, in place of 3%. `block_interval` lost the search for copies, `equal_rewards` and the ids for the range of the mean weight, and only `equal_rewards`, which was nan, showed it
 - Alternatives: to take each row without an id as a user of its own (it hides a column that was joined wrongly, and a visitor with many rows counts as many)
-- What stays silent: a missing label in `action`, without which `block_interval` and `compare_policies` find fewer copies, and a word that stands for a missing id, such as "guest", below a fifth of the rows
+- What stays silent: a word that stands for a missing id, such as "guest", below a fifth of the rows. A missing label in `action` did too, until D030
+- Amended 2026-12-27: the error of `compare_policies` no longer offers to leave `impression` out as if that cost nothing. Without the column the 14.5% above are what a comparison by blocks of time gives, and the error says that it does not see that rows of one user depend on each other
+
+## D030 Copies among items shown at one time need the action
+- Date: 2026-12-27
+- Decision: `compare_policies` stops where a label in `action` is missing or the labels are of several types, as it does for `impression` (D029), and `block_interval` says in a note what it cannot find then. Its numbers stay. The error says to give every row its action, or a label such as "unknown" where it is lost
+  - Where the log gives no `action`, the verdict stays and `reason` asks for it, if at least 5 rewarded rows, and more than 1%, are alike in id, time, weight and reward, and most rows alike in the first three are not such pairs. Those are the lines of D017. With fewer such rows an action would not change what the rule on copies says
+- Rationale: three items were shown at one time, and a join with order lines doubled the rewards of the target's items, in logs whose two policies earn the same. With the actions a reader found all 60 logs "unreadable", which is right. With the action missing in 1% of the rows, 58 of 60 were "target_better", and as many without the column. The rule of D017 then takes two items shown together for rows that are alike, and copies are no longer most of these
+- Alternatives:
+  - to ask for `action` in every log: most logs show one item at a time, and copies are found there without it
+  - to leave out only the rows without a label: those of an order that a join wrote twice can be among them
+- What stays silent: copies in a log with a reward on more than a fifth of its rows, as in D017

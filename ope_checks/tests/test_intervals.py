@@ -499,6 +499,16 @@ def test_ids_that_cannot_be_sorted_leave_the_interval_of_blocks_as_it_was_with_a
     assert "impression[0] of the reference is 7" in note and "mean_weight_range" not in note
 
 
+@pytest.mark.parametrize("minutes", [10, "impressions"])
+def test_actions_that_cannot_be_sorted_are_noted(minutes):
+    log = amounts_log(np.random.default_rng(5), 240)
+    action = np.array([None, *(f"a{i % 3}" for i in range(239))], dtype=object)
+    columns = log.reward, log.time, log.propensity, log.target
+    note, *others = said_of(Log(*columns, action, np.arange(240) // 2), minutes)
+    assert "`action` is missing in 1 of the 240 rows of the log, first in row 0" in note
+    assert not others and "equal_rewards" not in note
+
+
 def joined(seed, lines, action=True):
     """A log of orders at three list prices, often with several items shown to a user at one time,
     in which each order stands `lines(order)` times, as after a join with the table of its lines."""

@@ -51,9 +51,12 @@ def test_columns_with_the_same_labels_in_another_order_are_refused(labels):
         {"click": [0, 1, 1, 0], "p": [0.5, 0.2, 0.5, 0.2], "ts": np.arange(4)}, index=labels
     )
     turned = frame[::-1]
-    message = r"^propensity and reward have the same index labels in different orders.*to_numpy"
-    with pytest.raises(ValueError, match=message):
+    message = "^propensity and reward have the same index labels in different orders.*one data fr"
+    with pytest.raises(ValueError, match=message) as error:
         Log(reward=frame.click, time=frame.ts, propensity=turned.p, target=turned.p)
+    # an index with a label twice cannot put a column back, and the error does not say so
+    assert ("propensity.loc[reward.index]" in str(error.value)) == frame.index.is_unique
+    assert ("propensity.to_numpy()" in str(error.value)) == frame.index.is_unique
     # against each other, where the first columns have other labels
     with pytest.raises(ValueError, match="^target and propensity have the same"):
         Log(np.ones(4), pd.Series(range(4), list("wxyz")), propensity=frame.p, target=turned.p)
