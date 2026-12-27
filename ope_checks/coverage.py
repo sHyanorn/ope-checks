@@ -41,6 +41,8 @@ MOST = 0.5
 LOW_ESS = 0.1
 # For the note on rewards missing at the end of the log (D016): the fewest missing.
 LATE = 30
+# The coverage for which the note on too few rewards says how much more log it takes (D025).
+ENOUGH = 0.935
 
 
 @dataclass(frozen=True)
@@ -219,7 +221,25 @@ def coverage_check(
             c = out["dependent"].get(unit)
             if c is not None and c.label in ("adequate", "over-covers"):
                 out["dependent"][unit] = dataclasses.replace(c, label="unresolved")
+    calibration["notes"] += _too_few([{u: out[s][u] for u in units} for s in SCENARIOS], clicks[0])
     return CoverageCheck(out["dependent"], out["independent"], calibration, seed)
+
+
+def _too_few(read, reward):
+    """What to say where every unit under-covers and would with independent rewards too, so that
+    no other unit helps (docs/DECISIONS.md, D025)."""
+    independent, dependent = read
+    best = max(c.coverage for c in independent.values())
+    if best >= reading.BAND[0] or any(c.label != "under-covers" for c in dependent.values()):
+        return []
+    # what an interval lacks to 95% falls as one over the length of the log
+    times = (0.95 - best) / (0.95 - ENOUGH)
+    return [
+        f"every unit under-covers, and would if no reward depended on another: {reward.sum():,.0f} "
+        "rewards are too few for the intervals to hold the true value as often as they say, "
+        f"whatever is resampled. It takes about {times:.{0 if times >= 10 else 1}f} times as much "
+        "log, or a target closer to the logging policy"
+    ]
 
 
 def _late(name, log, r):
