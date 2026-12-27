@@ -20,9 +20,10 @@ The parts, with their bounds in docs/DECISIONS.md, D021:
 `faults`    the faults of `spoiled`, by users and by blocks of 60 minutes
 `blocks`    the logs of `week` by blocks of 60 minutes, which push-lab-ope does not have
 `units`     logs of `week` by users, and what `coverage_check` says there of the unit "impressions"
-`rule`      the logs of `verdict`, `segments`, `factors`, `rewards` and `faults` once more, in this
-            package alone: how many verdicts D031 and D032 change, and whether every count in
-            docs/compare.txt comes back without the two
+`rule`      the logs of every part above but `range`, `split` and `groups` once more, in this
+            package alone: how many verdicts D031 and D032 change, whether every count in
+            docs/compare.txt comes back without the two, and each cell whose counts are others now.
+            RULE_PARTS="verdict rewards" takes some of the parts, so that the run can be cut
 
 A line gives the logs of a cell with a wrong direction / the right one / `cannot_tell` /
 `unreadable` in this package and, where it can judge them, in push-lab-ope, with 1,000 resamples in
@@ -586,33 +587,41 @@ def ruled(task):
     part, _, users, r = task
     out = []
     for name, (log, better, t) in logs_of(task).items():
-        for form, minutes in (("ours", "impressions"), ("by blocks", 60))[: 1 if t is None else 2]:
-            b = ours(log, r, t, minutes)
+        forms = {"ours": (log, "impressions")} | ({} if t is None else {"by blocks": (log, 60)})
+        if part == "blocks":
+            alone = replace(log, cluster=np.arange(len(t)))
+            forms = {"by blocks": (log, 60), "by blocks, no ids": (alone, 60)}
+        if part == "units":
+            forms = {"by users": (log, "impressions")}
+        for form, (x, minutes) in forms.items():
+            b = ours(x, r, t, minutes)
             before, why = b.verdict, None
             if b.reason.startswith(HIDDEN):
                 before, why = ("target_better" if b.ips.low > 0 else "target_worse"), "D031"
             elif "too little log: the" in b.reason:
                 before, why = "unreadable", "D032"
-            out.append(((f"{part}, {name}", users, form), named(before, better), before, why))
+            cell = f"{part}, {name}", users, form
+            out.append((cell, named(before, better), named(b.verdict, better), before, why))
     return out
 
 
 def run_rule(pool):
     """Whether the counts of docs/compare.txt come back without D031 and D032, and what changes."""
-    parts = ("verdict", "segments", "factors", "rewards", "faults")
+    parts = "verdict segments factors rewards faults blocks units"
     recorded = {}
     with open(os.path.join(os.path.dirname(__file__), "compare.txt"), encoding="utf-8") as f:
         for cell in re.findall(r"^(.+), ([\d,]+) users, [\d,]+ logs: (.*)$", f.read(), re.M):
-            for form in ("ours", "by blocks"):
+            for form in ("ours", "by blocks", "by blocks, no ids", "by users"):
                 if counts := re.search(form + r" (\d+) / (\d+) / (\d+) / (\d+)", cell[2]):
                     users = int(cell[1].replace(",", ""))
                     recorded[cell[0], users, form] = [int(x) for x in counts.groups()]
-    for part in parts:
+    for part in os.environ.get("RULE_PARTS", parts).split():
         tasks = [(part, kind, n, r) for kind, n, m in cells(part) for r in range(m)]
-        found, changed = defaultdict(Counter), Counter()
+        found, final, changed = defaultdict(Counter), defaultdict(Counter), Counter()
         for some in pool.imap_unordered(ruled, tasks, chunksize=4):
-            for cell, verdict, before, why in some:
+            for cell, verdict, now, before, why in some:
                 found[cell][verdict] += 1
+                final[cell][now] += 1
                 if why:
                     changed[f"{why}, {before} ({verdict}), {cell[2]}"] += 1
         same = [[counts[v] for v in VERDICTS] == recorded[cell] for cell, counts in found.items()]
@@ -622,6 +631,11 @@ def run_rule(pool):
             f"{dict(sorted(changed.items()))}",
             flush=True,
         )
+        for (name, users, form), counts in sorted(final.items()):
+            was, now = ([x[v] for v in VERDICTS] for x in (found[name, users, form], counts))
+            if was != now:
+                was, now = (" / ".join(map(str, x)) for x in (was, now))
+                print(f"  {name}, {users:,} users, {form}: {was} before, {now} now", flush=True)
 
 
 def run(part, pool, listed):
