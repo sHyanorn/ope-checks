@@ -253,11 +253,8 @@ def test_the_notes_say_when_the_rewards_are_too_few_for_every_unit():
     counts: dict[str, Any] = dict(n_data_sets=1_000, n_replicates=200, seed=1)
     check = coverage_check(log, units=("rows", 60), **counts)
     assert [c.label for c in check.values()] == ["under-covers"] * 2
-    # the unit that would lack the least of 95% needs that much log to lack 1.5 points
-    times = (0.95 - max(c.coverage for c in check.independent.values())) / 0.015
-    note = check.calibration["notes"][-1]
-    assert f"{log.reward.sum():.0f} rewards are too few" in note
-    assert f"It takes about {times:.1f} times as much log" in note
+    said = f"{log.reward.sum():.0f} rewards are too few"
+    assert said in check.calibration["notes"][-1]
     # rows that under-cover only since they depend on each other need another unit
     check = coverage_check(clicks_log(0), units=("rows",), **counts)
     assert check["rows"].label == "under-covers"

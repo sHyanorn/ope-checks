@@ -1,0 +1,8 @@
+The checkout is that of commit b6569f9, whose note gave the number. A shared machine of 4 CPUs.
+
+$ python docs/few.py 60
+ope_checks of commit b6569f9d70f08268c8243e44481e055d05a6309f, Python 3.13.18, numpy 2.5.5; 4 CPUs
+uniform, 10,000 rows: 60 of the first 128 logs with the note, which says 5.1 times in the median; {'right': 38, 'too small': 6, 'too large': 16}
+softmax, 2,000 rows: 60 of the first 133 logs with the note, which says 5.3 times in the median; {'right': 36, 'too small': 13, 'too large': 11}
+best action, 5,000 rows: 60 of the first 252 logs with the note, which says 3.1 times in the median; {'right': 38, 'too small': 1, 'too large': 21}
+right on 62.2%; 5,194 seconds

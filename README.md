@@ -90,7 +90,7 @@ Four arguments of `compare_policies` fit it to your case:
 Rows of one user depend on each other, and so may rows of one hour. An interval that takes them as independent is too narrow. The check says for each unit how often its intervals hold the true value:
 
 - adequate: in 92.5% to 97.5%, as they should. Pass this unit to `compare_policies` or `block_interval`.
-- under-covers: too rarely. Choose another unit. Where all units read so, a note says whether the rewards are too few.
+- under-covers: too rarely. Choose another unit. Where all units read so, a note says whether the rewards are too few. Then log for longer.
 - over-covers: more often than they claim, so they are wider than they need to be.
 - unresolved: 1,000 simulated logs are too few to say. Run the check with more, as `n_data_sets=4_000`.
 
