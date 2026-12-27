@@ -1,0 +1,197 @@
+Runs on a shared machine of 4 CPUs, from a checkout of commit 9c09ee9, which holds the registration of D021 to D024.
+
+$ python docs/compare.py PUSH_LAB verdict
+ope_checks of commit 9c09ee928ea2ed9f1421805c6eeeb305679c7e9d, push-lab of 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+verdict, better, 2,000 users, 200 logs: ours 0 / 121 / 79 / 0; theirs 0 / 120 / 80 / 0; differ {'draws': 7} | ours: unreadable <= 10: met, ours: wrong <= 0: met
+verdict, better, 20,000 users, 200 logs: ours 0 / 200 / 0 / 0; theirs 0 / 200 / 0 / 0 | ours: unreadable <= 10: met, ours: wrong <= 0: met, right >= 190: met
+verdict, better, 100,000 users, 60 logs: ours 0 / 60 / 0 / 0; theirs 0 / 60 / 0 / 0 | ours: unreadable <= 3: met, ours: wrong <= 0: met, right >= 57: met
+verdict, current 1, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200 | unreadable >= 200: met
+verdict, equal, 2,000 users, 1,000 logs: ours 33 / 0 / 967 / 0; theirs 28 / 0 / 972 / 0; differ {'draws': 9} | ours: wrong <= 70: met
+verdict, equal, 20,000 users, 1,000 logs: ours 24 / 0 / 976 / 0; theirs 29 / 0 / 971 / 0; differ {'draws': 9} | ours: wrong <= 70: met
+verdict, propensities 1/3, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200 | unreadable >= 190: met
+verdict, target 1, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200 | unreadable >= 200: met
+verdict, worse, 2,000 users, 200 logs: ours 0 / 37 / 162 / 1; theirs 0 / 36 / 163 / 1; differ {'draws': 7} | ours: unreadable <= 10: met, ours: wrong <= 5: met
+verdict, worse, 20,000 users, 200 logs: ours 0 / 176 / 24 / 0; theirs 0 / 178 / 22 / 0; differ {'draws': 2} | ours: unreadable <= 10: met, ours: wrong <= 5: met
+verdict: right verdicts 594 here and 594 there; estimates at most 0.0e+00 apart; the ends of the intervals 0.0309 of the width apart, two seeds of push-lab-ope 0.0305
+verdict: 17 of 17 met
+verdict: 588 seconds
+
+$ python docs/compare.py PUSH_LAB segments
+ope_checks of commit 9c09ee928ea2ed9f1421805c6eeeb305679c7e9d, push-lab of 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+segments, (ii) shares of the log, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200 | unreadable >= 198: met
+segments, (ii) shares of the log, 20,000 users, 50 logs: ours 0 / 0 / 0 / 50; theirs 0 / 0 / 0 / 50 | unreadable >= 49: met
+segments, (ii) shares of the log, an action at 1%, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200 | ours: wrong <= 6: met
+segments, (ii) shares of the log, an action at 1%, 20,000 users, 50 logs: ours 0 / 0 / 0 / 50; theirs 0 / 0 / 0 / 50 | ours: wrong <= 1: met
+segments, (ii) shares of the log, id with 0.1, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+segments, (ii) shares of the log, id with 0.15, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+segments, (ii) shares of the log, id with 0.25, 2,000 users, 200 logs: ours 0 / 0 / 102 / 98; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 102 / 98; differ {'one id': 102} | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+segments, (ii) shares of the log, id with 0.9, 2,000 users, 200 logs: ours 0 / 0 / 200 / 0; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 200 / 0; differ {'one id': 200} | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+segments, (ii) shares of the log, no groups, 2,000 users, 200 logs: ours 200 / 0 / 0 / 0; theirs 200 / 0 / 0 / 0 | reported
+segments, (ii) shares of the log, no groups, 20,000 users, 50 logs: ours 50 / 0 / 0 / 0; theirs 50 / 0 / 0 / 0 | reported
+segments, (iii) never sent, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200 | unreadable >= 198: met
+segments, (iii) never sent, 20,000 users, 50 logs: ours 0 / 0 / 0 / 50; theirs 0 / 0 / 0 / 50 | unreadable >= 49: met
+segments, (iii) never sent, an action at 1%, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 60 / 0 / 76 / 64; differ {'range': 136} | ours: wrong <= 66: met
+segments, (iii) never sent, an action at 1%, 20,000 users, 50 logs: ours 0 / 0 / 0 / 50; theirs 0 / 0 / 0 / 50 | ours: wrong <= 1: met
+segments, (iii) never sent, id with 0.1, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+segments, (iii) never sent, id with 0.15, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+segments, (iii) never sent, id with 0.25, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+segments, (iii) never sent, id with 0.9, 2,000 users, 200 logs: ours 0 / 0 / 200 / 0; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 86 / 114; differ {'one id': 200} | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+segments, (iii) never sent, no groups, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200 | unreadable >= 198: met
+segments, (iii) never sent, no groups, 20,000 users, 50 logs: ours 0 / 0 / 0 / 50; theirs 0 / 0 / 0 / 50 | unreadable >= 49: met
+segments, (iii) never sent, second world, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200 | unreadable >= 198: met
+segments, (iii) never sent, second world, 20,000 users, 50 logs: ours 0 / 0 / 0 / 50; theirs 0 / 0 / 0 / 50 | unreadable >= 49: met
+segments, (iii) never sent, second world, an action at 1%, 2,000 users, 200 logs: ours 104 / 0 / 96 / 0; theirs 108 / 0 / 92 / 0; differ {'draws': 6} | ours: wrong <= 114: met
+segments, (iii) never sent, second world, an action at 1%, 20,000 users, 50 logs: ours 0 / 0 / 0 / 50; theirs 0 / 0 / 0 / 50 | ours: wrong <= 1: met
+segments, (iii) never sent, second world, id with 0.1, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+segments, (iii) never sent, second world, id with 0.15, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+segments, (iii) never sent, second world, id with 0.25, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+segments, (iii) never sent, second world, id with 0.9, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 3 / 0 / 9 / 188; by blocks 0 / 0 / 0 / 200; differ {'range': 12} | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+segments, (iii) never sent, second world, no groups, 2,000 users, 200 logs: ours 17 / 0 / 15 / 168; theirs 15 / 0 / 14 / 171; differ {'range': 3} | unreadable >= 150: met
+segments, (iii) never sent, second world, no groups, 20,000 users, 50 logs: ours 0 / 0 / 0 / 50; theirs 0 / 0 / 0 / 50 | unreadable >= 49: met
+segments, (iv) 1/4 as 1/3 in one segment, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 1 / 2 / 197; differ {'range': 3} | unreadable >= 180: met
+segments, (iv) 1/4 as 1/3 in one segment, 20,000 users, 50 logs: ours 0 / 0 / 0 / 50; theirs 0 / 0 / 0 / 50 | unreadable >= 49: met
+segments, (iv) 1/4 as 1/3 in one segment, an action at 1%, 2,000 users, 200 logs: ours 0 / 10 / 190 / 0; theirs 0 / 9 / 191 / 0; differ {'draws': 1} | ours: wrong <= 6: met
+segments, (iv) 1/4 as 1/3 in one segment, an action at 1%, 20,000 users, 50 logs: ours 0 / 0 / 0 / 50; theirs 0 / 12 / 34 / 4; differ {'range': 46} | ours: wrong <= 1: met
+segments, (iv) 1/4 as 1/3 in one segment, id with 0.1, 2,000 users, 200 logs: ours 0 / 1 / 2 / 197; theirs 0 / 1 / 7 / 192; by blocks 0 / 1 / 2 / 197; differ {'range': 7} | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+segments, (iv) 1/4 as 1/3 in one segment, id with 0.15, 2,000 users, 200 logs: ours 0 / 1 / 3 / 196; theirs 0 / 2 / 9 / 189; by blocks 0 / 1 / 3 / 196; differ {'range': 11} | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+segments, (iv) 1/4 as 1/3 in one segment, id with 0.25, 2,000 users, 200 logs: ours 0 / 0 / 20 / 180; theirs 0 / 2 / 8 / 190; by blocks 0 / 0 / 20 / 180; differ {'one id': 18, 'range': 8} | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+segments, (iv) 1/4 as 1/3 in one segment, id with 0.9, 2,000 users, 200 logs: ours 0 / 0 / 157 / 43; theirs 0 / 5 / 183 / 12; by blocks 0 / 0 / 157 / 43; differ {'range': 38, 'one id': 10} | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+segments, (iv) 1/4 as 1/3 in one segment, no groups, 2,000 users, 200 logs: ours 0 / 11 / 187 / 2; theirs 0 / 11 / 187 / 2 | reported
+segments, (iv) 1/4 as 1/3 in one segment, no groups, 20,000 users, 50 logs: ours 0 / 0 / 0 / 50; theirs 0 / 0 / 0 / 50 | reported
+segments, (v) change of the sender, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200 | unreadable >= 198: met
+segments, (v) change of the sender, 20,000 users, 50 logs: ours 0 / 0 / 0 / 50; theirs 0 / 0 / 0 / 50 | unreadable >= 49: met
+segments, (v) change of the sender, an action at 1%, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200 | ours: wrong <= 6: met
+segments, (v) change of the sender, an action at 1%, 20,000 users, 50 logs: ours 0 / 0 / 0 / 50; theirs 0 / 0 / 0 / 50 | ours: wrong <= 1: met
+segments, (v) change of the sender, id with 0.1, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+segments, (v) change of the sender, id with 0.15, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+segments, (v) change of the sender, id with 0.25, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+segments, (v) change of the sender, id with 0.9, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+segments, (v) change of the sender, no groups, 2,000 users, 200 logs: ours 199 / 0 / 1 / 0; theirs 199 / 0 / 1 / 0 | reported
+segments, (v) change of the sender, no groups, 20,000 users, 50 logs: ours 50 / 0 / 0 / 0; theirs 50 / 0 / 0 / 0 | reported
+segments, 1/4 as 1/5 in one segment, 2,000 users, 200 logs: ours 0 / 84 / 8 / 108; theirs 0 / 79 / 8 / 113; differ {'range': 5} | ours: wrong <= 6: met
+segments, 1/4 as 1/5 in one segment, 20,000 users, 50 logs: ours 0 / 0 / 0 / 50; theirs 0 / 0 / 0 / 50 | ours: wrong <= 1: met
+segments, 1/4 as 1/5 in one segment, an action at 1%, 2,000 users, 200 logs: ours 0 / 90 / 7 / 103; theirs 0 / 86 / 8 / 106; differ {'draws': 1, 'range': 3} | ours: wrong <= 6: met
+segments, 1/4 as 1/5 in one segment, an action at 1%, 20,000 users, 50 logs: ours 0 / 0 / 0 / 50; theirs 0 / 0 / 0 / 50 | ours: wrong <= 1: met
+segments, 1/4 as 1/5 in one segment, id with 0.1, 2,000 users, 200 logs: ours 0 / 89 / 8 / 103; theirs 0 / 75 / 8 / 117; by blocks 0 / 97 / 8 / 95; differ {'range': 14} | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+segments, 1/4 as 1/5 in one segment, id with 0.15, 2,000 users, 200 logs: ours 0 / 93 / 8 / 99; theirs 0 / 77 / 5 / 118; by blocks 0 / 101 / 8 / 91; differ {'range': 19} | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+segments, 1/4 as 1/5 in one segment, id with 0.25, 2,000 users, 200 logs: ours 0 / 0 / 115 / 85; theirs 0 / 73 / 7 / 120; by blocks 0 / 0 / 123 / 77; differ {'one id': 108} | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+segments, 1/4 as 1/5 in one segment, id with 0.9, 2,000 users, 200 logs: ours 0 / 0 / 175 / 25; theirs 0 / 62 / 121 / 17; by blocks 0 / 0 / 177 / 23; differ {'one id': 70, 'range': 21} | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+segments, 1/4 as 1/5 in one segment, no groups, 2,000 users, 200 logs: ours 0 / 185 / 14 / 1; theirs 0 / 185 / 14 / 1; differ {'draws': 2} | ours: wrong <= 6: met
+segments, 1/4 as 1/5 in one segment, no groups, 20,000 users, 50 logs: ours 0 / 0 / 0 / 50; theirs 0 / 0 / 0 / 50 | ours: wrong <= 1: met
+segments: right verdicts 564 here and 680 there; estimates at most 3.5e-16 apart; the ends of the intervals 0.0330 of the width apart, two seeds of push-lab-ope 0.0334
+segments: 78 of 78 met
+segments: 757 seconds
+
+$ python docs/compare.py PUSH_LAB range
+ope_checks of commit 9c09ee928ea2ed9f1421805c6eeeb305679c7e9d, push-lab of 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+account, free, 60 users: 0 of 1,951, <= 20: True
+account, free, 200 users: 0 of 1,992, <= 20: True
+account, free, 1,000 users: 0 of 2,000, <= 4: True
+account, free, 5,000 users: 0 of 2,000, <= 4: True
+account, free, 20,000 users: 0 of 500, <= 1: True
+account, kept, 60 users: 0 of 1,693, <= 20: True
+account, kept, 200 users: 0 of 1,805, <= 20: True
+account, kept, 1,000 users: 0 of 1,974, <= 4: True
+account, kept, 5,000 users: 0 of 2,000, <= 4: True
+account, kept, 20,000 users: 0 of 500, <= 1: True
+explore, free, 60 users: 0 of 1,840, <= 20: True
+explore, free, 200 users: 0 of 1,957, <= 20: True
+explore, free, 1,000 users: 0 of 1,998, <= 4: True
+explore, free, 5,000 users: 0 of 2,000, <= 4: True
+explore, free, 20,000 users: 0 of 500, <= 1: True
+explore, kept, 60 users: 0 of 1,684, <= 20: True
+explore, kept, 200 users: 0 of 1,799, <= 20: True
+explore, kept, 1,000 users: 0 of 1,955, <= 4: True
+explore, kept, 5,000 users: 2 of 1,999, <= 4: True
+explore, kept, 20,000 users: 0 of 500, <= 1: True
+follows, free, 60 users: 0 of 2,000, <= 20: True
+follows, free, 200 users: 0 of 2,000, <= 20: True
+follows, free, 1,000 users: 0 of 2,000, <= 4: True
+follows, free, 5,000 users: 0 of 2,000, <= 4: True
+follows, free, 20,000 users: 0 of 500, <= 1: True
+follows, kept, 60 users: 2 of 2,000, <= 20: True
+follows, kept, 200 users: 1 of 2,000, <= 20: True
+follows, kept, 1,000 users: 0 of 2,000, <= 4: True
+follows, kept, 5,000 users: 0 of 2,000, <= 4: True
+follows, kept, 20,000 users: 0 of 500, <= 1: True
+greedy, free, 60 users: 0 of 1,998, <= 20: True
+greedy, free, 200 users: 0 of 2,000, <= 20: True
+greedy, free, 1,000 users: 0 of 2,000, <= 4: True
+greedy, free, 5,000 users: 0 of 2,000, <= 4: True
+greedy, free, 20,000 users: 0 of 500, <= 1: True
+greedy, kept, 60 users: 2 of 1,919, <= 20: True
+greedy, kept, 200 users: 0 of 1,989, <= 20: True
+greedy, kept, 1,000 users: 0 of 2,000, <= 4: True
+greedy, kept, 5,000 users: 0 of 2,000, <= 4: True
+greedy, kept, 20,000 users: 0 of 500, <= 1: True
+heavy, free, 60 users: 0 of 2,000, <= 20: True
+heavy, free, 200 users: 0 of 2,000, <= 20: True
+heavy, free, 1,000 users: 0 of 2,000, <= 4: True
+heavy, free, 5,000 users: 0 of 2,000, <= 4: True
+heavy, free, 20,000 users: 0 of 500, <= 1: True
+heavy, kept, 60 users: 0 of 1,692, <= 20: True
+heavy, kept, 200 users: 0 of 1,816, <= 20: True
+heavy, kept, 1,000 users: 0 of 1,951, <= 4: True
+heavy, kept, 5,000 users: 21 of 2,000, <= 4: False
+heavy, kept, 20,000 users: 2 of 500, <= 1: False
+many, free, 60 users: 0 of 1,998, <= 20: True
+many, free, 200 users: 0 of 2,000, <= 20: True
+many, free, 1,000 users: 0 of 2,000, <= 4: True
+many, free, 5,000 users: 0 of 2,000, <= 4: True
+many, free, 20,000 users: 0 of 500, <= 1: True
+many, kept, 60 users: 1 of 1,992, <= 20: True
+many, kept, 200 users: 0 of 2,000, <= 20: True
+many, kept, 1,000 users: 0 of 2,000, <= 4: True
+many, kept, 5,000 users: 1 of 2,000, <= 4: True
+many, kept, 20,000 users: 0 of 500, <= 1: True
+small, free, 60 users: 0 of 1,741, <= 20: True
+small, free, 200 users: 0 of 1,919, <= 20: True
+small, free, 1,000 users: 0 of 1,999, <= 4: True
+small, free, 5,000 users: 0 of 2,000, <= 4: True
+small, free, 20,000 users: 0 of 500, <= 1: True
+small, kept, 60 users: 0 of 1,415, <= 20: True
+small, kept, 200 users: 0 of 1,647, <= 20: True
+small, kept, 1,000 users: 0 of 1,965, <= 4: True
+small, kept, 5,000 users: 2 of 2,000, <= 4: True
+small, kept, 20,000 users: 0 of 500, <= 1: True
+stochastic, free, 60 users: 0 of 2,000, <= 20: True
+stochastic, free, 200 users: 0 of 2,000, <= 20: True
+stochastic, free, 1,000 users: 0 of 2,000, <= 4: True
+stochastic, free, 5,000 users: 0 of 2,000, <= 4: True
+stochastic, free, 20,000 users: 0 of 500, <= 1: True
+stochastic, kept, 60 users: 3 of 1,998, <= 20: True
+stochastic, kept, 200 users: 1 of 2,000, <= 20: True
+stochastic, kept, 1,000 users: 1 of 2,000, <= 4: True
+stochastic, kept, 5,000 users: 0 of 2,000, <= 4: True
+stochastic, kept, 20,000 users: 0 of 500, <= 1: True
+range: 78 of 80 met
+range: 379 seconds
+
+$ python docs/compare.py PUSH_LAB blocks
+ope_checks of commit 9c09ee928ea2ed9f1421805c6eeeb305679c7e9d, push-lab of 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+blocks, better, hour, 2,000 users, 400 logs: by blocks 0 / 51 / 349 / 0; by blocks, no ids 0 / 51 / 349 / 0 | by blocks: wrong <= 10: met
+blocks, better, hour, 10,000 users, 400 logs: by blocks 0 / 50 / 346 / 4; by blocks, no ids 0 / 50 / 346 / 4 | by blocks: wrong <= 10: met
+blocks, better, moves, 2,000 users, 400 logs: by blocks 0 / 223 / 177 / 0; by blocks, no ids 0 / 224 / 176 / 0 | by blocks: wrong <= 10: met
+blocks, better, moves, 10,000 users, 400 logs: by blocks 0 / 391 / 9 / 0; by blocks, no ids 0 / 391 / 9 / 0 | by blocks: wrong <= 10: met
+blocks, better, rows, 2,000 users, 400 logs: by blocks 0 / 226 / 174 / 0; by blocks, no ids 0 / 225 / 175 / 0 | by blocks: wrong <= 10: met
+blocks, better, rows, 10,000 users, 400 logs: by blocks 0 / 400 / 0 / 0; by blocks, no ids 0 / 400 / 0 / 0 | by blocks: wrong <= 10: met
+blocks, better, user, 2,000 users, 400 logs: by blocks 0 / 123 / 277 / 0; by blocks, no ids 1 / 174 / 143 / 82 | by blocks: wrong <= 10: met
+blocks, better, user, 10,000 users, 400 logs: by blocks 0 / 366 / 34 / 0; by blocks, no ids 0 / 316 / 3 / 81 | by blocks: wrong <= 10: met
+blocks, equal, hour, 2,000 users, 1,000 logs: by blocks 6 / 0 / 993 / 1; by blocks, no ids 6 / 0 / 993 / 1 | by blocks: wrong <= 70: met
+blocks, equal, hour, 10,000 users, 1,000 logs: by blocks 4 / 0 / 984 / 12; by blocks, no ids 4 / 0 / 984 / 12 | by blocks: wrong <= 70: met
+blocks, equal, moves, 2,000 users, 1,000 logs: by blocks 36 / 0 / 964 / 0; by blocks, no ids 37 / 0 / 963 / 0 | by blocks: wrong <= 70: met
+blocks, equal, moves, 10,000 users, 1,000 logs: by blocks 38 / 0 / 962 / 0; by blocks, no ids 38 / 0 / 962 / 0 | by blocks: wrong <= 70: met
+blocks, equal, rows, 2,000 users, 1,000 logs: by blocks 27 / 0 / 973 / 0; by blocks, no ids 28 / 0 / 972 / 0 | by blocks: wrong <= 70: met
+blocks, equal, rows, 10,000 users, 1,000 logs: by blocks 22 / 0 / 978 / 0; by blocks, no ids 23 / 0 / 977 / 0 | by blocks: wrong <= 70: met
+blocks, equal, user, 2,000 users, 1,000 logs: by blocks 27 / 0 / 973 / 0; by blocks, no ids 72 / 0 / 719 / 209 | by blocks: wrong <= 70: met
+blocks, equal, user, 10,000 users, 1,000 logs: by blocks 22 / 0 / 978 / 0; by blocks, no ids 66 / 0 / 720 / 214 | by blocks: wrong <= 70: met
+blocks, worse, hour, 2,000 users, 400 logs: by blocks 0 / 42 / 358 / 0; by blocks, no ids 0 / 42 / 358 / 0 | by blocks: wrong <= 10: met
+blocks, worse, hour, 10,000 users, 400 logs: by blocks 0 / 70 / 326 / 4; by blocks, no ids 0 / 70 / 326 / 4 | by blocks: wrong <= 10: met
+blocks, worse, moves, 2,000 users, 400 logs: by blocks 0 / 192 / 208 / 0; by blocks, no ids 0 / 191 / 209 / 0 | by blocks: wrong <= 10: met
+blocks, worse, moves, 10,000 users, 400 logs: by blocks 0 / 387 / 13 / 0; by blocks, no ids 0 / 387 / 13 / 0 | by blocks: wrong <= 10: met
+blocks, worse, rows, 2,000 users, 400 logs: by blocks 0 / 216 / 184 / 0; by blocks, no ids 0 / 219 / 181 / 0 | by blocks: wrong <= 10: met
+blocks, worse, rows, 10,000 users, 400 logs: by blocks 0 / 399 / 1 / 0; by blocks, no ids 0 / 399 / 1 / 0 | by blocks: wrong <= 10: met
+blocks, worse, user, 2,000 users, 400 logs: by blocks 0 / 113 / 287 / 0; by blocks, no ids 0 / 162 / 166 / 72 | by blocks: wrong <= 10: met
+blocks, worse, user, 10,000 users, 400 logs: by blocks 0 / 378 / 22 / 0; by blocks, no ids 0 / 306 / 5 / 89 | by blocks: wrong <= 10: met
+blocks: 24 of 24 met
+blocks: 229 seconds
