@@ -326,3 +326,21 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   - Right probabilities: a mean weight was called wrong only in a segment on 11 of 132,541 logs, and on at most 2 of a cell. By the number of D014 it was on 20, and on 6 of 2,000 in the cell of 5,000 users that D023 did not meet, more than the 4 that are allowed
   - Faults: this number found 5,215 of 8,400 and that of D014 4,939, and in no cell did it find fewer. The two cells that make the difference are an action never taken for a fifth of 500 users, 200 against 111, and the same for 2,000 users beside an action at 1%, 200 against 23
   - Reported: on the whole log the range of D014 called right probabilities wrong on 20 logs, 17 of them in the two cells of D023, 16 of 2,000 and 1 of 500
+
+## D028 Columns whose rows stand in different orders are refused
+- Date: 2026-12-27
+- Decision: `Log` stops where two of its pandas columns have indexes with the same labels in different orders, and `compare_policies` where `current`, `cost` or `segment` has one against the log or against each other. The error names the two columns and the two ways out: align them by the index, or pass `.to_numpy()` where the rows match as they stand. Without that, columns are read by position, as in 0.6.0
+  - The log keeps the index of its columns, one for all columns of one frame, and no copy of it. An index is known by its method `equals`, so the package needs no pandas, and lists, arrays and columns without an index are taken as before
+- Rationale: a reader gave the cost of each row sorted by user, `df.sort_values("user").cost`, and the verdict went from "target_worse", which was right, to "target_better". It did so on 156 of 200 logs. No check can see that costs or rewards belong to other rows
+- What it breaks: code that was right and reads columns of two frames by position, where one was shuffled and the other is numbered from 0. It gets the error and passes `.to_numpy()`
+- Alternatives:
+  - to align the columns by the index silently, as pandas does: right for the reader above and wrong for the code just named, again without a word
+  - to refuse any two indexes that differ: a frame with order numbers beside predictions numbered from 0 is common and right
+- What stays silent: columns in different orders whose labels differ, and arrays
+
+## D029 Ids that cannot be used are named
+- Date: 2026-12-27
+- Decision: where `impression` is given and an id is missing, or the ids are of several types, `compare_policies` stops, by users and by blocks of time. The error says how many rows lack an id, which is the first, and what to do. `block_interval` with blocks of time gives the same numbers as in 0.6.0 and says in a note what it leaves out. `coverage_check`, and `block_interval` with impressions, stopped there before
+- Rationale: one missing id among strings switched off all that goes by users in a comparison by blocks of time: the rule on one id and the one on users who keep an action (D024), and the search for copies (D017). A reader found a direction on 14.5% of 200 logs whose policies earn the same, in place of 3%. `block_interval` lost the search for copies, `equal_rewards` and the ids for the range of the mean weight, and only `equal_rewards`, which was nan, showed it
+- Alternatives: to take each row without an id as a user of its own (it hides a column that was joined wrongly, and a visitor with many rows counts as many)
+- What stays silent: a missing label in `action`, without which `block_interval` and `compare_policies` find fewer copies, and a word that stands for a missing id, such as "guest", below a fifth of the rows

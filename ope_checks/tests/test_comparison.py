@@ -275,6 +275,29 @@ def test_arguments_that_cannot_be_used_are_refused(arguments, message):
         judged(columns, **tiled)
 
 
+@pytest.mark.parametrize("name", ["current", "cost", "segment"])
+def test_an_argument_with_the_rows_of_the_log_in_another_order_is_refused(name):
+    pd = pytest.importorskip("pandas")
+    frame = pd.DataFrame(shop(users=300)[0])
+    of = {"current": frame.propensity, "cost": 0.1 * frame.action, "segment": frame.action % 2}
+    judged(frame, **{name: of[name]})
+    with pytest.raises(ValueError, match=f"^{name} and reward have the same index labels"):
+        judged(frame, **{name: of[name][::-1]})
+
+
+@pytest.mark.parametrize("minutes", [60, "impressions"])
+@pytest.mark.parametrize("nothing", [None, float("nan"), "NA"])
+def test_a_missing_id_stops_the_comparison(minutes, nothing):
+    if nothing == "NA":
+        nothing = pytest.importorskip("pandas").NA
+    columns, _ = shop(users=300)
+    ids = np.array([f"u{i}" for i in columns["impression"]], dtype=object)
+    ids[[7, 30, 31]] = nothing
+    message = "`impression` is missing in 3 of the 1,200 rows of the log, first in row 7. Give each"
+    with pytest.raises(ValueError, match=message):
+        judged(columns | {"impression": ids}, minutes)
+
+
 def test_an_on_policy_log_is_refused():
     with pytest.raises(ValueError, match="the log needs propensity and target"):
         compare_policies(Log(reward=[1, 0], time=[0, 1]), minutes=10)
