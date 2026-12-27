@@ -479,14 +479,24 @@ def test_one_large_amount_or_one_user_leaves_few_equal_rewards():
     assert equal(reward) == pytest.approx(n) and equal(reward, user) < 2
 
 
-def test_ids_that_cannot_be_sorted_leave_the_interval_of_blocks_as_it_was():
+def test_ids_that_cannot_be_sorted_leave_the_interval_of_blocks_as_it_was_with_a_note():
     log = amounts_log(np.random.default_rng(5), 240)
     ids = np.array([None, *(f"u{i % 30}" for i in range(239))], dtype=object)
     named = Log(log.reward, log.time, log.propensity, log.target, impression=ids)
-    one, other = (block_interval(x, minutes=10, n_replicates=50, seed=1) for x in (log, named))
+    one = block_interval(log, minutes=10, n_replicates=50, seed=1)
+    with pytest.warns(UserWarning, match="missing in 1 of the 240 rows of the log, first in row 0"):
+        other = block_interval(named, minutes=10, n_replicates=50, seed=1)
     assert (one.low, one.high) == (other.low, other.high)
     assert one.equal_rewards > 0 and np.isnan(other.equal_rewards)
-    assert one.notes == other.notes == ()
+    assert one.notes == () and "mean_weight_range" in other.notes[0]
+    ids[0] = 7
+    named = Log(log.reward, log.time, log.propensity, log.target, impression=ids)
+    assert "impression[0] of the log is 7, where most labels are str" in said_of(named, 10)[0]
+    named = Log(log.reward, log.time, log.propensity, log.target, impression=np.full(240, None))
+    assert "missing in 240 of the 240 rows" in said_of(named, 10)[0]
+    # the range of the mean weight does not go by the ids of the reference
+    note = said_of(log, 10, Log(log.reward, log.time, impression=ids))[0]
+    assert "impression[0] of the reference is 7" in note and "mean_weight_range" not in note
 
 
 def joined(seed, lines, action=True):

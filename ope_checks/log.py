@@ -2,6 +2,7 @@
 
 from collections import Counter
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 from numpy.typing import ArrayLike
@@ -24,7 +25,8 @@ class Log:
     rounds in the log, `impression` is the user's id: without it the check takes rounds
     of one user hours apart as independent, and reads as adequate intervals that are too
     narrow (docs/intervals.md, Users who come back).
-    Any one-dimensional array works, columns of a DataFrame included.
+    Any one-dimensional array works, columns of a DataFrame included. They are read by position:
+    two pandas columns with the same index labels in different orders are refused.
     """
 
     reward: np.ndarray
@@ -67,6 +69,8 @@ class Log:
             columns[name] = x
         for name, x in columns.items():
             object.__setattr__(self, name, x)
+        given = (reward, time, propensity, target, action, impression)
+        object.__setattr__(self, "_indexes", indexes(dict(zip(columns, given, strict=True))))
 
     @property
     def weight(self) -> np.ndarray:
@@ -77,6 +81,28 @@ class Log:
 
     def __len__(self) -> int:
         return len(self.reward)
+
+
+def indexes(columns, seen=()):
+    """The distinct indexes among those in `seen` and those of the pandas columns in `columns`, by
+    the first column with each. Rows are read by position, so columns whose indexes hold the same
+    labels in different orders are refused (docs/DECISIONS.md, D028)."""
+    seen = dict(seen)
+    for name, values in columns.items():
+        index: Any = getattr(values, "index", None)
+        # the `index` of a list is a method
+        if not hasattr(index, "equals") or any(index.equals(x) for x in seen.values()):
+            continue
+        for other, x in seen.items():
+            if index.nlevels == x.nlevels and not len(index.symmetric_difference(x, sort=False)):
+                raise ValueError(
+                    f"{name} and {other} have the same index labels in different orders, and rows "
+                    f"are read by position. Align them by the index first, as with "
+                    f"{name}.loc[{other}.index], or pass {name}.to_numpy() if row 0 of one belongs "
+                    "to row 0 of the other, and so on"
+                )
+        seen[name] = index
+    return seen
 
 
 def to_time(name, x):
@@ -127,6 +153,18 @@ def codes(column, labels):
                         f"{kind.__name__}: labels must be of one type"
                     ) from None
         raise
+
+
+def missing(x):
+    """Whether each label is None, nan or the NA of pandas."""
+
+    def lost(v):
+        try:
+            return v is None or bool(v != v)
+        except TypeError:  # NA is neither equal to itself nor not
+            return True
+
+    return np.array([lost(v) for v in x])
 
 
 def _in_utc(x):

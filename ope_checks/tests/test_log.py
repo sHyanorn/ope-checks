@@ -44,6 +44,33 @@ def test_columns_of_a_data_frame_are_taken_as_they_are():
     assert log.time[1] - log.time[0] == np.timedelta64(1, "D")
 
 
+@pytest.mark.parametrize("labels", [range(4), list("abcd"), [0, 0, 1, 1], [1, "a", None, 2.5]])
+def test_columns_with_the_same_labels_in_another_order_are_refused(labels):
+    pd = pytest.importorskip("pandas")
+    frame = pd.DataFrame(
+        {"click": [0, 1, 1, 0], "p": [0.5, 0.2, 0.5, 0.2], "ts": np.arange(4)}, index=labels
+    )
+    turned = frame[::-1]
+    message = r"^propensity and reward have the same index labels in different orders.*to_numpy"
+    with pytest.raises(ValueError, match=message):
+        Log(reward=frame.click, time=frame.ts, propensity=turned.p, target=turned.p)
+    # against each other, where the first columns have other labels
+    with pytest.raises(ValueError, match="^target and propensity have the same"):
+        Log(np.ones(4), pd.Series(range(4), list("wxyz")), propensity=frame.p, target=turned.p)
+    for p in (turned.p.to_numpy(), turned.p.set_axis(list("wxyz"))):  # read by position
+        log = Log(reward=frame.click, time=frame.ts, propensity=p, target=np.ones(4))
+        assert log.weight.tolist() == [5, 2, 5, 2]
+
+
+def test_an_index_of_two_levels_is_compared_with_one_of_its_kind():
+    pd = pytest.importorskip("pandas")
+    rows = pd.MultiIndex.from_product([["u", "v"], [0, 1]])
+    time, reward = pd.Series(range(4)), pd.Series([0, 1, 0, 1], rows)
+    assert len(Log(reward=reward, time=time)) == len(Log(reward=time, time=reward)) == 4
+    with pytest.raises(ValueError, match="^time and reward have the same"):
+        Log(reward=reward, time=reward[::-1])
+
+
 def test_a_column_with_a_time_zone_is_taken_in_utc():
     pd = pytest.importorskip("pandas")
     local = pd.Series(pd.to_datetime(["2019-11-24T09:00+09:00", "2019-11-24T09:10+09:00"]))

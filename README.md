@@ -28,7 +28,7 @@ impressions 0.945 adequate
 
 ## Your own log
 
-You need ope-checks 0.7.0, Python 3.10 or later, and here pandas with pyarrow. Write one row per action, with these columns:
+You need ope-checks 0.7.0, Python 3.10 or later, and here pandas with pyarrow. Write one row per action, with the columns below. They are read by position, so take them all from one data frame.
 
 | Column | What it holds |
 |---|---|

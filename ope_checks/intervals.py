@@ -10,7 +10,7 @@ from typing import Any, Literal, cast
 
 import numpy as np
 
-from ope_checks.log import US, Log, codes, to_time
+from ope_checks.log import US, Log, codes, missing, to_time
 
 ESTIMATORS = ("ips", "snips")
 CHUNK = 1000  # replicates drawn at a time
@@ -146,6 +146,12 @@ def block_interval(
     mean, within = mean_weight(w, log.propensity, ids["log"], by_time)
     said = astray(mean, *within)
     for name, x in logs.items():
+        if ids[name] is None and x.impression is not None:
+            by = ", and `mean_weight_range` goes by blocks of time alone" * (name == "log")
+            said.append(
+                f"{unusable(name, x.impression)}. Until then no copies of rewarded rows are looked "
+                f"for in the {name}, `equal_rewards` is nan{by}"
+            )
         said += twice(name, x, ids[name], _ids("action", x))
     # rounded so that a level of 0.95 gives the percentiles 2.5 and 97.5 exactly
     tail = round(50 * (1 - level), 12)
@@ -213,8 +219,22 @@ def _ids(column, log):
     x = getattr(log, column)
     try:
         return None if x is None else codes(column, {"log": x})
-    except ValueError:
+    except (TypeError, ValueError):
         return None
+
+
+def unusable(name, ids):
+    """Why `_ids` gives None for the `ids` of a log, and what to do (docs/DECISIONS.md, D029)."""
+    lost = missing(ids)
+    if lost.any():
+        return (
+            f"`impression` is missing in {lost.sum():,} of the {len(ids):,} rows of the {name}, "
+            f"first in row {lost.argmax()}. Give each visitor without an account an id of their own"
+        )
+    try:
+        codes("impression", {name: ids})
+    except (TypeError, ValueError) as error:
+        return str(error)
 
 
 def astray(mean, low, high, column="target", where=""):

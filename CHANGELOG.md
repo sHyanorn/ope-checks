@@ -4,12 +4,22 @@ Notable changes to the package `ope_checks`, in the form of [Keep a Changelog](h
 
 ## [Unreleased]
 
-Code that ran with 0.6.0 needs no change. With the same seed every estimate, interval, coverage and label is that of 0.6.0.
+Code that ran with 0.6.0 needs no change, but for two cases under Changed:
+
+- A `Log` of pandas columns whose rows stand in different orders now raises `ValueError`. Take all columns from one data frame, or pass `.to_numpy()` where the rows do match as they stand.
+- `block_interval` with blocks of time now gives a `UserWarning` where an id in `impression` is missing. A pipeline that turns warnings into errors stops there. Give each visitor without an account an id of their own.
+
+With the same seed every estimate, interval, coverage and label is that of 0.6.0.
 
 ### Added
 
 - `compare_policies` says whether the new policy beats the current one, by how much and why, or why the log cannot tell. It takes over the verdict of push-lab-ope 0.5.0, so one package is enough. The current policy is the one that made the log, or with `current` another one. `cost` takes the cost of each action off the reward, and `segment` names the groups by which the logging policy chose its probabilities ([D021](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md)). [docs/from-push-lab-ope.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/from-push-lab-ope.md) says what each column and field of push-lab-ope is called here.
 - `coverage_check` says when the rewards are too few for every unit, so that no other unit helps, and how many the log holds ([D025](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md)).
+
+### Changed
+
+- `Log` refuses two pandas columns whose indexes hold the same labels in different orders, and so does `compare_policies` for `current`, `cost` and `segment`. Rows are read by position, so in a column that was sorted on its own every value belonged to another row, and nothing said so. Code that was right stops where predictions numbered from 0 meet the columns of a shuffled frame: pass the predictions with `.to_numpy()`. Columns with other labels, lists and arrays are read by position as before ([D028](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md)).
+- `block_interval` says in `notes`, and as a `UserWarning`, when it cannot use the ids in `impression` for blocks of time, because some are missing or they are of several types, and what it leaves out then. No number changes ([D029](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md)).
 
 ## [0.6.0] - 2026-12-30
 

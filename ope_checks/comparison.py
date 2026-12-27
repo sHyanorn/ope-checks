@@ -22,8 +22,9 @@ from ope_checks.intervals import (
     mean_weight,
     ratio,
     twice,
+    unusable,
 )
-from ope_checks.log import Log, _column, _first, _numbers, codes
+from ope_checks.log import Log, _column, _first, _numbers, codes, indexes
 from ope_checks.moments import Z
 
 # What a direction needs (docs/DECISIONS.md, D021): this many units in which the policies differ,
@@ -103,13 +104,18 @@ def compare_policies(
     for name, w in weights.items():
         if not w.any():
             raise ValueError(f"the {name} policy gives no weight to any row")
+    given = {"current": current, "cost": cost, "segment": segment}
+    indexes(given, vars(log)["_indexes"])
     paid = 0 * one
     if cost is not None:
         paid = _numbers("cost", _column("cost", cost, n))
         _first("cost", paid, paid < 0, "a cost must be 0 or more")
     gain, (new, now) = log.reward - paid, weights.values()
+    ids = _ids("impression", log)
+    if ids is None and log.impression is not None:  # the rules on users would be left out
+        raise ValueError(f"{unusable('log', log.impression)}, or leave `impression` out of the log")
     coded, counted = blocks({"log": log}, minutes, start)
-    block, n_blocks, ids = coded["log"], counted["log"], _ids("impression", log)
+    block, n_blocks = coded["log"], counted["log"]
 
     columns = (new * gain, new, one, now * gain, now)
     s = np.stack([np.bincount(block, c, n_blocks) for c in columns], axis=1)
