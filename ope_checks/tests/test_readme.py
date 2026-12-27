@@ -629,7 +629,8 @@ def test_the_limits_on_users_and_weights_are_those_of_their_records():
 
 def compared():
     """From docs/compare.txt, by cell: the logs with a wrong direction, the right one,
-    `cannot_tell` and `unreadable`, by the form that was judged."""
+    `cannot_tell` and `unreadable`, by the form that was judged. Where docs/rule.txt has other
+    counts since D031 and D032, those."""
     cells: dict = {}
     for line in (DOCS / "compare.txt").read_text(encoding="utf-8").splitlines():
         if cell := re.match(r"(.+), ([\d,]+) users, ([\d,]+) logs: (.*)", line):
@@ -637,6 +638,14 @@ def compared():
                 r"(?:^|; )([a-z, ]+) (\d+) / (\d+) / (\d+) / (\d+)", cell[4]
             ):
                 cells[cell[1], int(cell[2].replace(",", "")), form] = [int(x) for x in counts]
+    for name, users, form, before, now in re.findall(
+        r"^  (.+), ([\d,]+) users, ([a-z, ]+): ([\d /]+) before, ([\d /]+) now$",
+        (DOCS / "rule.txt").read_text(encoding="utf-8"),
+        re.M,
+    ):
+        cell = name, int(users.replace(",", "")), form
+        assert sum(cells[cell]) == sum(map(int, before.split(" / ")))
+        cells[cell] = [int(x) for x in now.split(" / ")]
     return cells
 
 
@@ -645,17 +654,16 @@ def test_the_figures_on_wrong_directions_are_those_of_their_record():
     readme = README.read_text(encoding="utf-8")
     text = (DOCS / "intervals.md").read_text(encoding="utf-8")
     few, many = 2_000, 10_000
-    chance = [cells["verdict, equal", n, "ours"][0] / 1_000 for n in (few, 20_000)]
-    assert f"on {min(chance):.0%} to {max(chance):.0%} of the logs." in readme
     shares = "segments, (ii) shares of the log"
     assert cells[f"{shares}, no groups", few, "ours"][0] == 200
     assert cells[shares, few, "ours"][3] == 200
     assert "on 200 of 200 such logs" in readme and "on 200 of 200 logs of 2,000 users" in text
     right = [
-        cells[f"factors, {fault}, 20 rows a user", 6_000, "ours"][1] / 1_200
+        cells[f"factors, {fault}, 20 rows a user", 6_000, "ours"][1]
         for fault in ("target_prob times 0.95", "none")
     ]
-    assert f"on {right[0]:.0%} of the logs in place of {right[1]:.0%}" in readme
+    assert f"on {right[0] / 1_200:.0%} of the logs in place of {right[1] / 1_200:.0%}" in readme
+    assert f"on {right[0]} of 1,200 logs, and with right probabilities on {right[1]}." in text
     rare = "segments, (iii) never sent, second world, an action at 1%"
     wrong = cells[rare, few, "ours"][0]
     assert f"on {wrong} of 200 logs of 2,000 users" in readme
@@ -689,6 +697,53 @@ def test_the_figures_on_wrong_directions_are_those_of_their_record():
         f"on {none[0]} and {none[1]} of 1,000 logs without the users' id, and on {ids[0]} and "
         f"{ids[1]} with it"
     ) in text
+
+
+def test_the_figures_on_rare_actions_are_those_of_their_record():
+    readme = README.read_text(encoding="utf-8")
+    text = (DOCS / "intervals.md").read_text(encoding="utf-8")
+    pitfalls = (DOCS / "pitfalls.txt").read_text(encoding="utf-8")
+    unseen = (DOCS / "unseen.txt").read_text(encoding="utf-8")
+    worlds = [
+        int(a) + int(b)
+        for a, b in re.findall(r"^equal, .+: (\d+) / (\d+) / .* of 1,000$", pitfalls, re.M)
+    ]
+    assert (
+        f"on {min(worlds) / 1_000:.0%} to {max(worlds) / 1_000:.0%} of the logs in each of "
+        f"{len(worlds)} kinds"
+    ) in readme
+    assert f"on {min(worlds)} to {max(worlds)} of 1,000 logs in each of {len(worlds)} " in text
+    rare: dict = {"clicks": [], "amounts": []}
+    for name, a, b in re.findall(
+        r"^rare, (.+): target_better (\d+) .*; target_worse (\d+) ", unseen, re.M
+    ):
+        rare["amounts" if name.startswith("amounts") else "clicks"].append(int(a) + int(b))
+    assert f"In {sum(map(len, rare.values()))} more, " in text
+    most = {name: max(cells) for name, cells in rare.items()}
+    assert f"up to {most['clicks']} of 1,000 with clicks and on up to {most['amounts']} " in text
+    assert f"on up to {most['amounts'] / 1_000:.0%} with amounts" in readme
+    lost = re.findall(
+        r"'D031, \w+ \((right|wrong)\), [^']+': (\d+)",
+        (DOCS / "rule.txt").read_text(encoding="utf-8"),
+    )
+    assert (
+        f"{sum(int(n) for _, n in lost)} lost a direction by this, and "
+        f"{sum(int(n) for what, n in lost if what == 'wrong')} of these were wrong"
+    ) in (DOCS / "from-push-lab-ope.md").read_text(encoding="utf-8")
+    held = {
+        (part, factor, users): f"{int(k):,} of {int(n):,}"
+        for part, factor, users, k, n in re.findall(
+            r"^(kept|own), .* earns ([\d.]+) times as much, ([\d,]+) users: (\d+) of (\d+) ",
+            unseen,
+            re.M,
+        )
+    }
+    table = re.findall(r"^  \| (half|20% less) \| ([\d,]+) \| (.*) \| (.*) \|$", text, re.M)
+    assert len(table) == 4 and all(
+        row == [held[part, {"half": "0.5"}.get(less, "0.8"), users] for part in ("kept", "own")]
+        for less, users, *row in table
+    )
+    assert held["own", "0.5", "50,000"] == held["own", "0.8", "50,000"] == "200 of 200"
 
 
 def test_the_figures_on_pitfalls_are_those_of_their_record():

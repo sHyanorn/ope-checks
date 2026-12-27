@@ -386,7 +386,11 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   - Line 3: where the target earns half, 927 of 971 right directions stay with 2,000 users and 998 of 1,000 with 10,000. Where it earns 20% less, 353 of 462 and 900 of 914. Two of these lie close to their line, 95.5% against 95% and 76.4% against 75%
   - Line 4: all 1,000 of 1,000 stay
 - Amended 2026-12-27, after a first run of `own` was read: the script holds the chance of a reward there at 0.99 or below. In a few rows it came out above 1, and numpy warned
-- Amended 2026-12-27, after the part `rule` was read for `rewards`: 178 of its 182 counts came back as recorded. In the other 4 cells the two policies are the same in every row of 5 logs in all. D032 made these "cannot_tell" too, with words that the script did not know. It knows them now, and `rewards` runs again
+- Amended 2026-12-27, after the part `rule` was read: its first run, at 37b6b1a, found all counts as recorded but 4 of the 182 of `rewards` and 4 of the 16 of `factors`. In these 8 cells the two policies are the same in every row of 9 logs in all. D032 made these "cannot_tell" too, with words that the script did not know. It knows them now, and the whole part runs again
+- Result 2026-12-27 of the first run of `rule` ([rule.txt](rule.txt)): line 5 is met. But for these 9 logs, all 432 counts without D031 and D032 are those of [compare.txt](compare.txt)
+  - D031 took 191 directions in `rewards` and 104 in `factors`, and none in the other parts. Of the 295, 152 were wrong and 143 right
+  - A target that sells fewer and larger and earns the same now gets a direction on 202 of 6,400 logs, and on 71 of 400 in the highest cell. An action never taken, beside another at 1%, still gives a wrong one on 104 of 200
+- Reported, `own` ([unseen.txt](unseen.txt)), the counts of the first run and of the second alike: where every row has probabilities of its own the rule costs most. With 2,000 users 311 of 941 right directions stay where the target earns half and 10 of 368 where it earns 20% less, with 10,000 users 993 of 998 and 283 of 852, and with 50,000 all of them
 
 ## D032 A log that is only short is not unreadable
 - Date: 2026-12-27

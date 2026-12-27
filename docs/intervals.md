@@ -52,11 +52,23 @@ It returns `Comparison(verdict, reason, ips, snips, blocks, seed)`. `ips` and `s
    - The log may hide what the policy earns that the direction is against: the rows whose action it prefers are rare and brought few rewards, and as many more as they could have brought unseen would move an interval to 0 ([D031](DECISIONS.md)). Take those actions more often in the system that you log, or try the policy on some of the users.
 3. "target_better" or "target_worse", where the intervals of the difference by IPS and by SNIPS both lie above 0, or both below.
 
-What it still gets wrong, and how often, is in [compare.py](compare.py) and its output, on the logs of push-lab-ope and on logs in blocks of time:
+What it still gets wrong, and how often. Where no other run is named, the counts are those of [compare.txt](compare.txt), and of [rule.txt](rule.txt) in the cells that D031 or D032 changed:
 
+- Chance. Policies that earn the same got a direction on 6 to 46 of 1,000 logs in each of 24 kinds of worlds ([pitfalls.txt](pitfalls.txt)). In 90 more, where one policy prefers an action that 5% to 50% of the users got with a probability of 1% to 10%, it was on up to 52 of 1,000 with clicks and on up to 61 with amounts ([unseen.txt](unseen.txt)).
+- Right directions that D031 holds back. A new policy earned less, and the logs with a right direction are counted with the rule and without it. In the first column the logging policy's probabilities go by five groups of users, in the second every row has its own:
+
+  | The new policy earns | Users | By group | By row |
+  |---|---|---|---|
+  | half | 2,000 | 927 of 971 | 311 of 941 |
+  | half | 10,000 | 998 of 1,000 | 993 of 998 |
+  | 20% less | 2,000 | 353 of 462 | 10 of 368 |
+  | 20% less | 10,000 | 900 of 914 | 283 of 852 |
+
+  With 50,000 users and probabilities by row all directions stayed, on 200 logs each. "target_better" can be held back too, where the current policy prefers actions that the log shows rarely. That needs `current`, or a log with few rewards.
 - Propensities written as the actions' shares of the log while the policy went by a group, without `segment`: the mean weight is 1 and the verdict follows the wrong numbers, on 200 of 200 logs of 2,000 users.
+- The new policy's probabilities 5% too low, with 6,000 users: the right direction came on 84 of 1,200 logs, and with right probabilities on 505.
 - An action that a tenth of the users never got, beside another action at 1%: the rare one widens the range of the mean weight until the gap stays inside it. With 2,000 users the direction was wrong on 104 of 200 logs. push-lab-ope finds this with its column `propensity_target`, which this package does not have ([D022](DECISIONS.md)).
-- Effects of the actions that move every half hour, with users resampled: policies that earn the same got a direction on 50 of 1,000 logs of 2,000 users and on 118 of 1,000 of 10,000 users. With blocks of 60 minutes it was 36 and 38. `coverage_check` draws no such dependence, and it read "impressions" as under-covers on none of 20 such logs. So compare by users and by blocks of an hour, and act on a direction only if both give it. Policies that earn the same got one on so many of 500 logs ([pitfalls.py](pitfalls.py), [pitfalls.txt](pitfalls.txt)):
+- Effects of the actions that move every half hour, with users resampled: policies that earn the same got a direction on 50 of 1,000 logs of 2,000 users and on 118 of 1,000 of 10,000 users. With blocks of 60 minutes it was 36 and 38. `coverage_check` draws no such dependence, and it read "impressions" as under-covers on none of 20 such logs. So compare by users and by blocks of an hour, and act on a direction only if both give it. Policies that earn the same got one on so many of 500 logs ([pitfalls.txt](pitfalls.txt)):
 
   | The effects of the actions move with | Users | By users | By 60 minutes | By both |
   |---|---|---|---|---|
@@ -70,8 +82,8 @@ What it still gets wrong, and how often, is in [compare.py](compare.py) and its 
   Blocks of an hour come close to both, since a direction by blocks has to hold by users as well where the log gives `impression`. Their interval does not, so quote the wider of the two.
 - Users who keep an action, with blocks of 60 minutes: policies that earn the same got a direction on 72 and 66 of 1,000 logs without the users' id, and on 27 and 22 with it.
 - Right probabilities called wrong, where a few users hold most of the rows: 21 of 2,000 logs were unreadable for it ([D023](DECISIONS.md)).
-- Rewards that are not in yet. The rewards of two actions came after 6 and after 48 hours in the mean and were the same in the end. In a log of a week with 5,000 users that was read on its last day, the policy with the slow action was called worse on 500 of 500 logs. Read ten days later it was called worse on 14 and better on 4.
-- Faults that leave the direction and move the numbers. A new policy was better in 200 logs for each. No fault turned the verdict, 3 logs in all were unreadable, and the third fault left 55 logs open:
+- Rewards that are not in yet. The rewards of two actions came after 6 and after 48 hours in the mean and were the same in the end. In a log of a week with 5,000 users that was read on its last day, the policy with the slow action was called worse on 500 of 500 logs. Read ten days later it was called worse on 14 and better on 4 ([pitfalls.txt](pitfalls.txt)).
+- Faults that leave the direction and move the numbers. A new policy was better in 200 logs for each. No fault turned the verdict, 3 logs in all were unreadable, and the third fault left 55 logs open ([pitfalls.txt](pitfalls.txt)):
 
   | Fault | The new policy seems to earn | The difference seems to be |
   |---|---|---|
@@ -80,7 +92,7 @@ What it still gets wrong, and how often, is in [compare.py](compare.py) and its 
   | rewards joined by the user alone, so that all rows of a user have one | 2.85 times | 0.42 times |
   | 3 in 10 rewarded rows twice, the second at another time | 1.25 times | 1.25 times |
 
-- A new policy that sells fewer and larger: in 16 worlds where it earns the same it got a direction on 204 of 6,400 logs of 2,000 users. The most were 72 of 400, with 0.4 orders for one of the current policy and a longer tail than the log shows.
+- A new policy that sells fewer and larger: in 16 worlds where it earns the same it got a direction on 202 of 6,400 logs of 2,000 users. The most were 71 of 400, with 0.4 orders for one of the current policy and a longer tail than the log shows.
 
 ## `block_interval`
 

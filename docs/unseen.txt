@@ -114,3 +114,13 @@ kept, the new policy: it earns 0.8 times as much, 10,000 users: 900 of 914 right
 kept, the new policy: its actions, rare for some, bring 1.5 times as much, 10,000 users: 1000 of 1000 right directions stay met (at least 100%), in 1,000 logs
 kept: 5 of 5 met
 kept: 677 seconds
+
+$ python docs/unseen.py own
+ope_checks of commit 54dc05144ece2d698f98fa72dcbd0ba6a9f30240, Python 3.13.18, numpy 2.5.5; 4 CPUs
+own, the new policy: it earns 0.5 times as much, 2,000 users: 311 of 941 right directions stay, in 1,000 logs
+own, the new policy: it earns 0.5 times as much, 10,000 users: 993 of 998 right directions stay, in 1,000 logs
+own, the new policy: it earns 0.8 times as much, 2,000 users: 10 of 368 right directions stay, in 1,000 logs
+own, the new policy: it earns 0.8 times as much, 10,000 users: 283 of 852 right directions stay, in 1,000 logs
+own, the new policy: it earns 0.5 times as much, 50,000 users: 200 of 200 right directions stay, in 200 logs
+own, the new policy: it earns 0.8 times as much, 50,000 users: 200 of 200 right directions stay, in 200 logs
+own: 915 seconds
