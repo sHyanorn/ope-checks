@@ -583,18 +583,22 @@ def run_ranges(part, pool):
         print(f"{part}: {sum(met)} of {len(met)} met", flush=True)
 
 
+def forms_of(part, log, t):
+    """How the part `rule` judges a log: the form, the log and the minutes of the blocks."""
+    if part == "blocks":
+        alone = replace(log, cluster=np.arange(len(t)))
+        return {"by blocks": (log, 60), "by blocks, no ids": (alone, 60)}
+    if part == "units":
+        return {"by users": (log, "impressions")}
+    return {"ours": (log, "impressions")} | ({} if t is None else {"by blocks": (log, 60)})
+
+
 def ruled(task):
     """The verdicts on the logs of a task, and what they were before D031 and D032."""
     part, _, users, r = task
     out = []
     for name, (log, better, t) in logs_of(task).items():
-        forms = {"ours": (log, "impressions")} | ({} if t is None else {"by blocks": (log, 60)})
-        if part == "blocks":
-            alone = replace(log, cluster=np.arange(len(t)))
-            forms = {"by blocks": (log, 60), "by blocks, no ids": (alone, 60)}
-        if part == "units":
-            forms = {"by users": (log, "impressions")}
-        for form, (x, minutes) in forms.items():
+        for form, (x, minutes) in forms_of(part, log, t).items():
             b = ours(x, r, t, minutes)
             before, why = b.verdict, None
             if b.reason.startswith(HIDDEN):

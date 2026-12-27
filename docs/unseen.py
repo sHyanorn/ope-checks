@@ -139,6 +139,14 @@ def own_log(task):
     return (factor, users), result.verdict, undone(result)
 
 
+def sizes(part):
+    """The factors, the users and the logs of the parts `kept` and `own`."""
+    logs = [(f, n, 1_000) for f in (0.5, 0.8) for n in USERS]
+    if part == "kept":
+        return [*logs, (1.5, 10_000, 1_000)]
+    return [*logs, (0.5, 50_000, 200), (0.8, 50_000, 200)]
+
+
 def run(part, pool):
     met = []
 
@@ -162,11 +170,7 @@ def run(part, pool):
                 shown.append(f"{side} {text}, {before[name][side]} without the rule")
             print(f"rare, {name}: {'; '.join(shown)}; unreadable {found[name]['unreadable']}")
     else:
-        logs = [(f, n, 1_000) for f in (0.5, 0.8) for n in USERS]
-        if part == "kept":
-            logs.append((1.5, 10_000, 1_000))
-        else:
-            logs += [(0.5, 50_000, 200), (0.8, 50_000, 200)]
+        logs = sizes(part)
         tasks = [(f, n, r) for f, n, m in logs for r in range(m)]
         right, without = Counter(), Counter()
         for cell, verdict, old in pool.imap(

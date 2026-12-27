@@ -258,14 +258,82 @@ def test_a_direction_for_the_policy_that_prefers_rare_rows_stays():
     assert judged(columns).verdict == "target_better"
 
 
-def test_rewards_below_the_most_common_one_count_as_rewards_that_a_log_can_hide():
-    # losses: on 8 of 20 rows of the target's action, on 4 of 20 of the other, on no rare one
+def test_the_rewards_that_rare_rows_can_hide_lie_above_or_below_the_most_common_one():
     columns = hides(0)
     k, took = np.arange(1_200), columns["target"] > 0
+    # complaints: the target seems better, and its rare rows can hide those that it brings
+    got = judged(columns | {"reward": -columns["reward"]})
+    assert min(got.ips.low, got.snips.low) > 0 and got.verdict == "cannot_tell"
+    assert "what the new policy loses: the log holds only 4 rows" in got.reason
+    assert "brought 0 rewards below 0. Take" in got.reason
+    # more complaints on its other rows: what the rare ones hide makes the target worse still
     lost = (k >= 200) & (k % 20 < np.where(took, 8, 4))
-    got = judged(columns | {"reward": np.where(lost, -1.0, 0.0)})
+    assert judged(columns | {"reward": np.where(lost, -1.0, 0.0)}).verdict == "target_worse"
+    # a complaint on a rare row is no click, and small losses do not tell the size of one
+    clicks = np.where((k >= 200) & (k % 20 > 13), -0.1, hides(0)["reward"])
+    clicks[0] = -1
+    got = judged(columns | {"reward": clicks})
     assert max(got.ips.high, got.snips.high) < 0 and got.verdict == "cannot_tell"
-    assert "brought 0 rewards" in got.reason
+    assert "4 rows whose action it prefers most, and they brought 0 rewards above 0" in got.reason
+
+
+def test_of_several_most_common_rewards_the_nearest_to_0_counts():
+    # every amount comes once, and none lies further from 0 than the rest
+    for sign in (1, -1):
+        assert comparison._usual(sign * np.array([5.0, 2, 3])) == 2 * sign
+        assert comparison._usual(sign * np.array([0.0, 0, 1, 1])) == 0
+
+
+def turned_round():
+    """Logs and arguments whose verdict turns with the sign of the reward."""
+    rng, (week, group) = np.random.default_rng(3), shop()
+    n = len(group)
+    sizes = np.where(np.arange(800) < 3, 200.0, 10.0) * (np.arange(800) < 60)
+    better = hides(0) | {"reward": hides(0)["target"] * (np.arange(1_200) % 20 < 14)}
+    return {
+        "hidden": (hides(0), {}, "cannot_tell"),
+        "better": (better, {}, "target_better"),
+        "a few large ones": (rows(np.zeros(200), sizes, (0.2, 0.8)), {}, "cannot_tell"),
+        "large ones for the rare rows": (
+            rows(sizes[:400], np.zeros(1_600), (0.2, 0.8)),
+            {},
+            "target_better",
+        ),
+        "clicks and complaints": (
+            week | {"reward": week["reward"] - (rng.random(n) < 0.05)},
+            {"minutes": 60},
+            "target_better",
+        ),
+        "an amount in every row": (
+            week | {"reward": 4 * week["reward"] + np.exp(rng.normal(size=n) / 2)},
+            {"current": np.where(week["action"] == 0, 0.5, 0.25)},
+            "target_better",
+        ),
+        "a cost and a segment": (
+            week,
+            {"cost": rng.random(n) / 50, "segment": group},
+            "target_better",
+        ),
+        "short": (rows(np.arange(40) % 2, np.zeros(40)), {}, "cannot_tell"),
+    }
+
+
+@pytest.mark.parametrize("name", turned_round())
+def test_the_verdict_turns_with_the_sign_of_the_rewards(monkeypatch, name):
+    columns, arguments, verdict = turned_round()[name]
+    got = judged(columns, **arguments)
+    assert got.verdict == verdict
+    monkeypatch.setattr(comparison, "_first", lambda *_: None)  # which refuses a cost below 0
+    if "cost" in arguments:
+        arguments["cost"] = -arguments["cost"]
+    turned = judged(columns | {"reward": -columns["reward"]}, **arguments)
+    other = {"target_better": "target_worse", "target_worse": "target_better"}
+    assert turned.verdict == other.get(got.verdict, got.verdict)
+    hidden, back = (x.reason.startswith("the log may hide") for x in (got, turned))
+    assert hidden == back == (name == "hidden")
+    for x, y in ((got.ips, turned.ips), (got.snips, turned.snips)):
+        ends = [-y.target, -y.current, -y.difference, -y.high, -y.low]
+        assert list(vars(x).values()) == pytest.approx(ends)
 
 
 def test_rare_rows_far_below_the_difference_hide_nothing_that_could_turn_it():
@@ -298,20 +366,18 @@ def test_only_a_direction_against_the_policy_that_fewer_rows_show_is_held_back(m
 
 def test_the_unseen_rewards_are_the_most_over_all_beginnings():
     rng = np.random.default_rng(0)
-    for _ in range(50):
-        apart = rng.choice([-5.0, -4, -3, -2, 0, 2, 3, 4, 5], n := rng.integers(9, 60))
-        other = rng.random(n) < rng.choice([0.05, 0.5])
-        for side in (1, -1):
-            b, found = -side * apart, []
-            for least in set(b[b > 0]):
-                rows_ = b >= least
-                k, r = rows_.sum(), (rows_ & other).sum()
-                hidden = comparison.UNSEEN[r] if r < 29 else 0
-                found.append((min(hidden, k) * b[rows_].mean(), k, r))
-            assert comparison._hidden(apart, other, side) == pytest.approx(max(found))
-            # rounding tells no two equal weights apart
-            rounded = apart * (1 + 1e-12 * rng.random(n))
-            assert comparison._hidden(rounded, other, side) == pytest.approx(max(found))
+    for _ in range(100):
+        b = np.maximum(rng.choice([-1.0, 2, 3, 4, 5], n := rng.integers(9, 60)), 0)
+        other, found = rng.random(n) < rng.choice([0.05, 0.5]), []
+        for least in set(b[b > 0]):
+            rows_ = b >= least
+            k, r = rows_.sum(), (rows_ & other).sum()
+            hidden = comparison.UNSEEN[r] if r < 29 else 0
+            found.append((min(hidden, k) * b[rows_].mean(), k, r))
+        assert comparison._hidden(b, other) == pytest.approx(max(found))
+        # rounding tells no two equal weights apart
+        rounded = b * (1 + 1e-12 * rng.random(n))
+        assert comparison._hidden(rounded, other) == pytest.approx(max(found))
 
 
 def test_propensities_that_hold_on_the_whole_log_alone_show_in_a_segment():
