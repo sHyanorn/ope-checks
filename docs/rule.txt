@@ -1,9 +1,9 @@
 Runs on a shared machine of 4 CPUs, each from a checkout of the commit that its first line names. A cell
 holds the logs with a wrong direction / the right one / `cannot_tell` / `unreadable`.
 
-$ RULE_PARTS="rewards blocks units" python docs/compare.py PUSH_LAB rule
-ope_checks of commit 37b6b1a979207b7ff41956d6a9a9b3bffe06bbc5, push-lab of 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
-rule, rewards: 178 of 182 counts as recorded without D031 and D032; cannot_tell now, of 90,600: {'D031, target_better (right), ours': 79, 'D031, target_better (wrong), ours': 6, 'D031, target_worse (right), ours': 11, 'D031, target_worse (wrong), ours': 95, 'D032, unreadable (unreadable), ours': 715}
+$ RULE_PARTS="rewards" python docs/compare.py PUSH_LAB rule
+ope_checks of commit 54dc05144ece2d698f98fa72dcbd0ba6a9f30240, push-lab of 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+rule, rewards: 182 of 182 counts as recorded without D031 and D032; cannot_tell now, of 90,600: {'D031, target_better (right), ours': 79, 'D031, target_better (wrong), ours': 6, 'D031, target_worse (right), ours': 11, 'D031, target_worse (wrong), ours': 95, 'D032, unreadable (unreadable), ours': 720}
   rewards, 11: fewer and larger (0.4, 'all', 0.0, 0.8), log, 2,000 users, ours: 30 / 0 / 370 / 0 before, 29 / 0 / 371 / 0 now
   rewards, 11: fewer and larger (0.4, 'tail', 0.0, 0.8), log, 2,000 users, ours: 72 / 0 / 328 / 0 before, 71 / 0 / 329 / 0 now
   rewards, 1: hidden (0.01, 'medium') 0 0, log, 500 users, ours: 0 / 0 / 58 / 342 before, 0 / 0 / 79 / 321 now
@@ -61,7 +61,7 @@ rule, rewards: 178 of 182 counts as recorded without D031 and D032; cannot_tell 
   rewards, 2: both shown, normal, log, 6,000 users, ours: 5 / 84 / 311 / 0 before, 4 / 82 / 314 / 0 now
   rewards, 3: few, 0.1% to 0.5%, greedy, log, 1,000 users, ours: 0 / 0 / 497 / 3 before, 0 / 0 / 498 / 2 now
   rewards, 3: few, 0.1% to 0.5%, softmax, log, 1,000 users, ours: 1 / 1 / 494 / 4 before, 0 / 1 / 495 / 4 now
-  rewards, 3: few, 0.1% to 0.5%, softmax, log, 5,000 users, ours: 3 / 24 / 471 / 2 before, 0 / 22 / 476 / 2 now
+  rewards, 3: few, 0.1% to 0.5%, softmax, log, 5,000 users, ours: 3 / 24 / 470 / 3 before, 0 / 22 / 476 / 2 now
   rewards, 3: few, 0.5% to 3%, greedy, log, 1,000 users, ours: 0 / 0 / 497 / 3 before, 0 / 0 / 500 / 0 now
   rewards, 3: few, 0.5% to 3%, greedy, log, 5,000 users, ours: 3 / 11 / 486 / 0 before, 1 / 8 / 491 / 0 now
   rewards, 3: few, 0.5% to 3%, softmax, log, 1,000 users, ours: 2 / 24 / 473 / 1 before, 0 / 19 / 480 / 1 now
@@ -69,11 +69,11 @@ rule, rewards: 178 of 182 counts as recorded without D031 and D032; cannot_tell 
   rewards, 3: few, 97% to 99.5%, greedy, log, 1,000 users, ours: 0 / 0 / 472 / 28 before, 0 / 0 / 473 / 27 now
   rewards, 3: few, amounts, greedy, log, 1,000 users, ours: 0 / 1 / 495 / 4 before, 0 / 1 / 498 / 1 now
   rewards, 3: few, amounts, greedy, log, 5,000 users, ours: 4 / 11 / 485 / 0 before, 2 / 8 / 490 / 0 now
-  rewards, 3: few, amounts, softmax, log, 1,000 users, ours: 7 / 19 / 473 / 1 before, 1 / 18 / 480 / 1 now
-  rewards, 3: few, amounts, softmax, log, 5,000 users, ours: 12 / 73 / 412 / 3 before, 2 / 67 / 428 / 3 now
+  rewards, 3: few, amounts, softmax, log, 1,000 users, ours: 7 / 19 / 472 / 2 before, 1 / 18 / 480 / 1 now
+  rewards, 3: few, amounts, softmax, log, 5,000 users, ours: 12 / 73 / 411 / 4 before, 2 / 67 / 428 / 3 now
   rewards, 4: large, 0.8, greedy, log, 1,000 users, ours: 1 / 1 / 989 / 9 before, 1 / 1 / 998 / 0 now
   rewards, 4: large, 0.8, greedy, log, 5,000 users, ours: 4 / 34 / 962 / 0 before, 4 / 28 / 968 / 0 now
-  rewards, 4: large, 0.8, softmax, log, 1,000 users, ours: 10 / 38 / 938 / 14 before, 0 / 35 / 951 / 14 now
+  rewards, 4: large, 0.8, softmax, log, 1,000 users, ours: 10 / 38 / 936 / 16 before, 0 / 35 / 951 / 14 now
   rewards, 4: large, 0.8, softmax, log, 5,000 users, ours: 21 / 136 / 834 / 9 before, 5 / 125 / 861 / 9 now
   rewards, 4: large, 1.2, greedy, log, 1,000 users, ours: 0 / 0 / 986 / 14 before, 0 / 0 / 997 / 3 now
   rewards, 4: large, 1.2, softmax, log, 5,000 users, ours: 11 / 78 / 910 / 1 before, 5 / 74 / 920 / 1 now
@@ -99,20 +99,18 @@ rule, rewards: 178 of 182 counts as recorded without D031 and D032; cannot_tell 
   rewards, 5: costs up to 1%, softmax, column, 5,000 users, ours: 2 / 32 / 464 / 2 before, 2 / 27 / 469 / 2 now
   rewards, 5: costs up to 1%, softmax, costless, 5,000 users, ours: 8 / 15 / 475 / 2 before, 4 / 11 / 483 / 2 now
   rewards, 9: fewer and larger, sigma 0.8, log, 2,000 users, ours: 29 / 159 / 812 / 0 before, 28 / 159 / 813 / 0 now
-rule, blocks: 48 of 48 counts as recorded without D031 and D032; cannot_tell now, of 28,800: {}
-rule, units: 12 of 12 counts as recorded without D031 and D032; cannot_tell now, of 7,200: {}
-rule: 5,911 seconds
+rule: 4,421 seconds
 
-$ RULE_PARTS="verdict segments factors faults" python docs/compare.py PUSH_LAB rule
-ope_checks of commit 37b6b1a979207b7ff41956d6a9a9b3bffe06bbc5, push-lab of 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+$ RULE_PARTS="verdict segments factors faults blocks units" python docs/compare.py PUSH_LAB rule
+ope_checks of commit 54dc05144ece2d698f98fa72dcbd0ba6a9f30240, push-lab of 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
 rule, verdict: 10 of 10 counts as recorded without D031 and D032; cannot_tell now, of 3,460: {}
 rule, segments: 84 of 84 counts as recorded without D031 and D032; cannot_tell now, of 14,100: {}
-rule, factors: 12 of 16 counts as recorded without D031 and D032; cannot_tell now, of 19,200: {'D031, target_better (right), ours': 46, 'D031, target_worse (right), ours': 7, 'D031, target_worse (wrong), ours': 51}
-  factors, clipped 0.05, 20 rows a user, 6,000 users, ours: 2 / 357 / 434 / 407 before, 2 / 356 / 435 / 407 now
+rule, factors: 16 of 16 counts as recorded without D031 and D032; cannot_tell now, of 19,200: {'D031, target_better (right), ours': 46, 'D031, target_worse (right), ours': 7, 'D031, target_worse (wrong), ours': 51, 'D032, unreadable (unreadable), ours': 4}
+  factors, clipped 0.05, 20 rows a user, 6,000 users, ours: 2 / 357 / 433 / 408 before, 2 / 356 / 435 / 407 now
   factors, clipped 0.05, 5 rows a user, 1,000 users, ours: 7 / 109 / 974 / 110 before, 0 / 103 / 987 / 110 now
-  factors, none, 20 rows a user, 6,000 users, ours: 3 / 512 / 684 / 1 before, 2 / 505 / 692 / 1 now
+  factors, none, 20 rows a user, 6,000 users, ours: 3 / 512 / 683 / 2 before, 2 / 505 / 692 / 1 now
   factors, none, 5 rows a user, 1,000 users, ours: 8 / 128 / 1060 / 4 before, 1 / 120 / 1075 / 4 now
-  factors, other model 0.1, 20 rows a user, 6,000 users, ours: 2 / 368 / 506 / 324 before, 0 / 364 / 512 / 324 now
+  factors, other model 0.1, 20 rows a user, 6,000 users, ours: 2 / 368 / 505 / 325 before, 0 / 364 / 512 / 324 now
   factors, other model 0.1, 5 rows a user, 1,000 users, ours: 7 / 134 / 1044 / 15 before, 1 / 126 / 1058 / 15 now
   factors, other model 0.3, 20 rows a user, 6,000 users, ours: 3 / 128 / 208 / 861 before, 2 / 128 / 209 / 861 now
   factors, other model 0.3, 5 rows a user, 1,000 users, ours: 4 / 90 / 807 / 299 before, 0 / 89 / 812 / 299 now
@@ -120,7 +118,9 @@ rule, factors: 12 of 16 counts as recorded without D031 and D032; cannot_tell no
   factors, propensity times 1.1, 5 rows a user, 1,000 users, ours: 9 / 53 / 820 / 318 before, 1 / 48 / 833 / 318 now
   factors, target_prob times 0.95, 20 rows a user, 6,000 users, ours: 1 / 85 / 320 / 794 before, 0 / 84 / 322 / 794 now
   factors, target_prob times 0.95, 5 rows a user, 1,000 users, ours: 10 / 53 / 1033 / 104 before, 1 / 51 / 1044 / 104 now
-  factors, target_prob times 1.05, 20 rows a user, 6,000 users, ours: 1 / 255 / 371 / 573 before, 1 / 254 / 372 / 573 now
+  factors, target_prob times 1.05, 20 rows a user, 6,000 users, ours: 1 / 255 / 370 / 574 before, 1 / 254 / 372 / 573 now
   factors, target_prob times 1.05, 5 rows a user, 1,000 users, ours: 6 / 153 / 912 / 129 before, 1 / 145 / 925 / 129 now
 rule, faults: 80 of 80 counts as recorded without D031 and D032; cannot_tell now, of 16,000: {}
-rule: 3,303 seconds
+rule, blocks: 48 of 48 counts as recorded without D031 and D032; cannot_tell now, of 28,800: {}
+rule, units: 12 of 12 counts as recorded without D031 and D032; cannot_tell now, of 7,200: {}
+rule: 4,258 seconds
