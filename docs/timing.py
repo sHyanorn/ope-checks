@@ -10,7 +10,8 @@ actions and impressions are strings, and integers without; with `dependent` two 
 an impression are both rewarded twice as often as independent ones, and as often without;
 with `users` an impression is a user with 20 rows at any time of a week, and with `long` as
 well at any time of eight weeks. With `interval` in place of DATA_SETS it times
-`block_interval` for the one UNIT given. Peak memory as Linux reports it.
+`block_interval` for the one UNIT given, and with `comparison` `compare_policies`. Peak memory
+as Linux reports it.
 """
 
 import os
@@ -22,7 +23,7 @@ import time
 
 import numpy as np
 
-from ope_checks import Log, block_interval, coverage_check
+from ope_checks import Log, block_interval, compare_policies, coverage_check
 
 
 def cpu():
@@ -35,7 +36,8 @@ def cpu():
 
 
 n, rate = int(sys.argv[1]), float(sys.argv[2])
-n_data_sets = 0 if sys.argv[3] == "interval" else int(sys.argv[3])
+timed = {"interval": block_interval, "comparison": compare_policies}.get(sys.argv[3])
+n_data_sets = 0 if timed else int(sys.argv[3])
 options = [x for x in ("strings", "dependent", "users", "long") if x in sys.argv[4:]]
 named = [u for u in sys.argv[4:] if u not in options]
 units = tuple(u if u in ("rows", "impressions") else int(u) for u in named)
@@ -67,17 +69,17 @@ log = Log(
     **ids,
 )
 began = time.perf_counter()
-if n_data_sets:
+if not timed:
     given = {"units": units} if units else {}
     check = coverage_check(log, seed=1, n_data_sets=n_data_sets, **given)
 else:
-    block_interval(log, minutes=units[0], seed=1)
+    timed(log, minutes=units[0], seed=1)
 seconds = time.perf_counter() - began
 peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
 print(
     f"rows {n:,}, rewarded {int(reward.sum()):,} ({rate}), "
     f"{''.join(x + ', ' for x in options)}units {units or tuple(check)}, "
-    f"{f'data sets {n_data_sets}' if n_data_sets else 'interval'}: "
+    f"{f'data sets {n_data_sets}' if n_data_sets else sys.argv[3]}: "
     f"{seconds:.1f} seconds, peak {peak} MiB; "
     f"load average at the end {os.getloadavg()[0]:.1f}"
 )

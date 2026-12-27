@@ -6,11 +6,9 @@ The package `ope_checks` holds the intervals that the studies of this repository
 pip install ope-checks
 ```
 
-This installs the newest [release](https://github.com/sHyanorn/ope-checks/releases); this page describes version 0.6.0.
+This installs the newest [release](https://github.com/sHyanorn/ope-checks/releases); this page describes version 0.7.0.
 
-It looks at the interval of one policy. [push-lab-ope](https://github.com/sHyanorn/push-lab) looks at the difference between two policies on the same rows; its columns `target_prob` and `cluster` are `target` and `impression` here.
-
-[`example.py`](example.py) runs both functions on a synthetic log of users who come back over a week.
+`compare_policies` says whether a new policy beats the current one, `block_interval` gives the interval of one policy, and `coverage_check` says which interval to trust on the log. [`example.py`](example.py) runs the first and the last on a synthetic log of users who come back over a week. For those who come from push-lab-ope, [from-push-lab-ope.md](from-push-lab-ope.md) names its columns and fields here.
 
 ## A log
 
@@ -21,6 +19,42 @@ It looks at the interval of one policy. [push-lab-ope](https://github.com/sHyano
 - `action` and `impression` are labels of one type each, such as strings or integers. `coverage_check` stops at labels that cannot be sorted against each other, such as None among strings, and at nan among objects, and names the first such row. Rows with the same `impression` were shown together. `coverage_check` needs `action`. `block_interval` uses both to find rewarded rows that are in the log more than once, and leaves labels out that it cannot sort.
 
 A value it cannot take stops the construction with a message that names the column and the first row, as in `propensity[12] is 0.0: a propensity must be above 0 and at most 1`.
+
+## `compare_policies`
+
+`compare_policies(log, *, minutes, current=None, cost=None, segment=None, start=None, n_replicates=10_000, seed=None)`
+
+It estimates what the target and the current policy earn a row, each by IPS and by SNIPS, on the same resamples, and says whether the difference is one that the log can vouch for ([D021](DECISIONS.md)).
+
+- `minutes`, `start`, `n_replicates` (at least 100) and `seed` are those of `block_interval`, and with the same ones both draw the same resamples.
+- `current` is the current policy's probability of the logged action of each row, in [0, 1]. Without it the current policy is the one that made the log, whose weights are 1 and whose value is the mean reward.
+- `cost` is what the action of each row cost, 0 or more and known when it was taken. Every number is then of the reward less the cost, and the rewards are counted without it. A discount that is paid only with an order is known after it and belongs in `reward`.
+- `segment` is a label for each row: the group by which the logging policy chose its probabilities, such as the user's group at that time, or the period if the policy changed during the log. It must be fixed before the action is drawn. The mean weights are then judged in each segment too.
+
+It returns `Comparison(verdict, reason, ips, snips, blocks, seed)`. `ips` and `snips` are each a `Difference(target, current, difference, low, high)`, whose last two are the ends of the 95% interval of the difference. SNIPS leaves out resamples without weight. `blocks` is the number of blocks or impressions that a replicate draws.
+
+`verdict` is the first of these that holds, and `reason` says which, and what to do:
+
+1. "unreadable", where something looks wrong in the log:
+   - The mean weight of a policy lies outside the range that right probabilities keep it in, on the log or in a segment ([below](#block_interval), [D023](DECISIONS.md)).
+   - The intervals of one policy by IPS and by SNIPS do not overlap, or those of the difference lie on opposite sides of 0 in a log that holds enough for a direction. A factor on a policy's probabilities moves IPS and leaves SNIPS as it is.
+   - The two policies differ in fewer than 50 impressions, or blocks, or the effective sample size of one is below 50.
+   - Rewarded rows are in the log more than once, as after a join with a table of order lines ([D017](DECISIONS.md)).
+   - `cost` is given and the most common reward is below 0, so that the cost is most likely taken off twice.
+2. "cannot_tell", where the log leaves it open:
+   - One id holds more than a fifth of the rows ([D024](DECISIONS.md)).
+   - The log holds too little: fewer than 50 effective rows in which the policies differ, or fewer than 20 rewards there other than the most common one. The rows of an impression that share a draw count as one. A direction against the policy that fewer rows show, mostly the new one, also needs rewards that count by size as 20 equal ones, since a log lacks its largest rewards first. `reason` names the count that is furthest from enough, and how many times as much log would hold it, with a quarter to spare.
+   - An interval of the difference holds 0.
+   - Blocks of time are resampled, and with the rows of an impression taken together the difference can lie on either side of 0.
+3. "target_better" or "target_worse", where the intervals of the difference by IPS and by SNIPS both lie above 0, or both below.
+
+What it still gets wrong, and how often, is in [compare.py](compare.py) and its output, on the logs of push-lab-ope and on logs in blocks of time:
+
+- Propensities written as the actions' shares of the log while the policy went by a group, without `segment`: the mean weight is 1 and the verdict follows the wrong numbers.
+- An action that a small group never got, beside another action that is rare: the rare one widens the range of the mean weight until the gap stays inside it.
+- Effects of the actions that move with time, with users resampled. `coverage_check` draws no such dependence and can read "impressions" as adequate. Blocks of time at least as long as the effects last hold it.
+- Users who keep an action, with blocks of time and without their id.
+- A new policy that sells fewer and larger, by orders of a longer tail than the log shows: the verdict can call it worse though it earns the same.
 
 ## `block_interval`
 
@@ -66,7 +100,19 @@ It keeps the rows of the log and of the reference, with their times, actions, im
 
 On All of the Open Bandit Dataset (1.37 million rows, and 12.4 million in the BTS log as the reference), the check with its defaults took about 20 seconds to calibrate and 0.2 seconds per data set, in one process with numpy on one thread: about 7 minutes in all. With IPS its time grows with the rewarded rows: on 1,000,000 rows with 6.4% of them rewarded it took about 3.7 seconds per data set in one process on a shared machine of 4 CPUs with a load average of 15 to 17 ([timing-1m.txt](timing-1m.txt)): about 19 minutes for 308 data sets, and about an hour at the default of 1,000. With blocks alone, `units=(10, 60)`, 1,000 data sets took 22.8 seconds on such a log, whose actions and impressions are strings and whose rewards depend on each other within impressions, and 11.7 seconds for 308 on that log, with integers and independent rewards. On 200,000 rows over one day, three to an impression and each with a propensity of its own, it took 1.2 minutes with 0.6% of the rows rewarded, 5.3 with 2.1% and 14.8 with 6.4%, in one process on a shared machine of 4 CPUs with a load average of 15 to 25; version 0.2.0 took 171 seconds for 2 data sets at 6.4%, about a day in all.
 
+On a million rows the check takes 23 seconds to 12 minutes, or an hour if you add `"rows"`. Times for 1,000 data sets on a shared machine of 4 CPUs, with 6.4% of the rows rewarded ([timing-1m.txt](timing-1m.txt)):
+
+| Rows | `units` | Time |
+|---|---|---|
+| 60,000 of 3,000 users | `("impressions", 10, 60)` | 14 seconds |
+| 1,000,000 of 50,000 users | `("impressions", 10, 60)` | about 6 minutes, 1 GB of memory |
+| 1,000,000 of 333,334 requests | `("impressions", 10, 60)` | about 12 minutes, 2 GB of memory |
+| 1,000,000 | `(10, 60)` | 23 seconds |
+| 1,000,000 | `("rows", 10, 60)` | about an hour |
+
 The time of blocks grows with their number, empty ones included, and so with the span of the log over the length of a block. With `units=("impressions", 10, 60)` and 1,000 data sets, 60,000 rows of 3,000 users took 13.8 seconds over one week, 1,008 blocks of 10 minutes, and 25.8 seconds over eight weeks, 8,064 of them ([D018](DECISIONS.md), [timing-1m.txt](timing-1m.txt)). The check prints nothing meanwhile.
+
+`block_interval` takes 24 seconds for the interval over the 50,000 users of the table, and `compare_policies` takes about as long.
 
 The result maps each unit to `Coverage(coverage, wilson, label, mean_width, predicted)` in the dependent scenario; `.independent` holds the same for the independent one, `.calibration` the statistics measured, the strengths, the known value at the rows kept (`truth`), the spread of its draw (`truth_sd`), the mean weight (`mean_weight`) with its range (`mean_weight_range`) and the notes, and `.seed` the seed, which repeats the check under the same numpy version and version of `ope_checks`: numpy 2.0 and 2.5 draw other replicates of rows and impressions, and 0.2.0 drew other replicates of rows for IPS. `wilson` is the 95% Wilson interval of the coverage, and `label` reads it against 0.925 to 0.975: "adequate" if it lies inside, "under-covers" if it lies below, "over-covers" if above, and "unresolved" otherwise. With too few data sets no share has its Wilson interval inside that band, so no unit can read as adequate, and a note in `calibration` says so ([D005](DECISIONS.md)): below 274 data sets none can, and from 308 on every number can. At 1,000 data sets a unit whose intervals cover exactly 95% reads adequate in about 9 runs in 10; at 308, in about 1 in 10. A test that asserts `label != "under-covers"` catches intervals that cover 90% in 81% of runs at 1,000 data sets and in 36% at 308. Asserting `label == "adequate"` at 308 fails in 90% of runs for intervals that cover exactly 95%. `predicted` is the coverage that second moments and a normal approximation give, without a simulation. Over the 576 cells of `obd_coverage` the prediction lay outside the Wilson interval of the simulated coverage in 147; the simulated coverage was below it by 0.004 on average, by up to 0.029, and above it by up to 0.016 ([its README](../obd_coverage/README.md#the-prediction-against-the-simulation)). With few blocks the two part further: on a log of 30 minutes with blocks of 10 minutes, the prediction was 0.952 and the simulation 0.757.
 
@@ -74,7 +120,26 @@ The result maps each unit to `Coverage(coverage, wilson, label, mean_width, pred
 
 `block_interval` takes amounts: revenue, minutes, a margin that can be negative. `coverage_check` takes 0 or 1 alone. It would have to draw amounts, and a log does not say how large those are that it has not seen. Of seven ways to draw them ([amounts_trial.py](amounts_trial.py), [amounts_trial.txt](amounts_trial.txt)), the four that keep the rows or redraw users read 0.914 to 0.932 on logs of 200,000 rows whose intervals held the true value in 0.807, and adequate on 7% to 27% of them.
 
-Read `equal_rewards` instead. The table gives it for 1,000 logs of 2,000 and of 20,000 rows and 500 of 200,000, with 2% of the rows rewarded and 10 rows a user, and how often the 95% intervals over users held the target's value ([rewards.py](rewards.py), [rewards.txt](rewards.txt)):
+Print on how many equal rewards the estimate rests:
+
+```python
+from ope_checks import Log, block_interval
+
+revenue = Log(
+    reward=df.revenue,
+    time=df.timestamp,
+    propensity=df.pscore,
+    target=df.new_policy_prob,
+    action=df.item_id,
+    impression=df.user_id,
+)
+money = block_interval(revenue, minutes="impressions", seed=7)
+print(*money.notes, sep="\n")  # read first: whether a column or the orders look wrong
+print(f"IPS {money.estimate:.4f}, 95% interval {money.low:.4f} to {money.high:.4f}, ", end="")
+print(f"on about {money.equal_rewards:,.0f} equal rewards")
+```
+
+Read `equal_rewards`. The table gives it for 1,000 logs of 2,000 and of 20,000 rows and 500 of 200,000, with 2% of the rows rewarded and 10 rows a user, and how often the 95% intervals over users held the target's value ([rewards.py](rewards.py), [rewards.txt](rewards.txt)):
 
 | Amounts | Median, 2,000 rows | Held | 20,000 rows | Held | 200,000 rows | Held |
 |---|---|---|---|---|---|---|
@@ -90,7 +155,7 @@ Read `equal_rewards` instead. The table gives it for 1,000 logs of 2,000 and of 
 - A large number vouches for nothing. Of the logs of 20,000 rows with Pareto amounts, those that had not seen a very large one gave 20 or more, and their intervals held on 0.875, against 0.973 of the others.
 - One user with 30% of the rows brings the number to 1.9 at 20,000 rows and 1.1 at 200,000, where intervals of blocks of 60 minutes held on 0.470 and 0.154, and those over users on 0.925 and 0.922. Without the user's id the number shows nothing of it: pass the id.
 
-Where the number is small, ask what the log can answer:
+Where the number is small, ask what the log can answer. `compare_policies` counts the rewards by size in its own way and gives no direction where they are too few:
 
 - **Whether there was a purchase**: pass `reward != 0` as the reward to both functions.
 - **The mean of amounts cut at a level fixed before the log.** Taken from the log itself, the level moves with the amounts it should tame. Cut at the 99th percentile of a purchase, the mean was 9% lower with lognormal amounts of sigma 1.5, 16% with Pareto amounts of index 1.5 and 22% with sigma 2. With 20,000 rows the intervals then held on 0.938, 0.945 and 0.917 of the logs, against 0.896, 0.806 and 0.838 without the cut; with 2,000 rows on 0.850, 0.874 and 0.775 ([amounts_trial.txt](amounts_trial.txt)).

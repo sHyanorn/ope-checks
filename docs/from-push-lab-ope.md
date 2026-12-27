@@ -1,0 +1,52 @@
+# Coming from push-lab-ope
+
+`compare_policies` gives the verdict of [push-lab-ope](https://github.com/sHyanorn/push-lab) 0.5.0. It takes arrays in place of a CSV file, and it needs the time of each row. This is your file, read with pandas:
+
+```python
+import pandas as pd
+from ope_checks import Log, compare_policies
+
+df = pd.read_csv("logs.csv")  # and a column `time`
+log = Log(
+    reward=df.reward,
+    time=pd.to_datetime(df.time),
+    propensity=df.propensity,
+    target=df.target_prob,
+    impression=df.cluster,
+)
+result = compare_policies(log, minutes="impressions", current=df.current_prob)
+print(result.verdict, result.reason, sep="\n")
+```
+
+Leave `current` out if the current policy made the log.
+
+| Column there | Here |
+|---|---|
+| `cluster` | `impression` of `Log`, with `minutes="impressions"` |
+| `reward`, `propensity` | the same, of `Log` |
+| `target_prob` | `target` of `Log` |
+| `current_prob` | `current` of `compare_policies` |
+| `cost`, `segment` | the same, of `compare_policies` |
+| `q_logged`, `q_target`, `q_current` | none: DM and DR are left out |
+| `propensity_target` | none: see below |
+
+| Field there | Here |
+|---|---|
+| `verdict`, `reason` | the same. `reason` is there for every verdict and holds the text of `warning` |
+| `warning`, `lacks` | in `reason` |
+| `estimates.IPS`, `estimates.SNIPS` | `ips`, `snips` |
+| their `value`, `current` | `target`, `current` |
+| their `difference`: `value`, `ci_low`, `ci_high` | `difference`, `low`, `high` |
+| `clusters` | `blocks` |
+| the interval of `value`, `effective_size`, `mean_weight`, `warns_beyond` | `low`, `high`, `ess`, `mean_weight` and `mean_weight_range` of `block_interval` on the same log |
+| `note`, `inconclusive`, `segments`, `cost_per_push`, `max_weight` | none |
+| `--samples`, `--seed` | `n_replicates`, `seed` |
+
+What differs in the verdict:
+
+- **The mean weight** is judged by the range of this package. With right probabilities it calls fewer logs `unreadable`, and it finds a wrong column more often where some action is rare. A mean weight that got a `note` there can be `unreadable` here.
+- **One id with more than a fifth of the rows** gives `cannot_tell`. In such a log a wrong probability column can stay unseen.
+- **Rows that a join wrote several times** give `unreadable`, where the log holds the time and the user.
+- **`propensity_target`** has no counterpart. If you had it, know what it found alone: an action that a small group of users never got, in a log where another action comes in 1% of the rows. Compare the policies on each group alone if you know of such a case.
+
+[DECISIONS.md](DECISIONS.md) has the reasons and the runs, D021 to D024.

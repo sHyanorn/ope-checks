@@ -2,6 +2,15 @@
 
 Notable changes to the package `ope_checks`, in the form of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+Code that ran with 0.6.0 needs no change. With the same seed every estimate, interval, coverage and label is that of 0.6.0.
+
+### Added
+
+- `compare_policies` says whether the new policy beats the current one, by how much and why, or why the log cannot tell. It takes over the verdict of push-lab-ope 0.5.0, so one package is enough. The current policy is the one that made the log, or with `current` another one. `cost` takes the cost of each action off the reward, and `segment` names the groups by which the logging policy chose its probabilities ([D021](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md)). [docs/from-push-lab-ope.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/from-push-lab-ope.md) says what each column and field of push-lab-ope is called here.
+- `coverage_check` says when the rewards are too few for every unit, and about how much more log it takes ([D025](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md)).
+
 ## [0.6.0] - 2026-12-30
 
 Changes since 0.5.0. Code that ran with 0.5.0 needs no change, unless it turns warnings into errors: `block_interval` now gives a `UserWarning` where the log looks wrong, the first and the third entry. With the same seed every estimate, interval, coverage and label is that of 0.5.0.

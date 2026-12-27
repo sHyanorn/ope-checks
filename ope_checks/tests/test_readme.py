@@ -13,12 +13,6 @@ DOCS = README.parent / "docs"
 RECORD = DOCS / "timing-1m.txt"
 
 
-def example(text):
-    """The units of the example's `coverage_check`, as written, such as `"rows", 10`."""
-    (units,) = re.findall(r"coverage_check\(log, units=\(([^)]*)\), seed=7\)", text)
-    return units
-
-
 def limits(name):
     """The section Limits of a text."""
     text = (README.parent / name).read_text(encoding="utf-8")
@@ -42,16 +36,24 @@ def share(n, coverage, wanted):
     )
 
 
-def test_the_python_blocks_of_the_readme_run_on_a_log_of_their_columns(
-    tmp_path, monkeypatch, capsys
-):
+def run_blocks(path, names):
+    """Runs the Python blocks of a text that use a log of one's own, in the namespace `names`."""
+    text = path.read_text(encoding="utf-8")
+    blocks = [x for x in re.finditer(r"```python\n(.*?)```", text, re.S) if "df" in x[1]]
+    assert blocks
+    for block in blocks:
+        # padded so that an error names the line of the text
+        exec(compile("\n" * text.count("\n", 0, block.start(1)) + block[1], path, "exec"), names)
+
+
+def test_the_python_blocks_run_on_a_log_of_their_columns(tmp_path, monkeypatch, capsys):
     pd = pytest.importorskip("pandas")
     pytest.importorskip("pyarrow")
     # users who come back over two days, as a parquet file of one's own would hold them
     rng = np.random.default_rng(0)
     n = 6_000
     item = rng.integers(20, size=n)
-    pd.DataFrame(
+    df = pd.DataFrame(
         {
             "click": (rng.random(n) < 0.05).astype(int),
             "timestamp": pd.Timestamp("2026-11-01", tz="UTC")
@@ -62,32 +64,37 @@ def test_the_python_blocks_of_the_readme_run_on_a_log_of_their_columns(
             "user_id": [f"u{u}" for u in rng.integers(300, size=n)],
             "revenue": np.where(rng.random(n) < 0.05, rng.exponential(size=n), 0),
         }
-    ).to_parquet(tmp_path / "bandit_log.parquet")
+    )
+    df.to_parquet(tmp_path / "log.parquet")
     monkeypatch.chdir(tmp_path)
-    text = README.read_text(encoding="utf-8")
-    blocks = list(re.finditer(r"```python\n(.*?)```", text, re.S))
-    assert blocks
     names: dict = {}
-    for block in blocks:
-        # padded so that an error names the line of README.md
-        exec(compile("\n" * text.count("\n", 0, block.start(1)) + block[1], README, "exec"), names)
-    # the interval as printed runs from its low end to its high end, and the mean weight of
-    # right probabilities lies in its range
-    ci, out = names["ci"], capsys.readouterr().out
-    printed = re.findall(r"95% interval (\S+) to (\S+)$", out, re.M)
-    assert ci.low < ci.high and printed == [(f"{ci.low:.5f}", f"{ci.high:.5f}")]
-    ((mean, low, high),) = re.findall(r"^mean weight (\S+), (\S+) to (\S+) if", out, re.M)
-    assert float(low) < float(mean) < float(high)
-    # and for amounts, the count that says how far to trust the interval
+    run_blocks(README, names)
+    out = capsys.readouterr().out
+    result, d = names["result"], names["d"]
+    assert out.endswith(
+        f"{result.verdict}\n{result.reason}\n"
+        f"difference {d.difference:+.5f}, 95% interval {d.low:+.5f} to {d.high:+.5f}\n"
+    )
+    assert d.low < d.difference < d.high and result.verdict == "cannot_tell"
+    # for amounts, the count that says how far to trust the interval
+    run_blocks(DOCS / "intervals.md", names)
     money = names["money"]
     assert money.low < money.estimate < money.high
-    assert f"{money.high:.4f}, on about {money.equal_rewards:,.0f} equal rewards\n" in out
+    said = f"{money.high:.4f}, on about {money.equal_rewards:,.0f} equal rewards\n"
+    assert said in capsys.readouterr().out
+    # and a file of push-lab-ope
+    names_there = {"click": "reward", "timestamp": "time", "pscore": "propensity"}
+    names_there |= {"new_policy_prob": "target_prob", "user_id": "cluster"}
+    there = df.rename(columns=names_there)
+    there.assign(current_prob=there.propensity).to_csv(tmp_path / "logs.csv", index=False)
+    run_blocks(DOCS / "from-push-lab-ope.md", names)
+    assert names["result"].ips.difference == pytest.approx(result.ips.difference)
 
 
 def test_the_data_sets_that_adequate_needs_are_those_the_texts_say():
     text = README.read_text(encoding="utf-8")
-    band = re.search(r"adequate: the range lies within (\d\.\d+) to (\d\.\d+)\.", text)
-    assert band and tuple(map(float, band.groups())) == reading.BAND
+    band = re.search(r"adequate: in (\d+\.\d)% to (\d+\.\d)%", text)
+    assert band and tuple(float(x) / 100 for x in band.groups()) == reading.BAND
     said = re.search(
         r"below (\d+) data sets none can, and from (\d+) on every number can",
         (DOCS / "intervals.md").read_text(encoding="utf-8"),
@@ -125,17 +132,10 @@ def test_the_texts_say_how_often_a_label_comes_out_as_the_binomial_does():
         round(100 * share(n, 0.90, lambda label: label == "under-covers")) for n in (many, few)
     ]
     assert counts[9] == round(100 * share(few, 0.95, lambda label: not adequate(label)))
-    # the README has the assertion for a CI at the default alone
-    readme = README.read_text(encoding="utf-8")
-    assert f"with more data sets than the default of {many:,}." in readme
-    assert (
-        f'keep the default of {many:,} data sets and assert `label != "under-covers"`. This '
-        f"catches intervals that cover 90% in {counts[4]}% of runs."
-    ) in readme
 
 
-def test_the_times_of_the_readme_are_those_of_the_timing_record():
-    text = README.read_text(encoding="utf-8")
+def test_the_times_of_the_reference_are_those_of_the_timing_record():
+    text = (DOCS / "intervals.md").read_text(encoding="utf-8")
     record = RECORD.read_text(encoding="utf-8")
     default = inspect.signature(coverage_check).parameters["n_data_sets"].default
     runs: dict = {
@@ -153,7 +153,7 @@ def test_the_times_of_the_readme_are_those_of_the_timing_record():
         (rows, units): time
         for rows, units, time in re.findall(r"^\| ([\d,].*) \| `\((.*)\)` \| (.*) \|$", text, re.M)
     }
-    many, units = "1,000,000", example(text)
+    many, units = "1,000,000", '"impressions", 10, 60'
     of = {"users": f"{many} of 50,000 users", "impressions": f"{many} of 333,334 requests"}
     few = "60,000 of 3,000 users"  # 20 rows each, and three to a request
     assert set(table) == {(few, units), (many, "10, 60"), (many, '"rows", 10, 60'),
@@ -169,10 +169,8 @@ def test_the_times_of_the_readme_are_those_of_the_timing_record():
         for long in ("", "long, ")
     }  # fmt: skip
     (_, week), (before, weeks) = spans.values()
-    assert f"spread over eight weeks they take {weeks:.0f} seconds." in text
-    reference = (DOCS / "intervals.md").read_text(encoding="utf-8")
-    assert f"took {week} seconds over one week" in reference
-    assert f"and {weeks} seconds over eight weeks" in reference
+    assert f"took {week} seconds over one week" in text
+    assert f"and {weeks} seconds over eight weeks" in text
     changes = (README.parent / "CHANGELOG.md").read_text(encoding="utf-8")
     assert f"over eight weeks take {weeks} seconds where they took {before}" in changes
     # from the time of a data set, beside what the calibration takes
@@ -183,7 +181,7 @@ def test_the_times_of_the_readme_are_those_of_the_timing_record():
             f"about {float(seconds) * default / 60:.0f} minutes, {peak / 1024:.0f} GB of memory"
         )
     seconds = runs[many, True, '"impressions"', "interval"][0]
-    assert f"The interval over the 50,000 users takes {seconds:.0f} seconds." in text
+    assert f"takes {seconds:.0f} seconds for the interval over the 50,000 users" in text
     (seconds,) = re.findall(r"^Per data set: .* = (\S+) seconds", record, re.M)
     assert table[many, '"rows", 10, 60'] == "about an hour"
     assert round(float(seconds) * default / 3_600) == 1
@@ -214,13 +212,6 @@ def test_the_coverage_under_longer_dependence_is_that_of_its_record():
     hourly = [held["L", m] for m in (10, 60, 180)]
     long = [value for _, value in read["L"] + read["D"]]
     assert said.groups() == (min(long), max(long), min(hourly), max(hourly), held["D", 10])
-    said = re.search(
-        r"a click rate that drifts over hours\. There it read (0\.\d+) to (0\.\d+) for blocks "
-        r"whose intervals held the true value in (0\.\d+) to (0\.\d+) of cases\.",
-        README.read_text(encoding="utf-8"),
-    )
-    blocks = [value for unit, value in read["L"] if unit != "rows"]
-    assert said and said.groups() == (min(blocks), max(blocks), min(hourly), max(hourly))
 
 
 def users_record():
@@ -275,18 +266,6 @@ def test_the_figures_on_users_who_come_back_are_those_of_their_record():
     visits = read["V", "without"]
     assert said and said.groups() == tuple(
         x for u in units for x in (span(visits[u]), held["V"][u])
-    )
-    said = re.search(
-        r"of returning users, intervals of rows and of blocks of 10 and 60 minutes held the true "
-        r"value in (.{14}) of the weeks\. The check sees this only with the id: it read (.{14}) "
-        r"with it and (.{14}) without ",
-        README.read_text(encoding="utf-8"),
-    )
-    covered = [held["R"][u] for u in units]
-    assert said and said.groups() == (
-        f"{min(covered)} to {max(covered)}",
-        span(*(with_id[u] for u in units)),
-        span(*(without[u] for u in units)),
     )
     # before and after the rule on sessions, in the decision and the changelog
     before, after = (
@@ -452,7 +431,6 @@ def test_the_figures_on_amounts_are_those_of_their_records():
     record = (DOCS / "rewards.txt").read_text(encoding="utf-8")
     text = (DOCS / "intervals.md").read_text(encoding="utf-8")
     decision = (DOCS / "DECISIONS.md").read_text(encoding="utf-8")
-    readme = README.read_text(encoding="utf-8")
     # rows and world: held over users, over blocks, below 20 in %, the median, held of the others
     cells = {
         (int(n.replace(",", "")), world): (held, blocks, float(few), median, below, others)
@@ -482,13 +460,6 @@ def test_the_figures_on_amounts_are_those_of_their_records():
     good = [cells[200_000, w] for w in amounts if float(cells[200_000, w][0]) >= 0.94]
     assert sorted(x[2] for x in good) == [0, 22.8, 99.2]
     assert "N was below 20 on 99.2% of the logs, and with `ln1.2`, at 0.940, on 22.8%" in decision
-    # of logs of 2,000 rows with varied amounts, in the README
-    small = [cells[2_000, w] for w in (*amounts, "pareto2")]
-    medians, held = (sorted(float(x[i]) for x in small) for i in (3, 0))
-    assert (
-        f"At {medians[0]:.0f} to {medians[-1]:.0f}, it held the true value on "
-        f"{100 * held[0]:.0f}% to {100 * held[-1]:.0f}% of simulated logs"
-    ) in readme
     # amounts cut at a level fixed before the log
     trial = (DOCS / "amounts_trial.txt").read_text(encoding="utf-8")
     part = trial.split("alone real.jsonl largest.jsonl\n")[1]
@@ -501,7 +472,6 @@ def test_the_figures_on_amounts_are_those_of_their_records():
         f"{first} lower with lognormal amounts of sigma 1.5, {second} with Pareto amounts of "
         f"index 1.5 and {third} with sigma 2"
     ) in text
-    assert f"In trials the mean was then {first} to {third} lower" in readme
     cut, uncut, few_rows = (
         "{}, {} and {}".format(*(covered[f"{n} {w}{x}"] for w in names))
         for n, x in ((20_000, " capped"), (20_000, ""), (2_000, " capped"))
@@ -590,7 +560,7 @@ def test_the_links_of_the_readme_lead_to_files_and_headings():
         r"\]\(https://github\.com/sHyanorn/ope-checks/(?:blob|tree)/main/([^)#]+)(?:#([^)]*))?\)",
         text,
     )
-    assert len(links) > 10
+    assert len(links) >= 4
     for name, heading in links:
         path = README.parent / name
         assert path.exists(), name
