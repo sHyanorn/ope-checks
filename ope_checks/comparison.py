@@ -111,9 +111,15 @@ def compare_policies(
         paid = _numbers("cost", _column("cost", cost, n))
         _first("cost", paid, paid < 0, "a cost must be 0 or more")
     gain, (new, now) = log.reward - paid, weights.values()
-    ids = _ids("impression", log)
-    if ids is None and log.impression is not None:  # the rules on users would be left out
-        raise ValueError(f"{unusable('log', log.impression)}, or leave `impression` out of the log")
+    ids, action = _ids("impression", log), _ids("action", log)
+    # without them the rules on users and on copies would be left out
+    if ids is None and log.impression is not None:
+        raise ValueError(
+            f"{unusable('impression', 'log', log)}. Without `impression` a comparison by blocks of "
+            "time runs, but does not see that rows of one user depend on each other"
+        )
+    if action is None and log.action is not None:
+        raise ValueError(unusable("action", "log", log))
     coded, counted = blocks({"log": log}, minutes, start)
     block, n_blocks = coded["log"], counted["log"]
 
@@ -148,7 +154,8 @@ def compare_policies(
                 f"overlap: its mean weight is {weights[name].mean():.3f}, and it is about 1 where "
                 f"the propensity and {name} columns are right"
             )
-    wrong += twice("log", log, ids, _ids("action", log))
+    copies = twice("log", log, ids, action)
+    wrong += copies or []
     apart = new - now
     differ = np.count_nonzero(np.bincount(block, apart != 0))
     if differ < FEW:
@@ -181,6 +188,11 @@ def compare_policies(
         )
 
     def told(verdict, reason):
+        if copies is None:
+            reason += (
+                ". Some rewarded rows look like copies, as after a join with a table of order "
+                "lines, and only `action` can tell: give it to `Log`"
+            )
         return Comparison(verdict, reason, found["ips"], found["snips"], n_blocks, seed)
 
     if wrong:

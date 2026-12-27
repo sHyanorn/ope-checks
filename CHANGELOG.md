@@ -6,8 +6,8 @@ Notable changes to the package `ope_checks`, in the form of [Keep a Changelog](h
 
 Code that ran with 0.6.0 needs no change, but for two cases under Changed:
 
-- A `Log` of pandas columns whose rows stand in different orders now raises `ValueError`. Take all columns from one data frame, or pass `.to_numpy()` where the rows do match as they stand.
-- `block_interval` with blocks of time now gives a `UserWarning` where an id in `impression` is missing. A pipeline that turns warnings into errors stops there. Give each visitor without an account an id of their own.
+- A `Log` of pandas columns with the same index labels in different orders now raises `ValueError`. Take all columns from one data frame. Where a merge, `reset_index` or an array gave one of them new labels and the rows match as they stand, pass `.to_numpy()`.
+- `block_interval` now gives a `UserWarning` where a label in `action` is missing, and with blocks of time where an id in `impression` is. A pipeline that turns warnings into errors stops there. Give each visitor without an account an id of their own, and each lost action a label such as "unknown".
 
 With the same seed every estimate, interval, coverage and label is that of 0.6.0.
 
@@ -18,8 +18,8 @@ With the same seed every estimate, interval, coverage and label is that of 0.6.0
 
 ### Changed
 
-- `Log` refuses two pandas columns whose indexes hold the same labels in different orders, and so does `compare_policies` for `current`, `cost` and `segment`. Rows are read by position, so in a column that was sorted on its own every value belonged to another row, and nothing said so. Code that was right stops where predictions numbered from 0 meet the columns of a shuffled frame: pass the predictions with `.to_numpy()`. Columns with other labels, lists and arrays are read by position as before ([D028](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md)).
-- `block_interval` says in `notes`, and as a `UserWarning`, when it cannot use the ids in `impression` for blocks of time, because some are missing or they are of several types, and what it leaves out then. No number changes ([D029](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md)).
+- `Log` refuses two pandas columns whose indexes hold the same labels in different orders, and so does `compare_policies` for `current`, `cost` and `segment`. Rows are read by position, so in a column that was sorted on its own every value belonged to another row, and nothing said so. Code that was right stops where a frame that was sorted or shuffled meets columns numbered from 0, as those of a merge or an array of predictions are. Do not align these by the index, since their labels do not name the rows: pass them with `.to_numpy()`. Columns with other labels, lists and arrays are read by position as before ([D028](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md)).
+- `block_interval` says in `notes`, and as a `UserWarning`, when it cannot use the labels in `action`, or for blocks of time the ids in `impression`, because some are missing or they are of several types, and what it leaves out then. No number changes ([D029](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md), [D030](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md)).
 
 ## [0.6.0] - 2026-12-30
 

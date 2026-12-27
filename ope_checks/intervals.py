@@ -146,13 +146,19 @@ def block_interval(
     mean, within = mean_weight(w, log.propensity, ids["log"], by_time)
     said = astray(mean, *within)
     for name, x in logs.items():
+        action = _ids("action", x)
         if ids[name] is None and x.impression is not None:
             by = ", and `mean_weight_range` goes by blocks of time alone" * (name == "log")
             said.append(
-                f"{unusable(name, x.impression)}. Until then no copies of rewarded rows are looked "
-                f"for in the {name}, `equal_rewards` is nan{by}"
+                f"{unusable('impression', name, x)}. Until then no copies of rewarded rows are "
+                f"looked for in the {name}, `equal_rewards` is nan{by}"
             )
-        said += twice(name, x, ids[name], _ids("action", x))
+        if action is None and x.action is not None:
+            said.append(
+                f"{unusable('action', name, x)}. Until then copies of rewarded rows can stay "
+                f"unseen in the {name} where a user has several rows at one time"
+            )
+        said += twice(name, x, ids[name], action) or []
     # rounded so that a level of 0.95 gives the percentiles 2.5 and 97.5 exactly
     tail = round(50 * (1 - level), 12)
     low, high = np.percentile(defined, [tail, 100 - tail])
@@ -223,16 +229,21 @@ def _ids(column, log):
         return None
 
 
-def unusable(name, ids):
-    """Why `_ids` gives None for the `ids` of a log, and what to do (docs/DECISIONS.md, D029)."""
-    lost = missing(ids)
+def unusable(column, name, log):
+    """Why `_ids` gives None for the labels of a log, and what to do (docs/DECISIONS.md, D029 and
+    D030)."""
+    lost = missing(getattr(log, column))
     if lost.any():
+        do = {
+            "impression": "Give each visitor without an account an id of their own",
+            "action": "Give every row its action, or a label such as 'unknown' where it is lost",
+        }[column]
         return (
-            f"`impression` is missing in {lost.sum():,} of the {len(ids):,} rows of the {name}, "
-            f"first in row {lost.argmax()}. Give each visitor without an account an id of their own"
+            f"`{column}` is missing in {lost.sum():,} of the {len(log):,} rows of the {name}, "
+            f"first in row {lost.argmax()}. {do}"
         )
     try:
-        codes("impression", {name: ids})
+        codes(column, {name: getattr(log, column)})
     except (TypeError, ValueError) as error:
         return str(error)
 
@@ -264,7 +275,10 @@ def twice(name, log, impression, action):
     the same reward, and rewards are too few for chance to pair them (docs/DECISIONS.md, D016
     and D017). `impression` and `action` hold the code of each row, or None: without the
     impressions no rows are alike. The estimate is divided by the mean of the reference, so
-    copies there move it the other way, as copies of amounts below 0 do."""
+    copies there move it the other way, as copies of amounts below 0 do.
+
+    None where only the action of each row, which the log does not give, could tell copies from
+    rows shown at one time (D030)."""
     rewarded = log.reward != 0
     if impression is None or rewarded.mean() > SELDOM:
         return []
@@ -276,8 +290,10 @@ def twice(name, log, impression, action):
     alike, pair = np.logical_and.reduce(others), rewarded[order][1:]
     copies = alike & same & pair
     k, n = int(copies.sum()), int(rewarded.sum())
-    if k < COPIES or k <= 0.01 * n or 2 * k <= alike.sum():
+    if k < COPIES or k <= 0.01 * n:
         return []
+    if 2 * k <= alike.sum():
+        return None if action is None else []
     adds = log.weight * log.reward
     high = (adds[order][1:][copies].mean() > adds.mean()) == (name == "log")
     if (log.reward[rewarded] == 1).all():

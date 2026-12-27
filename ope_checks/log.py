@@ -95,12 +95,18 @@ def indexes(columns, seen=()):
             continue
         for other, x in seen.items():
             if index.nlevels == x.nlevels and not len(index.symmetric_difference(x, sort=False)):
-                raise ValueError(
+                text = (
                     f"{name} and {other} have the same index labels in different orders, and rows "
-                    f"are read by position. Align them by the index first, as with "
-                    f"{name}.loc[{other}.index], or pass {name}.to_numpy() if row 0 of one belongs "
-                    "to row 0 of the other, and so on"
+                    "are read by position. Take all columns from one data frame"
                 )
+                if index.is_unique:
+                    text += (
+                        ". If a merge, reset_index or an array gave one of the two new labels, "
+                        f"they do not name its rows: pass {name}.to_numpy() if the rows match as "
+                        f"they stand. Only if {name} was sorted on its own does "
+                        f"{name}.loc[{other}.index] put it back"
+                    )
+                raise ValueError(text)
         seen[name] = index
     return seen
 

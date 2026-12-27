@@ -36,7 +36,7 @@ You need ope-checks 0.7.0, Python 3.10 or later, and here pandas with pyarrow. W
 | `time` | when, as a datetime or in seconds |
 | `propensity` | the probability with which your policy took this action at that moment |
 | `target` | the probability with which the new policy would take it: 1 or 0 if it does not pick at random |
-| `action` | which action |
+| `action` | which action. Needed where you show several items at once, to find copied orders |
 | `impression` | the user's id |
 
 ```python
