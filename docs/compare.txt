@@ -1,4 +1,5 @@
-Runs on a shared machine of 4 CPUs, from a checkout of commit 9c09ee9, which holds the registration of D021 to D024.
+Runs on a shared machine of 4 CPUs. The checkouts are those of commit 9c09ee9, which holds the registration of D021
+to D024, of 1b92eaa, which holds that of D027, and, for `units`, of the commit that its first line names.
 
 $ python docs/compare.py PUSH_LAB verdict
 ope_checks of commit 9c09ee928ea2ed9f1421805c6eeeb305679c7e9d, push-lab of 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
@@ -81,6 +82,81 @@ segments, 1/4 as 1/5 in one segment, no groups, 20,000 users, 50 logs: ours 0 / 
 segments: right verdicts 564 here and 680 there; estimates at most 3.5e-16 apart; the ends of the intervals 0.0330 of the width apart, two seeds of push-lab-ope 0.0334
 segments: 78 of 78 met
 segments: 757 seconds
+
+$ python docs/compare.py PUSH_LAB faults
+ope_checks of commit 9c09ee928ea2ed9f1421805c6eeeb305679c7e9d, push-lab of 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+faults, better, 1.1 times, 2,000 users, 200 logs: ours 0 / 45 / 21 / 134; theirs 0 / 74 / 44 / 82; by blocks 0 / 44 / 27 / 129; differ {'range': 52} | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, better, 1.1 times, 10,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, better, half, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, better, half, 10,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, better, half, id with 0.9, 2,000 users, 200 logs: ours 0 / 0 / 1 / 199; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200; differ {'one id': 1} | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, better, half, id with 0.9, 10,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, better, joined, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 189 / 0 / 0 / 11; by blocks 0 / 0 / 0 / 200; differ {'copies': 189} | ours: wrong <= 191: met, by blocks: wrong <= 191: met
+faults, better, joined, 10,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, better, large, 2,000 users, 200 logs: ours 0 / 15 / 185 / 0; theirs 0 / 16 / 184 / 0; by blocks 0 / 6 / 194 / 0; differ {'draws': 3} | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, better, large, 10,000 users, 200 logs: ours 0 / 54 / 146 / 0; theirs 0 / 51 / 149 / 0; by blocks 0 / 35 / 165 / 0; differ {'draws': 7} | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, better, never, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, better, never, 10,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, better, one group, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, better, one group, 10,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, better, right, id with 0.1, 2,000 users, 200 logs: ours 0 / 195 / 5 / 0; theirs 0 / 195 / 5 / 0; by blocks 0 / 195 / 5 / 0 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, better, right, id with 0.1, 10,000 users, 200 logs: ours 0 / 200 / 0 / 0; theirs 0 / 200 / 0 / 0; by blocks 0 / 200 / 0 / 0 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, better, shares, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, better, shares, 10,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, better, uniform, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, better, uniform, 10,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, worse, 1.1 times, 2,000 users, 200 logs: ours 0 / 71 / 0 / 129; theirs 0 / 129 / 0 / 71; by blocks 0 / 77 / 0 / 123; differ {'range': 58} | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, worse, 1.1 times, 10,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, worse, half, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, worse, half, 10,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, worse, half, id with 0.9, 2,000 users, 200 logs: ours 0 / 0 / 28 / 172; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200; differ {'one id': 28} | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, worse, half, id with 0.9, 10,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, worse, joined, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 195 / 0 / 0 / 5; by blocks 0 / 0 / 0 / 200; differ {'copies': 195} | ours: wrong <= 197: met, by blocks: wrong <= 197: met
+faults, worse, joined, 10,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 2 / 0 / 0 / 198; by blocks 0 / 0 / 0 / 200; differ {'copies': 2} | ours: wrong <= 4: met, by blocks: wrong <= 4: met
+faults, worse, large, 2,000 users, 200 logs: ours 0 / 0 / 200 / 0; theirs 0 / 0 / 200 / 0; by blocks 0 / 0 / 200 / 0 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, worse, large, 10,000 users, 200 logs: ours 0 / 0 / 200 / 0; theirs 0 / 0 / 200 / 0; by blocks 0 / 0 / 200 / 0 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, worse, never, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, worse, never, 10,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, worse, one group, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, worse, one group, 10,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, worse, right, id with 0.1, 2,000 users, 200 logs: ours 0 / 194 / 6 / 0; theirs 0 / 195 / 5 / 0; by blocks 0 / 195 / 5 / 0; differ {'draws': 1} | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, worse, right, id with 0.1, 10,000 users, 200 logs: ours 0 / 200 / 0 / 0; theirs 0 / 200 / 0 / 0; by blocks 0 / 200 / 0 / 0 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, worse, shares, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, worse, shares, 10,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, worse, uniform, 2,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults, worse, uniform, 10,000 users, 200 logs: ours 0 / 0 / 0 / 200; theirs 0 / 0 / 0 / 200; by blocks 0 / 0 / 0 / 200 | ours: wrong <= 2: met, by blocks: wrong <= 2: met
+faults: right verdicts 974 here and 1,060 there; estimates at most 0.0e+00 apart; the ends of the intervals 0.0321 of the width apart, two seeds of push-lab-ope 0.0324
+faults: 80 of 80 met
+faults: 2,232 seconds
+
+$ python docs/compare.py PUSH_LAB blocks
+ope_checks of commit 9c09ee928ea2ed9f1421805c6eeeb305679c7e9d, push-lab of 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+blocks, better, hour, 2,000 users, 400 logs: by blocks 0 / 51 / 349 / 0; by blocks, no ids 0 / 51 / 349 / 0 | by blocks: wrong <= 10: met
+blocks, better, hour, 10,000 users, 400 logs: by blocks 0 / 50 / 346 / 4; by blocks, no ids 0 / 50 / 346 / 4 | by blocks: wrong <= 10: met
+blocks, better, moves, 2,000 users, 400 logs: by blocks 0 / 223 / 177 / 0; by blocks, no ids 0 / 224 / 176 / 0 | by blocks: wrong <= 10: met
+blocks, better, moves, 10,000 users, 400 logs: by blocks 0 / 391 / 9 / 0; by blocks, no ids 0 / 391 / 9 / 0 | by blocks: wrong <= 10: met
+blocks, better, rows, 2,000 users, 400 logs: by blocks 0 / 226 / 174 / 0; by blocks, no ids 0 / 225 / 175 / 0 | by blocks: wrong <= 10: met
+blocks, better, rows, 10,000 users, 400 logs: by blocks 0 / 400 / 0 / 0; by blocks, no ids 0 / 400 / 0 / 0 | by blocks: wrong <= 10: met
+blocks, better, user, 2,000 users, 400 logs: by blocks 0 / 123 / 277 / 0; by blocks, no ids 1 / 174 / 143 / 82 | by blocks: wrong <= 10: met
+blocks, better, user, 10,000 users, 400 logs: by blocks 0 / 366 / 34 / 0; by blocks, no ids 0 / 316 / 3 / 81 | by blocks: wrong <= 10: met
+blocks, equal, hour, 2,000 users, 1,000 logs: by blocks 6 / 0 / 993 / 1; by blocks, no ids 6 / 0 / 993 / 1 | by blocks: wrong <= 70: met
+blocks, equal, hour, 10,000 users, 1,000 logs: by blocks 4 / 0 / 984 / 12; by blocks, no ids 4 / 0 / 984 / 12 | by blocks: wrong <= 70: met
+blocks, equal, moves, 2,000 users, 1,000 logs: by blocks 36 / 0 / 964 / 0; by blocks, no ids 37 / 0 / 963 / 0 | by blocks: wrong <= 70: met
+blocks, equal, moves, 10,000 users, 1,000 logs: by blocks 38 / 0 / 962 / 0; by blocks, no ids 38 / 0 / 962 / 0 | by blocks: wrong <= 70: met
+blocks, equal, rows, 2,000 users, 1,000 logs: by blocks 27 / 0 / 973 / 0; by blocks, no ids 28 / 0 / 972 / 0 | by blocks: wrong <= 70: met
+blocks, equal, rows, 10,000 users, 1,000 logs: by blocks 22 / 0 / 978 / 0; by blocks, no ids 23 / 0 / 977 / 0 | by blocks: wrong <= 70: met
+blocks, equal, user, 2,000 users, 1,000 logs: by blocks 27 / 0 / 973 / 0; by blocks, no ids 72 / 0 / 719 / 209 | by blocks: wrong <= 70: met
+blocks, equal, user, 10,000 users, 1,000 logs: by blocks 22 / 0 / 978 / 0; by blocks, no ids 66 / 0 / 720 / 214 | by blocks: wrong <= 70: met
+blocks, worse, hour, 2,000 users, 400 logs: by blocks 0 / 42 / 358 / 0; by blocks, no ids 0 / 42 / 358 / 0 | by blocks: wrong <= 10: met
+blocks, worse, hour, 10,000 users, 400 logs: by blocks 0 / 70 / 326 / 4; by blocks, no ids 0 / 70 / 326 / 4 | by blocks: wrong <= 10: met
+blocks, worse, moves, 2,000 users, 400 logs: by blocks 0 / 192 / 208 / 0; by blocks, no ids 0 / 191 / 209 / 0 | by blocks: wrong <= 10: met
+blocks, worse, moves, 10,000 users, 400 logs: by blocks 0 / 387 / 13 / 0; by blocks, no ids 0 / 387 / 13 / 0 | by blocks: wrong <= 10: met
+blocks, worse, rows, 2,000 users, 400 logs: by blocks 0 / 216 / 184 / 0; by blocks, no ids 0 / 219 / 181 / 0 | by blocks: wrong <= 10: met
+blocks, worse, rows, 10,000 users, 400 logs: by blocks 0 / 399 / 1 / 0; by blocks, no ids 0 / 399 / 1 / 0 | by blocks: wrong <= 10: met
+blocks, worse, user, 2,000 users, 400 logs: by blocks 0 / 113 / 287 / 0; by blocks, no ids 0 / 162 / 166 / 72 | by blocks: wrong <= 10: met
+blocks, worse, user, 10,000 users, 400 logs: by blocks 0 / 378 / 22 / 0; by blocks, no ids 0 / 306 / 5 / 89 | by blocks: wrong <= 10: met
+blocks: 24 of 24 met
+blocks: 229 seconds
 
 $ python docs/compare.py PUSH_LAB range
 ope_checks of commit 9c09ee928ea2ed9f1421805c6eeeb305679c7e9d, push-lab of 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
@@ -167,31 +243,136 @@ stochastic, kept, 20,000 users: 0 of 500, <= 1: True
 range: 78 of 80 met
 range: 379 seconds
 
-$ python docs/compare.py PUSH_LAB blocks
-ope_checks of commit 9c09ee928ea2ed9f1421805c6eeeb305679c7e9d, push-lab of 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
-blocks, better, hour, 2,000 users, 400 logs: by blocks 0 / 51 / 349 / 0; by blocks, no ids 0 / 51 / 349 / 0 | by blocks: wrong <= 10: met
-blocks, better, hour, 10,000 users, 400 logs: by blocks 0 / 50 / 346 / 4; by blocks, no ids 0 / 50 / 346 / 4 | by blocks: wrong <= 10: met
-blocks, better, moves, 2,000 users, 400 logs: by blocks 0 / 223 / 177 / 0; by blocks, no ids 0 / 224 / 176 / 0 | by blocks: wrong <= 10: met
-blocks, better, moves, 10,000 users, 400 logs: by blocks 0 / 391 / 9 / 0; by blocks, no ids 0 / 391 / 9 / 0 | by blocks: wrong <= 10: met
-blocks, better, rows, 2,000 users, 400 logs: by blocks 0 / 226 / 174 / 0; by blocks, no ids 0 / 225 / 175 / 0 | by blocks: wrong <= 10: met
-blocks, better, rows, 10,000 users, 400 logs: by blocks 0 / 400 / 0 / 0; by blocks, no ids 0 / 400 / 0 / 0 | by blocks: wrong <= 10: met
-blocks, better, user, 2,000 users, 400 logs: by blocks 0 / 123 / 277 / 0; by blocks, no ids 1 / 174 / 143 / 82 | by blocks: wrong <= 10: met
-blocks, better, user, 10,000 users, 400 logs: by blocks 0 / 366 / 34 / 0; by blocks, no ids 0 / 316 / 3 / 81 | by blocks: wrong <= 10: met
-blocks, equal, hour, 2,000 users, 1,000 logs: by blocks 6 / 0 / 993 / 1; by blocks, no ids 6 / 0 / 993 / 1 | by blocks: wrong <= 70: met
-blocks, equal, hour, 10,000 users, 1,000 logs: by blocks 4 / 0 / 984 / 12; by blocks, no ids 4 / 0 / 984 / 12 | by blocks: wrong <= 70: met
-blocks, equal, moves, 2,000 users, 1,000 logs: by blocks 36 / 0 / 964 / 0; by blocks, no ids 37 / 0 / 963 / 0 | by blocks: wrong <= 70: met
-blocks, equal, moves, 10,000 users, 1,000 logs: by blocks 38 / 0 / 962 / 0; by blocks, no ids 38 / 0 / 962 / 0 | by blocks: wrong <= 70: met
-blocks, equal, rows, 2,000 users, 1,000 logs: by blocks 27 / 0 / 973 / 0; by blocks, no ids 28 / 0 / 972 / 0 | by blocks: wrong <= 70: met
-blocks, equal, rows, 10,000 users, 1,000 logs: by blocks 22 / 0 / 978 / 0; by blocks, no ids 23 / 0 / 977 / 0 | by blocks: wrong <= 70: met
-blocks, equal, user, 2,000 users, 1,000 logs: by blocks 27 / 0 / 973 / 0; by blocks, no ids 72 / 0 / 719 / 209 | by blocks: wrong <= 70: met
-blocks, equal, user, 10,000 users, 1,000 logs: by blocks 22 / 0 / 978 / 0; by blocks, no ids 66 / 0 / 720 / 214 | by blocks: wrong <= 70: met
-blocks, worse, hour, 2,000 users, 400 logs: by blocks 0 / 42 / 358 / 0; by blocks, no ids 0 / 42 / 358 / 0 | by blocks: wrong <= 10: met
-blocks, worse, hour, 10,000 users, 400 logs: by blocks 0 / 70 / 326 / 4; by blocks, no ids 0 / 70 / 326 / 4 | by blocks: wrong <= 10: met
-blocks, worse, moves, 2,000 users, 400 logs: by blocks 0 / 192 / 208 / 0; by blocks, no ids 0 / 191 / 209 / 0 | by blocks: wrong <= 10: met
-blocks, worse, moves, 10,000 users, 400 logs: by blocks 0 / 387 / 13 / 0; by blocks, no ids 0 / 387 / 13 / 0 | by blocks: wrong <= 10: met
-blocks, worse, rows, 2,000 users, 400 logs: by blocks 0 / 216 / 184 / 0; by blocks, no ids 0 / 219 / 181 / 0 | by blocks: wrong <= 10: met
-blocks, worse, rows, 10,000 users, 400 logs: by blocks 0 / 399 / 1 / 0; by blocks, no ids 0 / 399 / 1 / 0 | by blocks: wrong <= 10: met
-blocks, worse, user, 2,000 users, 400 logs: by blocks 0 / 113 / 287 / 0; by blocks, no ids 0 / 162 / 166 / 72 | by blocks: wrong <= 10: met
-blocks, worse, user, 10,000 users, 400 logs: by blocks 0 / 378 / 22 / 0; by blocks, no ids 0 / 306 / 5 / 89 | by blocks: wrong <= 10: met
-blocks: 24 of 24 met
-blocks: 229 seconds
+$ python docs/compare.py PUSH_LAB split
+ope_checks of commit 1b92eaabc073e9e95510a3e88d05d994a5252501, push-lab of 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+split, heavy, kept, 5,000 users, 2,000 logs: on the log 21; only in a segment 0 here and 0 by the number of D014; push-lab-ope in all 15
+split, heavy, kept, 20,000 users, 500 logs: on the log 2; only in a segment 0 here and 1 by the number of D014; push-lab-ope in all 0
+split: 135 seconds
+
+$ COMPARE_SEED=20270108 python docs/compare.py PUSH_LAB groups
+ope_checks of commit 1b92eaabc073e9e95510a3e88d05d994a5252501, push-lab of 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+groups, account, free, 60 users, 1,959 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 20: True
+groups, account, free, 200 users, 1,992 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 20: True
+groups, account, free, 1,000 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, account, free, 5,000 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, account, free, 20,000 users, 500 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 1: True
+groups, account, kept, 60 users, 1,669 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 20: True
+groups, account, kept, 200 users, 1,789 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 20: True
+groups, account, kept, 1,000 users, 1,946 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, account, kept, 5,000 users, 2,000 logs: on the log 0; only in a segment 0 here and 3 by the number of D014 | here <= 4: True
+groups, account, kept, 20,000 users, 500 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 1: True
+groups, explore, free, 60 users, 1,839 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 20: True
+groups, explore, free, 200 users, 1,939 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 20: True
+groups, explore, free, 1,000 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, explore, free, 5,000 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, explore, free, 20,000 users, 500 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 1: True
+groups, explore, kept, 60 users, 1,682 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 20: True
+groups, explore, kept, 200 users, 1,797 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 20: True
+groups, explore, kept, 1,000 users, 1,948 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, explore, kept, 5,000 users, 1,999 logs: on the log 1; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, explore, kept, 20,000 users, 500 logs: on the log 1; only in a segment 0 here and 0 by the number of D014 | here <= 1: True
+groups, follows, free, 60 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 20: True
+groups, follows, free, 200 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 20: True
+groups, follows, free, 1,000 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, follows, free, 5,000 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, follows, free, 20,000 users, 500 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 1: True
+groups, follows, kept, 60 users, 2,000 logs: on the log 0; only in a segment 2 here and 2 by the number of D014 | here <= 20: True
+groups, follows, kept, 200 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 20: True
+groups, follows, kept, 1,000 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, follows, kept, 5,000 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, follows, kept, 20,000 users, 500 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 1: True
+groups, greedy, free, 60 users, 1,995 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 20: True
+groups, greedy, free, 200 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 20: True
+groups, greedy, free, 1,000 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, greedy, free, 5,000 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, greedy, free, 20,000 users, 500 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 1: True
+groups, greedy, kept, 60 users, 1,900 logs: on the log 0; only in a segment 1 here and 1 by the number of D014 | here <= 20: True
+groups, greedy, kept, 200 users, 1,985 logs: on the log 0; only in a segment 1 here and 1 by the number of D014 | here <= 20: True
+groups, greedy, kept, 1,000 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, greedy, kept, 5,000 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, greedy, kept, 20,000 users, 500 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 1: True
+groups, heavy, free, 60 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 20: True
+groups, heavy, free, 200 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 20: True
+groups, heavy, free, 1,000 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, heavy, free, 5,000 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, heavy, free, 20,000 users, 500 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 1: True
+groups, heavy, kept, 60 users, 1,664 logs: on the log 0; only in a segment 1 here and 1 by the number of D014 | here <= 20: True
+groups, heavy, kept, 200 users, 1,804 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 20: True
+groups, heavy, kept, 1,000 users, 1,961 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, heavy, kept, 5,000 users, 2,000 logs: on the log 16; only in a segment 0 here and 6 by the number of D014 | here <= 4: True
+groups, heavy, kept, 20,000 users, 500 logs: on the log 1; only in a segment 0 here and 1 by the number of D014 | here <= 1: True
+groups, many, free, 60 users, 1,995 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 20: True
+groups, many, free, 200 users, 1,999 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 20: True
+groups, many, free, 1,000 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, many, free, 5,000 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, many, free, 20,000 users, 500 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 1: True
+groups, many, kept, 60 users, 1,993 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 20: True
+groups, many, kept, 200 users, 1,999 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 20: True
+groups, many, kept, 1,000 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, many, kept, 5,000 users, 2,000 logs: on the log 1; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, many, kept, 20,000 users, 500 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 1: True
+groups, small, free, 60 users, 1,743 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 20: True
+groups, small, free, 200 users, 1,894 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 20: True
+groups, small, free, 1,000 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, small, free, 5,000 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, small, free, 20,000 users, 500 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 1: True
+groups, small, kept, 60 users, 1,426 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 20: True
+groups, small, kept, 200 users, 1,661 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 20: True
+groups, small, kept, 1,000 users, 1,965 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, small, kept, 5,000 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, small, kept, 20,000 users, 500 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 1: True
+groups, stochastic, free, 60 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 20: True
+groups, stochastic, free, 200 users, 2,000 logs: on the log 0; only in a segment 1 here and 0 by the number of D014 | here <= 20: True
+groups, stochastic, free, 1,000 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, stochastic, free, 5,000 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, stochastic, free, 20,000 users, 500 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 1: True
+groups, stochastic, kept, 60 users, 1,998 logs: on the log 0; only in a segment 2 here and 2 by the number of D014 | here <= 20: True
+groups, stochastic, kept, 200 users, 2,000 logs: on the log 0; only in a segment 2 here and 2 by the number of D014 | here <= 20: True
+groups, stochastic, kept, 1,000 users, 2,000 logs: on the log 0; only in a segment 1 here and 1 by the number of D014 | here <= 4: True
+groups, stochastic, kept, 5,000 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 4: True
+groups, stochastic, kept, 20,000 users, 500 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 1: True
+groups, (ii) shares of the log, 500 users, 200 logs: found 200 here and 200 by the number of D014 | at most 4 fewer: True
+groups, (ii) shares of the log, 1,000 users, 200 logs: found 200 here and 200 by the number of D014 | at most 4 fewer: True
+groups, (ii) shares of the log, 2,000 users, 200 logs: found 200 here and 200 by the number of D014 | at most 4 fewer: True
+groups, (ii) shares of the log, an action at 1%, 500 users, 200 logs: found 200 here and 200 by the number of D014 | at most 4 fewer: True
+groups, (ii) shares of the log, an action at 1%, 1,000 users, 200 logs: found 200 here and 200 by the number of D014 | at most 4 fewer: True
+groups, (ii) shares of the log, an action at 1%, 2,000 users, 200 logs: found 200 here and 200 by the number of D014 | at most 4 fewer: True
+groups, (iii) never sent, 500 users, 200 logs: found 200 here and 111 by the number of D014 | at most 4 fewer: True
+groups, (iii) never sent, 1,000 users, 200 logs: found 200 here and 200 by the number of D014 | at most 4 fewer: True
+groups, (iii) never sent, 2,000 users, 200 logs: found 200 here and 200 by the number of D014 | at most 4 fewer: True
+groups, (iii) never sent, an action at 1%, 500 users, 200 logs: found 0 here and 0 by the number of D014 | at most 4 fewer: True
+groups, (iii) never sent, an action at 1%, 1,000 users, 200 logs: found 0 here and 0 by the number of D014 | at most 4 fewer: True
+groups, (iii) never sent, an action at 1%, 2,000 users, 200 logs: found 200 here and 23 by the number of D014 | at most 4 fewer: True
+groups, (iii) never sent, second world, 500 users, 200 logs: found 200 here and 200 by the number of D014 | at most 4 fewer: True
+groups, (iii) never sent, second world, 1,000 users, 200 logs: found 200 here and 200 by the number of D014 | at most 4 fewer: True
+groups, (iii) never sent, second world, 2,000 users, 200 logs: found 200 here and 200 by the number of D014 | at most 4 fewer: True
+groups, (iii) never sent, second world, an action at 1%, 500 users, 200 logs: found 0 here and 0 by the number of D014 | at most 4 fewer: True
+groups, (iii) never sent, second world, an action at 1%, 1,000 users, 200 logs: found 0 here and 0 by the number of D014 | at most 4 fewer: True
+groups, (iii) never sent, second world, an action at 1%, 2,000 users, 200 logs: found 0 here and 0 by the number of D014 | at most 4 fewer: True
+groups, (iv) 1/4 as 1/3 in one segment, 500 users, 200 logs: found 4 here and 2 by the number of D014 | at most 4 fewer: True
+groups, (iv) 1/4 as 1/3 in one segment, 1,000 users, 200 logs: found 88 here and 80 by the number of D014 | at most 4 fewer: True
+groups, (iv) 1/4 as 1/3 in one segment, 2,000 users, 200 logs: found 200 here and 200 by the number of D014 | at most 4 fewer: True
+groups, (iv) 1/4 as 1/3 in one segment, an action at 1%, 500 users, 200 logs: found 0 here and 0 by the number of D014 | at most 4 fewer: True
+groups, (iv) 1/4 as 1/3 in one segment, an action at 1%, 1,000 users, 200 logs: found 0 here and 0 by the number of D014 | at most 4 fewer: True
+groups, (iv) 1/4 as 1/3 in one segment, an action at 1%, 2,000 users, 200 logs: found 0 here and 0 by the number of D014 | at most 4 fewer: True
+groups, (v) change of the sender, 500 users, 200 logs: found 200 here and 200 by the number of D014 | at most 4 fewer: True
+groups, (v) change of the sender, 1,000 users, 200 logs: found 200 here and 200 by the number of D014 | at most 4 fewer: True
+groups, (v) change of the sender, 2,000 users, 200 logs: found 200 here and 200 by the number of D014 | at most 4 fewer: True
+groups, (v) change of the sender, an action at 1%, 500 users, 200 logs: found 200 here and 200 by the number of D014 | at most 4 fewer: True
+groups, (v) change of the sender, an action at 1%, 1,000 users, 200 logs: found 200 here and 200 by the number of D014 | at most 4 fewer: True
+groups, (v) change of the sender, an action at 1%, 2,000 users, 200 logs: found 200 here and 200 by the number of D014 | at most 4 fewer: True
+groups, 1/4 as 1/5 in one segment, 500 users, 200 logs: found 1 here and 1 by the number of D014 | at most 4 fewer: True
+groups, 1/4 as 1/5 in one segment, 1,000 users, 200 logs: found 12 here and 12 by the number of D014 | at most 4 fewer: True
+groups, 1/4 as 1/5 in one segment, 2,000 users, 200 logs: found 103 here and 103 by the number of D014 | at most 4 fewer: True
+groups, 1/4 as 1/5 in one segment, an action at 1%, 500 users, 200 logs: found 1 here and 1 by the number of D014 | at most 4 fewer: True
+groups, 1/4 as 1/5 in one segment, an action at 1%, 1,000 users, 200 logs: found 14 here and 14 by the number of D014 | at most 4 fewer: True
+groups, 1/4 as 1/5 in one segment, an action at 1%, 2,000 users, 200 logs: found 100 here and 100 by the number of D014 | at most 4 fewer: True
+groups, never, an action kept for a user, 500 users, 200 logs: found 200 here and 200 by the number of D014 | at most 4 fewer: True
+groups, never, an action kept for a user, 2,000 users, 200 logs: found 200 here and 200 by the number of D014 | at most 4 fewer: True
+groups, never, an action kept for a user, 5,000 users, 200 logs: found 200 here and 200 by the number of D014 | at most 4 fewer: True
+groups, shares, an action kept for a user, 500 users, 200 logs: found 0 here and 0 by the number of D014 | at most 4 fewer: True
+groups, shares, an action kept for a user, 2,000 users, 200 logs: found 92 here and 92 by the number of D014 | at most 4 fewer: True
+groups, shares, an action kept for a user, 5,000 users, 200 logs: found 200 here and 200 by the number of D014 | at most 4 fewer: True
+groups: found in all 5,215 here, more than 4,939 by the number of D014: True
+groups: 123 of 123 met
+groups: 2,595 seconds

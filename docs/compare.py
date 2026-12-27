@@ -92,11 +92,13 @@ def column(weight, p):
     return np.minimum(weight * p, 1)
 
 
-def in_columns(log, t=None):
-    """The log of push-lab in this package. Without times `t` the rows come a minute apart."""
+def in_columns(log, t=None, action=None):
+    """The log of push-lab in this package. Without times `t` the rows come a minute apart, and
+    without `action` the group stands for it: only `coverage_check` reads the rates by action."""
     p = log.propensity
     t = np.arange(len(p)) if t is None else t
-    return Log(log.reward, 60.0 * t, p, column(log.weight, p), log.segment, log.cluster)
+    action = log.segment if action is None else action
+    return Log(log.reward, 60.0 * t, p, column(log.weight, p), action, log.cluster)
 
 
 def ours(log, seed, t=None, minutes="impressions"):
@@ -304,7 +306,13 @@ def judged(task):
             b = ours(log, r, t)
             found["by users"] = [named(b.verdict, better)]
             if r < 10 and better is None:
-                check = coverage_check(in_columns(log, t), units=("impressions", 60), seed=r)
+                # one of the two that the target and the current policy take there, or the third
+                best = BEST[log.segment]
+                action = np.where(
+                    log.weight > 0, best, np.where(log.current_weight > 0, 0, 3 - best)
+                )
+                columns = in_columns(log, t, action)
+                check = coverage_check(columns, units=("impressions", 60), seed=r)
                 found["label by users"] = [check["impressions"].label]
                 found["label by blocks"] = [check[60].label]
         if part not in ("blocks", "units"):
