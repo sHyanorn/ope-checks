@@ -398,6 +398,7 @@ def test_impressions_are_resampled_only_where_a_log_has_them():
         block_interval(log, minutes="rows")  # type: ignore[arg-type]
 
 
+@pytest.mark.filterwarnings("ignore:the mean weight is")
 def test_ess_falls_to_the_rows_that_hold_the_weight():
     time = np.arange(120) * MINUTE
     reward = np.arange(120) % 2
@@ -508,17 +509,45 @@ def joined(seed, lines, action=True):
     return Log(**{name: np.repeat(column, times) for name, column in x.items()}), len(order)
 
 
+def said_of(log, minutes, reference=None):
+    """The notes, which are the warnings as well, each once and at the line of the call."""
+    with warnings.catch_warnings(record=True) as warned:
+        warnings.simplefilter("always")
+        ci = block_interval(log, minutes=minutes, reference=reference, n_replicates=10, seed=0)
+    assert [str(w.message) for w in warned] == list(ci.notes)
+    assert all(w.category is UserWarning and w.filename == __file__ for w in warned)
+    return ci.notes
+
+
+@pytest.mark.parametrize("minutes", [60, "impressions"])
+def test_a_propensity_column_at_half_its_value_is_named(minutes):
+    log, _ = joined(6, lambda i: 1)
+    columns = {name: getattr(log, name) for name in ("reward", "time", "target", "impression")}
+    right, half = (Log(propensity=log.propensity / k, **columns) for k in (1, 2))
+    assert said_of(right, minutes) == ()
+    (note,) = said_of(half, minutes)
+    assert note.startswith(f"the mean weight is {2 * right.weight.mean():.3f}, where right ")
+
+
+def test_users_who_keep_an_action_are_judged_by_their_id_where_blocks_are_resampled():
+    # 42 of 60 users drew the action of the target, which had a probability of 0.5
+    user = np.repeat(np.arange(60), 50)
+    kept = np.random.default_rng(3).permutation(np.arange(60) % 10 < 7)[user]
+    time = np.random.default_rng(4).uniform(0, 172_800, len(user))
+    with_id, apart = (
+        Log(kept, time, np.full(3_000, 0.5), kept, impression=x) for x in (user, None)
+    )
+    assert with_id.weight.mean() == pytest.approx(1.4)
+    assert said_of(with_id, 60) == ()
+    (note,) = said_of(apart, 60)
+    assert "resample users, with their id as `impression`" in note
+
+
 @pytest.mark.parametrize("minutes", [60, "impressions"])
 @pytest.mark.parametrize("action", [False, True])
 def test_orders_that_a_join_repeats_are_named(minutes, action):
     def said(log, reference=None):
-        """The notes, which are the warnings as well, each once and at the line of the call."""
-        with warnings.catch_warnings(record=True) as warned:
-            warnings.simplefilter("always")
-            ci = block_interval(log, minutes=minutes, reference=reference, n_replicates=10, seed=0)
-        assert [str(w.message) for w in warned] == list(ci.notes)
-        assert all(w.category is UserWarning and w.filename == __file__ for w in warned)
-        return ci.notes
+        return said_of(log, minutes, reference)
 
     once, _ = joined(6, lambda i: 1, action)
     assert said(once) == ()
@@ -563,23 +592,24 @@ def test_the_mean_weight_and_its_range_are_those_of_the_formula(likely):
     log = Log(np.arange(n) % 2, time, propensity=b, target=target, impression=user)
     w = target / b
     cut = np.minimum(w, n**0.5)
-    units: dict = {"impressions": user, 60: np.arange(n) // 60}
-    for minutes, unit in units.items():
+    units: dict = {"impressions": [user], 60: [user, np.arange(n) // 60]}
+    for minutes, by in units.items():
 
-        def together(w, unit=unit, minutes=minutes):
+        def together(w):
             x = w - 1
-            by_unit = sum(x[unit == u].sum() ** 2 for u in np.unique(unit)) / (x**2).sum()
-            return by_unit if minutes == "impressions" else 1
+            return sum(x[user == u].sum() ** 2 for u in np.unique(user)) / (x**2).sum()
 
-        def error(w, unit=unit, together=together):
-            left_out = [w.mean() - w[unit != u].mean() for u in np.unique(unit)]
+        def error(w, by=by, together=together):
+            left_out = [
+                sum((w.mean() - w[unit != u].mean()) ** 2 for u in np.unique(unit)) for unit in by
+            ]
             least = together(w) * ((w - 1) ** 2 * b / (1 - b)).sum() / n**2
-            return max(np.square(left_out).sum(), least, w.var() / n) ** 0.5
+            return max(*left_out, least, w.var() / n) ** 0.5
 
         low = 1 - 5 * error(w) - 10 * together(w) / (n * b.min())
         high = 1 + 5 * error(cut) + (w - cut).mean()
         got = block_interval(log, minutes=minutes, n_replicates=10, seed=0)
-        assert low > 0 and (minutes == 60 or together(w) > 1)
+        assert low > 0 and together(w) > 1
         assert got.mean_weight == pytest.approx(w.mean())
         assert got.mean_weight_range == pytest.approx((low, high))
 

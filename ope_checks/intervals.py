@@ -26,6 +26,7 @@ ERRORS, ROUNDING, UNSEEN = 5, 0.001, 10
 # the fewest copies.
 SELDOM, COPIES = 0.2, 5
 COPIED = "are exact copies of another"
+ASTRAY = "the mean weight is"
 
 
 @dataclass(frozen=True, eq=False)
@@ -44,10 +45,11 @@ class Interval:
     amounts, or one user, hold most of its spread it is near their number, and the interval
     can miss the true value more often than it says. It is nan where the ids in `impression`
     cannot be sorted.
-    `notes` says where rewarded rows are in the log more than once, as after a join with a table
-    of order lines, and what to do; the estimate can then be far off, and its interval with it.
-    `block_interval` warns of it too. It is empty where nothing is found, and needs the ids in
-    `impression`. With `action` it finds more.
+    `notes` says what looks wrong in the log and what to do, and `block_interval` warns of it
+    too: a mean weight outside its range, as with a wrong propensity column, and rewarded rows
+    that are in the log more than once, as after a join with a table of order lines. The estimate
+    can then be far off, and its interval with it. It is empty where nothing is found. Copies are
+    found by the ids in `impression`, and more of them with `action`.
     """
 
     estimate: float
@@ -153,8 +155,6 @@ def block_interval(
         raise ValueError("the target gives no weight to any row")
     if not (w * log.reward).any():
         raise ValueError("the log has no reward that the target gives weight to")
-    unit = "impression" if minutes == "impressions" else "block"
-    mean, within = mean_weight(w, log.propensity, **{unit: block["log"]})
 
     replicates = np.concatenate(
         [
@@ -170,11 +170,15 @@ def block_interval(
             "their blocks hold no rows, with SNIPS no weight, or no reward of the reference"
         )
     ids = {name: _ids("impression", x) for name, x in logs.items()}
-    said = [y for name, x in logs.items() for y in twice(name, x, ids[name], _ids("action", x))]
+    by_time = None if minutes == "impressions" else block["log"]
+    mean, within = mean_weight(w, log.propensity, ids["log"], by_time)
+    said = astray(mean, *within)
+    for name, x in logs.items():
+        said += twice(name, x, ids[name], _ids("action", x))
     # rounded so that a level of 0.95 gives the percentiles 2.5 and 97.5 exactly
     tail = round(50 * (1 - level), 12)
     low, high = np.percentile(defined, [tail, 100 - tail])
-    for text in said:  # for those who read no more than the two ends (D017)
+    for text in said:  # for those who read no more than the two ends (D017, D019)
         warnings.warn(text, stacklevel=2)
     return Interval(
         float(estimate),
@@ -205,6 +209,23 @@ def _ids(column, log):
         return None if x is None else codes(column, {"log": x})
     except ValueError:
         return None
+
+
+def astray(mean, low, high):
+    """What to say of a mean weight outside its range (docs/DECISIONS.md, D014 and D019)."""
+    if low <= mean <= high:
+        return []
+    never = " for actions of the target that the logging policy never took," * (mean < 1)
+    return [
+        f"{ASTRAY} {mean:.3f}, where right probabilities keep it within {low:.3f} to {high:.3f}: "
+        "neither the estimate nor its interval can be trusted, whatever the labels of "
+        "`coverage_check` say. Look at the propensity column (the probability with which the "
+        "logging policy took the logged action at that time, in its own row and not clipped),"
+        f"{never} at the target column (the new policy's probability of the same action) and for "
+        "rows left out of the log. If the logging policy drew an action once and kept it for a "
+        "user or for hours, the probabilities can be right and the interval too narrow: resample "
+        "users, with their id as `impression`, or blocks at least that long"
+    ]
 
 
 def twice(name, log, impression, action):

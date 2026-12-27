@@ -786,6 +786,7 @@ def chosen_log(seed=0, *, users=600, rounds=20):
     }
 
 
+@pytest.mark.filterwarnings("ignore:the mean weight is")
 @pytest.mark.parametrize("fault", ["none", "above", "below"])
 def test_a_mean_weight_away_from_one_is_the_first_note(fault):
     x = chosen_log()
@@ -798,6 +799,9 @@ def test_a_mean_weight_away_from_one_is_the_first_note(fault):
     assert {"none": low <= mean <= high, "above": mean > high, "below": mean < low}[fault]
     said = [i for i, note in enumerate(check.calibration["notes"]) if "mean weight" in note]
     assert said == ([] if fault == "none" else [0])
+    # `block_interval` says the same, to the last figure
+    ci = block_interval(log, minutes=10, n_replicates=10, seed=0)
+    assert list(ci.notes) == check.calibration["notes"][: len(said)]
     if said:
         note = check.calibration["notes"][0]
         assert note.startswith(
@@ -833,15 +837,16 @@ def again(x, rows):
     return {name: np.r_[column, column[rows]] for name, column in x.items()}
 
 
-def copied_interval(log):
-    """That of `block_interval` with a tenth of the rows, all rewarded, in the log twice, and a
-    warning of its own."""
+def noted_interval(log):
+    """That of `block_interval` with a tenth of the rows, all rewarded, in the log twice and the
+    propensities at half their value, and a warning of its own."""
     warnings.warn("of one's own", stacklevel=2)
     rows = np.r_[np.arange(len(log)), np.flatnonzero(log.reward)]
     names = ("reward", "time", "propensity", "target", "action", "impression")
-    log = Log(**{name: getattr(log, name)[rows] for name in names})
+    x = {name: getattr(log, name)[rows] for name in names}
+    log = Log(**x | {"propensity": x["propensity"] / 2})
     ci = block_interval(log, minutes=10, n_replicates=10, seed=0)
-    assert ci.notes
+    assert len(ci.notes) == 2
     return ci.low, ci.high
 
 
@@ -861,7 +866,7 @@ def test_rewarded_rows_that_are_in_the_log_twice_are_named():
         coverage_check(
             Log(**again(x, rewarded[:40])),
             units=(10,),
-            intervals={"copied": copied_interval},
+            intervals={"noted": noted_interval},
             **FEW,
         )
     assert [str(w.message) for w in warned] == ["of one's own"] * 6

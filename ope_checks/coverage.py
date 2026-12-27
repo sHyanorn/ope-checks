@@ -19,7 +19,17 @@ from typing import Any, Literal
 import numpy as np
 
 from ope_checks import model, moments, reading
-from ope_checks.intervals import COPIED, _integer, _seed, effective, mean_weight, twice, two_blocks
+from ope_checks.intervals import (
+    ASTRAY,
+    COPIED,
+    _integer,
+    _seed,
+    astray,
+    effective,
+    mean_weight,
+    twice,
+    two_blocks,
+)
 from ope_checks.log import Log, codes
 from ope_checks.resampling import Resampler
 
@@ -134,7 +144,7 @@ def coverage_check(
         None if log.impression is None else rows[0].impression,
         rows[0].t // (max(lengths) * model.MINUTE_US) if lengths else None,
     )
-    said = [_wrong(mean, low, high)] if not low <= mean <= high else []
+    said = astray(mean, low, high)
     for name, x, r, a in zip(("log", "reference"), logs, rows, actions, strict=False):
         said += twice(name, x, None if x.impression is None else r.impression, a)
         said += _late(name, x, r)
@@ -189,7 +199,7 @@ def coverage_check(
         j = ("ips", "snips").index(estimator)  # the place of the estimate among the quantities
         with warnings.catch_warnings():
             # an interval of one's own may call `block_interval`, and the notes say it once
-            warnings.filterwarnings("ignore", f".*{COPIED}")
+            warnings.filterwarnings("ignore", f"{ASTRAY}|.*{COPIED}")
             estimate, low, high, sd = _simulate(
                 resampler, rows, setting, n_data_sets, seed, x, j, logs, own
             )
@@ -210,18 +220,6 @@ def coverage_check(
             if c is not None and c.label in ("adequate", "over-covers"):
                 out["dependent"][unit] = dataclasses.replace(c, label="unresolved")
     return CoverageCheck(out["dependent"], out["independent"], calibration, seed)
-
-
-def _wrong(mean, low, high):
-    """What to say of a mean weight outside its range (docs/DECISIONS.md, D014)."""
-    return (
-        f"the mean weight is {mean:.3f}, where right probabilities keep it within {low:.3f} to "
-        f"{high:.3f}: neither the estimate nor its interval can be trusted, whatever the labels "
-        "say. Look at the propensity column (the logging policy's probability of the logged "
-        "action, in its own row and not clipped), at the target column (the new policy's "
-        "probability of the same action) and for rows left out of the log"
-        + (", and for actions of the target that the logging policy never took" * (mean < 1))
-    )
 
 
 def _late(name, log, r):

@@ -1,9 +1,10 @@
-"""How often `coverage_check` says that the mean weight looks wrong, on logs with right
-probabilities and on logs with a fault.
+"""How often `coverage_check` and `block_interval` say that the mean weight looks wrong, on logs
+with right probabilities and on logs with a fault.
 
 python docs/weights.py clean LOGS, from the root of the checkout,
-python docs/weights.py faults LOGS, and
-python docs/weights.py labels LOGS
+python docs/weights.py faults LOGS,
+python docs/weights.py labels LOGS, and
+python docs/weights.py intervals LOGS KEPT
 
 Each log draws a world of its own: 2 to 20 actions, a feature vector of each user and of
 each row, a logging policy and a target that score the actions by the features. A policy
@@ -30,6 +31,13 @@ of the estimate over the target's mean reward.
 `labels` gives, for some of the faults, what `coverage_check` reads for the unit
 `"impressions"` on LOGS such logs (1,000 data sets, 500 replicates).
 
+`intervals` draws LOGS logs of their own in each cell of `clean` and counts those whose mean
+weight `block_interval` notes (D019), by impressions and by blocks of 10 and 60 minutes. Every
+reward is 1, since the note does not read them. Then it draws KEPT logs of 1,000 users with 20
+rows each over 336 hours whose action is drawn once and kept, for a user, an hour or a day, and
+gives by way of resampling the share noted and the share whose 95% interval (1,000 replicates)
+holds the target's mean reward.
+
 Every draw comes from a fixed seed.
 """
 
@@ -39,6 +47,7 @@ import platform
 import subprocess
 import sys
 import time
+import warnings
 from collections import Counter
 from multiprocessing import Pool
 from pathlib import Path
@@ -47,8 +56,9 @@ import numpy as np
 
 import ope_checks
 from ope_checks import Log, block_interval, coverage_check
-from ope_checks.intervals import mean_weight
+from ope_checks.intervals import ASTRAY, COPIED, mean_weight
 
+warnings.filterwarnings("ignore", f"{ASTRAY}|.*{COPIED}")  # they are counted, or planted
 HOUR = 3_600  # seconds
 MILD = ("uniform", "best 0.2", "softmax 0.5")
 SHARP = ("best 0.01", "best 0.05", "softmax 1", "softmax 2", "softmax 4")
@@ -58,6 +68,7 @@ CELLS = [
     *(("account", *x) for x in itertools.product(("fresh", "kept"), ("mild", "sharp"))),
     *(("hours", hours, x) for x in ("mild", "sharp") for hours in (24, 336)),
 ]
+KEPT = ("a user", "an hour", "a day")
 FAULTED = ("softmax 0.5", "softmax 1", "softmax 2", "best 0.1", "best 0.3", "softmax 1 or any")
 
 
@@ -82,10 +93,9 @@ def taken(rng, p, user=None):
     return (u[:, None] > p.cumsum(axis=1)).sum(axis=1).clip(max=p.shape[1] - 1)
 
 
-def clean(cell, i):
-    """Whether right probabilities give a mean weight outside its range, or None where the
-    target gives weight to no row, which both functions refuse; the signs of the world."""
-    rng = np.random.default_rng([20261228, 1, CELLS.index(cell), i])
+def sound(rng, cell):
+    """A log of one cell with right probabilities: the propensity, the target and the user of each
+    row, and the names of the two policies."""
     kept, sharp = cell[1] == "kept", cell[2] == "sharp"
     users = {"account": 300, "hours": 1_000}.get(cell[0], cell[0])
     each = int(rng.choice([1, 5, 20] if users < 1_000 else [1, 5]))
@@ -105,12 +115,65 @@ def clean(cell, i):
     score = x @ (near * logging + (1 - near**2) ** 0.5 * other)
     target = policy(names[1], score + 0.5 * rng.normal(size=n_actions))
     action = taken(rng, b, user if kept else None)
-    b, target = b[np.arange(n), action], target[np.arange(n), action]
+    return b[np.arange(n), action], target[np.arange(n), action], user, names
+
+
+def clean(cell, i):
+    """Whether right probabilities give a mean weight outside its range, or None where the
+    target gives weight to no row, which both functions refuse; the signs of the world."""
+    rng = np.random.default_rng([20261228, 1, CELLS.index(cell), i])
+    b, target, user, names = sound(rng, cell)
     if not target.any():
         return None, names
-    hour = rng.integers(cell[1] if cell[0] == "hours" else 168, size=n)
+    hour = rng.integers(cell[1] if cell[0] == "hours" else 168, size=len(b))
     mean, (low, high) = mean_weight(target / b, b, None if cell[0] == "hours" else user, hour)
     return ("low" if mean < low else "high" if mean > high else "in"), names
+
+
+def noted(log, minutes, n_replicates=1):
+    """The interval, and whether `block_interval` notes the mean weight; None where it refuses the
+    log."""
+    try:
+        ci = block_interval(log, minutes=minutes, n_replicates=n_replicates, seed=0)
+    except ValueError:
+        return None
+    return ci, any(ASTRAY in text for text in ci.notes)
+
+
+def called(job):
+    """Of one log of a cell: whether the mean weight is noted, by way of resampling."""
+    cell, i = job
+    rng = np.random.default_rng([20261231, 1, CELLS.index(cell), i])
+    b, target, user, _ = sound(rng, cell)
+    hours, ids = (cell[1], None) if cell[0] == "hours" else (168, user)
+    time = rng.uniform(0, hours * HOUR, len(b))
+    log = Log(np.ones(len(b)), time, b, target, impression=ids)
+    read = {m: noted(log, m) for m in (10, 60) + (("impressions",) if ids is not None else ())}
+    return cell, {m: x[1] for m, x in read.items() if x}
+
+
+def kept(job):
+    """Of one log whose action is kept: whether the mean weight is noted and whether the interval
+    holds the target's mean reward, by way of resampling."""
+    span, i = job
+    rng = np.random.default_rng([20261231, 2, KEPT.index(span), i])
+    user, n_actions = np.repeat(np.arange(1_000), 20), int(rng.integers(2, 11))
+    time = rng.uniform(0, 336 * HOUR, len(user))
+    b, target = (
+        policy(str(rng.choice(names)), rng.normal(size=(1, n_actions)))[0]
+        for names in (MILD, ("softmax 0.5", "softmax 1", "best 0.1"))
+    )
+    together = {"a user": user, "an hour": time // HOUR, "a day": time // (24 * HOUR)}[span]
+    action = taken(rng, np.tile(b, (len(user), 1)), together.astype(int))
+    rate = rng.uniform(0.02, 0.1, n_actions)
+    reward = rng.random(len(user)) < rate[action]
+    log, apart = (Log(reward, time, b[action], target[action], action, x) for x in (user, None))
+    read = {m: noted(log, m, 1_000) for m in ("impressions", 10, 60, 1_440)}
+    if span == "a user":
+        read["60 without the id"] = noted(apart, 60, 1_000)
+    return span, {
+        way: (said, ci.low <= target @ rate <= ci.high) for way, (ci, said) in read.items()
+    }
 
 
 def faulted(better, i):
@@ -188,8 +251,8 @@ def checked(log, **arguments):
     try:
         check = coverage_check(log, **arguments)
     except ValueError as error:
-        return None, "the mean weight is" in str(error)
-    return check, any("the mean weight is" in note for note in check.calibration["notes"])
+        return None, ASTRAY in str(error)
+    return check, any(ASTRAY in note for note in check.calibration["notes"])
 
 
 def judged(job):
@@ -270,8 +333,27 @@ def print_labels(pool, n_logs):
         print(f"  {name}: {said}", flush=True)
 
 
+def print_intervals(pool, n_logs, n_kept):
+    counts: dict = {}
+    for cell, read in pool.imap(called, itertools.product(CELLS, range(n_logs)), chunksize=50):
+        for m, said in read.items():
+            counts.setdefault(cell, {}).setdefault(m, []).append(said)
+    print("logs with right probabilities whose mean weight block_interval notes, of those it takes")
+    for cell, of in counts.items():
+        by = (f"by {m}, {sum(of[m])} of {len(of[m])}" for m in ("impressions", 10, 60) if m in of)
+        print(f"  {' '.join(map(str, cell))}: {'; '.join(by)}")
+    shares: dict = {}
+    for span, read in pool.imap(kept, itertools.product(KEPT, range(n_kept)), chunksize=10):
+        for way, x in read.items():
+            shares.setdefault((span, way), []).append(x)
+    print(f"{n_kept} logs whose action is kept: the mean weight is noted, the interval holds")
+    for (span, way), x in shares.items():
+        said, holds = np.mean(x, axis=0)
+        print(f"  for {span}, by {way}: {said:.3f} noted; {holds:.3f} held")
+
+
 def main():
-    part, n_logs = sys.argv[1], int(sys.argv[2])
+    part, counts = sys.argv[1], [int(x) for x in sys.argv[2:]]
     package = Path(ope_checks.__file__).parent
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=package, capture_output=True)
     print(f"ope_checks of commit {commit.stdout.decode().strip()}, ", end="")
@@ -279,8 +361,13 @@ def main():
     print(f"{os.cpu_count()} CPUs, load average at the start {os.getloadavg()[0]:.1f}")
     began = time.perf_counter()
     with Pool() as pool:
-        parts = {"clean": print_clean, "faults": print_faults, "labels": print_labels}
-        parts[part](pool, n_logs)
+        parts = {
+            "clean": print_clean,
+            "faults": print_faults,
+            "labels": print_labels,
+            "intervals": print_intervals,
+        }
+        parts[part](pool, *counts)
     print(f"{time.perf_counter() - began:.0f} seconds")
 
 

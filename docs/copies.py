@@ -37,6 +37,7 @@ import numpy as np
 import rewards
 
 from ope_checks import Log, block_interval
+from ope_checks.intervals import COPIED
 
 SEED = 20261230
 rewards.SEED = SEED  # the logs of `sound` here are not those of D016
@@ -77,17 +78,12 @@ def items(i):
 
 def noted(log, reward):
     """Whether the note comes for these amounts, with the item as action and without."""
-    return [
-        bool(
-            block_interval(
-                Log(reward, log.time, log.propensity, log.target, action, log.impression),
-                minutes="impressions",
-                n_replicates=1,
-                seed=0,
-            ).notes
-        )
-        for action in (log.action, None)
-    ]
+    said = []
+    for action in (log.action, None):
+        x = Log(reward, log.time, log.propensity, log.target, action, log.impression)
+        ci = block_interval(x, minutes="impressions", n_replicates=1, seed=0)
+        said.append(any(COPIED in text for text in ci.notes))
+    return said
 
 
 def judged(job):

@@ -56,7 +56,7 @@ low, high = ci.mean_weight_range
 print(f"mean weight {ci.mean_weight:.3f}, {low:.3f} to {high:.3f} if the probabilities are right")
 ```
 
-The mean weight should be about 1. If it is not, check the columns first. On a short log the printed range is wide, and a mean inside it can still be wrong.
+The mean weight should be about 1. Outside the printed range `block_interval` warns and says which columns to check. On a short log the range is wide, and a mean inside it can still be wrong.
 
 The estimate is the mean reward weighted by `target / propensity`, known as IPS. `estimator="snips"` gives SNIPS. [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md) explains every argument and the model behind the check.
 
@@ -99,12 +99,15 @@ revenue = Log(
     impression=df.user_id,
 )
 money = block_interval(revenue, minutes="impressions", seed=7)
-print(*money.notes, sep="\n")  # read first: whether orders are in the log more than once
+print(*money.notes, sep="\n")  # read first: whether a column or the orders look wrong
 print(f"IPS {money.estimate:.4f}, 95% interval {money.low:.4f} to {money.high:.4f}, ", end="")
 print(f"on about {money.equal_rewards:,.0f} equal rewards")
 ```
 
-A note says that the log holds copies of its orders, as after a join with a table of order lines, and `block_interval` warns of it too. If each copy repeats the order's total, the estimate is too high: keep one. If each holds its own line's amount, sum them into one row.
+A note says one of two things, and `block_interval` warns of it too:
+
+- The mean weight lies further from 1 than right probabilities allow. Check the propensity column first: at half its true value it doubles the estimate and both ends.
+- The log holds copies of its orders, as after a join with a table of order lines. If each copy repeats the order's total, the estimate is too high: keep one. If each holds its own line's amount, sum them into one row.
 
 If it prints a handful of equal rewards, a few large orders or one user decide the estimate, and the interval can miss too often. At 4 to 6, it held the true value on 64% to 90% of simulated logs ([rewards.txt](https://github.com/sHyanorn/ope-checks/blob/main/docs/rewards.txt)). Then ask a question the log can answer:
 
