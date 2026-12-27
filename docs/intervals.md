@@ -50,10 +50,11 @@ It returns `Comparison(verdict, reason, ips, snips, blocks, seed)`. `ips` and `s
 
 What it still gets wrong, and how often, is in [compare.py](compare.py) and its output, on the logs of push-lab-ope and on logs in blocks of time:
 
-- Propensities written as the actions' shares of the log while the policy went by a group, without `segment`: the mean weight is 1 and the verdict follows the wrong numbers.
-- An action that a small group never got, beside another action that is rare: the rare one widens the range of the mean weight until the gap stays inside it.
-- Effects of the actions that move with time, with users resampled. `coverage_check` draws no such dependence and can read "impressions" as adequate. Blocks of time at least as long as the effects last hold it.
-- Users who keep an action, with blocks of time and without their id.
+- Propensities written as the actions' shares of the log while the policy went by a group, without `segment`: the mean weight is 1 and the verdict follows the wrong numbers, on 200 of 200 logs of 2,000 users.
+- An action that a tenth of the users never got, beside another action at 1%: the rare one widens the range of the mean weight until the gap stays inside it. With 2,000 users the direction was wrong on 104 of 200 logs. push-lab-ope finds this with its column `propensity_target`, which this package does not have ([D022](DECISIONS.md)).
+- Effects of the actions that move every half hour, with users resampled: policies that earn the same got a direction on 50 of 1,000 logs of 2,000 users and on 118 of 1,000 of 10,000 users. With blocks of 60 minutes it was 36 and 38. `coverage_check` draws no such dependence, and it read "impressions" as under-covers on none of 20 such logs.
+- Users who keep an action, with blocks of 60 minutes: policies that earn the same got a direction on 72 and 66 of 1,000 logs without the users' id, and on 27 and 22 with it.
+- Right probabilities called wrong, where a few users hold most of the rows: 21 of 2,000 logs were unreadable for it ([D023](DECISIONS.md)).
 - A new policy that sells fewer and larger, by orders of a longer tail than the log shows: the verdict can call it worse though it earns the same.
 
 ## `block_interval`
