@@ -1,17 +1,17 @@
 Runs on a shared machine of 4 CPUs, from a checkout of the commit that the first line names.
 
-$ python docs/pitfalls.py late numbers units
-ope_checks of commit 051b184ee4542128da9ef8cdca6cc5e6aefd35f2, Python 3.13.18, numpy 2.5.5; 4 CPUs
+$ python docs/pitfalls.py late numbers units equal
+ope_checks of commit 54dc05144ece2d698f98fa72dcbd0ba6a9f30240, Python 3.13.18, numpy 2.5.5; 4 CPUs
 late, read when it ends: {'target_worse': 500} of 500
 late, read ten days later: {'cannot_tell': 482, 'target_worse': 14, 'target_better': 4} of 500
-late: 94 seconds
+late: 81 seconds
 
 numbers, no fault: {'target_better': 200} of 200; the new policy 1.00 times what it earns, the difference 1.00 times
 numbers, half of the rows without a reward left out: {'target_better': 199, 'unreadable': 1} of 200; the new policy 1.78 times what it earns, the difference 1.77 times
 numbers, users without a reward left out: {'target_better': 198, 'unreadable': 2} of 200; the new policy 2.10 times what it earns, the difference 2.09 times
 numbers, rewards joined by user alone: {'target_better': 145, 'cannot_tell': 55} of 200; the new policy 2.85 times what it earns, the difference 0.42 times
 numbers, 3 in 10 rewarded rows twice, at another time: {'target_better': 200} of 200; the new policy 1.25 times what it earns, the difference 1.25 times
-numbers: 74 seconds
+numbers: 75 seconds
 
 units, effects that move with hours, 2,000 users: a direction on 27 of 500 by users, 20 by blocks of 60 minutes, 20 by both; labels on 20: blocks adequate 4, blocks unresolved 16, users adequate 17, users unresolved 3
 units, effects that move with hours, 10,000 users: a direction on 44 of 500 by users, 9 by blocks of 60 minutes, 9 by both; labels on 20: blocks adequate 7, blocks unresolved 13, users adequate 20
@@ -19,4 +19,30 @@ units, effects that move with users, 2,000 users: a direction on 17 of 500 by us
 units, effects that move with users, 10,000 users: a direction on 17 of 500 by users, 17 by blocks of 60 minutes, 14 by both; labels on 20: blocks under-covers 2, blocks unresolved 18, users adequate 19, users unresolved 1
 units, effects that move with hours and users, 2,000 users: a direction on 21 of 500 by users, 16 by blocks of 60 minutes, 15 by both; labels on 20: blocks under-covers 6, blocks unresolved 14, users adequate 13, users unresolved 7
 units, effects that move with hours and users, 10,000 users: a direction on 40 of 500 by users, 19 by blocks of 60 minutes, 19 by both; labels on 20: blocks adequate 1, blocks under-covers 2, blocks unresolved 17, users adequate 19, users unresolved 1
-units: 924 seconds
+units: 768 seconds
+
+equal, 2,000 users: 15 / 21 / 964 / 0 of 1,000
+equal, 500 users: 9 / 23 / 968 / 0 of 1,000
+equal, 20,000 users: 21 / 17 / 962 / 0 of 1,000
+equal, a click in 200 rows: 17 / 29 / 954 / 0 of 1,000
+equal, a click in 2 rows: 12 / 7 / 981 / 0 of 1,000
+equal, one row a user: 20 / 14 / 966 / 0 of 1,000
+equal, a few users with most rows: 17 / 21 / 962 / 0 of 1,000
+equal, users far apart: 20 / 18 / 962 / 0 of 1,000
+equal, an action kept for a user: 8 / 10 / 982 / 0 of 1,000
+equal, a new policy that picks at random: 9 / 15 / 976 / 0 of 1,000
+equal, a new policy that picks evenly: 17 / 14 / 969 / 0 of 1,000
+equal, 20 actions: 17 / 26 / 957 / 0 of 1,000
+equal, a policy at 90% for one action: 24 / 16 / 960 / 0 of 1,000
+equal, against a policy at 90%: 18 / 27 / 955 / 0 of 1,000
+equal, amounts, sigma 0.8: 9 / 21 / 970 / 0 of 1,000
+equal, amounts, sigma 1.6: 12 / 16 / 972 / 0 of 1,000
+equal, against another policy: 20 / 22 / 958 / 0 of 1,000
+equal, a cost for each action: 15 / 15 / 970 / 0 of 1,000
+equal, the new policy's action at 1% for 15%: 6 / 0 / 994 / 0 of 1,000
+equal, the new policy's action at 2% for 15%: 13 / 0 / 987 / 0 of 1,000
+equal, the new policy's action at 5% for 15%: 17 / 11 / 972 / 0 of 1,000
+equal, the other policy's action at 1% for 15%: 0 / 9 / 991 / 0 of 1,000
+equal, the other policy's action at 2% for 15%: 1 / 17 / 982 / 0 of 1,000
+equal, the other policy's action at 5% for 15%: 13 / 18 / 969 / 0 of 1,000
+equal: 1,598 seconds
