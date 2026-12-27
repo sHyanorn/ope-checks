@@ -253,10 +253,10 @@ def compare_policies(
             whose = "current" if side > 0 else "new"
             return told(
                 "cannot_tell",
-                f"the log may hide what the {whose} policy earns: {k:,} of the rows whose action "
-                f"it prefers are rare in the log, and they brought {r:,} rewards. Take those "
-                f"actions more often in the system that you log, or try the {whose} policy on "
-                "some of the users",
+                f"the log may hide what the {whose} policy earns: the log holds only {k:,} rows "
+                f"whose action it prefers most, and they brought {r:,} rewards. Take those actions "
+                f"more often in the system that you log, or log more users, or try the {whose} "
+                "policy on some of the users",
             )
     where, verdict = ("above", "target_better") if side > 0 else ("below", "target_worse")
     return told(

@@ -235,18 +235,19 @@ def hides(rewarded):
     }
 
 
-def test_rare_rows_without_rewards_give_no_direction_against_the_policy_that_prefers_them():
+@pytest.mark.parametrize("minutes", ["impressions", 1])
+def test_rare_rows_without_rewards_give_no_direction_against_the_policy_that_prefers_them(minutes):
     columns = hides(0)
-    got = judged(columns)
+    got = judged(columns, minutes)
     assert max(got.ips.high, got.snips.high) < 0
     # 3.0 unseen rewards on weights of 50 less 1, over 1,200 rows
     shift = 2.996 * 49 / 1_200
     assert -got.ips.high < shift and got.verdict == "cannot_tell"
-    assert got.reason.startswith("the log may hide what the new policy earns: 4 of the rows")
-    assert "brought 0 rewards" in got.reason
+    assert got.reason.startswith("the log may hide what the new policy earns: the log holds only 4")
+    assert "brought 0 rewards" in got.reason and "or log more users" in got.reason
     # the size of the rewards does not matter, nor in which of two policies the action is rare
-    assert judged(columns | {"reward": 10 * columns["reward"]}).verdict == "cannot_tell"
-    turned = judged(columns | {"target": columns["propensity"]}, current=columns["target"])
+    assert judged(columns | {"reward": 10 * columns["reward"]}, minutes).verdict == "cannot_tell"
+    turned = judged(columns | {"target": columns["propensity"]}, minutes, current=columns["target"])
     assert min(turned.ips.low, turned.snips.low) > 0 and turned.verdict == "cannot_tell"
     assert turned.reason.startswith("the log may hide what the current policy earns")
 
@@ -255,6 +256,16 @@ def test_a_direction_for_the_policy_that_prefers_rare_rows_stays():
     columns = hides(0)
     columns["reward"] = np.where(columns["target"] > 0, np.arange(1_200) % 20 < 14, 0.0)
     assert judged(columns).verdict == "target_better"
+
+
+def test_rewards_below_the_most_common_one_count_as_rewards_that_a_log_can_hide():
+    # losses: on 8 of 20 rows of the target's action, on 4 of 20 of the other, on no rare one
+    columns = hides(0)
+    k, took = np.arange(1_200), columns["target"] > 0
+    lost = (k >= 200) & (k % 20 < np.where(took, 8, 4))
+    got = judged(columns | {"reward": np.where(lost, -1.0, 0.0)})
+    assert max(got.ips.high, got.snips.high) < 0 and got.verdict == "cannot_tell"
+    assert "brought 0 rewards" in got.reason
 
 
 def test_rare_rows_far_below_the_difference_hide_nothing_that_could_turn_it():
@@ -288,7 +299,7 @@ def test_only_a_direction_against_the_policy_that_fewer_rows_show_is_held_back(m
 def test_the_unseen_rewards_are_the_most_over_all_beginnings():
     rng = np.random.default_rng(0)
     for _ in range(50):
-        apart = rng.choice([-5, -4, -3, -2, 0, 2, 3, 4, 5], n := rng.integers(9, 60))
+        apart = rng.choice([-5.0, -4, -3, -2, 0, 2, 3, 4, 5], n := rng.integers(9, 60))
         other = rng.random(n) < rng.choice([0.05, 0.5])
         for side in (1, -1):
             b, found = -side * apart, []
@@ -298,6 +309,9 @@ def test_the_unseen_rewards_are_the_most_over_all_beginnings():
                 hidden = comparison.UNSEEN[r] if r < 29 else 0
                 found.append((min(hidden, k) * b[rows_].mean(), k, r))
             assert comparison._hidden(apart, other, side) == pytest.approx(max(found))
+            # rounding tells no two equal weights apart
+            rounded = apart * (1 + 1e-12 * rng.random(n))
+            assert comparison._hidden(rounded, other, side) == pytest.approx(max(found))
 
 
 def test_propensities_that_hold_on_the_whole_log_alone_show_in_a_segment():
@@ -333,6 +347,21 @@ def test_the_range_in_a_segment_takes_the_rows_of_a_user_who_keeps_an_action_as_
     reason = judged(columns | {"target": target}, segment=group).reason
     assert "of the target policy in segment 1 is" in reason
     assert f"within {low:.3f} to {high:.3f}" in reason
+
+
+def test_the_range_in_a_segment_takes_the_rows_of_a_block_that_keeps_an_action_as_one():
+    # an action for 3 hours, by a seed for which rows alone would call each segment wrong
+    columns, group = shop(9)
+    span = (columns["time"] // 10_800).astype(int)
+    u = np.random.default_rng(9).random(56)[span]
+    a = (u[:, None] > SENDER[group].cumsum(axis=1)[:, :-1]).sum(axis=1)
+    columns |= {"action": a, "propensity": SENDER[group, a], "target": a == BEST[group]}
+    for g in range(3):
+        p, target = columns["propensity"][group == g], columns["target"][group == g]
+        mean, (low, high) = mean_weight(target / p, p)
+        assert not low <= mean <= high
+    got = judged(columns | {"impression": None}, minutes=180, start=0, segment=group)
+    assert got.verdict == "cannot_tell"
 
 
 def test_an_action_never_taken_in_a_segment_shows_beside_a_rare_action():
@@ -424,6 +453,18 @@ def test_copies_among_items_shown_together_need_the_action():
     better = columns | {"reward": np.where(item < 4, rng.random(3 * visits) < 0.1, reward)}
     assert judged(better | {"action": None}).reason == got.reason
     assert judged(better).verdict == "target_better"
+
+
+def test_an_effective_sample_size_below_50_is_unreadable_below_a_tenth_of_the_rows():
+    # 20 rows with weights of 10 or so, and 200 rows or a few more
+    text = "the effective sample size of the target policy is 20, "
+    for n, verdict, needs in (
+        (199, "cannot_tell", "and 50 are needed"),
+        (201, "unreadable", "below 50: a few rows with heavy weights decide"),
+    ):
+        p = 20 / n
+        got = judged(rows(np.arange(20) % 2, np.zeros(n - 20), (p, 1 - p)))
+        assert got.verdict == verdict and text + needs in got.reason
 
 
 def test_heavy_weights_on_a_few_rows_are_unreadable():

@@ -24,11 +24,11 @@ impressions 0.945 adequate
 
 - **Is the new policy better?** Yes, says the first line.
 - **By how much?** By 0.0037 clicks a row, about a tenth.
-- **How far to trust it?** The last lines come from 1,000 simulated logs like this one. 95% intervals of what the new policy earns held the true value in 94.5% of them with whole users resampled, as here, and in 88% with blocks of 10 or 60 minutes.
+- **How far to trust it?** The last lines come from 1,000 simulated logs like this one. 95% intervals of what the new policy earns held the true value in 94.5% of them with whole users resampled and in 88% with blocks of 10 or 60 minutes.
 
 ## Your own log
 
-You need ope-checks 0.7.0, Python 3.10 or later, and here pandas with pyarrow. Write one row per action, with the columns below. They are read by position, so take them all from one data frame.
+You need ope-checks 0.7.0, Python 3.10 or later, and here pandas with pyarrow. Write one row per action, with the columns below. They are read by position: take them all from one data frame.
 
 | Column | What it holds |
 |---|---|
@@ -65,7 +65,7 @@ for minutes in ("impressions", 60):  # whole users, then blocks of an hour
     print(f"difference {d.difference:+.5f}, 95% interval {d.low:+.5f} to {d.high:+.5f}")
 ```
 
-Act on a direction only if users and hours both give it, and quote the wider interval. For amounts skip the check, which takes rewards of 0 and 1 alone.
+Act on a direction only if users and hours both give it, and quote the wider interval. For amounts skip the check, which takes only 0 and 1.
 
 Decide before you start how long you log, and read the verdict once. Stopping at the first direction gives a wrong one more often.
 
@@ -77,24 +77,24 @@ Decide before you start how long you log, and read the verdict once. Stopping at
 | `cannot_tell` | the log leaves it open. The policies need not be equal | `reason` says what is missing, mostly more log |
 | `unreadable` | something looks wrong in the log, and no number can be trusted | `reason` names the column to look at |
 
-`reason` asks what a careful reader would: is the mean weight of the new policy 1, as with right probabilities? Do at least 50 users and 20 rewards tell the two policies apart? Do a few large orders decide it? Is an order in the log twice?
+`reason` asks what a careful reader would: is the mean weight 1, as with right probabilities? Do at least 50 users and 20 rewards tell the policies apart? Do a few large orders decide it? Is an order in the log twice?
 
 Four arguments of `compare_policies` fit it to your case:
 
-- `segment`: name the group of each row where your policy used other probabilities for other groups of users, or changed during the log. Probabilities that are right on average and wrong in a group show in no other way.
+- `segment`: name the group of each row where your policy used other probabilities for other groups of users, or changed during the log.
 - `current`: to compare with another policy than the one that made the log, give its probability of each logged action.
 - `cost`: what the action of each row cost, known when you took it. The numbers are then net of it.
 - `start`: where your policy drew an action once an hour or a day and kept it, resample blocks that long and start them at a draw.
 
 ## Which unit to resample
 
-Rows of one user depend on each other, and so may rows of one hour. Intervals that ignore it are too narrow, so compare by both. The check does not replace that: where an action works well in one hour and badly in the next it called users adequate on 20 of 20 logs of 10,000 users, and policies that earn the same got a direction on 9% by users alone and on 2% by both.
+Rows of one user depend on each other, and so may rows of one hour. Intervals that ignore it are too narrow, so compare by both. The check does not replace that: where an action works well in one hour and badly in the next it called users adequate on 20 of 20 logs of 10,000 users. In six kinds of logs, policies that earn the same got a direction on 3% to 9% by users alone and 2% to 4% by both.
 
 The check says for each unit how often its intervals hold the true value:
 
 - adequate: in 92.5% to 97.5%, as they should. Pass this unit to `block_interval`.
 - under-covers: too rarely. If all units read so, a note says whether the rewards are too few. Then log for longer.
-- over-covers: too often, so they are wider than need be.
+- over-covers: too often, so they are too wide.
 - unresolved: 1,000 logs are too few to say. Give the check `n_data_sets=4_000`.
 
 Give each visitor without an account an id of their own in `impression`: one id on more than a fifth of the rows can hide a wrong probability, so the verdict is `cannot_tell`.
@@ -104,7 +104,7 @@ Give each visitor without an account an id of their own in `impression`: one id 
 The figures count simulated logs. [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#compare_policies) names the run behind each.
 
 - **Chance.** Two policies that earn the same got a direction on 1% to 5% of the logs in each of 24 kinds, and on up to 6% with amounts and a rarely taken action.
-- **A direction that comes late.** Rewards of seldom taken actions can be missing from the log. While they could turn the direction, the verdict is `cannot_tell`. Where every row had probabilities of its own, `target_worse` came with 10,000 users for a policy that earns half, and with 50,000 for one that earns 20% less. With `current`, `target_better` can wait too.
+- **A direction that comes late.** If your policy seldom takes an action that the new one prefers, the log may hold none of its rewards yet. While those could turn the result, the verdict is `cannot_tell`, even for a worse policy. This costs most where a model gives each row its own probabilities: a policy that earns half was called worse on 99% of the logs of 10,000 users, one that earns 20% less on 28%, and both on all of 50,000.
 - **Probabilities that are wrong and look right.** Shares of the actions in the log, written as `propensity` while your policy went by the user's group, have a mean weight of 1. The verdict was wrong on 200 of 200 such logs, and `unreadable` on all with the group as `segment`. New probabilities 5% too low hide a difference: the right direction came on 7% of the logs in place of 42%.
 - **An action your policy never took** for a tenth of the users, beside another that it takes one time in a hundred: wrong on 104 of 200 logs of 2,000 users.
 - **A new policy that sells fewer and larger.** The log may lack its largest orders, and the verdict can call it worse. With 0.4 orders for one of the current policy and the same earnings it got a direction on up to 18% of the logs of 2,000 users. Look at its largest orders before you drop it.
