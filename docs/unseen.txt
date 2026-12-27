@@ -1,0 +1,116 @@
+Runs on a shared machine of 4 CPUs, each from a checkout of the commit that its first line names.
+
+$ UNSEEN_SLICE=1/3 python docs/unseen.py rare
+ope_checks of commit a9465b137b949d6c51d5b62beff781fd3b5452f5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+rare, clicks, 1% for 5% of the users, a reward in 2%, 2,000 users: target_better 8 met (at most 45), 8 without the rule; target_worse 0 met (at most 45), 52 without the rule; unreadable 0
+rare, clicks, 1% for 5% of the users, a reward in 5%, 10,000 users: target_better 12 met (at most 45), 12 without the rule; target_worse 1 met (at most 45), 48 without the rule; unreadable 0
+rare, clicks, 1% for 15% of the users, a reward in 2%, 2,000 users: target_better 2 met (at most 45), 2 without the rule; target_worse 0 met (at most 45), 141 without the rule; unreadable 0
+rare, clicks, 1% for 15% of the users, a reward in 5%, 10,000 users: target_better 14 met (at most 45), 14 without the rule; target_worse 8 met (at most 45), 37 without the rule; unreadable 0
+rare, clicks, 1% for 50% of the users, a reward in 2%, 2,000 users: target_better 4 met (at most 45), 4 without the rule; target_worse 0 met (at most 45), 0 without the rule; unreadable 0
+rare, clicks, 1% for 50% of the users, a reward in 5%, 10,000 users: target_better 12 met (at most 45), 12 without the rule; target_worse 23 met (at most 45), 31 without the rule; unreadable 0
+rare, clicks, 2% for 5% of the users, a reward in 2%, 2,000 users: target_better 6 met (at most 45), 6 without the rule; target_worse 0 met (at most 45), 47 without the rule; unreadable 0
+rare, clicks, 2% for 5% of the users, a reward in 5%, 10,000 users: target_better 16 met (at most 45), 16 without the rule; target_worse 4 met (at most 45), 27 without the rule; unreadable 0
+rare, clicks, 2% for 15% of the users, a reward in 2%, 2,000 users: target_better 6 met (at most 45), 6 without the rule; target_worse 0 met (at most 45), 108 without the rule; unreadable 0
+rare, clicks, 2% for 15% of the users, a reward in 5%, 10,000 users: target_better 11 met (at most 45), 11 without the rule; target_worse 9 met (at most 45), 19 without the rule; unreadable 0
+rare, clicks, 2% for 50% of the users, a reward in 2%, 2,000 users: target_better 8 met (at most 45), 8 without the rule; target_worse 0 met (at most 45), 63 without the rule; unreadable 0
+rare, clicks, 2% for 50% of the users, a reward in 5%, 10,000 users: target_better 23 met (at most 45), 23 without the rule; target_worse 29 met (at most 45), 30 without the rule; unreadable 0
+rare, clicks, 5% for 5% of the users, a reward in 2%, 2,000 users: target_better 19 met (at most 45), 19 without the rule; target_worse 0 met (at most 45), 28 without the rule; unreadable 0
+rare, clicks, 5% for 5% of the users, a reward in 5%, 10,000 users: target_better 16 met (at most 45), 16 without the rule; target_worse 14 met (at most 45), 22 without the rule; unreadable 0
+rare, clicks, 5% for 15% of the users, a reward in 2%, 2,000 users: target_better 14 met (at most 45), 14 without the rule; target_worse 0 met (at most 45), 44 without the rule; unreadable 0
+rare, clicks, 5% for 15% of the users, a reward in 5%, 10,000 users: target_better 20 met (at most 45), 20 without the rule; target_worse 19 met (at most 45), 19 without the rule; unreadable 0
+rare, clicks, 5% for 50% of the users, a reward in 2%, 2,000 users: target_better 19 met (at most 45), 19 without the rule; target_worse 21 met (at most 45), 40 without the rule; unreadable 0
+rare, clicks, 5% for 50% of the users, a reward in 5%, 10,000 users: target_better 14 met (at most 45), 14 without the rule; target_worse 13 met (at most 45), 13 without the rule; unreadable 0
+rare, clicks, 10% for 5% of the users, a reward in 2%, 2,000 users: target_better 18 met (at most 45), 18 without the rule; target_worse 7 met (at most 45), 26 without the rule; unreadable 0
+rare, clicks, 10% for 5% of the users, a reward in 5%, 10,000 users: target_better 21 met (at most 45), 21 without the rule; target_worse 22 met (at most 45), 23 without the rule; unreadable 0
+rare, clicks, 10% for 15% of the users, a reward in 2%, 2,000 users: target_better 18 met (at most 45), 18 without the rule; target_worse 11 met (at most 45), 27 without the rule; unreadable 0
+rare, clicks, 10% for 15% of the users, a reward in 5%, 10,000 users: target_better 19 met (at most 45), 19 without the rule; target_worse 21 met (at most 45), 21 without the rule; unreadable 0
+rare, clicks, 10% for 50% of the users, a reward in 2%, 2,000 users: target_better 16 met (at most 45), 16 without the rule; target_worse 23 met (at most 45), 36 without the rule; unreadable 0
+rare, clicks, 10% for 50% of the users, a reward in 5%, 10,000 users: target_better 21 met (at most 45), 21 without the rule; target_worse 23 met (at most 45), 23 without the rule; unreadable 0
+rare, the other policy's action, 1% for 15% of the users, a reward in 5%, 2,000 users: target_better 0 met (at most 45), 79 without the rule; target_worse 11 met (at most 45), 11 without the rule; unreadable 0
+rare, 4 times the rewards there, 1% for 15% of the users, a reward in 2%, 10,000 users: target_better 13 met (at most 45), 13 without the rule; target_worse 26 met (at most 45), 53 without the rule; unreadable 0
+rare, amounts, sigma 1, 1% for 15% of the users, a reward in 5%, 2,000 users: target_better 6 met (at most 60), 6 without the rule; target_worse 0 met (at most 60), 125 without the rule; unreadable 0
+rare, the other policy's action, 2% for 15% of the users, a reward in 5%, 10,000 users: target_better 16 met (at most 45), 24 without the rule; target_worse 12 met (at most 45), 12 without the rule; unreadable 0
+rare, 8 times the rewards there, 2% for 15% of the users, a reward in 2%, 2,000 users: target_better 11 met (at most 45), 11 without the rule; target_worse 18 met (at most 45), 63 without the rule; unreadable 0
+rare, amounts, sigma 1, 2% for 15% of the users, a reward in 5%, 10,000 users: target_better 8 met (at most 60), 8 without the rule; target_worse 53 met (at most 60), 68 without the rule; unreadable 0
+rare: 60 of 60 met
+rare: 3,184 seconds
+
+$ UNSEEN_SLICE=2/3 python docs/unseen.py rare
+ope_checks of commit a9465b137b949d6c51d5b62beff781fd3b5452f5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+rare, clicks, 1% for 5% of the users, a reward in 2%, 10,000 users: target_better 9 met (at most 45), 9 without the rule; target_worse 0 met (at most 45), 74 without the rule; unreadable 0
+rare, clicks, 1% for 5% of the users, a reward in 10%, 2,000 users: target_better 3 met (at most 45), 3 without the rule; target_worse 0 met (at most 45), 52 without the rule; unreadable 0
+rare, clicks, 1% for 15% of the users, a reward in 2%, 10,000 users: target_better 7 met (at most 45), 7 without the rule; target_worse 0 met (at most 45), 90 without the rule; unreadable 0
+rare, clicks, 1% for 15% of the users, a reward in 10%, 2,000 users: target_better 3 met (at most 45), 3 without the rule; target_worse 0 met (at most 45), 92 without the rule; unreadable 0
+rare, clicks, 1% for 50% of the users, a reward in 2%, 10,000 users: target_better 11 met (at most 45), 11 without the rule; target_worse 18 met (at most 45), 50 without the rule; unreadable 0
+rare, clicks, 1% for 50% of the users, a reward in 10%, 2,000 users: target_better 5 met (at most 45), 5 without the rule; target_worse 14 met (at most 45), 34 without the rule; unreadable 0
+rare, clicks, 2% for 5% of the users, a reward in 2%, 10,000 users: target_better 13 met (at most 45), 13 without the rule; target_worse 3 met (at most 45), 29 without the rule; unreadable 0
+rare, clicks, 2% for 5% of the users, a reward in 10%, 2,000 users: target_better 6 met (at most 45), 6 without the rule; target_worse 1 met (at most 45), 41 without the rule; unreadable 0
+rare, clicks, 2% for 15% of the users, a reward in 2%, 10,000 users: target_better 20 met (at most 45), 20 without the rule; target_worse 8 met (at most 45), 46 without the rule; unreadable 0
+rare, clicks, 2% for 15% of the users, a reward in 10%, 2,000 users: target_better 9 met (at most 45), 9 without the rule; target_worse 0 met (at most 45), 34 without the rule; unreadable 0
+rare, clicks, 2% for 50% of the users, a reward in 2%, 10,000 users: target_better 8 met (at most 45), 8 without the rule; target_worse 19 met (at most 45), 29 without the rule; unreadable 0
+rare, clicks, 2% for 50% of the users, a reward in 10%, 2,000 users: target_better 6 met (at most 45), 6 without the rule; target_worse 17 met (at most 45), 30 without the rule; unreadable 0
+rare, clicks, 5% for 5% of the users, a reward in 2%, 10,000 users: target_better 20 met (at most 45), 20 without the rule; target_worse 11 met (at most 45), 19 without the rule; unreadable 0
+rare, clicks, 5% for 5% of the users, a reward in 10%, 2,000 users: target_better 16 met (at most 45), 16 without the rule; target_worse 8 met (at most 45), 21 without the rule; unreadable 0
+rare, clicks, 5% for 15% of the users, a reward in 2%, 10,000 users: target_better 18 met (at most 45), 18 without the rule; target_worse 18 met (at most 45), 30 without the rule; unreadable 0
+rare, clicks, 5% for 15% of the users, a reward in 10%, 2,000 users: target_better 14 met (at most 45), 14 without the rule; target_worse 10 met (at most 45), 21 without the rule; unreadable 0
+rare, clicks, 5% for 50% of the users, a reward in 2%, 10,000 users: target_better 20 met (at most 45), 20 without the rule; target_worse 21 met (at most 45), 21 without the rule; unreadable 0
+rare, clicks, 5% for 50% of the users, a reward in 10%, 2,000 users: target_better 16 met (at most 45), 16 without the rule; target_worse 21 met (at most 45), 21 without the rule; unreadable 0
+rare, clicks, 10% for 5% of the users, a reward in 2%, 10,000 users: target_better 29 met (at most 45), 29 without the rule; target_worse 12 met (at most 45), 15 without the rule; unreadable 0
+rare, clicks, 10% for 5% of the users, a reward in 10%, 2,000 users: target_better 23 met (at most 45), 23 without the rule; target_worse 10 met (at most 45), 18 without the rule; unreadable 0
+rare, clicks, 10% for 15% of the users, a reward in 2%, 10,000 users: target_better 19 met (at most 45), 19 without the rule; target_worse 24 met (at most 45), 27 without the rule; unreadable 0
+rare, clicks, 10% for 15% of the users, a reward in 10%, 2,000 users: target_better 13 met (at most 45), 13 without the rule; target_worse 20 met (at most 45), 23 without the rule; unreadable 0
+rare, clicks, 10% for 50% of the users, a reward in 2%, 10,000 users: target_better 18 met (at most 45), 18 without the rule; target_worse 21 met (at most 45), 21 without the rule; unreadable 0
+rare, clicks, 10% for 50% of the users, a reward in 10%, 2,000 users: target_better 14 met (at most 45), 14 without the rule; target_worse 19 met (at most 45), 19 without the rule; unreadable 0
+rare, the other policy's action, 1% for 15% of the users, a reward in 5%, 10,000 users: target_better 9 met (at most 45), 28 without the rule; target_worse 13 met (at most 45), 13 without the rule; unreadable 0
+rare, 8 times the rewards there, 1% for 15% of the users, a reward in 2%, 2,000 users: target_better 10 met (at most 45), 10 without the rule; target_worse 2 met (at most 45), 57 without the rule; unreadable 0
+rare, amounts, sigma 1, 1% for 15% of the users, a reward in 5%, 10,000 users: target_better 9 met (at most 60), 9 without the rule; target_worse 43 met (at most 60), 107 without the rule; unreadable 0
+rare, 4 times the rewards there, 2% for 15% of the users, a reward in 2%, 2,000 users: target_better 13 met (at most 45), 13 without the rule; target_worse 2 met (at most 45), 70 without the rule; unreadable 0
+rare, 8 times the rewards there, 2% for 15% of the users, a reward in 2%, 10,000 users: target_better 17 met (at most 45), 17 without the rule; target_worse 25 met (at most 45), 26 without the rule; unreadable 0
+rare, a cost for each action, 2% for 15% of the users, a reward in 5%, 2,000 users: target_better 5 met (at most 45), 5 without the rule; target_worse 1 met (at most 45), 66 without the rule; unreadable 0
+rare: 60 of 60 met
+rare: 3,450 seconds
+
+$ UNSEEN_SLICE=3/3 python docs/unseen.py rare
+ope_checks of commit a9465b137b949d6c51d5b62beff781fd3b5452f5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+rare, clicks, 1% for 5% of the users, a reward in 5%, 2,000 users: target_better 6 met (at most 45), 6 without the rule; target_worse 0 met (at most 45), 55 without the rule; unreadable 0
+rare, clicks, 1% for 5% of the users, a reward in 10%, 10,000 users: target_better 12 met (at most 45), 12 without the rule; target_worse 2 met (at most 45), 27 without the rule; unreadable 0
+rare, clicks, 1% for 15% of the users, a reward in 5%, 2,000 users: target_better 6 met (at most 45), 6 without the rule; target_worse 0 met (at most 45), 162 without the rule; unreadable 0
+rare, clicks, 1% for 15% of the users, a reward in 10%, 10,000 users: target_better 10 met (at most 45), 10 without the rule; target_worse 12 met (at most 45), 30 without the rule; unreadable 0
+rare, clicks, 1% for 50% of the users, a reward in 5%, 2,000 users: target_better 0 met (at most 45), 0 without the rule; target_worse 2 met (at most 45), 52 without the rule; unreadable 0
+rare, clicks, 1% for 50% of the users, a reward in 10%, 10,000 users: target_better 11 met (at most 45), 11 without the rule; target_worse 29 met (at most 45), 30 without the rule; unreadable 0
+rare, clicks, 2% for 5% of the users, a reward in 5%, 2,000 users: target_better 12 met (at most 45), 12 without the rule; target_worse 0 met (at most 45), 47 without the rule; unreadable 0
+rare, clicks, 2% for 5% of the users, a reward in 10%, 10,000 users: target_better 9 met (at most 45), 9 without the rule; target_worse 10 met (at most 45), 23 without the rule; unreadable 0
+rare, clicks, 2% for 15% of the users, a reward in 5%, 2,000 users: target_better 10 met (at most 45), 10 without the rule; target_worse 0 met (at most 45), 69 without the rule; unreadable 0
+rare, clicks, 2% for 15% of the users, a reward in 10%, 10,000 users: target_better 11 met (at most 45), 11 without the rule; target_worse 20 met (at most 45), 22 without the rule; unreadable 0
+rare, clicks, 2% for 50% of the users, a reward in 5%, 2,000 users: target_better 11 met (at most 45), 11 without the rule; target_worse 19 met (at most 45), 44 without the rule; unreadable 0
+rare, clicks, 2% for 50% of the users, a reward in 10%, 10,000 users: target_better 11 met (at most 45), 11 without the rule; target_worse 20 met (at most 45), 20 without the rule; unreadable 0
+rare, clicks, 5% for 5% of the users, a reward in 5%, 2,000 users: target_better 11 met (at most 45), 11 without the rule; target_worse 2 met (at most 45), 26 without the rule; unreadable 0
+rare, clicks, 5% for 5% of the users, a reward in 10%, 10,000 users: target_better 14 met (at most 45), 14 without the rule; target_worse 18 met (at most 45), 19 without the rule; unreadable 0
+rare, clicks, 5% for 15% of the users, a reward in 5%, 2,000 users: target_better 15 met (at most 45), 15 without the rule; target_worse 8 met (at most 45), 22 without the rule; unreadable 0
+rare, clicks, 5% for 15% of the users, a reward in 10%, 10,000 users: target_better 14 met (at most 45), 14 without the rule; target_worse 14 met (at most 45), 14 without the rule; unreadable 0
+rare, clicks, 5% for 50% of the users, a reward in 5%, 2,000 users: target_better 17 met (at most 45), 17 without the rule; target_worse 21 met (at most 45), 34 without the rule; unreadable 0
+rare, clicks, 5% for 50% of the users, a reward in 10%, 10,000 users: target_better 14 met (at most 45), 14 without the rule; target_worse 18 met (at most 45), 18 without the rule; unreadable 0
+rare, clicks, 10% for 5% of the users, a reward in 5%, 2,000 users: target_better 16 met (at most 45), 16 without the rule; target_worse 11 met (at most 45), 17 without the rule; unreadable 0
+rare, clicks, 10% for 5% of the users, a reward in 10%, 10,000 users: target_better 18 met (at most 45), 18 without the rule; target_worse 16 met (at most 45), 16 without the rule; unreadable 0
+rare, clicks, 10% for 15% of the users, a reward in 5%, 2,000 users: target_better 19 met (at most 45), 19 without the rule; target_worse 12 met (at most 45), 19 without the rule; unreadable 0
+rare, clicks, 10% for 15% of the users, a reward in 10%, 10,000 users: target_better 15 met (at most 45), 15 without the rule; target_worse 14 met (at most 45), 14 without the rule; unreadable 0
+rare, clicks, 10% for 50% of the users, a reward in 5%, 2,000 users: target_better 17 met (at most 45), 17 without the rule; target_worse 19 met (at most 45), 19 without the rule; unreadable 0
+rare, clicks, 10% for 50% of the users, a reward in 10%, 10,000 users: target_better 11 met (at most 45), 11 without the rule; target_worse 16 met (at most 45), 16 without the rule; unreadable 0
+rare, 4 times the rewards there, 1% for 15% of the users, a reward in 2%, 2,000 users: target_better 7 met (at most 45), 7 without the rule; target_worse 0 met (at most 45), 189 without the rule; unreadable 0
+rare, 8 times the rewards there, 1% for 15% of the users, a reward in 2%, 10,000 users: target_better 13 met (at most 45), 13 without the rule; target_worse 29 met (at most 45), 44 without the rule; unreadable 0
+rare, the other policy's action, 2% for 15% of the users, a reward in 5%, 2,000 users: target_better 0 met (at most 45), 44 without the rule; target_worse 13 met (at most 45), 13 without the rule; unreadable 0
+rare, 4 times the rewards there, 2% for 15% of the users, a reward in 2%, 10,000 users: target_better 13 met (at most 45), 13 without the rule; target_worse 25 met (at most 45), 41 without the rule; unreadable 0
+rare, amounts, sigma 1, 2% for 15% of the users, a reward in 5%, 2,000 users: target_better 7 met (at most 60), 7 without the rule; target_worse 12 met (at most 60), 80 without the rule; unreadable 0
+rare, a cost for each action, 2% for 15% of the users, a reward in 5%, 10,000 users: target_better 24 met (at most 45), 24 without the rule; target_worse 13 met (at most 45), 32 without the rule; unreadable 0
+rare: 60 of 60 met
+rare: 3,597 seconds
+
+$ python docs/unseen.py kept
+ope_checks of commit a9465b137b949d6c51d5b62beff781fd3b5452f5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+kept, the new policy: it earns 0.5 times as much, 2,000 users: 927 of 971 right directions stay met (at least 95%), in 1,000 logs
+kept, the new policy: it earns 0.5 times as much, 10,000 users: 998 of 1000 right directions stay met (at least 95%), in 1,000 logs
+kept, the new policy: it earns 0.8 times as much, 2,000 users: 353 of 462 right directions stay met (at least 75%), in 1,000 logs
+kept, the new policy: it earns 0.8 times as much, 10,000 users: 900 of 914 right directions stay met (at least 75%), in 1,000 logs
+kept, the new policy: its actions, rare for some, bring 1.5 times as much, 10,000 users: 1000 of 1000 right directions stay met (at least 100%), in 1,000 logs
+kept: 5 of 5 met
+kept: 677 seconds

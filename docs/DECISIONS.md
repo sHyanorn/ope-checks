@@ -369,7 +369,7 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   - Rewards are the rows whose `reward` is another than the most common one, and their size is how far they lie from it, as in the counts of D021. `cost` has no part in it: it is known for every row, so none of it is hidden
   - `reason` says how many rows that the policy prefers are rare in the log and how many rewards they brought, and that the current system should take these actions more often, or that the policy should be tried on some of the users. It gives no multiple of the log, since none follows from the rule
 - Rationale: with right probabilities a direction can still be wrong far more often than an interval says. Where the target takes an action for sure that 15% of the users got with a probability of 2%, those few rows carry weights of 50, most logs hold none of their rewards, and no resample can hold what the log does not. A reader found "target_worse" on 8.6% to 23.4% of logs whose policies earn the same, and on up to 31.5% in other worlds. push-lab-ope has the same fault, and its runs looked at one direction only
-- How it was chosen: a reader compared four ways on logs of other seeds, and this one was picked by the project's manager after seeing those results. What stands here is written from its formula, without the reader's program
+- How it was chosen: a reader compared four ways on logs of other seeds, and this one was picked after seeing those results. What stands here is written from its formula, without the reader's program
 - Rule for the run, fixed before the code: `python docs/unseen.py rare kept own` and `python docs/compare.py PUSH_LAB rule`, with seeds [20270110, ...] in the first, used by no run, and those of D021 in the second. 1,000 logs a cell but where given
   1. Policies that earn the same, clicks. The target's action has a probability of 1, 2, 5 or 10% for 5, 15 or 50% of the users, a click comes in 2, 5 or 10% of the rows, and there are 2,000 or 10,000 users: 72 cells. For both numbers of users as well: the other policy's action at 1 and 2%, and 4 and 8 times the clicks where the action is rare, at 1 and 2%. Each wrong direction for itself comes on at most 45 logs of a cell
   2. The same with amounts, lognormal with a sigma of 1, at 1 and 2%: at most 60. With a cost for each action, at 2%: at most 45
@@ -381,6 +381,11 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
 - Amended 2026-12-27, before the run: `UNSEEN_SLICE` cuts `rare` into three runs of about an hour. No log changes by it
 - Amended 2026-12-27, before any result of the part `rule` was read: it takes the parts `blocks` and `units` as well, and it lists each cell whose counts change, since the README counts wrong directions in some of them
 - Known before the run: a trial of the script without the rule, on 40 logs a cell of the 15% at 2,000 users and with the seed 990802, to see that the logs hold the fault. "target_worse" came on 9, 8 and 9 of 40 at 1%, and on 4, 2 and 0 at 2%
+- Result 2026-12-27 of `rare` and `kept` ([unseen.txt](unseen.txt)): lines 1 to 4 are met in every cell
+  - Lines 1 and 2: with clicks each wrong direction came on at most 29 of 1,000 logs, where up to 189 had it without the rule, and with amounts on at most 53, where up to 125 had it. Without the rule 28 of the 90 cells lie above their bound. Both wrong directions together came on up to 52 of 1,000 logs with clicks and on up to 61 with amounts
+  - Line 3: where the target earns half, 927 of 971 right directions stay with 2,000 users and 998 of 1,000 with 10,000. Where it earns 20% less, 353 of 462 and 900 of 914. Two of these lie close to their line, 95.5% against 95% and 76.4% against 75%
+  - Line 4: all 1,000 of 1,000 stay
+- Amended 2026-12-27, after a first run of `own` was read: the script holds the chance of a reward there at 0.99 or below. In a few rows it came out above 1, and numpy warned
 
 ## D032 A log that is only short is not unreadable
 - Date: 2026-12-27
