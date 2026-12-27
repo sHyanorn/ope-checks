@@ -14,6 +14,9 @@ The parts, with their bounds in docs/DECISIONS.md, D021:
 `rewards`   a policy hardly shown, a handful of rewards, a few large ones, costs, teams, and new
             policies that sell fewer and larger (its D111 to D121)
 `range`     right probabilities, with a group for each row: how often a mean weight is called wrong
+`split`     the two cells of `range` that missed their bound: on the whole log, or in a segment
+`groups`    the number of D023 for a segment against that of D014, on right probabilities and on
+            faults, with bounds in D027
 `faults`    the faults of `spoiled`, by users and by blocks of 60 minutes
 `blocks`    the logs of `week` by blocks of 60 minutes, which push-lab-ope does not have
 `units`     logs of `week` by users, and what `coverage_check` says there of the unit "impressions"
@@ -60,6 +63,7 @@ from push_lab_ope import estimators as est
 import ope_checks
 from ope_checks import Log, compare_policies, coverage_check
 from ope_checks.comparison import _astray
+from ope_checks.intervals import mean_weight
 
 SEED = int(os.environ.get("COMPARE_SEED", 20270106))  # another one for a trial
 direction_rates.SEED = SEED
@@ -143,19 +147,19 @@ def week(rng, kind, users, effect):
     return est.Logged(reward, weights[0], None, None, user, weights[1], None, group, p), t
 
 
-def spoiled(rng, fault, users, effect):
+def spoiled(rng, fault, users, effect, kept=None):
     """A log like those of `week` with `rows`, whose current policy made it, with a fault: the
     propensities at half (`half`) or 1.1 times (`1.1 times`) their value, 1.4 times in one group
     (`one group`), the same for all (`uniform`) or the actions' shares of the log (`shares`); an
     action of the target that the logging policy never takes in a group (`never`); orders that a
     join repeats for each of their lines, 5 on average for the worse policy and 1 for the other
     (`joined`); amounts with a long tail (`large`). With a number behind it, one id also holds
-    that share of the rows."""
+    that share of the rows. `kept` as in `drawn`."""
     fault, _, share = fault.partition(", id with ")
     chances = SENDER.copy()
     if fault == "never":
         chances[2] = 0.5, 0.5, 0
-    user, group, t, a = drawn(rng, users, chances)
+    user, group, t, a = drawn(rng, users, chances, kept)
     sent = a == BEST[group]
     logit = BASE[group] + effect * sent + rng.normal(size=users)[user]
     reward = rng.random(len(a)) < expit(logit - 2 * (fault in ("joined", "large")))
@@ -343,8 +347,8 @@ def judged(task):
     return out
 
 
-def ranges(task):
-    """Whether a policy's mean weight is called wrong on a log with right probabilities."""
+def right(task):
+    """The cell and a log with right probabilities, None where a policy has no weight."""
     (family, kept), users, r = task
     rng = np.random.default_rng([SEED, 4, family, kept, users, r])
     name = factor_rates.FAMILIES[family]
@@ -354,15 +358,56 @@ def ranges(task):
         log = segment_rates.right(rng, False, bool(kept), users)
     else:
         log = target_rates.right(rng, name, bool(kept), users, bool(rng.random() < 0.5))
-    if not (log.weight.any() and log.current_weight.any()):
-        return (name, segment_rates.DRAWS[kept], users), None
+    some = log.weight.any() and log.current_weight.any()
+    return (name, segment_rates.DRAWS[kept], users), log if some else None
+
+
+def called(log):
+    """How a policy's mean weight is called wrong: `log`, on the whole log; or else only in a
+    segment, `here` by the number of D023 and `alone` by that of D014 in the segment alone."""
     ids = np.unique(log.cluster, return_inverse=True)[1]
-    said = [
-        _astray(in_columns(log), column, w, ids, None, log.segment)
-        for column, w in (("target", log.weight), ("current", log.current_weight))
-        if (w != 1).any()
-    ]
-    return (name, segment_rates.DRAWS[kept], users), any(said)
+    found = set()
+    for name, w in (("target", log.weight), ("current", log.current_weight)):
+        mean, (low, high) = mean_weight(w, log.propensity, ids)
+        if not low <= mean <= high:
+            return {"log"}
+        if _astray(in_columns(log), name, w, ids, None, log.segment):
+            found.add("here")
+        for group in () if log.segment is None else np.unique(log.segment):
+            at = log.segment == group
+            mean, (low, high) = mean_weight(w[at], log.propensity[at], ids[at])
+            if not low <= mean <= high:
+                found.add("alone")
+    return found
+
+
+def ranges(task):
+    """How the mean weights of a log with right probabilities are called wrong, by cell."""
+    cell, log = right(task)
+    return cell, None if log is None else called(log)
+
+
+def splits(task):
+    """As `ranges`, with whether push-lab-ope calls them wrong too."""
+    cell, log = right(task)
+    if log is None:
+        return cell, None
+    out = est.evaluate(replace(log, propensity_target=None), est.MIN_SAMPLES, task[-1])
+    return cell, called(log) | ({"there"} if AWAY[0] in out.get("warning", "") else set())
+
+
+def faulty(task):
+    """How the mean weights of a log with a fault are called wrong, by cell."""
+    (fault, form), users, r = task
+    if form == "kept":
+        rng = np.random.default_rng([SEED, 6, users, r, *fault.encode()])
+        log = spoiled(rng, fault, users, 0, "user")[0]
+        return (f"{fault}, an action kept for a user", users), called(log)
+    log = segment_rates.wrong(fault, users, FIRST + r)["none"]
+    if form:
+        rng = np.random.default_rng([SEED, 1, fault, users, r])
+        log = segment_limits.rare(log, rng)
+    return (segment_rates.NAMES[fault] + ", an action at 1%" * form, users), called(log)
 
 
 def cells(part):
@@ -460,29 +505,70 @@ def bound(part, name, users, n, counts):
     return []
 
 
+def run_ranges(part, pool):
+    """The lines of the parts that only read whether a mean weight is called wrong."""
+    sizes = {60: 2_000, 200: 2_000, 1_000: 2_000, 5_000: 2_000, 20_000: 500}
+    families = range(len(factor_rates.FAMILIES))
+    worlds = [(family, kept) for family in families for kept in (0, 1)]
+    if part == "split":  # the two cells that D023 did not meet
+        worlds, sizes = [(factor_rates.FAMILIES.index("heavy"), 1)], {5_000: 2_000, 20_000: 500}
+    tasks = [(world, users, r) for world in worlds for users, n in sizes.items() for r in range(n)]
+    tasks.sort(key=lambda task: -task[1])
+    counts, logs, met = defaultdict(Counter), Counter(), []
+    for cell, how in pool.imap_unordered(splits if part == "split" else ranges, tasks, 20):
+        if how is not None:
+            logs[cell] += 1
+            counts[cell].update(how)
+            counts[cell]["here in all"] += bool(how & {"log", "here"})
+    for cell, n in sorted(logs.items()):
+        name, draw, users = cell
+        count, most = counts[cell], {60: 20, 200: 20, 20_000: 1}.get(users, 4)
+        title = f"{part}, {name}, {draw}, {users:,} users, {n:,} logs"
+        if part == "range":
+            met.append(count["here in all"] <= most)
+            said = f"{count['here in all']} of {n:,}, <= {most}"
+            print(f"{name}, {draw}, {users:,} users: {said}: {met[-1]}")
+            continue
+        said = (
+            f"on the log {count['log']}; only in a segment {count['here']} here and "
+            f"{count['alone']} by the number of D014"
+        )
+        if part == "split":
+            print(f"{title}: {said}; push-lab-ope in all {count['there']}")
+            continue
+        met.append(count["here"] <= most)
+        print(f"{title}: {said} | here <= {most}: {met[-1]}")
+    if part == "groups":
+        kinds = [(fault, form) for fault in segment_rates.NAMES for form in (False, True)]
+        tasks = [(k, users, r) for k in kinds for users in (500, 1_000, 2_000) for r in range(200)]
+        tasks += [
+            ((fault, "kept"), users, r)
+            for fault in ("never", "shares")
+            for users in (500, 2_000, 5_000)
+            for r in range(200)
+        ]
+        found, total = defaultdict(Counter), Counter()
+        for cell, how in pool.imap_unordered(faulty, tasks, 20):
+            found[cell]["here"] += bool(how & {"log", "here"})
+            found[cell]["alone"] += bool(how & {"log", "alone"})
+        for (name, users), count in sorted(found.items()):
+            total.update(count)
+            met.append(count["here"] >= count["alone"] - 4)
+            print(
+                f"groups, {name}, {users:,} users, 200 logs: found {count['here']} here and "
+                f"{count['alone']} by the number of D014 | at most 4 fewer: {met[-1]}"
+            )
+        met.append(total["here"] > total["alone"])
+        said = f"{total['here']:,} here, more than {total['alone']:,} by the number of D014"
+        print(f"groups: found in all {said}: {met[-1]}")
+    if met:
+        print(f"{part}: {sum(met)} of {len(met)} met", flush=True)
+
+
 def run(part, pool, listed):
     """The lines of a part."""
-    if part == "range":
-        sizes = {60: 2_000, 200: 2_000, 1_000: 2_000, 5_000: 2_000, 20_000: 500}
-        tasks = [
-            ((family, kept), users, r)
-            for family in range(len(factor_rates.FAMILIES))
-            for kept in (0, 1)
-            for users, n in sizes.items()
-            for r in range(n)
-        ]
-        found = defaultdict(Counter)
-        tasks.sort(key=lambda task: -task[1])
-        for cell, said in pool.imap_unordered(ranges, tasks, chunksize=20):
-            found[cell][said] += 1
-        met = []
-        for (name, draw, users), count in sorted(found.items()):
-            most = {60: 20, 200: 20, 20_000: 1}.get(users, 4)
-            met.append(count[True] <= most)
-            n = count[True] + count[False]
-            print(f"{name}, {draw}, {users:,} users: {count[True]} of {n:,}, <= {most}: {met[-1]}")
-        print(f"range: {sum(met)} of {len(met)} met", flush=True)
-        return
+    if part in ("range", "split", "groups"):
+        return run_ranges(part, pool)
     sizes = {}
     tasks = []
     for kind, users, n in cells(part):
