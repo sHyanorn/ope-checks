@@ -660,6 +660,18 @@ def test_the_figures_on_wrong_directions_are_those_of_their_record():
     wrong = cells[rare, few, "ours"][0]
     assert f"on {wrong} of 200 logs of 2,000 users" in readme
     assert f"wrong on {wrong} of 200 logs" in text
+    larger = [
+        row
+        for (cell, _, form), row in cells.items()
+        if cell.startswith("rewards, 11: ") and form == "ours"
+    ]
+    most = max(larger)
+    assert f"on up to {most[0] / sum(most):.0%} of the logs of 2,000 users" in readme
+    assert (
+        f"in {len(larger)} worlds where it earns the same it got a direction on "
+        f"{sum(row[0] for row in larger)} of {sum(map(sum, larger)):,} logs of 2,000 users. "
+        f"The most were {most[0]} of {sum(most)}, with 0.4"
+    ) in text
     by_users = [cells["units, equal, moves", n, "by users"][0] for n in (few, many)]
     moves, ids, none = (
         [cells[f"blocks, equal, {kind}", n, form][0] for n in (few, many)]
