@@ -34,6 +34,16 @@ FEW, REWARDS = 50, 20
 # One id with more of the rows hides an action that was never taken: five standard errors of the
 # mean weight then reach from 1 to 0 (D024).
 MOST = 0.2
+# With r rewards seen on some rows, how many more their mean can hold than an interval of r allows
+# for: U - r - 1.96 sqrt(r), where a Poisson count of mean U is r or less in 5% of the logs. From 29
+# on it is none (D031).
+# fmt: off
+UNSEEN = (
+    2.9957, 1.7839, 1.5239, 1.3588, 1.2335, 1.1303, 1.0414, 0.9624, 0.8909, 0.8252,
+    0.7642, 0.7069, 0.6529, 0.6017, 0.5528, 0.5061, 0.4612, 0.4179, 0.3762, 0.3358,
+    0.2966, 0.2586, 0.2216, 0.1856, 0.1504, 0.1161, 0.0825, 0.0497, 0.0176,
+)
+# fmt: on
 SPARE = 1.25  # a log just as long as the counts ask for falls short again about as often as not
 
 
@@ -235,6 +245,19 @@ def compare_policies(
             "the rows of an impression depend on each other over more than a block, and by "
             "impressions the difference can lie on either side of 0: use minutes='impressions'",
         )
+    if _thin(apart, side):
+        other = log.reward != usual
+        hidden, k, r = _hidden(apart, other, side)
+        shift = hidden * np.abs(log.reward - usual)[other].mean() / n
+        if min(d.low if side > 0 else -d.high for d in found.values()) <= shift:
+            whose = "current" if side > 0 else "new"
+            return told(
+                "cannot_tell",
+                f"the log may hide what the {whose} policy earns: {k:,} of the rows whose action "
+                f"it prefers are rare in the log, and they brought {r:,} rewards. Take those "
+                f"actions more often in the system that you log, or try the {whose} policy on "
+                "some of the users",
+            )
     where, verdict = ("above", "target_better") if side > 0 else ("below", "target_worse")
     return told(
         verdict, f"the 95% intervals of the difference by IPS and by SNIPS both lie {where} 0"
@@ -286,6 +309,27 @@ def _alike(away):
     return effective(away) >= (1 - 1e-9) * np.count_nonzero(away)
 
 
+def _thin(apart, side):
+    """Whether fewer rows show the policy that a direction on this side of 0 is against."""
+    return side * (effective(np.maximum(-apart, 0)) - effective(np.maximum(apart, 0))) < 0
+
+
+def _hidden(apart, other, side):
+    """The most that rewards which the log does not hold could add to the policy that a direction is
+    against, as a sum over the rows of weight times rewards, and on how many rows, with how many
+    rewards (docs/DECISIONS.md, D031). `other` marks the rows with a reward."""
+    b = np.maximum(-side * apart, 0)
+    order = np.argsort(-b, kind="stable")[: np.count_nonzero(b)]
+    b, seen = b[order], np.cumsum(other[order])
+    # rows with the same weight, but for rounding, count together
+    last = np.flatnonzero(np.append(b[1:] < (1 - 1e-9) * b[:-1], True))
+    k, r = last + 1, seen[last]
+    more = np.minimum(np.append(UNSEEN, 0)[np.minimum(r, len(UNSEEN))], k)
+    adds = more * np.cumsum(b)[last] / k
+    j = adds.argmax()
+    return adds[j], k[j], r[j]
+
+
 def _lacks(reward, usual, apart, units, side, longer):
     """What the log holds too little of for a direction even where its probabilities are right, or
     None (docs/DECISIONS.md, D021). `apart` is by how much the weights of the two policies differ,
@@ -317,7 +361,7 @@ def _lacks(reward, usual, apart, units, side, longer):
     ]
     alike = _alike(away)
     # A log lacks its largest rewards first, and then understates the policy that fewer rows show
-    if not alike and rewards_seen and side * (effective(less) - effective(more)) < 0:
+    if not alike and rewards_seen and _thin(apart, side):
         share = effective(away) / other.sum()
         equal = (far @ away) ** 2 / squares(apart * (reward - usual)) * share
         counts.append(
