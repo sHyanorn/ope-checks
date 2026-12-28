@@ -248,15 +248,16 @@ def compare_policies(
     few, sign = _scarce(apart, side)
     lacking = np.maximum(sign * (log.reward - usual), 0)
     if lacking.any():
-        hidden, k, r = _hidden(np.maximum(few * apart, 0), lacking > 0)
+        hidden, k, r = _hidden(np.maximum(few * apart, 0), lacking > 0, units[-1])
         shift = hidden * lacking[lacking > 0].mean() / n
         if min(d.low if side > 0 else -d.high for d in found.values()) <= shift:
             whose = "new" if few > 0 else "current"
             does, where = ("earns", "above") if sign > 0 else ("loses", "below")
             return told(
                 "cannot_tell",
-                f"the log may hide what the {whose} policy {does}: the log holds only {k:,} rows "
-                f"whose action it prefers most, and they brought {r:,} rewards {where} {usual:g}. "
+                f"the log may hide what the {whose} policy {does}: only {k:,} "
+                f"{unit if ids is None else 'users'} in it have the actions that this policy "
+                f"prefers most, and for {r:,} of them these brought rewards {where} {usual:g}. "
                 "Take those actions more often in the system that you log, or log more users, or "
                 f"try the {whose} policy on some of the users",
             )
@@ -322,18 +323,29 @@ def _scarce(apart, side):
     return few, -few * side
 
 
-def _hidden(b, other):
+def _hidden(b, other, unit):
     """The most that rewards which the log does not hold could move the difference, as a sum over
-    the rows of weight times rewards, and on how many rows, with how many rewards
-    (docs/DECISIONS.md, D031). `b` is by how much each row speaks for the policy that fewer rows
-    show, and `other` marks the rows with such a reward."""
+    the rows of weight times rewards, and in how many units, of which how many brought one
+    (docs/DECISIONS.md, D031 and D034). `b` is by how much each row speaks for the policy that fewer
+    rows show, `other` marks the rows with such a reward, and `unit` names the unit of each row."""
+    brought = np.bincount(unit, other) > 0
+    # In a unit that brings one, how often each of its other rows does too
+    again = (other.sum() - brought.sum()) / max(brought[unit].sum() - brought.sum(), 1)
     order = np.argsort(-b, kind="stable")[: np.count_nonzero(b)]
-    b, seen = b[order], np.cumsum(other[order])
+    b, other, unit = b[order], other[order], unit[order]
+
+    def first(rows):
+        """Of `rows`, the first of each unit."""
+        marked = np.zeros(len(unit), bool)
+        marked[rows[np.unique(unit[rows], return_index=True)[1]]] = True
+        return marked
+
+    head = first(np.arange(len(unit)))
     # rows with the same weight, but for rounding, count together
     last = np.flatnonzero(np.append(b[1:] < (1 - 1e-9) * b[:-1], True))
-    k, r = last + 1, seen[last]
+    k, r = head.cumsum()[last], first(np.flatnonzero(other)).cumsum()[last]
     more = np.minimum(np.append(UNSEEN, 0)[np.minimum(r, len(UNSEEN))], k)
-    adds = more * np.cumsum(b)[last] / k
+    adds = more * np.cumsum(b * np.where(head, 1, again))[last] / k
     j = adds.argmax()
     return adds[j], k[j], r[j]
 

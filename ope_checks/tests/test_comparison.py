@@ -243,8 +243,11 @@ def test_rare_rows_without_rewards_give_no_direction_against_the_policy_that_pre
     # 3.0 unseen rewards on weights of 50 less 1, over 1,200 rows
     shift = 2.996 * 49 / 1_200
     assert -got.ips.high < shift and got.verdict == "cannot_tell"
-    assert got.reason.startswith("the log may hide what the new policy earns: the log holds only 4")
-    assert "brought 0 rewards" in got.reason and "or log more users" in got.reason
+    assert got.reason.startswith(
+        "the log may hide what the new policy earns: only 4 users in it have the actions that this "
+        "policy prefers most, and for 0 of them these brought rewards above 0. Take those actions "
+        "more often in the system that you log, or log more users, or try the new policy on some "
+    )
     # the size of the rewards does not matter, nor in which of two policies the action is rare
     assert judged(columns | {"reward": 10 * columns["reward"]}, minutes).verdict == "cannot_tell"
     turned = judged(columns | {"target": columns["propensity"]}, minutes, current=columns["target"])
@@ -264,8 +267,8 @@ def test_the_rewards_that_rare_rows_can_hide_lie_above_or_below_the_most_common_
     # complaints: the target seems better, and its rare rows can hide those that it brings
     got = judged(columns | {"reward": -columns["reward"]})
     assert min(got.ips.low, got.snips.low) > 0 and got.verdict == "cannot_tell"
-    assert "what the new policy loses: the log holds only 4 rows" in got.reason
-    assert "brought 0 rewards below 0. Take" in got.reason
+    assert "what the new policy loses: only 4 users in it" in got.reason
+    assert "for 0 of them these brought rewards below 0. Take" in got.reason
     # more complaints on its other rows: what the rare ones hide makes the target worse still
     lost = (k >= 200) & (k % 20 < np.where(took, 8, 4))
     assert judged(columns | {"reward": np.where(lost, -1.0, 0.0)}).verdict == "target_worse"
@@ -274,7 +277,7 @@ def test_the_rewards_that_rare_rows_can_hide_lie_above_or_below_the_most_common_
     clicks[0] = -1
     got = judged(columns | {"reward": clicks})
     assert max(got.ips.high, got.snips.high) < 0 and got.verdict == "cannot_tell"
-    assert "4 rows whose action it prefers most, and they brought 0 rewards above 0" in got.reason
+    assert "only 4 users in it" in got.reason and "for 0 of them these brought" in got.reason
 
 
 def test_of_several_most_common_rewards_the_nearest_to_0_counts():
@@ -369,15 +372,58 @@ def test_the_unseen_rewards_are_the_most_over_all_beginnings():
     for _ in range(100):
         b = np.maximum(rng.choice([-1.0, 2, 3, 4, 5], n := rng.integers(9, 60)), 0)
         other, found = rng.random(n) < rng.choice([0.05, 0.5]), []
+        unit = rng.integers(rng.choice([4, n, 100 * n]), size=n)
+        # the rows of a unit that brings one, but for one of them each
+        those = [np.flatnonzero(unit == u) for u in set(unit[other])]
+        beside = sum(len(x) - 1 for x in those)
+        again = sum(other[x].sum() - 1 for x in those) / beside if beside else 0
         for least in set(b[b > 0]):
             rows_ = b >= least
-            k, r = rows_.sum(), (rows_ & other).sum()
+            k, r = len(set(unit[rows_])), len(set(unit[rows_ & other]))
             hidden = comparison.UNSEEN[r] if r < 29 else 0
-            found.append((min(hidden, k) * b[rows_].mean(), k, r))
-        assert comparison._hidden(b, other) == pytest.approx(max(found))
+            worth = [np.sort(b[rows_ & (unit == u)])[::-1] for u in set(unit[rows_])]
+            each = sum(x[0] + again * x[1:].sum() for x in worth) / k
+            found.append((min(hidden, k) * each, k, r))
+        assert comparison._hidden(b, other, unit) == pytest.approx(max(found))
         # rounding tells no two equal weights apart
         rounded = b * (1 + 1e-12 * rng.random(n))
-        assert comparison._hidden(rounded, other) == pytest.approx(max(found))
+        assert comparison._hidden(rounded, other, unit) == pytest.approx(max(found))
+
+
+def fixed():
+    """1,000 users with 10 rows each, one after another, who click on every other one. The first 50
+    always got an action with a chance of 5%, and none of them complained. Of the others 47 did, in
+    every row."""
+    user = np.repeat(np.arange(1_000), 10)
+    rare, clicks = user < 50, np.arange(10_000) % 2.0
+    return {
+        "reward": np.where(~rare & (user % 20 == 0), -5, clicks),
+        "time": np.arange(10_000) * 36.0,
+        "propensity": np.where(rare, 0.05, 0.95),
+        "target": rare.astype(float),
+        "action": rare.astype(int),
+        "impression": user,
+    }
+
+
+@pytest.mark.parametrize("sign, does", [(1, "loses"), (-1, "earns")])
+def test_ten_rows_of_a_user_who_keeps_an_action_are_one_chance_of_a_reward(sign, does):
+    columns = fixed()
+    columns["reward"] = sign * columns["reward"]
+    got = judged(columns)
+    assert min(sign * x for d in (got.ips, got.snips) for x in (d.low, d.high)) > 0
+    assert got.verdict == "cannot_tell"
+    assert got.reason.startswith(f"the log may hide what the new policy {does}: only 50 users")
+    # each row of a user of its own, and 500 of them are enough
+    alone = judged(columns | {"impression": np.arange(10_000)})
+    assert alone.verdict == ("target_better" if sign > 0 else "target_worse")
+
+
+def test_hidden_rewards_are_counted_by_users_and_without_their_ids_by_blocks():
+    columns = fixed()
+    assert "only 50 users in it" in judged(columns, minutes=1).reason
+    del columns["impression"]
+    assert "only 50 blocks of 6 minutes in it" in judged(columns, minutes=6).reason
 
 
 def test_propensities_that_hold_on_the_whole_log_alone_show_in_a_segment():

@@ -12,8 +12,9 @@ python docs/losses.py PART..., from the root of the checkout
 `price`    policies that do not earn the same, with rewards above and below 0: the right directions
            with the rule and without it, without a bound
 `before`   the logs of docs/unseen.py and of the part `rule` of docs/compare.py, by this package and
-           by a checkout of it before D033, whose folder is in BEFORE. It needs PUSH_LAB, as
-           docs/compare.py does. LOGS="rare kept own rewards" takes some of the parts of the two
+           by an earlier checkout of it, whose folder is in BEFORE: how many have another result, by
+           where their rewards lie, and which. It needs PUSH_LAB, as docs/compare.py does.
+           LOGS="rare kept own rewards" takes some of the parts of the two
 
 The logs are those of `shop` in docs/pitfalls.py. Every interval takes 1,000 resamples, and every
 draw comes from a fixed seed.
@@ -60,9 +61,9 @@ RULED = ("verdict", "segments", "factors", "rewards", "faults", "blocks", "units
 CHANGED, DRAWN = [], []  # of the part `before`
 
 
-def any_log(r):
+def any_log(r, part=1, **more):
     """A log of one of `KINDS` and the arguments of its comparison, short ones included."""
-    rng = np.random.default_rng([SEED, 1, r])
+    rng = np.random.default_rng([SEED, part, r])
     kind = KINDS[r % len(KINDS)]
     world = {
         "users": round(np.exp(rng.uniform(np.log(30), np.log(3_000)))),
@@ -72,7 +73,7 @@ def any_log(r):
         "kept": rng.random() < 0.2,
         "size": 1.0 if kind in (KINDS[1], KINDS[4]) else 0.0,
         "loss": 0.03 if kind in KINDS[3:5] else 0.0,
-    }
+    } | more
     columns, arguments, _ = shop(rng, **world)
     a, n = columns["action"], len(columns["action"])
     if kind == "complaints":
@@ -335,8 +336,7 @@ def run(part, pool):
                         cells.setdefault((kind, cell), Counter())[" to ".join(names)] += 1
             print(
                 f"before, {logs}: of {count['above'] + count['none']:,} logs with rewards above "
-                f"the most common one alone {against(other['above'] + other['none'], 0)} have "
-                "another result; "
+                f"the most common one alone {other['above'] + other['none']} have another result; "
                 + "; ".join(
                     f"of {count[kind]:,} with rewards {kind} it {other[kind]}"
                     for kind in ("below", "above and below")
