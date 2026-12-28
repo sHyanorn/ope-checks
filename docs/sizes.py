@@ -5,7 +5,8 @@ python docs/sizes.py PART..., from the root of the checkout
 `mixed`    policies that earn the same, in logs that hold small rewards or costs beside large ones
            (D035): logs with `target_better` and with `target_worse`, each against its bound
 `refunds`  policies that earn the same, in logs with purchases and refunds of different sizes
-           (D036): the same. The cells with refunds of 20 times a purchase have no bound
+           (D036): the same, and on how many of these logs the package before both rules gives
+           the direction too. The cells with refunds of 20 times a purchase have no bound
 `right`    policies that do not earn the same, in both kinds of logs: the right directions by the
            package before both rules, by this one, and by this one without the rules
 `same`     logs of the nine kinds of docs/losses.py by both packages: which verdicts, numbers and
@@ -219,8 +220,11 @@ def equal_log(task):
         (mixed_columns, mixed_cells) if part == "mixed" else (refund_columns, refund_cells)
     )
     rng = np.random.default_rng([SEED, 1, r, *f"{part} {name}".encode()])
-    result = judged(draw(rng, *cells()[name][0]), r)
-    return name, result.verdict, unseen.undone(result)
+    columns = draw(rng, *cells()[name][0])
+    result = judged(columns, r)
+    ask = part == "refunds" and result.verdict in losses.TURNED
+    also = ask and before(columns, r).verdict == result.verdict
+    return name, result.verdict, unseen.undone(result), also
 
 
 def before(columns, r, minutes="impressions", **arguments):
@@ -290,15 +294,17 @@ def run(part, pool):
             )
     else:
         cells = mixed_cells() if part == "mixed" else refund_cells()
-        now, without = Counter(), Counter()
+        now, without, too = Counter(), Counter(), Counter()
         tasks = [(part, name, r) for name in cells for r in range(LOGS)]
-        for name, verdict, undone in pool.imap_unordered(equal_log, tasks, chunksize=8):
+        for name, verdict, undone, also in pool.imap_unordered(equal_log, tasks, chunksize=8):
             now[name, verdict] += 1
             without[name, undone] += 1
+            too[name, verdict] += also
         for name, (_, bound) in cells.items():
             shown = [
-                f"{side} {against(now[name, side], bound)}, {without[name, side]} without the "
-                "rule of D031"
+                f"{side} {against(now[name, side], bound)}, "
+                + f"{too[name, side]} of them before the two rules too, " * (part == "refunds")
+                + f"{without[name, side]} without the rule of D031"
                 for side in losses.TURNED
             ]
             print(f"{part}, {name}: {'; '.join(shown)}; unreadable {now[name, 'unreadable']}")
@@ -310,7 +316,7 @@ if __name__ == "__main__":
     if not sys.argv[1:] or {*sys.argv[1:]} - {"mixed", "refunds", "right", "same"}:
         sys.exit(__doc__)
     folders = {"ope_checks": os.path.dirname(ope_checks.__file__)}
-    if {"right", "same"} & {*sys.argv[1:]}:
+    if {"refunds", "right", "same"} & {*sys.argv[1:]}:
         folders["BEFORE"] = os.environ["BEFORE"]
         OLD = losses.package(os.path.abspath(os.environ["BEFORE"]))
     commits = [
