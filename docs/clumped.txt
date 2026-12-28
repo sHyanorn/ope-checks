@@ -1,0 +1,171 @@
+Runs on a shared machine of 4 CPUs, each from a checkout of the commit that its first line names.
+BEFORE is a checkout of the commit before D034. The cells of the second third ran in three parts.
+
+$ CLUMPED_SLICE=1/3 python docs/clumped.py equal
+ope_checks of commit 5550b8c762ac7542d15d48dd1bf9e92c4d3da93e, Python 3.13.18, numpy 2.5.5; 4 CPUs
+equal, the new policy's action, 5% for 50%, clicks of 5% of the users in every row, 2,000 users: target_better 19 met (at most 90), 19 without the rule; target_worse 0 met (at most 90), 1 without the rule; unreadable 0
+equal, the new policy's action, 5% for 50%, clicks of 20% in 30% of their rows, 10,000 users: target_better 22 met (at most 90), 22 without the rule; target_worse 45 met (at most 90), 45 without the rule; unreadable 0
+equal, the new policy's action, 5% for 50%, clicks in 5%, complaints of 20% in 30% of their rows, 2,000 users: target_better 26 met (at most 90), 58 without the rule; target_worse 47 met (at most 90), 50 without the rule; unreadable 0
+equal, the new policy's action, 5% for 50%, clicks in 30%, complaints of -5 of 5% in every row, 10,000 users: target_better 49 met (at most 90), 81 without the rule; target_worse 30 met (at most 90), 30 without the rule; unreadable 0
+equal, the new policy's action, 5% for 50%, purchases in 5%, refunds of 5% in half of their rows, 2,000 users: target_better 3 met (at most 120), 11 without the rule; target_worse 45 met (at most 120), 50 without the rule; unreadable 0
+equal, the new policy's action, 2% for 50%, clicks of 5% of the users in every row, 10,000 users: target_better 14 met (at most 90), 14 without the rule; target_worse 55 met (at most 90), 136 without the rule; unreadable 0
+equal, the new policy's action, 2% for 50%, clicks in 5%, complaints of 5% in every row, 2,000 users: target_better 0 met (at most 90), 62 without the rule; target_worse 11 met (at most 90), 18 without the rule; unreadable 0
+equal, the new policy's action, 2% for 50%, clicks in 5%, complaints of 20% in 30% of their rows, 10,000 users: target_better 58 met (at most 90), 72 without the rule; target_worse 52 met (at most 90), 52 without the rule; unreadable 0
+equal, the new policy's action, 2% for 50%, amounts of 5% in every row, 2,000 users: target_better 0 met (at most 120), 0 without the rule; target_worse 0 met (at most 120), 0 without the rule; unreadable 0
+equal, the new policy's action, 2% for 50%, purchases in 5%, refunds of 5% in half of their rows, 10,000 users: target_better 11 met (at most 120), 46 without the rule; target_worse 48 met (at most 120), 48 without the rule; unreadable 0
+equal, the new policy's action, 5% for 15%, clicks of 20% in 30% of their rows, 2,000 users: target_better 12 met (at most 90), 12 without the rule; target_worse 10 met (at most 90), 58 without the rule; unreadable 0
+equal, the new policy's action, 5% for 15%, clicks in 5%, complaints of 5% in every row, 10,000 users: target_better 24 met (at most 90), 78 without the rule; target_worse 37 met (at most 90), 38 without the rule; unreadable 0
+equal, the new policy's action, 5% for 15%, clicks in 30%, complaints of -5 of 5% in every row, 2,000 users: target_better 1 met (at most 90), 128 without the rule; target_worse 25 met (at most 90), 26 without the rule; unreadable 0
+equal, the new policy's action, 5% for 15%, amounts of 5% in every row, 10,000 users: target_better 24 met (at most 120), 24 without the rule; target_worse 24 met (at most 120), 86 without the rule; unreadable 0
+equal, the other policy's action, 5% for 50%, clicks of 5% of the users in every row, 2,000 users: target_better 6 met (at most 90), 39 without the rule; target_worse 14 met (at most 90), 14 without the rule; unreadable 0
+equal, the other policy's action, 5% for 50%, clicks of 20% in 30% of their rows, 10,000 users: target_better 48 met (at most 90), 48 without the rule; target_worse 30 met (at most 90), 30 without the rule; unreadable 0
+equal, the other policy's action, 5% for 50%, clicks in 5%, complaints of 20% in 30% of their rows, 2,000 users: target_better 48 met (at most 90), 50 without the rule; target_worse 29 met (at most 90), 62 without the rule; unreadable 0
+equal, the other policy's action, 5% for 50%, clicks in 30%, complaints of -5 of 5% in every row, 10,000 users: target_better 37 met (at most 90), 37 without the rule; target_worse 49 met (at most 90), 83 without the rule; unreadable 0
+equal, the other policy's action, 5% for 50%, purchases in 5%, refunds of 5% in half of their rows, 2,000 users: target_better 38 met (at most 120), 41 without the rule; target_worse 0 met (at most 120), 0 without the rule; unreadable 0
+equal: 38 of 38 met
+equal: 3,657 seconds
+
+$ CLUMPED_SLICE=2/9 python docs/clumped.py equal
+ope_checks of commit 5550b8c762ac7542d15d48dd1bf9e92c4d3da93e, Python 3.13.18, numpy 2.5.5; 4 CPUs
+equal, the new policy's action, 5% for 50%, clicks of 5% of the users in every row, 10,000 users: target_better 17 met (at most 90), 17 without the rule; target_worse 42 met (at most 90), 70 without the rule; unreadable 0
+equal, the new policy's action, 5% for 50%, amounts of 5% in every row, 2,000 users: target_better 9 met (at most 120), 9 without the rule; target_worse 0 met (at most 120), 2 without the rule; unreadable 0
+equal, the new policy's action, 2% for 50%, clicks in 5%, complaints of 5% in every row, 10,000 users: target_better 33 met (at most 90), 111 without the rule; target_worse 25 met (at most 90), 25 without the rule; unreadable 0
+equal, the new policy's action, 5% for 15%, clicks of 5% of the users in every row, 2,000 users: target_better 15 met (at most 90), 15 without the rule; target_worse 0 met (at most 90), 108 without the rule; unreadable 0
+equal, the new policy's action, 5% for 15%, clicks in 30%, complaints of -5 of 5% in every row, 10,000 users: target_better 21 met (at most 90), 66 without the rule; target_worse 30 met (at most 90), 30 without the rule; unreadable 0
+equal, the other policy's action, 5% for 50%, clicks in 5%, complaints of 5% in every row, 2,000 users: target_better 35 met (at most 90), 37 without the rule; target_worse 6 met (at most 90), 110 without the rule; unreadable 0
+equal, the other policy's action, 5% for 50%, purchases in 5%, refunds of 5% in half of their rows, 10,000 users: target_better 49 met (at most 120), 49 without the rule; target_worse 29 met (at most 120), 39 without the rule; unreadable 0
+equal: 14 of 14 met
+equal: 2,057 seconds
+
+$ CLUMPED_SLICE=5/9 python docs/clumped.py equal
+ope_checks of commit 5550b8c762ac7542d15d48dd1bf9e92c4d3da93e, Python 3.13.18, numpy 2.5.5; 4 CPUs
+equal, the new policy's action, 5% for 50%, clicks in 5%, complaints of 5% in every row, 2,000 users: target_better 8 met (at most 90), 148 without the rule; target_worse 19 met (at most 90), 22 without the rule; unreadable 0
+equal, the new policy's action, 5% for 50%, purchases in 5%, refunds of 5% in half of their rows, 10,000 users: target_better 21 met (at most 120), 35 without the rule; target_worse 59 met (at most 120), 59 without the rule; unreadable 0
+equal, the new policy's action, 2% for 50%, clicks in 30%, complaints of -5 of 5% in every row, 2,000 users: target_better 0 met (at most 90), 406 without the rule; target_worse 4 met (at most 90), 6 without the rule; unreadable 0
+equal, the new policy's action, 5% for 15%, clicks of 20% in 30% of their rows, 10,000 users: target_better 17 met (at most 90), 17 without the rule; target_worse 32 met (at most 90), 42 without the rule; unreadable 0
+equal, the new policy's action, 5% for 15%, purchases in 5%, refunds of 5% in half of their rows, 2,000 users: target_better 0 met (at most 120), 12 without the rule; target_worse 31 met (at most 120), 51 without the rule; unreadable 0
+equal, the other policy's action, 5% for 50%, clicks in 5%, complaints of 20% in 30% of their rows, 10,000 users: target_better 42 met (at most 90), 42 without the rule; target_worse 43 met (at most 90), 43 without the rule; unreadable 0
+equal: 12 of 12 met
+equal: 1,177 seconds
+
+$ CLUMPED_SLICE=8/9 python docs/clumped.py equal
+ope_checks of commit 5550b8c762ac7542d15d48dd1bf9e92c4d3da93e, Python 3.13.18, numpy 2.5.5; 4 CPUs
+equal, the new policy's action, 5% for 50%, clicks in 5%, complaints of 20% in 30% of their rows, 10,000 users: target_better 57 met (at most 90), 57 without the rule; target_worse 43 met (at most 90), 43 without the rule; unreadable 0
+equal, the new policy's action, 2% for 50%, clicks of 20% in 30% of their rows, 2,000 users: target_better 0 met (at most 90), 0 without the rule; target_worse 0 met (at most 90), 0 without the rule; unreadable 0
+equal, the new policy's action, 2% for 50%, amounts of 5% in every row, 10,000 users: target_better 10 met (at most 120), 10 without the rule; target_worse 63 met (at most 120), 175 without the rule; unreadable 0
+equal, the new policy's action, 5% for 15%, clicks in 5%, complaints of 20% in 30% of their rows, 2,000 users: target_better 13 met (at most 90), 71 without the rule; target_worse 30 met (at most 90), 49 without the rule; unreadable 0
+equal, the other policy's action, 5% for 50%, clicks of 5% of the users in every row, 10,000 users: target_better 49 met (at most 90), 70 without the rule; target_worse 23 met (at most 90), 23 without the rule; unreadable 0
+equal, the other policy's action, 5% for 50%, amounts of 5% in every row, 2,000 users: target_better 0 met (at most 120), 2 without the rule; target_worse 21 met (at most 120), 21 without the rule; unreadable 0
+equal: 12 of 12 met
+equal: 1,405 seconds
+
+$ CLUMPED_SLICE=3/3 python docs/clumped.py equal
+ope_checks of commit 5550b8c762ac7542d15d48dd1bf9e92c4d3da93e, Python 3.13.18, numpy 2.5.5; 4 CPUs
+equal, the new policy's action, 5% for 50%, clicks of 20% in 30% of their rows, 2,000 users: target_better 25 met (at most 90), 25 without the rule; target_worse 17 met (at most 90), 34 without the rule; unreadable 0
+equal, the new policy's action, 5% for 50%, clicks in 5%, complaints of 5% in every row, 10,000 users: target_better 49 met (at most 90), 78 without the rule; target_worse 32 met (at most 90), 32 without the rule; unreadable 0
+equal, the new policy's action, 5% for 50%, clicks in 30%, complaints of -5 of 5% in every row, 2,000 users: target_better 8 met (at most 90), 189 without the rule; target_worse 7 met (at most 90), 7 without the rule; unreadable 0
+equal, the new policy's action, 5% for 50%, amounts of 5% in every row, 10,000 users: target_better 24 met (at most 120), 24 without the rule; target_worse 61 met (at most 120), 94 without the rule; unreadable 0
+equal, the new policy's action, 2% for 50%, clicks of 5% of the users in every row, 2,000 users: target_better 3 met (at most 90), 3 without the rule; target_worse 0 met (at most 90), 0 without the rule; unreadable 0
+equal, the new policy's action, 2% for 50%, clicks of 20% in 30% of their rows, 10,000 users: target_better 17 met (at most 90), 17 without the rule; target_worse 48 met (at most 90), 64 without the rule; unreadable 0
+equal, the new policy's action, 2% for 50%, clicks in 5%, complaints of 20% in 30% of their rows, 2,000 users: target_better 5 met (at most 90), 59 without the rule; target_worse 24 met (at most 90), 40 without the rule; unreadable 0
+equal, the new policy's action, 2% for 50%, clicks in 30%, complaints of -5 of 5% in every row, 10,000 users: target_better 60 met (at most 90), 148 without the rule; target_worse 13 met (at most 90), 13 without the rule; unreadable 0
+equal, the new policy's action, 2% for 50%, purchases in 5%, refunds of 5% in half of their rows, 2,000 users: target_better 0 met (at most 120), 0 without the rule; target_worse 12 met (at most 120), 17 without the rule; unreadable 0
+equal, the new policy's action, 5% for 15%, clicks of 5% of the users in every row, 10,000 users: target_better 28 met (at most 90), 28 without the rule; target_worse 21 met (at most 90), 73 without the rule; unreadable 0
+equal, the new policy's action, 5% for 15%, clicks in 5%, complaints of 5% in every row, 2,000 users: target_better 0 met (at most 90), 122 without the rule; target_worse 22 met (at most 90), 26 without the rule; unreadable 0
+equal, the new policy's action, 5% for 15%, clicks in 5%, complaints of 20% in 30% of their rows, 10,000 users: target_better 50 met (at most 90), 55 without the rule; target_worse 50 met (at most 90), 50 without the rule; unreadable 0
+equal, the new policy's action, 5% for 15%, amounts of 5% in every row, 2,000 users: target_better 17 met (at most 120), 17 without the rule; target_worse 0 met (at most 120), 81 without the rule; unreadable 0
+equal, the new policy's action, 5% for 15%, purchases in 5%, refunds of 5% in half of their rows, 10,000 users: target_better 23 met (at most 120), 56 without the rule; target_worse 36 met (at most 120), 37 without the rule; unreadable 0
+equal, the other policy's action, 5% for 50%, clicks of 20% in 30% of their rows, 2,000 users: target_better 25 met (at most 90), 58 without the rule; target_worse 19 met (at most 90), 19 without the rule; unreadable 0
+equal, the other policy's action, 5% for 50%, clicks in 5%, complaints of 5% in every row, 10,000 users: target_better 37 met (at most 90), 37 without the rule; target_worse 54 met (at most 90), 77 without the rule; unreadable 0
+equal, the other policy's action, 5% for 50%, clicks in 30%, complaints of -5 of 5% in every row, 2,000 users: target_better 23 met (at most 90), 23 without the rule; target_worse 4 met (at most 90), 154 without the rule; unreadable 0
+equal, the other policy's action, 5% for 50%, amounts of 5% in every row, 10,000 users: target_better 58 met (at most 120), 84 without the rule; target_worse 24 met (at most 120), 24 without the rule; unreadable 0
+equal: 36 of 36 met
+equal: 4,402 seconds
+
+$ python docs/clumped.py right
+ope_checks of commit 5550b8c762ac7542d15d48dd1bf9e92c4d3da93e, Python 3.13.18, numpy 2.5.5; 4 CPUs
+right, the new policy's action, 5% for 50%, clicks of 5% of the users in every row, 2,000 users, 0.5 times as many: 0 of 1 right directions stay, in 1,000 logs
+right, the new policy's action, 5% for 50%, clicks of 5% of the users in every row, 10,000 users, 0.5 times as many: 771 of 817 right directions stay, in 1,000 logs
+right, the new policy's action, 5% for 50%, clicks of 5% of the users in every row, 2,000 users, 0.8 times as many: 1 of 2 right directions stay, in 1,000 logs
+right, the new policy's action, 5% for 50%, clicks of 5% of the users in every row, 10,000 users, 0.8 times as many: 178 of 230 right directions stay, in 1,000 logs
+right, the new policy's action, 5% for 50%, clicks of 20% in 30% of their rows, 2,000 users, 0.5 times as many: 65 of 78 right directions stay, in 1,000 logs
+right, the new policy's action, 5% for 50%, clicks of 20% in 30% of their rows, 10,000 users, 0.5 times as many: 999 of 999 right directions stay, in 1,000 logs
+right, the new policy's action, 5% for 50%, clicks of 20% in 30% of their rows, 2,000 users, 0.8 times as many: 32 of 52 right directions stay, in 1,000 logs
+right, the new policy's action, 5% for 50%, clicks of 20% in 30% of their rows, 10,000 users, 0.8 times as many: 488 of 488 right directions stay, in 1,000 logs
+right, the new policy's action, 5% for 50%, clicks in 5%, complaints of 5% in every row, 2,000 users, 0.5 times as many: 44 of 411 right directions stay, in 1,000 logs
+right, the new policy's action, 5% for 50%, clicks in 5%, complaints of 5% in every row, 10,000 users, 0.5 times as many: 728 of 782 right directions stay, in 1,000 logs
+right, the new policy's action, 5% for 50%, clicks in 5%, complaints of 5% in every row, 2,000 users, 0.8 times as many: 12 of 139 right directions stay, in 1,000 logs
+right, the new policy's action, 5% for 50%, clicks in 5%, complaints of 5% in every row, 10,000 users, 0.8 times as many: 135 of 179 right directions stay, in 1,000 logs
+right, the new policy's action, 5% for 15%, clicks of 5% of the users in every row, 2,000 users, 0.5 times as many: 14 of 457 right directions stay, in 1,000 logs
+right, the new policy's action, 5% for 15%, clicks of 5% of the users in every row, 10,000 users, 0.5 times as many: 896 of 940 right directions stay, in 1,000 logs
+right, the new policy's action, 5% for 15%, clicks of 5% of the users in every row, 2,000 users, 0.8 times as many: 2 of 167 right directions stay, in 1,000 logs
+right, the new policy's action, 5% for 15%, clicks of 5% of the users in every row, 10,000 users, 0.8 times as many: 166 of 313 right directions stay, in 1,000 logs
+right, the new policy's action, 5% for 15%, clicks of 20% in 30% of their rows, 2,000 users, 0.5 times as many: 719 of 845 right directions stay, in 1,000 logs
+right, the new policy's action, 5% for 15%, clicks of 20% in 30% of their rows, 10,000 users, 0.5 times as many: 1000 of 1000 right directions stay, in 1,000 logs
+right, the new policy's action, 5% for 15%, clicks of 20% in 30% of their rows, 2,000 users, 0.8 times as many: 90 of 261 right directions stay, in 1,000 logs
+right, the new policy's action, 5% for 15%, clicks of 20% in 30% of their rows, 10,000 users, 0.8 times as many: 652 of 694 right directions stay, in 1,000 logs
+right, the new policy's action, 5% for 15%, clicks in 5%, complaints of 5% in every row, 2,000 users, 0.5 times as many: 21 of 492 right directions stay, in 1,000 logs
+right, the new policy's action, 5% for 15%, clicks in 5%, complaints of 5% in every row, 10,000 users, 0.5 times as many: 874 of 926 right directions stay, in 1,000 logs
+right, the new policy's action, 5% for 15%, clicks in 5%, complaints of 5% in every row, 2,000 users, 0.8 times as many: 0 of 146 right directions stay, in 1,000 logs
+right, the new policy's action, 5% for 15%, clicks in 5%, complaints of 5% in every row, 10,000 users, 0.8 times as many: 151 of 268 right directions stay, in 1,000 logs
+right: 3,355 seconds
+
+$ python docs/clumped.py single
+ope_checks of commit 5550b8c762ac7542d15d48dd1bf9e92c4d3da93e, BEFORE of commit 9824d03e7b36841bedf9538f3e5af2adda7b71ae, Python 3.13.18, numpy 2.5.5; 4 CPUs
+single: 9,000 logs, 1791 with a direction and 216 held back by the rule: 0 met (at most 0) differ
+single: 1 of 1 met
+single: 1,041 seconds
+
+$ python docs/losses.py mirror mixed
+ope_checks of commit 5550b8c762ac7542d15d48dd1bf9e92c4d3da93e, Python 3.13.18, numpy 2.5.5; 4 CPUs
+mirror, clicks: 3,000 logs, 808 with a direction and 87 held back by the rule: 0 met (at most 0) do not turn; 0 more have two most common rewards, a value and its negative, and 0 of them do not turn
+mirror, amounts: 3,000 logs, 580 with a direction and 37 held back by the rule: 0 met (at most 0) do not turn; 0 more have two most common rewards, a value and its negative, and 0 of them do not turn
+mirror, complaints: 3,000 logs, 772 with a direction and 72 held back by the rule: 0 met (at most 0) do not turn; 0 more have two most common rewards, a value and its negative, and 0 of them do not turn
+mirror, clicks and complaints: 3,000 logs, 638 with a direction and 184 held back by the rule: 0 met (at most 0) do not turn; 0 more have two most common rewards, a value and its negative, and 0 of them do not turn
+mirror, purchases and refunds: 3,000 logs, 322 with a direction and 48 held back by the rule: 0 met (at most 0) do not turn; 0 more have two most common rewards, a value and its negative, and 0 of them do not turn
+mirror, a click in nearly every row: 3,000 logs, 81 with a direction and 6 held back by the rule: 0 met (at most 0) do not turn; 0 more have two most common rewards, a value and its negative, and 0 of them do not turn
+mirror, ratings from -2 to 2: 3,000 logs, 250 with a direction and 36 held back by the rule: 0 met (at most 0) do not turn; 0 more have two most common rewards, a value and its negative, and 0 of them do not turn
+mirror, an amount in every row: 3,000 logs, 226 with a direction and 12 held back by the rule: 0 met (at most 0) do not turn; 0 more have two most common rewards, a value and its negative, and 0 of them do not turn
+mirror, a profit in every row: 3,000 logs, 341 with a direction and 26 held back by the rule: 0 met (at most 0) do not turn; 0 more have two most common rewards, a value and its negative, and 0 of them do not turn
+mirror: 27,000 logs, of which with {'cost': 3422, 'current': 8089, 'segment': 8057}
+mirror: 9 of 9 met
+mirror: 624 seconds
+
+mixed, clicks and complaints, 1% for 5% of the users, 5% above and 1% below, 2,000 users: target_better 0 met (at most 45), 9 without the rule; target_worse 0 met (at most 45), 58 without the rule; unreadable 0
+mixed, clicks and complaints, 1% for 5% of the users, 5% above and 1% below, 10,000 users: target_better 0 met (at most 45), 15 without the rule; target_worse 1 met (at most 45), 43 without the rule; unreadable 0
+mixed, clicks and complaints, 1% for 15% of the users, 5% above and 1% below, 2,000 users: target_better 0 met (at most 45), 4 without the rule; target_worse 0 met (at most 45), 123 without the rule; unreadable 0
+mixed, clicks and complaints, 1% for 15% of the users, 5% above and 1% below, 10,000 users: target_better 1 met (at most 45), 15 without the rule; target_worse 6 met (at most 45), 33 without the rule; unreadable 0
+mixed, clicks and complaints, 1% for 50% of the users, 5% above and 1% below, 2,000 users: target_better 0 met (at most 45), 14 without the rule; target_worse 3 met (at most 45), 56 without the rule; unreadable 0
+mixed, clicks and complaints, 1% for 50% of the users, 5% above and 1% below, 10,000 users: target_better 6 met (at most 45), 17 without the rule; target_worse 20 met (at most 45), 24 without the rule; unreadable 0
+mixed, clicks and complaints, 1% for 15% of the users, 2% above and 2% below, 2,000 users: target_better 0 met (at most 45), 6 without the rule; target_worse 0 met (at most 45), 61 without the rule; unreadable 0
+mixed, clicks and complaints, 1% for 15% of the users, 2% above and 2% below, 10,000 users: target_better 1 met (at most 45), 23 without the rule; target_worse 1 met (at most 45), 42 without the rule; unreadable 0
+mixed, the other policy's action, 1% for 15% of the users, 5% above and 1% below, 2,000 users: target_better 0 met (at most 45), 79 without the rule; target_worse 0 met (at most 45), 5 without the rule; unreadable 0
+mixed, the other policy's action, 1% for 15% of the users, 5% above and 1% below, 10,000 users: target_better 8 met (at most 45), 25 without the rule; target_worse 1 met (at most 45), 15 without the rule; unreadable 0
+mixed, purchases and refunds, 1% for 15% of the users, 5% above and 2% below, 2,000 users: target_better 0 met (at most 60), 3 without the rule; target_worse 0 met (at most 60), 70 without the rule; unreadable 0
+mixed, purchases and refunds, 1% for 15% of the users, 5% above and 2% below, 10,000 users: target_better 2 met (at most 60), 12 without the rule; target_worse 21 met (at most 60), 67 without the rule; unreadable 0
+mixed, clicks and complaints, 2% for 5% of the users, 5% above and 1% below, 2,000 users: target_better 0 met (at most 45), 16 without the rule; target_worse 0 met (at most 45), 42 without the rule; unreadable 0
+mixed, clicks and complaints, 2% for 5% of the users, 5% above and 1% below, 10,000 users: target_better 0 met (at most 45), 17 without the rule; target_worse 2 met (at most 45), 24 without the rule; unreadable 0
+mixed, clicks and complaints, 2% for 15% of the users, 5% above and 1% below, 2,000 users: target_better 0 met (at most 45), 11 without the rule; target_worse 0 met (at most 45), 50 without the rule; unreadable 0
+mixed, clicks and complaints, 2% for 15% of the users, 5% above and 1% below, 10,000 users: target_better 3 met (at most 45), 15 without the rule; target_worse 11 met (at most 45), 22 without the rule; unreadable 0
+mixed, clicks and complaints, 2% for 50% of the users, 5% above and 1% below, 2,000 users: target_better 1 met (at most 45), 10 without the rule; target_worse 15 met (at most 45), 35 without the rule; unreadable 0
+mixed, clicks and complaints, 2% for 50% of the users, 5% above and 1% below, 10,000 users: target_better 5 met (at most 45), 13 without the rule; target_worse 21 met (at most 45), 21 without the rule; unreadable 0
+mixed, clicks and complaints, 2% for 15% of the users, 2% above and 2% below, 2,000 users: target_better 0 met (at most 45), 24 without the rule; target_worse 0 met (at most 45), 54 without the rule; unreadable 0
+mixed, clicks and complaints, 2% for 15% of the users, 2% above and 2% below, 10,000 users: target_better 4 met (at most 45), 28 without the rule; target_worse 8 met (at most 45), 35 without the rule; unreadable 0
+mixed, the other policy's action, 2% for 15% of the users, 5% above and 1% below, 2,000 users: target_better 0 met (at most 45), 34 without the rule; target_worse 1 met (at most 45), 13 without the rule; unreadable 0
+mixed, the other policy's action, 2% for 15% of the users, 5% above and 1% below, 10,000 users: target_better 25 met (at most 45), 38 without the rule; target_worse 2 met (at most 45), 15 without the rule; unreadable 0
+mixed, purchases and refunds, 2% for 15% of the users, 5% above and 2% below, 2,000 users: target_better 1 met (at most 60), 8 without the rule; target_worse 9 met (at most 60), 67 without the rule; unreadable 0
+mixed, purchases and refunds, 2% for 15% of the users, 5% above and 2% below, 10,000 users: target_better 10 met (at most 60), 16 without the rule; target_worse 48 met (at most 60), 58 without the rule; unreadable 0
+mixed, clicks and complaints, 5% for 5% of the users, 5% above and 1% below, 2,000 users: target_better 1 met (at most 45), 19 without the rule; target_worse 2 met (at most 45), 32 without the rule; unreadable 0
+mixed, clicks and complaints, 5% for 5% of the users, 5% above and 1% below, 10,000 users: target_better 9 met (at most 45), 20 without the rule; target_worse 17 met (at most 45), 23 without the rule; unreadable 0
+mixed, clicks and complaints, 5% for 15% of the users, 5% above and 1% below, 2,000 users: target_better 4 met (at most 45), 19 without the rule; target_worse 7 met (at most 45), 27 without the rule; unreadable 0
+mixed, clicks and complaints, 5% for 15% of the users, 5% above and 1% below, 10,000 users: target_better 14 met (at most 45), 23 without the rule; target_worse 16 met (at most 45), 18 without the rule; unreadable 0
+mixed, clicks and complaints, 5% for 50% of the users, 5% above and 1% below, 2,000 users: target_better 4 met (at most 45), 12 without the rule; target_worse 17 met (at most 45), 24 without the rule; unreadable 0
+mixed, clicks and complaints, 5% for 50% of the users, 5% above and 1% below, 10,000 users: target_better 17 met (at most 45), 24 without the rule; target_worse 26 met (at most 45), 26 without the rule; unreadable 0
+mixed, clicks and complaints, 5% for 15% of the users, 2% above and 2% below, 2,000 users: target_better 2 met (at most 45), 24 without the rule; target_worse 1 met (at most 45), 25 without the rule; unreadable 0
+mixed, clicks and complaints, 5% for 15% of the users, 2% above and 2% below, 10,000 users: target_better 8 met (at most 45), 15 without the rule; target_worse 19 met (at most 45), 30 without the rule; unreadable 0
+mixed, the other policy's action, 5% for 15% of the users, 5% above and 1% below, 2,000 users: target_better 9 met (at most 45), 18 without the rule; target_worse 6 met (at most 45), 19 without the rule; unreadable 0
+mixed, the other policy's action, 5% for 15% of the users, 5% above and 1% below, 10,000 users: target_better 16 met (at most 45), 19 without the rule; target_worse 11 met (at most 45), 16 without the rule; unreadable 0
+mixed, purchases and refunds, 5% for 15% of the users, 5% above and 2% below, 2,000 users: target_better 2 met (at most 60), 5 without the rule; target_worse 23 met (at most 60), 31 without the rule; unreadable 0
+mixed, purchases and refunds, 5% for 15% of the users, 5% above and 2% below, 10,000 users: target_better 17 met (at most 60), 24 without the rule; target_worse 40 met (at most 60), 41 without the rule; unreadable 0
+mixed: 72 of 72 met
+mixed: 3,942 seconds
