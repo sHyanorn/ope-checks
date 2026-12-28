@@ -3,7 +3,8 @@
 python docs/clumped.py PART..., from the root of the checkout
 
 `equal`    policies that earn the same: logs with `target_better` and with `target_worse`, each
-           against its bound. CLUMPED_SLICE="1/3" takes the first of three parts of the cells
+           against its bound. CLUMPED_SLICE="1/3" takes the first of three parts of the cells, and
+           CLUMPED_KINDS="amounts purchases" those whose rewards start with one of these words
 `right`    policies that do not earn the same: the right directions with the rule and without it,
            without a bound
 `single`   logs of the nine kinds of docs/losses.py with one row a user, by this package and by an
@@ -77,7 +78,9 @@ def named(whose, p, share, kind, users):
 
 
 def equal_cells():
-    cells = [(*x, kind, users) for x in RARE for kind in KINDS for users in USERS]
+    words = tuple(os.environ.get("CLUMPED_KINDS", "").split()) or ("",)
+    kinds = [kind for kind in KINDS if kind.startswith(words)]
+    cells = [(*x, kind, users) for x in RARE for kind in kinds for users in USERS]
     first, step = map(int, os.environ.get("CLUMPED_SLICE", "1/1").split("/"))
     return cells[first - 1 :: step]
 
