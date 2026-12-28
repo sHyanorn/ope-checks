@@ -796,6 +796,23 @@ def test_the_figures_on_losses_are_those_of_their_record():
     ) in (DOCS / "from-push-lab-ope.md").read_text(encoding="utf-8")
 
 
+def test_the_figures_on_rewards_of_few_users_are_those_of_their_record():
+    record = (DOCS / "clumped.txt").read_text(encoding="utf-8")
+    stay: dict = {}
+    for users, k, n in re.findall(
+        r"^right, .* of 5% (?:of the users )?in every row, ([\d,]+) users, .*: (\d+) of (\d+) ",
+        record,
+        re.M,
+    ):
+        kept, given = stay.get(users, (0, 0))
+        stay[users] = kept + int(k), given + int(n)
+    (few, some), (many, most) = stay["2,000"], stay["10,000"]
+    assert (
+        f"{many:,} of {most:,} right directions stayed with 10,000 users and {few} of {some:,} "
+        "with 2,000 "
+    ) in (DOCS / "intervals.md").read_text(encoding="utf-8")
+
+
 def test_the_figures_on_pitfalls_are_those_of_their_record():
     record = (DOCS / "pitfalls.txt").read_text(encoding="utf-8")
     readme = README.read_text(encoding="utf-8")
