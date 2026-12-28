@@ -113,11 +113,6 @@ def test_a_cost_is_taken_off_and_does_not_count_as_a_reward():
     # 200 rows of which 15 have a reward: the cost of the others is no reward
     few = rows(np.arange(100) < 10, np.arange(100) < 5)
     assert "holds about 15 rewards" in judged(few, cost=np.full(200, 0.1)).reason
-    # nor is it one where the reward holds it for one of the actions
-    few["action"] = few["target"].astype(int)
-    few["reward"] = few["reward"] - 0.1 * few["target"]
-    got = judged(few).reason
-    assert "holds about 15 rewards other than what their action mostly brings where" in got
 
 
 @pytest.mark.parametrize("loses", [True, False])
@@ -132,53 +127,43 @@ def test_a_cost_that_the_reward_holds_already_is_no_reward_of_a_rare_action(lose
     assert held.verdict == given.verdict == "cannot_tell"
     side = "below" if loses else "above"
     assert f"for 0 of them these brought rewards {side} 0. Take" in given.reason
-    assert held.reason == given.reason.replace(
-        f"{side} 0.", f"{side} what their action mostly brings."
-    )
+    assert f"for 0 of them these brought rewards {side} " in held.reason
+    assert " by 1 or more. Take" in held.reason
+    asks = "take it out and pass it as `cost`"
+    assert asks in held.reason and asks not in given.reason
     for x, y in ((held.ips, given.ips), (held.snips, given.snips)):
         assert list(vars(x).values()) == pytest.approx(list(vars(y).values()))
 
 
-def test_a_cost_that_the_reward_holds_already_does_not_count_as_a_size():
-    click, large = np.arange(200) % 4 == 0, np.where(np.arange(800) < 3, 200.0, 10.0)
-    large = rows(np.zeros(200), large * (np.arange(800) < 60), (0.2, 0.8))
-    for columns, each, said in (
-        (rows(click, click), 0.02, "about halve it"),
-        (large, 0.4, "equal rewards above "),
-    ):
-        columns["action"] = columns["target"].astype(int)
-        cost = each * (columns["action"] == 0)
-        reason = judged(columns, cost=cost).reason
-        assert said in reason
-        held = judged(columns | {"reward": columns["reward"] - cost}).reason
-        assert held.replace("what their action mostly brings", "0") == reason
-    # a cost that differs from row to row does, and `reason` asks for it
-    cost = 0.01 + np.arange(1_000) / 1e5
-    reason = judged(large | {"reward": large["reward"] - cost}).reason
+def test_costs_that_the_reward_holds_are_asked_for_where_the_log_holds_too_little():
+    large = np.where(np.arange(800) < 3, 200.0, 10.0) * (np.arange(800) < 60)
+    columns = rows(np.zeros(200), large - 0.01 - np.arange(800) / 1e5, (0.2, 0.8))
+    reason = judged(columns).reason
     assert "equal rewards above" in reason and "take it out and pass it as `cost`" in reason
 
 
-def test_a_cost_that_differs_from_row_to_row_and_hides_what_the_log_lacks_is_asked_for():
-    # 1,000 rows of an action of which 50 brought a complaint, and 51 of a rare one that brought
-    # nothing and cost something else each time
+@pytest.mark.parametrize("loses", [True, False])
+def test_a_cost_that_differs_from_row_to_row_hides_nothing_that_the_log_lacks(loses):
+    # 1,000 rows of an action of which 50 brought a complaint or an order, and 51 of a rare one that
+    # brought nothing. One of the two costs something else each time
     some = np.arange(1_000) < 50
-    columns = rows(np.zeros(51), -1.0 * some, (51 / 1_051, 1_000 / 1_051))
-    took = columns["target"] > 0
-    cost = 0.02 * took * np.random.default_rng(1).uniform(0.5, 1.5, 1_051)
+    columns = rows(np.zeros(51), -1.0 * some if loses else 1.0 * some, (51 / 1_051, 1_000 / 1_051))
+    cost = 0.02 * (columns["target"] == loses) * np.random.default_rng(1).uniform(0.5, 1.5, 1_051)
     assert judged(columns, cost=cost).verdict == "cannot_tell"
-    for action in ({}, {"action": took.astype(int)}):
-        held = judged(columns | action | {"reward": columns["reward"] - cost})
-        assert min(held.ips.low, held.snips.low) > 0 and held.verdict == "cannot_tell"
-        assert held.reason.startswith("`reward` seems to hold a cost that differs from row to row")
-    # one plain row among the first, or fewer than 20 of them, say nothing
-    b, off = np.where(took, 20.6, 0), columns["reward"] - cost != 0
-    assert comparison._charged(b, off, off)
-    assert not comparison._charged(b, off & (np.arange(1_051) > 0), off)
-    assert not comparison._charged(b * (np.arange(1_051) < 19), off, off)
-    assert comparison._charged(b * (np.arange(1_051) < 20), off, off)
-    # nor do rows that bring something the direction does not lack, or a log without a plain reward
-    assert not comparison._charged(b, off, off & (np.arange(1_051) >= 26))
-    assert not comparison._charged(b, off | (np.arange(1_051) >= 500), off)
+    held = judged(columns | {"reward": columns["reward"] - cost})
+    assert min(held.ips.low, held.snips.low) > 0 if loses else held.ips.high < 0
+    assert held.verdict == "cannot_tell" and "for 0 of them these brought" in held.reason
+    assert "take it out and pass it as `cost`" in held.reason
+
+
+def test_clicks_do_not_hide_that_the_log_lacks_orders():
+    # 3 in 10 rows of either action brought a click, and 15 rows of the common one an order
+    common = np.where(np.arange(1_500) < 15, 20.0, np.arange(1_500) < 465)
+    for order in (common, np.minimum(common, 1)):
+        got = judged(rows(np.arange(100) < 30, order, (1 / 16, 15 / 16)))
+        assert got.verdict == "cannot_tell"
+        assert ("rewards above 0 by 20 or more. Take" in got.reason) == (order.max() > 1)
+        assert (got.ips.high < 0) == (order.max() > 1) and "`cost`" not in got.reason
 
 
 def test_a_policy_that_is_worse_for_what_its_actions_cost_is_called_worse():
@@ -186,16 +171,6 @@ def test_a_policy_that_is_worse_for_what_its_actions_cost_is_called_worse():
     columns = rows(click[:400], click[:3_600], (0.1, 0.9))
     cost = 0.05 * columns["target"] * np.random.default_rng(1).uniform(0.5, 1.5, 4_000)
     assert judged(columns | {"reward": columns["reward"] - cost}).verdict == "target_worse"
-
-
-def test_the_plain_reward_is_that_of_the_log_or_else_of_most_rows_of_the_action():
-    action = np.repeat(np.arange(7), [4, 3, 3, 1, 2, 4, 3])
-    reward = np.array([0, 0, 0, 1, -0.2, -0.2, 0.8, 0, 5, 5, 7, 3, 3, 2, 2, 4, 6, 1, 1, 1])
-    # one with a cost, one that brings the plain reward once, one with a single row, one that always
-    # brings the same, one where half of the rows and no more do, and one with clicks alone
-    plain = np.repeat([0, -0.2, 0, 0, 3, 0, 0], [4, 3, 3, 1, 2, 4, 3])
-    assert np.array_equal(comparison._plain(reward, 0.0, action), plain)
-    assert not comparison._plain(reward, 0.0, None).any()
 
 
 def test_a_cost_that_the_reward_holds_already_is_not_taken_off_twice():
@@ -494,6 +469,18 @@ def test_only_a_direction_against_the_policy_that_fewer_rows_show_is_held_back(m
     assert judged(columns).verdict == "target_better"
 
 
+def test_much_larger_rewards_are_a_kind_of_their_own():
+    def kinds(*sizes):
+        return comparison._kinds(np.array(sizes, float))
+
+    assert kinds(3, 3, 0, 3) == [3] and kinds(1, 2, 4, 8, 16) == kinds(1, 4.9) == [1]
+    assert kinds(5, 1) == [1, 5] and kinds(1, 7, 8, 40, 50) == [1, 7, 40]
+    # one size is that of most rewards, and the larger ones are 5 times it in the mean
+    assert kinds(1, 1, 1, 3, 7) == [1, 3]
+    assert kinds(1, 1, 1, 3, 6.9) == kinds(1, 1, 3, 7) == [1]
+    assert kinds(0.5, 2, 2, 2, 2, 6, 14) == [0.5, 6] and kinds(1, 2, 2, 2) == [1]
+
+
 def test_the_unseen_rewards_are_the_most_over_all_beginnings():
     rng = np.random.default_rng(0)
     for _ in range(100):
@@ -544,6 +531,14 @@ def test_ten_rows_of_a_user_who_keeps_an_action_are_one_chance_of_a_reward(sign,
     # each row of a user of its own, and 500 of them are enough
     alone = judged(columns | {"impression": np.arange(10_000)})
     assert alone.verdict == ("target_better" if sign > 0 else "target_worse")
+
+
+def test_the_kind_that_could_move_the_difference_most_decides():
+    # a user who complains brings -5 in ten rows, and only one of them -25 in one
+    columns = fixed()
+    columns["reward"][np.flatnonzero(columns["reward"] < 0)[0]] = -25
+    got = judged(columns)
+    assert got.verdict == "cannot_tell" and "brought rewards below 0. Take" in got.reason
 
 
 def test_hidden_rewards_are_counted_by_users_and_without_their_ids_by_blocks():
