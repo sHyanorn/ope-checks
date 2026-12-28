@@ -83,7 +83,7 @@ Four arguments of `compare_policies` fit it to your case:
 
 - `segment`: name the group of each row where your policy used other probabilities for other groups of users, or changed during the log.
 - `current`: to compare with another policy than the one that made the log, give its probability of each logged action.
-- `cost`: what the action of each row cost, known when you took it. It is taken off the reward.
+- `cost`: what the action of each row cost, known when you took it. `reward` must not hold it already.
 - `start`: where your policy drew an action once an hour or a day and kept it, resample blocks that long and start them at a draw.
 
 ## Which unit to resample
