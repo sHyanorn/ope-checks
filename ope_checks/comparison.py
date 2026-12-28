@@ -44,6 +44,12 @@ UNSEEN = (
     0.2966, 0.2586, 0.2216, 0.1856, 0.1504, 0.1161, 0.0825, 0.0497, 0.0176,
 )
 # fmt: on
+# So many rows with the largest weights show whether `reward` holds a cost that differs from row to
+# row: of fewer, each may have brought a click (D035).
+ROWS = 20
+# The rewards of a kind that the log may lack have to count as REWARDS equal ones by size, unless
+# this many times what it holds of them could come on top and not turn the direction (D036).
+MORE = 2
 SPARE = 1.25  # a log just as long as the counts ask for falls short again about as often as not
 
 
@@ -194,7 +200,11 @@ def compare_policies(
         )
     units = [block] if by_time is None or ids is None else [block, ids]
     side = sides["ips"] if sides["ips"] == sides["snips"] else 0
-    lacks = _lacks(log.reward, usual, apart, units, side, longer)
+    plain = _plain(log.reward, usual, action)
+    away = log.reward - plain
+    than = f"{usual:g}" if np.all(plain == usual) else "what their action mostly brings"
+    near = min(d.low if side > 0 else -d.high for d in found.values())
+    lacks = _lacks(log.reward, away, than, apart, units, side, near, longer)
     if short:
         lacks = f"too little log: {', and '.join(short)}. More rows of the same {unit} hardly help"
     if not lacks and sides["ips"] * sides["snips"] < 0:
@@ -236,7 +246,7 @@ def compare_policies(
             f"from {found[name].low:.3g} to {found[name].high:.3g}"
         )
         # with rewards of several sizes the largest are yet to come, and widen it again
-        if _alike(np.abs(log.reward - usual)):
+        if _alike(np.abs(away)):
             reason += f". Four {longer} would about halve it"
         return told("cannot_tell", reason)
     if len(units) > 1 and not _by_ids(found, new, now, gain, ids):
@@ -246,18 +256,26 @@ def compare_policies(
             "impressions the difference can lie on either side of 0: use minutes='impressions'",
         )
     few, sign = _scarce(apart, side)
-    lacking = np.maximum(sign * (log.reward - usual), 0)
+    lacking, b = np.maximum(sign * away, 0), np.maximum(few * apart, 0)
+    if _charged(b, away, lacking > 0):
+        return told(
+            "cannot_tell",
+            "`reward` seems to hold a cost that differs from row to row: none of the rows whose "
+            f"action one policy prefers most brought {than}, as more than half of the log did, and "
+            "so the log does not show how many rewards it lacks there. Take the cost out of "
+            "`reward` and pass it as `cost`",
+        )
     if lacking.any():
-        hidden, k, r = _hidden(np.maximum(few * apart, 0), lacking > 0, units[-1])
+        hidden, k, r = _hidden(b, lacking > 0, units[-1])
         shift = hidden * lacking[lacking > 0].mean() / n
-        if min(d.low if side > 0 else -d.high for d in found.values()) <= shift:
+        if near <= shift:
             whose = "new" if few > 0 else "current"
             does, where = ("earns", "above") if sign > 0 else ("loses", "below")
             return told(
                 "cannot_tell",
                 f"the log may hide what the {whose} policy {does}: only {k:,} "
                 f"{unit if ids is None else 'users'} in it have the actions that this policy "
-                f"prefers most, and for {r:,} of them these brought rewards {where} {usual:g}. "
+                f"prefers most, and for {r:,} of them these brought rewards {where} {than}. "
                 "Take those actions more often in the system that you log, or log more users, or "
                 f"try the {whose} policy on some of the users",
             )
@@ -308,6 +326,37 @@ def _usual(reward):
     return values[np.abs(values).argmin()] + 0.0  # -0.0 would be shown as -0
 
 
+def _plain(reward, usual, action):
+    """What each row brings if nothing comes of its action: the most common reward of the log. Where
+    the action never brings that, it is the one that more than half of its rows bring, such as less
+    the cost of the action. One that an action with the most common reward brings too is a click
+    (docs/DECISIONS.md, D035)."""
+    if action is None:
+        return np.full(len(reward), usual)
+    rows = np.bincount(action)
+    values, value = np.unique(reward, return_inverse=True)
+    pairs, counts = np.unique(action * len(values) + value, return_counts=True)
+    of, value = np.divmod(pairs, len(values))
+    click = np.bincount(value, np.bincount(action, reward == usual)[of] > 0) > 0
+    most = ~click[value] & (counts > 1) & (2 * counts > rows[of])
+    own = np.full(len(rows), usual)
+    own[of[most]] = values[value[most]]
+    return own[action]
+
+
+def _charged(b, away, other):
+    """Whether a cost in `reward` hides what the log lacks: more than half of the log brought the
+    plain reward and none of the rows with the largest `b` did, and most of these pass for rows with
+    a reward of the kind that `other` marks (docs/DECISIONS.md, D035)."""
+    least = np.partition(b, -ROWS)[-ROWS] if len(b) >= ROWS else 0
+    first = b >= (1 - 1e-9) * least
+    return bool(
+        2 * np.count_nonzero(away) < len(b)
+        and away[first].all()
+        and 2 * np.count_nonzero(other[first]) > np.count_nonzero(first)
+    )
+
+
 def _alike(away):
     """Whether all that lie away from the most common reward lie as far from it."""
     return effective(away) >= (1 - 1e-9) * np.count_nonzero(away)
@@ -350,19 +399,19 @@ def _hidden(b, other, unit):
     return adds[j], k[j], r[j]
 
 
-def _lacks(reward, usual, apart, units, side, longer):
+def _lacks(reward, away, than, apart, units, side, near, longer):
     """What the log holds too little of for a direction even where its probabilities are right, or
-    None (docs/DECISIONS.md, D021). `apart` is by how much the weights of the two policies differ,
-    and `side` is 1 or -1 where every interval of the difference lies above or below 0. `longer`
-    is what a multiple of the log is a multiple of."""
+    None (docs/DECISIONS.md, D021). `away` is by how much each reward lies off the plain one, which
+    `than` names, `apart` is by how much the weights of the two policies differ,
+    and `side` is 1 or -1 where every interval of the difference lies above or below 0, the nearest
+    end `near` away from it. `longer` is what a multiple of the log is a multiple of."""
 
     def squares(x):
         """Of the rows, or of their sums over a unit: its rows can depend on each other."""
         return max(x @ x, *((np.bincount(unit, x) ** 2).sum() for unit in units))
 
     more, less, far = np.maximum(apart, 0), np.maximum(-apart, 0), np.abs(apart)
-    away = np.abs(reward - usual)
-    other = away > 0
+    other = away != 0
     if not far.any():
         return "the two policies are the same in every row"
     # Right probabilities put as much weight above as below: the smaller sum shows what is missing
@@ -376,13 +425,15 @@ def _lacks(reward, usual, apart, units, side, longer):
             rewards,
             REWARDS,
             REWARDS / max(rewards_seen, 1e-9),
-            f"rewards other than {usual:g} where the two policies differ",
+            f"rewards other than {than} where the two policies differ",
         ),
     ]
-    alike = _alike(away)
+    alike = _alike(np.abs(away))
     # A log lacks its largest rewards first, and its largest losses, in the rows that are few
-    lacking = np.maximum(_scarce(apart, side)[1] * (reward - usual), 0)
-    if rewards_seen and far @ lacking and not _alike(lacking):
+    sign = _scarce(apart, side)[1]
+    lacking = np.maximum(sign * away, 0)
+    turns = MORE * (far @ lacking) / len(away) >= near  # of so many more (D036)
+    if rewards_seen and far @ lacking and turns and not _alike(lacking):
         share = effective(lacking) / np.count_nonzero(lacking)
         equal = (far @ lacking) ** 2 / squares(apart * lacking) * share
         counts.append(
@@ -390,7 +441,8 @@ def _lacks(reward, usual, apart, units, side, longer):
                 equal,
                 REWARDS,
                 REWARDS / equal,
-                "equal rewards where the two policies differ, by size",
+                f"equal rewards {'above' if sign > 0 else 'below'} {than} where the two policies "
+                "differ, by size",
             )
         )
     short = [x for x in counts if not x[0] >= x[1]]
