@@ -55,4 +55,4 @@ What differs in the verdict:
 - **DR has no counterpart, and the resamples are others.** If your log had an outcome model, the verdict there went by DR too. The draws alone gave another verdict on 784 of 130,560 simulated logs, where another seed gives the same one.
 - **`propensity_target`** has no counterpart. If you had it, know what it found alone: an action that a small group of users never got, in a log where another action comes in 1% of the rows. Compare the policies on each group alone if you know of such a case.
 
-[DECISIONS.md](DECISIONS.md) has the reasons and the runs, D021 to D032.
+[DECISIONS.md](DECISIONS.md) has the reasons and the runs, D021 to D036.

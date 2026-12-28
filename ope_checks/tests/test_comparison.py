@@ -113,6 +113,89 @@ def test_a_cost_is_taken_off_and_does_not_count_as_a_reward():
     # 200 rows of which 15 have a reward: the cost of the others is no reward
     few = rows(np.arange(100) < 10, np.arange(100) < 5)
     assert "holds about 15 rewards" in judged(few, cost=np.full(200, 0.1)).reason
+    # nor is it one where the reward holds it for one of the actions
+    few["action"] = few["target"].astype(int)
+    few["reward"] = few["reward"] - 0.1 * few["target"]
+    got = judged(few).reason
+    assert "holds about 15 rewards other than what their action mostly brings where" in got
+
+
+@pytest.mark.parametrize("loses", [True, False])
+def test_a_cost_that_the_reward_holds_already_is_no_reward_of_a_rare_action(loses):
+    # the 4 rare rows are of an action of their own, and it costs more than the others, or less
+    columns = hides(0)
+    action = np.where(columns["propensity"] == 0.02, 2, columns["target"]).astype(int)
+    reward = -columns["reward"] if loses else columns["reward"]
+    cost = 0.02 * ((action == 2) == loses)
+    given = judged(columns | {"action": action, "reward": reward}, cost=cost)
+    held = judged(columns | {"action": action, "reward": reward - cost})
+    assert held.verdict == given.verdict == "cannot_tell"
+    side = "below" if loses else "above"
+    assert f"for 0 of them these brought rewards {side} 0. Take" in given.reason
+    assert held.reason == given.reason.replace(
+        f"{side} 0.", f"{side} what their action mostly brings."
+    )
+    for x, y in ((held.ips, given.ips), (held.snips, given.snips)):
+        assert list(vars(x).values()) == pytest.approx(list(vars(y).values()))
+
+
+def test_a_cost_that_the_reward_holds_already_does_not_count_as_a_size():
+    click, large = np.arange(200) % 4 == 0, np.where(np.arange(800) < 3, 200.0, 10.0)
+    large = rows(np.zeros(200), large * (np.arange(800) < 60), (0.2, 0.8))
+    for columns, each, said in (
+        (rows(click, click), 0.02, "about halve it"),
+        (large, 0.4, "equal rewards above "),
+    ):
+        columns["action"] = columns["target"].astype(int)
+        cost = each * (columns["action"] == 0)
+        reason = judged(columns, cost=cost).reason
+        assert said in reason
+        held = judged(columns | {"reward": columns["reward"] - cost}).reason
+        assert held.replace("what their action mostly brings", "0") == reason
+    # a cost that differs from row to row does, and `reason` asks for it
+    cost = 0.01 + np.arange(1_000) / 1e5
+    reason = judged(large | {"reward": large["reward"] - cost}).reason
+    assert "equal rewards above" in reason and "take it out and pass it as `cost`" in reason
+
+
+def test_a_cost_that_differs_from_row_to_row_and_hides_what_the_log_lacks_is_asked_for():
+    # 1,000 rows of an action of which 50 brought a complaint, and 51 of a rare one that brought
+    # nothing and cost something else each time
+    some = np.arange(1_000) < 50
+    columns = rows(np.zeros(51), -1.0 * some, (51 / 1_051, 1_000 / 1_051))
+    took = columns["target"] > 0
+    cost = 0.02 * took * np.random.default_rng(1).uniform(0.5, 1.5, 1_051)
+    assert judged(columns, cost=cost).verdict == "cannot_tell"
+    for action in ({}, {"action": took.astype(int)}):
+        held = judged(columns | action | {"reward": columns["reward"] - cost})
+        assert min(held.ips.low, held.snips.low) > 0 and held.verdict == "cannot_tell"
+        assert held.reason.startswith("`reward` seems to hold a cost that differs from row to row")
+    # one plain row among the first, or fewer than 20 of them, say nothing
+    b, off = np.where(took, 20.6, 0), columns["reward"] - cost != 0
+    assert comparison._charged(b, off, off)
+    assert not comparison._charged(b, off & (np.arange(1_051) > 0), off)
+    assert not comparison._charged(b * (np.arange(1_051) < 19), off, off)
+    assert comparison._charged(b * (np.arange(1_051) < 20), off, off)
+    # nor do rows that bring something the direction does not lack, or a log without a plain reward
+    assert not comparison._charged(b, off, off & (np.arange(1_051) >= 26))
+    assert not comparison._charged(b, off | (np.arange(1_051) >= 500), off)
+
+
+def test_a_policy_that_is_worse_for_what_its_actions_cost_is_called_worse():
+    click = np.arange(4_000) % 20 == 0
+    columns = rows(click[:400], click[:3_600], (0.1, 0.9))
+    cost = 0.05 * columns["target"] * np.random.default_rng(1).uniform(0.5, 1.5, 4_000)
+    assert judged(columns | {"reward": columns["reward"] - cost}).verdict == "target_worse"
+
+
+def test_the_plain_reward_is_that_of_the_log_or_else_of_most_rows_of_the_action():
+    action = np.repeat(np.arange(7), [4, 3, 3, 1, 2, 4, 3])
+    reward = np.array([0, 0, 0, 1, -0.2, -0.2, 0.8, 0, 5, 5, 7, 3, 3, 2, 2, 4, 6, 1, 1, 1])
+    # one with a cost, one that brings the plain reward once, one with a single row, one that always
+    # brings the same, one where half of the rows and no more do, and one with clicks alone
+    plain = np.repeat([0, -0.2, 0, 0, 3, 0, 0], [4, 3, 3, 1, 2, 4, 3])
+    assert np.array_equal(comparison._plain(reward, 0.0, action), plain)
+    assert not comparison._plain(reward, 0.0, None).any()
 
 
 def test_a_cost_that_the_reward_holds_already_is_not_taken_off_twice():
@@ -278,6 +361,50 @@ def test_the_rewards_that_rare_rows_can_hide_lie_above_or_below_the_most_common_
     got = judged(columns | {"reward": clicks})
     assert max(got.ips.high, got.snips.high) < 0 and got.verdict == "cannot_tell"
     assert "only 4 users in it" in got.reason and "for 0 of them these brought" in got.reason
+
+
+def test_the_reason_names_the_most_common_reward():
+    columns = hides(0)
+    got = judged(columns | {"reward": columns["reward"] + 0.01})
+    assert "for 0 of them these brought rewards above 0.01. Take" in got.reason
+    few = rows(np.arange(100) < 10, np.arange(100) < 5)
+    assert (
+        "15 rewards other than 0.01 where" in judged(few | {"reward": few["reward"] + 0.01}).reason
+    )
+
+
+def test_the_policy_with_the_smaller_effective_number_of_rows_is_the_one_that_few_rows_show():
+    assert comparison._scarce(np.array([1.0, 1, -1]), 1) == (-1, 1)
+    # ten rows of which one has nearly all the weight are fewer than two
+    assert comparison._scarce(np.array([9.0, *[0.01] * 9, -1, -1]), 1) == (1, -1)
+    assert comparison._scarce(np.array([2.0, 2, -1, -1]), 1) == (0, 0)
+
+
+def test_refunds_of_different_sizes_ask_for_more_log_only_if_they_could_turn_the_direction():
+    # 60 orders of the target's 1,600 rows and 20 of the other 2,400, and a refund in each
+    order, shares = rows(np.arange(1_600) < 60, np.arange(2_400) < 20, (0.4, 0.6)), []
+    for size in np.linspace(0.01, 6, 60):
+        reward = order["reward"].astype(float)
+        reward[[100, 2_000]] = -size, -2 * size
+        got = judged(order | {"reward": reward})
+        near = min(got.ips.low, got.snips.low)
+        if near > 0:
+            # the target weighs its rows 2.5 less 1, and the others 0 less 1
+            shares.append((1.5 * size + 2 * size) / 4_000 / near)
+            assert got.verdict == ("cannot_tell" if 2 * shares[-1] >= 1 else "target_better")
+            assert ("2 equal rewards below 0 where" in got.reason) == (2 * shares[-1] >= 1)
+    assert 0.4 < max(x for x in shares if x < 0.5) and min(x for x in shares if x > 0.5) < 0.6
+
+
+def test_only_rows_that_speak_for_the_policy_that_few_rows_show_can_hide_its_rewards(monkeypatch):
+    real, columns = comparison._hidden, hides(0)
+
+    def hidden(b, *more):
+        assert np.array_equal(b > 0, columns["target"] > 0)
+        return real(b, *more)
+
+    monkeypatch.setattr(comparison, "_hidden", hidden)
+    assert judged(columns).verdict == "cannot_tell"
 
 
 def test_of_several_most_common_rewards_the_nearest_to_0_counts():
