@@ -492,7 +492,8 @@ def test_much_larger_rewards_are_a_kind_of_their_own():
 def test_the_unseen_rewards_are_the_most_over_all_beginnings():
     rng = np.random.default_rng(0)
     for _ in range(100):
-        b = np.maximum(rng.choice([-1.0, 2, 3, 4, 5], n := rng.integers(9, 60)), 0)
+        n = int(rng.integers(9, 60))
+        b = np.maximum(rng.choice([-1.0, 2, 3, 4, 5], n), 0)
         other, found = rng.random(n) < rng.choice([0.05, 0.5]), []
         unit = rng.integers(rng.choice([4, n, 100 * n]), size=n)
         # the rows of a unit that brings one, but for one of them each
