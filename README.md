@@ -77,13 +77,13 @@ Decide before you start how long you log, and read the verdict once. Stopping at
 | `cannot_tell` | the log leaves it open. The policies need not be equal | `reason` says what is missing, mostly more log |
 | `unreadable` | something looks wrong in the log, and no number can be trusted | `reason` names the column to look at |
 
-`reason` asks what a careful reader would: is the mean weight 1, as with right probabilities? Do at least 50 users and 20 rewards tell the policies apart? Do a few large orders decide it? Is an order in the log twice?
+`reason` asks what a careful reader would: is the mean weight 1? Do at least 50 users and 20 rewards tell the policies apart? Do a few large orders decide it? Is an order in the log twice?
 
 Four arguments of `compare_policies` fit it to your case:
 
 - `segment`: name the group of each row where your policy used other probabilities for other groups of users, or changed during the log.
 - `current`: to compare with another policy than the one that made the log, give its probability of each logged action.
-- `cost`: what the action of each row cost, known when you took it. The numbers are then net of it.
+- `cost`: what the action of each row cost, known when you took it. It is taken off the reward.
 - `start`: where your policy drew an action once an hour or a day and kept it, resample blocks that long and start them at a draw.
 
 ## Which unit to resample
@@ -97,14 +97,14 @@ The check says for each unit how often its intervals hold the true value:
 - over-covers: too often, so they are too wide.
 - unresolved: 1,000 logs are too few to say. Give the check `n_data_sets=4_000`.
 
-Give each visitor without an account an id of their own in `impression`: one id on more than a fifth of the rows can hide a wrong probability, so the verdict is `cannot_tell`.
+Give each visitor without an account an id of their own in `impression`: with one id on more than a fifth of the rows the verdict is `cannot_tell`.
 
 ## What can still be wrong
 
 The figures count simulated logs. [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#compare_policies) names the run behind each.
 
 - **Chance.** Two policies that earn the same got a direction on 1% to 5% of the logs in each of 24 kinds, and on up to 6% with amounts and a rarely taken action.
-- **A direction that comes late.** If your policy seldom takes an action that the new one prefers, the log may lack its rewards or its complaints. While those could turn the result, the verdict is `cannot_tell`, whichever policy is better. This costs most where a model gives each row its own probabilities: a policy that earns half was called worse on 99% of the logs of 10,000 users, one that earns 20% less on 28%, and both on all of 50,000.
+- **A direction that comes late.** If your policy seldom takes an action that the new one prefers, the log may lack its rewards or complaints. While more like those in the log could turn the result, the verdict is `cannot_tell`. This costs most where a model gives each row its own probabilities: a policy that earns 20% less was called worse on 28% of the logs of 10,000 users. A kind that the log does not hold is not looked for: if rewards can be below 0, as for refunds, see that it holds some before trusting `target_better`.
 - **Probabilities that are wrong and look right.** Shares of the actions in the log, written as `propensity` while your policy went by the user's group, have a mean weight of 1. The verdict was wrong on 200 of 200 such logs, and `unreadable` on all with the group as `segment`. New probabilities 5% too low hide a difference: the right direction came on 7% of the logs in place of 42%.
 - **An action your policy never took** for a tenth of the users, beside another that it takes one time in a hundred: wrong on 104 of 200 logs of 2,000 users.
 - **A new policy that sells fewer and larger.** The log may lack its largest orders, and the verdict can call it worse. With 0.4 orders for one of the current policy and the same earnings it got a direction on up to 18% of the logs of 2,000 users. Look at its largest orders before you drop it.
@@ -113,9 +113,9 @@ The figures count simulated logs. [docs/intervals.md](https://github.com/sHyanor
 
 ## Going further
 
-- [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md) explains every argument, `block_interval`, amounts and all limits.
+- [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md) explains every argument, amounts and all limits.
 - Coming from push-lab-ope? [Its columns and fields here](https://github.com/sHyanorn/ope-checks/blob/main/docs/from-push-lab-ope.md).
-- [Four studies](https://github.com/sHyanorn/ope-checks/blob/main/docs/studies.md) of the Open Bandit Dataset came before the package.
+- [Four studies](https://github.com/sHyanorn/ope-checks/blob/main/docs/studies.md) of the Open Bandit Dataset.
 - The [decision log](https://github.com/sHyanorn/ope-checks/blob/main/docs/DECISIONS.md) has the reasons.
 
 MIT licence.
