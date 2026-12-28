@@ -374,9 +374,9 @@ def test_refunds_of_different_sizes_ask_for_more_log_only_if_they_could_turn_the
         if near > 0:
             # the target weighs its rows 2.5 less 1, and the others 0 less 1
             shares.append((1.5 * size + 2 * size) / 4_000 / near)
-            assert got.verdict == ("cannot_tell" if 2 * shares[-1] >= 1 else "target_better")
-            assert ("2 equal rewards below 0 where" in got.reason) == (2 * shares[-1] >= 1)
-    assert 0.4 < max(x for x in shares if x < 0.5) and min(x for x in shares if x > 0.5) < 0.6
+            assert got.verdict == ("cannot_tell" if 3 * shares[-1] >= 1 else "target_better")
+            assert ("2 equal rewards below 0 where" in got.reason) == (3 * shares[-1] >= 1)
+    assert 0.29 < max(x for x in shares if 3 * x < 1) and min(x for x in shares if 3 * x > 1) < 0.38
 
 
 def test_only_rows_that_speak_for_the_policy_that_few_rows_show_can_hide_its_rewards(monkeypatch):

@@ -48,7 +48,7 @@ UNSEEN = (
 APART = 5
 # The rewards of a kind that the log may lack have to count as REWARDS equal ones by size, unless
 # this many times what it holds of them could come on top and not turn the direction (D036).
-MORE = 2
+MORE = 3
 COST = ". If `reward` holds the cost of the actions, take it out and pass it as `cost`"
 SPARE = 1.25  # a log just as long as the counts ask for falls short again about as often as not
 
