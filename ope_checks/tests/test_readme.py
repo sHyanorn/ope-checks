@@ -763,11 +763,8 @@ def test_the_figures_on_rare_actions_are_those_of_their_record():
         for less, users, *row in table
     )
     assert held["own", "0.5", "50,000"] == held["own", "0.8", "50,000"] == "200 of 200"
-    half, less = (int(held["own", x, "10,000"].split()[0]) / 1_000 for x in ("0.5", "0.8"))
-    assert (
-        f"earns half was called worse on {half:.0%} of the logs of 10,000 users, one that earns "
-        f"20% less on {less:.0%}, and both on all of 50,000"
-    ) in readme
+    less = int(held["own", "0.8", "10,000"].split()[0]) / 1_000
+    assert (f"earns 20% less was called worse on {less:.0%} of the logs of 10,000 users.") in readme
 
 
 def test_the_figures_on_losses_are_those_of_their_record():
