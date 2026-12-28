@@ -201,7 +201,8 @@ def compare_policies(
     units = [block] if by_time is None or ids is None else [block, ids]
     side = sides["ips"] if sides["ips"] == sides["snips"] else 0
     near = min(d.low if side > 0 else -d.high for d in found.values())
-    lacks = _lacks(log.reward, usual, apart, units, side, near, longer)
+    ask = COST if cost is None else ""
+    lacks = _lacks(log.reward, usual, apart, units, side, near, longer, ask)
     if short:
         lacks = f"too little log: {', and '.join(short)}. More rows of the same {unit} hardly help"
     if not lacks and sides["ips"] * sides["snips"] < 0:
@@ -265,18 +266,20 @@ def compare_policies(
         if near <= shift:
             whose = "new" if few > 0 else "current"
             does, where = ("earns", "above") if sign > 0 else ("loses", "below")
-            off = f" by {size:g} or more" if size > kinds[0] else ""
+            what = f"{where} {usual:g}"
+            if size > kinds[0]:
+                what = f"of {usual + sign * size:g} or {'more' if sign > 0 else 'less'}"
             reason = (
                 f"the log may hide what the {whose} policy {does}: only {k:,} "
                 f"{unit if ids is None else 'users'} in it have the actions that this policy "
-                f"prefers most, and for {r:,} of them these brought rewards {where} {usual:g}"
-                f"{off}. Take those actions more often in the system that you log, or log more "
-                f"users, or try the {whose} policy on some of the users"
+                f"prefers most, and for {r:,} of them these brought rewards {what}. "
+                "Take those actions more often in the system that you log, or log more users, or "
+                f"try the {whose} policy on some of the users"
             )
             # as where a cost gives every row a reward of its own, or a small one below 0
             small = len(kinds) > 1 and min(usual, usual + sign * kinds[0]) < 0
             if small or 2 * np.count_nonzero(log.reward == usual) < n:
-                reason += COST
+                reason += ask
             return told("cannot_tell", reason)
     where, verdict = ("above", "target_better") if side > 0 else ("below", "target_worse")
     return told(
@@ -381,11 +384,12 @@ def _hidden(b, other, unit):
     return adds[j], k[j], r[j]
 
 
-def _lacks(reward, usual, apart, units, side, near, longer):
+def _lacks(reward, usual, apart, units, side, near, longer, ask):
     """What the log holds too little of for a direction even where its probabilities are right, or
     None (docs/DECISIONS.md, D021). `apart` is by how much the weights of the two policies differ,
     and `side` is 1 or -1 where every interval of the difference lies above or below 0, the nearest
-    end `near` away from it. `longer` is what a multiple of the log is a multiple of."""
+    end `near` away from it. `longer` is what a multiple of the log is a multiple of, and `ask` asks
+    for the cost, if it can be in the reward."""
 
     def squares(x):
         """Of the rows, or of their sums over a unit: its rows can depend on each other."""
@@ -447,7 +451,7 @@ def _lacks(reward, usual, apart, units, side, near, longer):
     if rows < FEW:
         text += ". Or take the actions in which the policies differ more often"
     if (other & (reward < 0)).sum() > other.sum() / 2:
-        text += COST
+        text += ask
     return text
 
 

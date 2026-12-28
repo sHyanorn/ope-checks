@@ -127,10 +127,15 @@ def test_a_cost_that_the_reward_holds_already_is_no_reward_of_a_rare_action(lose
     assert held.verdict == given.verdict == "cannot_tell"
     side = "below" if loses else "above"
     assert f"for 0 of them these brought rewards {side} 0. Take" in given.reason
-    assert f"for 0 of them these brought rewards {side} " in held.reason
-    assert " by 1 or more. Take" in held.reason
-    asks = "take it out and pass it as `cost`"
-    assert asks in held.reason and asks not in given.reason
+    assert (
+        f"for 0 of them these brought rewards of {'-1 or less' if loses else '0.98 or more'}. Take"
+        in held.reason
+    )
+    asks = ". If `reward` holds the cost of the actions, take it out and pass it as `cost`"
+    assert held.reason.endswith(asks) and asks not in given.reason
+    # and not where one was passed, as beside small complaints and large ones
+    passed = judged(columns | {"action": action, "reward": reward - cost}, cost=np.zeros(1_200))
+    assert held.reason == passed.reason + asks
     for x, y in ((held.ips, given.ips), (held.snips, given.snips)):
         assert list(vars(x).values()) == pytest.approx(list(vars(y).values()))
 
@@ -138,8 +143,11 @@ def test_a_cost_that_the_reward_holds_already_is_no_reward_of_a_rare_action(lose
 def test_costs_that_the_reward_holds_are_asked_for_where_the_log_holds_too_little():
     large = np.where(np.arange(800) < 3, 200.0, 10.0) * (np.arange(800) < 60)
     columns = rows(np.zeros(200), large - 0.01 - np.arange(800) / 1e5, (0.2, 0.8))
-    reason = judged(columns).reason
-    assert "equal rewards above" in reason and "take it out and pass it as `cost`" in reason
+    reason, asks = judged(columns).reason, "take it out and pass it as `cost`"
+    assert "equal rewards above" in reason and asks in reason
+    # and not where one was passed
+    passed = judged(columns, cost=np.zeros(1_000)).reason
+    assert reason.startswith(passed) and asks not in passed
 
 
 @pytest.mark.parametrize("loses", [True, False])
@@ -162,7 +170,7 @@ def test_clicks_do_not_hide_that_the_log_lacks_orders():
     for order in (common, np.minimum(common, 1)):
         got = judged(rows(np.arange(100) < 30, order, (1 / 16, 15 / 16)))
         assert got.verdict == "cannot_tell"
-        assert ("rewards above 0 by 20 or more. Take" in got.reason) == (order.max() > 1)
+        assert ("rewards of 20 or more. Take" in got.reason) == (order.max() > 1)
         assert (got.ips.high < 0) == (order.max() > 1) and "`cost`" not in got.reason
 
 
