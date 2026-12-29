@@ -518,3 +518,48 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   - In `kept` 926 of 971 and 351 of 462 right directions stay with 2,000 users, where it was 927 and 353. With 10,000 users it is as before, and so are all counts of `own` and `each`. In `price` those of complaints are as before. Where the new policy has fewer clicks and 2,000 users, 908 of 968 and 298 of 419 stay, where it was 909 and 302
   - docs/pitfalls.py ran too. The rule did not name it, and README gives its figures. One count differs: with 500 users a direction came on 30 of 1,000 logs, where it was 32
 - The last quarter of `refunds` and the first half of `right` were started twice, since the first start of each was cut off when its time was up. It gave no result, and the second took the same seeds
+
+## D037 Orders of different sizes tell as much as fewer equal ones
+- Date: 2026-12-29, registered before any run of it but the trials below
+- Where it comes from: the count of D031 looks up how many rewards the log may hide by how many it holds, as if all had one size. Ten orders of different sizes tell less than ten equal ones. With lognormal amounts of a sigma of 1 they tell as much as about four. The other reader of D036 found a plain shop above the 60 of 1,000 that D036 allows: orders in 5% of the rows, a sigma of 1, 5,000 users, and an action that half of them got at 2%, which the new policy always takes. Both policies earn the same, and it was called worse on 125 of 1,500 logs. With equal amounts it was on 27. All versions since D031 have it
+- Decision, judged by the run below:
+  - f is the number of rewards of a kind times the sum of their squares, divided by the square of their sum, over the whole log. It is 1 where all have one size. r rewards on the rows of a policy then count as r / f rewards that are each f times the mean. What D031 finds for r / f, on a line between two of its counts, is taken f times
+  - Never more than the count alone allows: r, 1.96 times its root and what D031 finds for r. That is all there can be even if the rewards that the log holds were worth nothing. Without a reward it gives the 3 of D031, whatever the sizes
+  - Rewards of one size are judged as before. Users are counted as in D034, and each kind of D035 has an f of its own. The counts of D021 and D036 come first and add nothing to this one
+- Rationale: a sum of rewards of different sizes spreads as a sum of so many fewer and larger ones. The rule only takes directions away, so no line on wrong directions that was met before can fail by it
+- Alternatives, tried on the logs of the trials and not taken:
+  - f from the rewards on the rare action alone. Where these happen to be small ones it does not see that sizes differ. On the logs of the other reader 77 of 1,000 were wrong, and 25 with the f of the whole log
+  - No limit by the count. With twice the purchases, refunds with a sigma of 2 and an action that half of the users got at 5% it left 63 right directions of 154 on 400 logs, and with the limit all stay
+  - f from the sums of the users. 47 of 1,500 logs were wrong where it is 37 by rows, it left at most 7 of 200 right directions more, and it takes more code
+  - A larger step from the cubes of the rewards, which holds with many orders too. With 10,000 users and a new policy that earns half it left 80 right directions on 200 logs, where the rule leaves 144 and there were 164
+- Rule for the run, fixed before it: `python docs/orders.py equal right same`, with seeds [20270115, ...] used by no run
+  1. `equal`: policies that earn the same. The 168 cells of the other reader's table: orders in 1 and 5% of the rows, 2,000 to 20,000 users, an action that half of them got at 1, 2, 5 and 10%, and amounts with a sigma of 0.5, 1, 1.5 and 2, or prices of 5, 20 and 200. Two more where that action costs 0.02 a row, passed as `cost`, and earns it by more orders, and five with 50,000 users and a sigma of 1.5. The logs are drawn as that reader draws them: 1 row a user and a Poisson number of mean 3 more, and half of the users order 3 times as often as the others. 57 cells have 2,000 logs: the seven new ones, the 40 with a sigma of 1, or of 1.5 and orders in 5% of the rows, from 2,000 or 5,000 users on, and the 10 others where that reader found more than 28 wrong directions of 1,000 before the rule. The other 118 have 500. Each wrong direction for itself comes on at most 6 of 100 logs of a cell
+     - Only cells where the rare action brings fewer than 30 orders in the mean have this line, since the counts of D031 end at 29. The mean is taken from the world and not from the logs: half of the users, times 4 rows, times the probability of the rare action, times the chance of an order. The output names it for each cell. 135 of the 175 cells have less than 30, and no cell lies between 25 and 40
+     - The cells with 30 orders or more run too and are reported. There the bootstrap interval itself is too short for amounts with a long tail, and no count of hidden rewards mends that. README and intervals.md will name the highest of them and its shop
+     - Of docs/unseen.py and docs/sizes.py the 72 cells with orders or refunds of different sizes run on 500 new logs each, with the same line. The 8 that had none there have none here, and one cell is new and has none either: 5,000 users, and a new policy that sells half as much more and loses it by refunds of 100 purchases each in 0.02% of the rows, on 2,000 logs. No refund as large is in most of these logs, and intervals.md will give the rate
+  2. `right`, with a sigma of 1 and 1,000 logs a cell. Where the new policy earns half, of the right directions that the package before the rule gives at least 90% stay where all users got the actions often, and with an action at 2% for half of the users 60% with 5,000 users and 75% with 10,000. With 2,000 users the loss is reported, and intervals.md will say what to do
+  3. `right`: where it earns twice as much at least 99% stay in each cell. A log without a reward below the most common one loses none where fewer effective rows show the new policy. In these worlds that holds, but by the world and not by the rule
+  4. Line 2 of D036 holds with this code too, in `right` of docs/sizes.py
+  5. `same`: on 1,000 logs each of clicks, of complaints, of both, of a click in nearly every row, and of orders of one size with a rare action and with common ones, the verdict, every number and `reason` are those of the package before the rule
+  6. In all parts a verdict changes from a direction to "cannot_tell" or not at all
+  - Then, reported without a line: `python docs/orders.py capped` with the three cells of 30 orders or more that have the most wrong directions in `equal`. Each order is cut at the 99th percentile of 1,000 earlier orders of the same shop, on 1,000 logs where both policies earn the same, and on 500 each where the new one has half and twice the orders. If it helps README says so, and if not intervals.md does
+  - Last, the runs whose figures the documents give are done again with the seeds that they had, where amounts differ. The other figures stand, since line 5 holds them
+  - If a line is not met this entry says which and by how much, and whether D037 stays is decided then. No line is moved and no other rule is tried. A fault of the same kind found later is written down as a limit in intervals.md
+- Known before the run, from that reader's table: "target_worse" came on more than 60 of 1,000 logs in 18 of the 168 cells, 15 of them with less than 30 orders, and the most was 125, with 20,000 users, an action at 1% and a sigma of 1.5. "target_better" came on at most 24. Where the action costs 0.02 a row it was 105 and 131 of 1,500 logs. With prices no cell had more than 20 of 1,000, on 250 logs each
+- Known from the trials, with other seeds and with users who all order as often:
+
+  | Logs with an action at 2% for half of the users, orders in 5% | Wrong "target_worse" of 1,000 before | With the rule |
+  |---|---|---|
+  | 5,000 users, sigma 0.5 | 29 | 23 |
+  | 5,000 users, sigma 1 | 107 | 25 |
+  | 5,000 users, sigma 1.5 | 45 | 1 |
+  | 10,000 users, sigma 1 | 77 | 37 |
+  | 20,000 users, sigma 1 | 80 | 59 |
+  | 50,000 users, sigma 1 | 53 | 53 |
+  | 20,000 users, sigma 1.5 | 117 | 33 |
+  | 50,000 users, sigma 1.5 | 93 | 68 |
+  | 100,000 users, sigma 1.5 | 97 | 83 |
+
+  The rare action brings 10, 20, 40, 100 and 200 orders there. The first six rows are from 400 to 3,500 logs, the last three from 300 to 600
+  - Where the new policy earns half, of 200 logs with a sigma of 1 the right directions went from 70 to 19 with 2,000 users, from 112 to 80 with 5,000 and from 144 to 126 with 10,000. In a shop where all users got the actions often it was 164 to 159, 198 to 196 and 198 to 198. Where it earns twice as much none was lost
+  - In the 4 cells of line 2 of D036 all right directions stayed on 400 logs each
