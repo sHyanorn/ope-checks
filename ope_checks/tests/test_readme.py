@@ -630,7 +630,8 @@ def test_the_limits_on_users_and_weights_are_those_of_their_records():
 def compared():
     """From docs/compare.txt, by cell: the logs with a wrong direction, the right one,
     `cannot_tell` and `unreadable`, by the form that was judged. Where docs/rule.txt has other
-    counts since D031 and D032, those, and with what D033 changed in docs/losses.txt."""
+    counts since D031 and D032, those, and with what D033 changed in docs/losses.txt and D034 to
+    D036 in docs/sizes.txt."""
     cells: dict = {}
     for line in (DOCS / "compare.txt").read_text(encoding="utf-8").splitlines():
         if cell := re.match(r"(.+), ([\d,]+) users, ([\d,]+) logs: (.*)", line):
@@ -646,16 +647,19 @@ def compared():
         key = name, int(users.replace(",", "")), form
         assert cells[key] == [int(x) for x in before.split(" / ")]
         cells[key] = [int(x) for x in now.split(" / ")]
-    names = ("wrong", "right", "cannot_tell", "unreadable")
-    for name, users, form, changes in re.findall(
-        r"^  (.+), ([\d,]+) users, ([a-z, ]+), rewards [a-z ]+: (.*)$",
-        (DOCS / "losses.txt").read_text(encoding="utf-8"),
-        re.M,
-    ):
-        row = cells[name, int(users.replace(",", "")), form]
-        for old, new, k in re.findall(r"'(\w+) to (\w+)': (\d+)", changes):
-            row[names.index(old)] -= int(k)
-            row[names.index(new)] += int(k)
+    # a direction where both earn the same is a wrong one
+    names = {"wrong": 0, "target_better": 0, "target_worse": 0, "right": 1}
+    names |= {"cannot_tell": 2, "unreadable": 3}
+    for record in ("losses.txt", "sizes.txt"):
+        for name, users, form, changes in re.findall(
+            r"^  (.+), ([\d,]+) users, ([a-z, ]+), rewards [a-z ]+: (.*)$",
+            (DOCS / record).read_text(encoding="utf-8"),
+            re.M,
+        ):
+            row = cells[name, int(users.replace(",", "")), form]
+            for old, new, k in re.findall(r"'(\w+) to (\w+)': (\d+)", changes):
+                row[names[old]] -= int(k)
+                row[names[new]] += int(k)
     return cells
 
 
@@ -723,6 +727,7 @@ def test_the_figures_on_rare_actions_are_those_of_their_record():
     text = (DOCS / "intervals.md").read_text(encoding="utf-8")
     pitfalls = (DOCS / "pitfalls.txt").read_text(encoding="utf-8")
     unseen = (DOCS / "unseen.txt").read_text(encoding="utf-8")
+    sizes = (DOCS / "sizes.txt").read_text(encoding="utf-8")
     worlds = [
         int(a) + int(b)
         for a, b in re.findall(r"^equal, .+: (\d+) / (\d+) / .* of 1,000$", pitfalls, re.M)
@@ -732,11 +737,18 @@ def test_the_figures_on_rare_actions_are_those_of_their_record():
         f"{len(worlds)} kinds"
     ) in readme
     assert f"on {min(worlds)} to {max(worlds)} of 1,000 logs in each of {len(worlds)} " in text
+    fewer = dict(
+        re.findall(
+            r"^  rare, (.+), rewards [a-z ]+: \{'target_\w+ to cannot_tell': (\d+)\}$", sizes, re.M
+        )
+    )
+    assert len(fewer) == sizes.count("\n  rare, ")
     rare: dict = {"clicks": [], "amounts": []}
     for name, a, b in re.findall(
         r"^rare, (.+): target_better (\d+) .*; target_worse (\d+) ", unseen, re.M
     ):
-        rare["amounts" if name.startswith("amounts") else "clicks"].append(int(a) + int(b))
+        given = int(a) + int(b) - int(fewer.get(name, 0))
+        rare["amounts" if name.startswith("amounts") else "clicks"].append(given)
     assert f"In {sum(map(len, rare.values()))} more, " in text
     most = {name: max(cells) for name, cells in rare.items()}
     assert f"up to {most['clicks']} of 1,000 with clicks and on up to {most['amounts']} " in text
@@ -753,7 +765,7 @@ def test_the_figures_on_rare_actions_are_those_of_their_record():
         (part, factor, users): f"{int(k):,} of {int(n):,}"
         for part, factor, users, k, n in re.findall(
             r"^(kept|own), .* earns ([\d.]+) times as much, ([\d,]+) users: (\d+) of (\d+) ",
-            unseen,
+            unseen + sizes,  # the later run decides
             re.M,
         )
     }
@@ -796,6 +808,22 @@ def test_the_figures_on_losses_are_those_of_their_record():
     ) in (DOCS / "from-push-lab-ope.md").read_text(encoding="utf-8")
 
 
+def test_the_figures_on_what_the_counts_by_users_and_by_size_changed_are_those_of_their_record():
+    record = (DOCS / "sizes.txt").read_text(encoding="utf-8")
+    changes = re.findall(
+        r"^  (?:rewards|factors|verdict|segments|faults|blocks|units), .*, rewards [a-z ]+: (.*)$",
+        record,
+        re.M,
+    )
+    taken, given = (
+        sum(int(k) for row in changes for k in re.findall(rf"'{change}': (\d+)", row))
+        for change in (r"\w+ to cannot_tell", r"cannot_tell to \w+")
+    )
+    assert f"took one from {taken} more and gave one to {given}." in (
+        DOCS / "from-push-lab-ope.md"
+    ).read_text(encoding="utf-8")
+
+
 def test_the_figures_on_rewards_of_few_users_are_those_of_their_record():
     record = (DOCS / "clumped.txt").read_text(encoding="utf-8")
     stay: dict = {}
@@ -811,6 +839,49 @@ def test_the_figures_on_rewards_of_few_users_are_those_of_their_record():
         f"{many:,} of {most:,} right directions stayed with 10,000 users and {few} of {some:,} "
         "with 2,000 "
     ) in (DOCS / "intervals.md").read_text(encoding="utf-8")
+
+
+def test_the_figures_on_two_sizes_and_on_refunds_are_those_of_their_record():
+    record = (DOCS / "sizes.txt").read_text(encoding="utf-8")
+    text = (DOCS / "intervals.md").read_text(encoding="utf-8")
+    judged, rare = [], []
+    for better, bound, worse in re.findall(
+        r"^(?:mixed|refunds), .*: target_better (\d+)( met)?.*; target_worse (\d+).* of D031;",
+        record,
+        re.M,
+    ):
+        if bound:
+            judged.append(int(better) + int(worse))
+        else:
+            rare.append(int(better))
+    assert (
+        f"In {len(judged)} with a cost left in `reward`, clicks and orders in one log, or refunds "
+        f"of different sizes, it was on up to {max(judged)} of 2,000 ([sizes.txt]"
+    ) in text
+    assert f"on {min(rare)} to {max(rare)} of 2,000 logs in {len(rare)} kinds" in text
+    right = {
+        name: (int(now), int(neither))
+        for name, now, neither in re.findall(
+            r"^right, (.*): (\d+) .*right directions, .* and (\d+) with neither", record, re.M
+        )
+    }
+    clicks = "0.5 times the rewards, clicks in 30%, orders of 20 in 1%, a rare action at 5%"
+    now, neither = right[f"{clicks}, 10,000 users"]
+    assert f"worse on {now} of 1,000 logs, and on {neither} without this rule" in text
+    ends = []
+    for factor in ("2", "1.5"):
+        some = [
+            x
+            for name, x in right.items()
+            if name.startswith(f"{factor} times the purchases") and name.endswith(" 10,000 users")
+        ]
+        ends += [f"{min(x)} to {max(x)}" for x in zip(*some, strict=True)]
+    assert len(some) == 4
+    assert (
+        f"{ends[0]} of 1,000 logs got the right direction in 4 kinds of logs, and {ends[1]} where "
+        "no refunds of equal size were asked for. With half as many purchases more it was "
+        f"{ends[2]}, and {ends[3]} ([sizes.txt]"
+    ) in text
 
 
 def test_the_figures_on_pitfalls_are_those_of_their_record():

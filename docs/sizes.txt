@@ -1,0 +1,407 @@
+Runs of commit 628f95f49f3f1178fafa1ff5eb9406fe5c798a32, with D034, D035 and D036 in it, on a shared machine
+of 4 CPUs. BEFORE is a checkout of the commit that the first line of a run names: the last before D035
+and D036 for docs/sizes.py, the last before D034 for docs/losses.py.
+
+$ SIZES_SLICE=1/3 python docs/sizes.py mixed
+ope_checks of commit 628f95f49f3f1178fafa1ff5eb9406fe5c798a32, Python 3.13.18, numpy 2.5.5; 4 CPUs
+mixed, a cost of the rare action that is fixed, complaints, a rare action at 2%, 2,000 users: target_better 0 met (at most 90), 386 without the rule of D031; target_worse 7 met (at most 90), 7 without the rule of D031; unreadable 0
+mixed, a cost of the rare action that is fixed, complaints, a rare action at 5%, 10,000 users: target_better 4 met (at most 90), 90 without the rule of D031; target_worse 19 met (at most 90), 19 without the rule of D031; unreadable 0
+mixed, a cost of the rare action that differs from row to row, complaints, a rare action at 5%, 2,000 users: target_better 6 met (at most 90), 100 without the rule of D031; target_worse 19 met (at most 90), 19 without the rule of D031; unreadable 0
+mixed, a cost of the others that is fixed, orders, a rare action at 2%, 10,000 users: target_better 10 met (at most 90), 10 without the rule of D031; target_worse 0 met (at most 90), 323 without the rule of D031; unreadable 0
+mixed, a cost of the others that differs from row to row, orders, a rare action at 2%, 2,000 users: target_better 11 met (at most 90), 12 without the rule of D031; target_worse 0 met (at most 90), 330 without the rule of D031; unreadable 0
+mixed, a cost of the others that differs from row to row, orders, a rare action at 5%, 10,000 users: target_better 17 met (at most 90), 18 without the rule of D031; target_worse 5 met (at most 90), 96 without the rule of D031; unreadable 0
+mixed, a cost of the others that is fixed, orders of different sizes, a rare action at 5%, 2,000 users: target_better 12 met (at most 120), 12 without the rule of D031; target_worse 20 met (at most 120), 115 without the rule of D031; unreadable 0
+mixed, a cost of the others that differs from row to row, orders of different sizes, a rare action at 2%, 10,000 users: target_better 7 met (at most 120), 8 without the rule of D031; target_worse 0 met (at most 120), 274 without the rule of D031; unreadable 0
+mixed, clicks in 30%, orders of 20 in 1%, a rare action at 2%, 2,000 users: target_better 5 met (at most 90), 5 without the rule of D031; target_worse 0 met (at most 90), 195 without the rule of D031; unreadable 0
+mixed, clicks in 30%, orders of 20 in 1%, a rare action at 5%, 10,000 users: target_better 8 met (at most 90), 8 without the rule of D031; target_worse 0 met (at most 90), 185 without the rule of D031; unreadable 0
+mixed, clicks in 5%, orders of 20 in 2%, a rare action at 5%, 2,000 users: target_better 22 met (at most 90), 22 without the rule of D031; target_worse 0 met (at most 90), 202 without the rule of D031; unreadable 0
+mixed, complaints of -1 in 30%, of -20 in 1%, a rare action at 2%, 10,000 users: target_better 0 met (at most 90), 222 without the rule of D031; target_worse 6 met (at most 90), 6 without the rule of D031; unreadable 0
+mixed: 24 of 24 met
+mixed: 2,397 seconds
+
+$ SIZES_SLICE=2/3 python docs/sizes.py mixed
+ope_checks of commit 628f95f49f3f1178fafa1ff5eb9406fe5c798a32, Python 3.13.18, numpy 2.5.5; 4 CPUs
+mixed, a cost of the rare action that is fixed, complaints, a rare action at 2%, 10,000 users: target_better 0 met (at most 90), 393 without the rule of D031; target_worse 9 met (at most 90), 9 without the rule of D031; unreadable 0
+mixed, a cost of the rare action that differs from row to row, complaints, a rare action at 2%, 2,000 users: target_better 0 met (at most 90), 350 without the rule of D031; target_worse 9 met (at most 90), 9 without the rule of D031; unreadable 0
+mixed, a cost of the rare action that differs from row to row, complaints, a rare action at 5%, 10,000 users: target_better 3 met (at most 90), 114 without the rule of D031; target_worse 20 met (at most 90), 20 without the rule of D031; unreadable 0
+mixed, a cost of the others that is fixed, orders, a rare action at 5%, 2,000 users: target_better 20 met (at most 90), 20 without the rule of D031; target_worse 6 met (at most 90), 89 without the rule of D031; unreadable 0
+mixed, a cost of the others that differs from row to row, orders, a rare action at 2%, 10,000 users: target_better 15 met (at most 90), 17 without the rule of D031; target_worse 0 met (at most 90), 286 without the rule of D031; unreadable 0
+mixed, a cost of the others that is fixed, orders of different sizes, a rare action at 2%, 2,000 users: target_better 8 met (at most 120), 8 without the rule of D031; target_worse 7 met (at most 120), 301 without the rule of D031; unreadable 0
+mixed, a cost of the others that is fixed, orders of different sizes, a rare action at 5%, 10,000 users: target_better 14 met (at most 120), 14 without the rule of D031; target_worse 22 met (at most 120), 106 without the rule of D031; unreadable 0
+mixed, a cost of the others that differs from row to row, orders of different sizes, a rare action at 5%, 2,000 users: target_better 10 met (at most 120), 11 without the rule of D031; target_worse 23 met (at most 120), 120 without the rule of D031; unreadable 0
+mixed, clicks in 30%, orders of 20 in 1%, a rare action at 2%, 10,000 users: target_better 1 met (at most 90), 1 without the rule of D031; target_worse 0 met (at most 90), 221 without the rule of D031; unreadable 0
+mixed, clicks in 5%, orders of 20 in 2%, a rare action at 2%, 2,000 users: target_better 2 met (at most 90), 2 without the rule of D031; target_worse 0 met (at most 90), 452 without the rule of D031; unreadable 0
+mixed, clicks in 5%, orders of 20 in 2%, a rare action at 5%, 10,000 users: target_better 16 met (at most 90), 16 without the rule of D031; target_worse 0 met (at most 90), 245 without the rule of D031; unreadable 0
+mixed, complaints of -1 in 30%, of -20 in 1%, a rare action at 5%, 2,000 users: target_better 0 met (at most 90), 194 without the rule of D031; target_worse 5 met (at most 90), 5 without the rule of D031; unreadable 0
+mixed: 24 of 24 met
+mixed: 2,571 seconds
+
+$ SIZES_SLICE=3/3 python docs/sizes.py mixed
+ope_checks of commit 628f95f49f3f1178fafa1ff5eb9406fe5c798a32, Python 3.13.18, numpy 2.5.5; 4 CPUs
+mixed, a cost of the rare action that is fixed, complaints, a rare action at 5%, 2,000 users: target_better 3 met (at most 90), 99 without the rule of D031; target_worse 18 met (at most 90), 18 without the rule of D031; unreadable 0
+mixed, a cost of the rare action that differs from row to row, complaints, a rare action at 2%, 10,000 users: target_better 0 met (at most 90), 375 without the rule of D031; target_worse 15 met (at most 90), 15 without the rule of D031; unreadable 0
+mixed, a cost of the others that is fixed, orders, a rare action at 2%, 2,000 users: target_better 12 met (at most 90), 12 without the rule of D031; target_worse 0 met (at most 90), 321 without the rule of D031; unreadable 0
+mixed, a cost of the others that is fixed, orders, a rare action at 5%, 10,000 users: target_better 21 met (at most 90), 21 without the rule of D031; target_worse 7 met (at most 90), 102 without the rule of D031; unreadable 0
+mixed, a cost of the others that differs from row to row, orders, a rare action at 5%, 2,000 users: target_better 13 met (at most 90), 13 without the rule of D031; target_worse 6 met (at most 90), 87 without the rule of D031; unreadable 0
+mixed, a cost of the others that is fixed, orders of different sizes, a rare action at 2%, 10,000 users: target_better 7 met (at most 120), 7 without the rule of D031; target_worse 10 met (at most 120), 314 without the rule of D031; unreadable 0
+mixed, a cost of the others that differs from row to row, orders of different sizes, a rare action at 2%, 2,000 users: target_better 9 met (at most 120), 10 without the rule of D031; target_worse 0 met (at most 120), 299 without the rule of D031; unreadable 0
+mixed, a cost of the others that differs from row to row, orders of different sizes, a rare action at 5%, 10,000 users: target_better 19 met (at most 120), 19 without the rule of D031; target_worse 14 met (at most 120), 141 without the rule of D031; unreadable 0
+mixed, clicks in 30%, orders of 20 in 1%, a rare action at 5%, 2,000 users: target_better 7 met (at most 90), 7 without the rule of D031; target_worse 0 met (at most 90), 161 without the rule of D031; unreadable 0
+mixed, clicks in 5%, orders of 20 in 2%, a rare action at 2%, 10,000 users: target_better 1 met (at most 90), 1 without the rule of D031; target_worse 0 met (at most 90), 469 without the rule of D031; unreadable 0
+mixed, complaints of -1 in 30%, of -20 in 1%, a rare action at 2%, 2,000 users: target_better 0 met (at most 90), 225 without the rule of D031; target_worse 1 met (at most 90), 1 without the rule of D031; unreadable 0
+mixed, complaints of -1 in 30%, of -20 in 1%, a rare action at 5%, 10,000 users: target_better 0 met (at most 90), 175 without the rule of D031; target_worse 15 met (at most 90), 15 without the rule of D031; unreadable 0
+mixed: 24 of 24 met
+mixed: 2,413 seconds
+
+$ python docs/sizes.py same
+ope_checks of commit 628f95f49f3f1178fafa1ff5eb9406fe5c798a32, BEFORE of commit 5550b8c762ac7542d15d48dd1bf9e92c4d3da93e, Python 3.13.18, numpy 2.5.5; 4 CPUs
+same: 9,000 logs, 9 with another result: {('amounts', 'target_worse to cannot_tell'): 1, ('purchases and refunds', 'cannot_tell to target_better'): 8}
+same: without the two rules 0 met (at most 0) have another result
+same: 1 of 1 met
+same: 298 seconds
+
+$ SIZES_SLICE=1/4 python docs/sizes.py refunds
+ope_checks of commit 628f95f49f3f1178fafa1ff5eb9406fe5c798a32, BEFORE of commit 5550b8c762ac7542d15d48dd1bf9e92c4d3da93e, Python 3.13.18, numpy 2.5.5; 4 CPUs
+refunds, refunds in 0.3% of 1, sigma 1, actions that all users got often, 2,000 users: target_better 3 met (at most 120), 0 of them before the two rules too, 4 without the rule of D031; target_worse 42 met (at most 120), 42 of them before the two rules too, 78 without the rule of D031; unreadable 0
+refunds, refunds in 0.3% of 5, sigma 1, actions that all users got often, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 31 met (at most 120), 31 of them before the two rules too, 49 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 1, sigma 1, actions that all users got often, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 36 met (at most 120), 36 of them before the two rules too, 65 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 5, sigma 1, actions that all users got often, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 20 met (at most 120), 20 of them before the two rules too, 30 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 2.0% of 1 more, sigma 1, actions that all users got often, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 33 met (at most 120), 33 of them before the two rules too, 59 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.4% of 5 more, sigma 1, actions that all users got often, 2,000 users: target_better 27 met (at most 120), 0 of them before the two rules too, 30 without the rule of D031; target_worse 11 met (at most 120), 11 of them before the two rules too, 20 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.1% of 20 more, sigma 1, actions that all users got often, 2,000 users: target_better 53, 1 of them before the two rules too, 65 without the rule of D031; target_worse 5, 5 of them before the two rules too, 9 without the rule of D031; unreadable 0
+refunds, refunds in 0.3% of 1, sigma 2, actions that all users got often, 2,000 users: target_better 6 met (at most 120), 1 of them before the two rules too, 9 without the rule of D031; target_worse 29 met (at most 120), 29 of them before the two rules too, 62 without the rule of D031; unreadable 0
+refunds, refunds in 0.3% of 5, sigma 2, actions that all users got often, 2,000 users: target_better 2 met (at most 120), 0 of them before the two rules too, 2 without the rule of D031; target_worse 29 met (at most 120), 29 of them before the two rules too, 54 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 1, sigma 2, actions that all users got often, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 31 met (at most 120), 31 of them before the two rules too, 61 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 5, sigma 2, actions that all users got often, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 24 met (at most 120), 24 of them before the two rules too, 36 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 2.0% of 1 more, sigma 2, actions that all users got often, 2,000 users: target_better 5 met (at most 120), 0 of them before the two rules too, 5 without the rule of D031; target_worse 14 met (at most 120), 14 of them before the two rules too, 21 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.4% of 5 more, sigma 2, actions that all users got often, 2,000 users: target_better 33 met (at most 120), 0 of them before the two rules too, 41 without the rule of D031; target_worse 5 met (at most 120), 5 of them before the two rules too, 13 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.1% of 20 more, sigma 2, actions that all users got often, 2,000 users: target_better 79, 1 of them before the two rules too, 93 without the rule of D031; target_worse 1, 1 of them before the two rules too, 3 without the rule of D031; unreadable 0
+refunds, refunds of 5% of the orders, actions that all users got often, 2,000 users: target_better 10 met (at most 120), 6 of them before the two rules too, 11 without the rule of D031; target_worse 46 met (at most 120), 46 of them before the two rules too, 92 without the rule of D031; unreadable 0
+refunds: 26 of 26 met
+refunds: 1,151 seconds
+
+$ SIZES_SLICE=2/4 python docs/sizes.py refunds
+ope_checks of commit 628f95f49f3f1178fafa1ff5eb9406fe5c798a32, BEFORE of commit 5550b8c762ac7542d15d48dd1bf9e92c4d3da93e, Python 3.13.18, numpy 2.5.5; 4 CPUs
+refunds, refunds in 0.3% of 1, sigma 1, actions that all users got often, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 52 met (at most 120), 52 of them before the two rules too, 54 without the rule of D031; unreadable 0
+refunds, refunds in 0.3% of 5, sigma 1, actions that all users got often, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 41 met (at most 120), 41 of them before the two rules too, 43 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 1, sigma 1, actions that all users got often, 10,000 users: target_better 6 met (at most 120), 6 of them before the two rules too, 6 without the rule of D031; target_worse 42 met (at most 120), 42 of them before the two rules too, 43 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 5, sigma 1, actions that all users got often, 10,000 users: target_better 18 met (at most 120), 18 of them before the two rules too, 32 without the rule of D031; target_worse 37 met (at most 120), 37 of them before the two rules too, 38 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 2.0% of 1 more, sigma 1, actions that all users got often, 10,000 users: target_better 11 met (at most 120), 11 of them before the two rules too, 11 without the rule of D031; target_worse 49 met (at most 120), 49 of them before the two rules too, 50 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.4% of 5 more, sigma 1, actions that all users got often, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 21 met (at most 120), 21 of them before the two rules too, 21 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.1% of 20 more, sigma 1, actions that all users got often, 10,000 users: target_better 15, 0 of them before the two rules too, 15 without the rule of D031; target_worse 10, 10 of them before the two rules too, 10 without the rule of D031; unreadable 0
+refunds, refunds in 0.3% of 1, sigma 2, actions that all users got often, 10,000 users: target_better 1 met (at most 120), 0 of them before the two rules too, 1 without the rule of D031; target_worse 56 met (at most 120), 56 of them before the two rules too, 59 without the rule of D031; unreadable 0
+refunds, refunds in 0.3% of 5, sigma 2, actions that all users got often, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 30 met (at most 120), 30 of them before the two rules too, 32 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 1, sigma 2, actions that all users got often, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 42 met (at most 120), 42 of them before the two rules too, 44 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 5, sigma 2, actions that all users got often, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 24 met (at most 120), 24 of them before the two rules too, 25 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 2.0% of 1 more, sigma 2, actions that all users got often, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 14 met (at most 120), 14 of them before the two rules too, 14 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.4% of 5 more, sigma 2, actions that all users got often, 10,000 users: target_better 8 met (at most 120), 0 of them before the two rules too, 8 without the rule of D031; target_worse 3 met (at most 120), 3 of them before the two rules too, 3 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.1% of 20 more, sigma 2, actions that all users got often, 10,000 users: target_better 41, 0 of them before the two rules too, 41 without the rule of D031; target_worse 1, 1 of them before the two rules too, 1 without the rule of D031; unreadable 0
+refunds, refunds of 5% of the orders, actions that all users got often, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 56 met (at most 120), 56 of them before the two rules too, 61 without the rule of D031; unreadable 0
+refunds: 26 of 26 met
+refunds: 5,450 seconds
+
+$ SIZES_SLICE=3/4 python docs/sizes.py refunds
+ope_checks of commit 628f95f49f3f1178fafa1ff5eb9406fe5c798a32, BEFORE of commit 5550b8c762ac7542d15d48dd1bf9e92c4d3da93e, Python 3.13.18, numpy 2.5.5; 4 CPUs
+refunds, refunds in 0.3% of 1, sigma 1, an action that half of the users got at 5%, 2,000 users: target_better 1 met (at most 120), 1 of them before the two rules too, 4 without the rule of D031; target_worse 0 met (at most 120), 0 of them before the two rules too, 39 without the rule of D031; unreadable 0
+refunds, refunds in 0.3% of 5, sigma 1, an action that half of the users got at 5%, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 1 without the rule of D031; target_worse 1 met (at most 120), 1 of them before the two rules too, 22 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 1, sigma 1, an action that half of the users got at 5%, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 7 met (at most 120), 7 of them before the two rules too, 100 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 5, sigma 1, an action that half of the users got at 5%, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 0 met (at most 120), 0 of them before the two rules too, 10 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 2.0% of 1 more, sigma 1, an action that half of the users got at 5%, 2,000 users: target_better 1 met (at most 120), 0 of them before the two rules too, 5 without the rule of D031; target_worse 10 met (at most 120), 10 of them before the two rules too, 94 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.4% of 5 more, sigma 1, an action that half of the users got at 5%, 2,000 users: target_better 2 met (at most 120), 0 of them before the two rules too, 13 without the rule of D031; target_worse 0 met (at most 120), 0 of them before the two rules too, 24 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.1% of 20 more, sigma 1, an action that half of the users got at 5%, 2,000 users: target_better 5, 1 of them before the two rules too, 30 without the rule of D031; target_worse 0, 0 of them before the two rules too, 12 without the rule of D031; unreadable 0
+refunds, refunds in 0.3% of 1, sigma 2, an action that half of the users got at 5%, 2,000 users: target_better 2 met (at most 120), 0 of them before the two rules too, 8 without the rule of D031; target_worse 0 met (at most 120), 0 of them before the two rules too, 35 without the rule of D031; unreadable 0
+refunds, refunds in 0.3% of 5, sigma 2, an action that half of the users got at 5%, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 1 without the rule of D031; target_worse 0 met (at most 120), 0 of them before the two rules too, 20 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 1, sigma 2, an action that half of the users got at 5%, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 0 met (at most 120), 0 of them before the two rules too, 77 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 5, sigma 2, an action that half of the users got at 5%, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 1 met (at most 120), 1 of them before the two rules too, 16 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 2.0% of 1 more, sigma 2, an action that half of the users got at 5%, 2,000 users: target_better 2 met (at most 120), 0 of them before the two rules too, 7 without the rule of D031; target_worse 2 met (at most 120), 2 of them before the two rules too, 47 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.4% of 5 more, sigma 2, an action that half of the users got at 5%, 2,000 users: target_better 4 met (at most 120), 0 of them before the two rules too, 23 without the rule of D031; target_worse 1 met (at most 120), 1 of them before the two rules too, 22 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.1% of 20 more, sigma 2, an action that half of the users got at 5%, 2,000 users: target_better 10, 0 of them before the two rules too, 40 without the rule of D031; target_worse 0, 0 of them before the two rules too, 16 without the rule of D031; unreadable 0
+refunds, refunds of 20% of the orders, actions that all users got often, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 35 met (at most 120), 35 of them before the two rules too, 73 without the rule of D031; unreadable 0
+refunds: 26 of 26 met
+refunds: 1,197 seconds
+
+$ SIZES_SLICE=4/4 python docs/sizes.py refunds
+ope_checks of commit 628f95f49f3f1178fafa1ff5eb9406fe5c798a32, BEFORE of commit 5550b8c762ac7542d15d48dd1bf9e92c4d3da93e, Python 3.13.18, numpy 2.5.5; 4 CPUs
+refunds, refunds in 0.3% of 1, sigma 1, an action that half of the users got at 5%, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 73 met (at most 120), 73 of them before the two rules too, 128 without the rule of D031; unreadable 0
+refunds, refunds in 0.3% of 5, sigma 1, an action that half of the users got at 5%, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 20 met (at most 120), 20 of them before the two rules too, 29 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 1, sigma 1, an action that half of the users got at 5%, 10,000 users: target_better 3 met (at most 120), 3 of them before the two rules too, 6 without the rule of D031; target_worse 55 met (at most 120), 55 of them before the two rules too, 81 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 5, sigma 1, an action that half of the users got at 5%, 10,000 users: target_better 3 met (at most 120), 3 of them before the two rules too, 59 without the rule of D031; target_worse 11 met (at most 120), 11 of them before the two rules too, 14 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 2.0% of 1 more, sigma 1, an action that half of the users got at 5%, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 41 met (at most 120), 41 of them before the two rules too, 60 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.4% of 5 more, sigma 1, an action that half of the users got at 5%, 10,000 users: target_better 3 met (at most 120), 0 of them before the two rules too, 3 without the rule of D031; target_worse 16 met (at most 120), 16 of them before the two rules too, 23 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.1% of 20 more, sigma 1, an action that half of the users got at 5%, 10,000 users: target_better 38, 0 of them before the two rules too, 38 without the rule of D031; target_worse 4, 4 of them before the two rules too, 6 without the rule of D031; unreadable 0
+refunds, refunds in 0.3% of 1, sigma 2, an action that half of the users got at 5%, 10,000 users: target_better 3 met (at most 120), 0 of them before the two rules too, 4 without the rule of D031; target_worse 59 met (at most 120), 59 of them before the two rules too, 104 without the rule of D031; unreadable 0
+refunds, refunds in 0.3% of 5, sigma 2, an action that half of the users got at 5%, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 20 met (at most 120), 20 of them before the two rules too, 34 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 1, sigma 2, an action that half of the users got at 5%, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 30 met (at most 120), 30 of them before the two rules too, 55 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 5, sigma 2, an action that half of the users got at 5%, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 3 met (at most 120), 3 of them before the two rules too, 6 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 2.0% of 1 more, sigma 2, an action that half of the users got at 5%, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 14 met (at most 120), 14 of them before the two rules too, 20 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.4% of 5 more, sigma 2, an action that half of the users got at 5%, 10,000 users: target_better 13 met (at most 120), 0 of them before the two rules too, 13 without the rule of D031; target_worse 7 met (at most 120), 7 of them before the two rules too, 9 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.1% of 20 more, sigma 2, an action that half of the users got at 5%, 10,000 users: target_better 47, 0 of them before the two rules too, 47 without the rule of D031; target_worse 2, 2 of them before the two rules too, 3 without the rule of D031; unreadable 0
+refunds, refunds of 20% of the orders, actions that all users got often, 10,000 users: target_better 33 met (at most 120), 33 of them before the two rules too, 40 without the rule of D031; target_worse 60 met (at most 120), 60 of them before the two rules too, 62 without the rule of D031; unreadable 0
+refunds: 26 of 26 met
+refunds: 5,463 seconds
+
+$ SIZES_SLICE=1/2 python docs/sizes.py right
+ope_checks of commit 628f95f49f3f1178fafa1ff5eb9406fe5c798a32, BEFORE of commit 5550b8c762ac7542d15d48dd1bf9e92c4d3da93e, Python 3.13.18, numpy 2.5.5; 4 CPUs
+right, 0.5 times the rewards, clicks in 30%, orders of 20 in 1%, a rare action at 5%, 2,000 users: 0 right directions, 343 before the two rules, and 343 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 2 times the rewards, clicks in 30%, orders of 20 in 1%, a rare action at 5%, 2,000 users: 264 right directions, 264 before the two rules, and 264 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 0.5 times the rewards, clicks in 5%, orders of 20 in 2%, a rare action at 5%, 2,000 users: 0 right directions, 111 before the two rules, and 111 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 2 times the rewards, clicks in 5%, orders of 20 in 2%, a rare action at 5%, 2,000 users: 91 right directions, 91 before the two rules, and 91 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 0.5 times the rewards, orders of 1 in 5%, of 10 in 0.1%, a rare action at 5%, 2,000 users: 0 right directions, 17 before the two rules, and 17 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 2 times the rewards, orders of 1 in 5%, of 10 in 0.1%, a rare action at 5%, 2,000 users: 152 right directions, 152 before the two rules, and 152 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 0.5 times the rewards, orders of different sizes in 5%, a rare action at 5%, 2,000 users: 36 right directions, 36 before the two rules, and 36 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 2 times the rewards, orders of different sizes in 5%, a rare action at 5%, 2,000 users: 116 right directions, 116 before the two rules, and 116 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 2 times the purchases, refunds in 0.3%, sigma 1, actions that all users got often, 2,000 users: 161 right directions, 7 before the two rules, and 289 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 2 times the purchases, refunds in 0.3%, sigma 2, actions that all users got often, 2,000 users: 282 right directions, 6 before the two rules, and 426 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, half the purchases, refunds in 0.3%, sigma 1, actions that all users got often, 2,000 users: 295 right directions, 295 before the two rules, and 356 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 1.5 times the purchases, refunds in 0.3%, sigma 1, actions that all users got often, 10,000 users: 33 right directions, 0 before the two rules, and 605 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 1.5 times the purchases, refunds in 0.3%, sigma 2, actions that all users got often, 10,000 users: 129 right directions, 0 before the two rules, and 619 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 2 times the purchases, refunds in 0.3%, sigma 1, an action that half of the users got at 5%, 2,000 users: 11 right directions, 1 before the two rules, and 14 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 2 times the purchases, refunds in 0.3%, sigma 2, an action that half of the users got at 5%, 2,000 users: 29 right directions, 1 before the two rules, and 53 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, half the purchases, refunds in 0.3%, sigma 1, an action that half of the users got at 5%, 2,000 users: 2 right directions, 2 before the two rules, and 2 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 1.5 times the purchases, refunds in 0.3%, sigma 1, an action that half of the users got at 5%, 10,000 users: 31 right directions, 0 before the two rules, and 134 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 1.5 times the purchases, refunds in 0.3%, sigma 2, an action that half of the users got at 5%, 10,000 users: 56 right directions, 0 before the two rules, and 168 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 1.2 times the purchases, refunds of 5% of the orders, 2,000 users: 10 right directions, 3 before the two rules, and 17 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 1.2 times the purchases, refunds of 20% of the orders, 2,000 users: 0 right directions, 0 before the two rules, and 26 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right: 3,423 seconds
+
+$ SIZES_SLICE=2/4 python docs/sizes.py right
+ope_checks of commit 628f95f49f3f1178fafa1ff5eb9406fe5c798a32, BEFORE of commit 5550b8c762ac7542d15d48dd1bf9e92c4d3da93e, Python 3.13.18, numpy 2.5.5; 4 CPUs
+right, 0.5 times the rewards, clicks in 30%, orders of 20 in 1%, a rare action at 5%, 10,000 users: 0 right directions, 347 before the two rules, and 347 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 0.5 times the rewards, clicks in 5%, orders of 20 in 2%, a rare action at 5%, 10,000 users: 0 right directions, 115 before the two rules, and 115 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 0.5 times the rewards, orders of 1 in 5%, of 10 in 0.1%, a rare action at 5%, 10,000 users: 0 right directions, 31 before the two rules, and 31 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 0.5 times the rewards, orders of different sizes in 5%, a rare action at 5%, 10,000 users: 51 right directions, 51 before the two rules, and 51 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 1.5 times the purchases, refunds in 0.3%, sigma 1, actions that all users got often, 2,000 users: 21 right directions, 2 before the two rules, and 49 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 2 times the purchases, refunds in 0.3%, sigma 1, actions that all users got often, 10,000 users: 467 met (at least 33% of 986) right directions, 0 before the two rules, and 986 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, half the purchases, refunds in 0.3%, sigma 1, actions that all users got often, 10,000 users: 945 right directions, 945 before the two rules, and 945 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 1.5 times the purchases, refunds in 0.3%, sigma 2, an action that half of the users got at 5%, 2,000 users: 5 right directions, 0 before the two rules, and 7 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 2 times the purchases, refunds in 0.3%, sigma 2, an action that half of the users got at 5%, 10,000 users: 326 met (at least 33% of 634) right directions, 0 before the two rules, and 634 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 1.2 times the purchases, refunds of 5% of the orders, 10,000 users: 7 right directions, 0 before the two rules, and 142 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right: 2 of 2 met
+right: 3,789 seconds
+
+$ SIZES_SLICE=4/4 python docs/sizes.py right
+ope_checks of commit 628f95f49f3f1178fafa1ff5eb9406fe5c798a32, BEFORE of commit 5550b8c762ac7542d15d48dd1bf9e92c4d3da93e, Python 3.13.18, numpy 2.5.5; 4 CPUs
+right, 2 times the rewards, clicks in 30%, orders of 20 in 1%, a rare action at 5%, 10,000 users: 274 right directions, 274 before the two rules, and 274 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 2 times the rewards, clicks in 5%, orders of 20 in 2%, a rare action at 5%, 10,000 users: 94 right directions, 94 before the two rules, and 94 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 2 times the rewards, orders of 1 in 5%, of 10 in 0.1%, a rare action at 5%, 10,000 users: 137 right directions, 137 before the two rules, and 137 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 2 times the rewards, orders of different sizes in 5%, a rare action at 5%, 10,000 users: 121 right directions, 121 before the two rules, and 121 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 1.5 times the purchases, refunds in 0.3%, sigma 2, actions that all users got often, 2,000 users: 65 right directions, 6 before the two rules, and 110 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 2 times the purchases, refunds in 0.3%, sigma 2, actions that all users got often, 10,000 users: 580 met (at least 33% of 941) right directions, 0 before the two rules, and 941 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 1.5 times the purchases, refunds in 0.3%, sigma 1, an action that half of the users got at 5%, 2,000 users: 3 right directions, 1 before the two rules, and 3 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 2 times the purchases, refunds in 0.3%, sigma 1, an action that half of the users got at 5%, 10,000 users: 239 met (at least 33% of 624) right directions, 0 before the two rules, and 624 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, half the purchases, refunds in 0.3%, sigma 1, an action that half of the users got at 5%, 10,000 users: 616 right directions, 616 before the two rules, and 616 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 1.2 times the purchases, refunds of 20% of the orders, 10,000 users: 115 right directions, 115 before the two rules, and 130 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right: 2 of 2 met
+right: 3,942 seconds
+
+$ CLUMPED_KINDS="amounts purchases" python docs/clumped.py equal
+ope_checks of commit 628f95f49f3f1178fafa1ff5eb9406fe5c798a32, Python 3.13.18, numpy 2.5.5; 4 CPUs
+equal, the new policy's action, 5% for 50%, amounts of 5% in every row, 2,000 users: target_better 9 met (at most 120), 9 without the rule; target_worse 0 met (at most 120), 2 without the rule; unreadable 0
+equal, the new policy's action, 5% for 50%, amounts of 5% in every row, 10,000 users: target_better 24 met (at most 120), 24 without the rule; target_worse 61 met (at most 120), 94 without the rule; unreadable 0
+equal, the new policy's action, 5% for 50%, purchases in 5%, refunds of 5% in half of their rows, 2,000 users: target_better 3 met (at most 120), 11 without the rule; target_worse 45 met (at most 120), 50 without the rule; unreadable 0
+equal, the new policy's action, 5% for 50%, purchases in 5%, refunds of 5% in half of their rows, 10,000 users: target_better 21 met (at most 120), 35 without the rule; target_worse 59 met (at most 120), 59 without the rule; unreadable 0
+equal, the new policy's action, 2% for 50%, amounts of 5% in every row, 2,000 users: target_better 0 met (at most 120), 0 without the rule; target_worse 0 met (at most 120), 0 without the rule; unreadable 0
+equal, the new policy's action, 2% for 50%, amounts of 5% in every row, 10,000 users: target_better 10 met (at most 120), 10 without the rule; target_worse 63 met (at most 120), 175 without the rule; unreadable 0
+equal, the new policy's action, 2% for 50%, purchases in 5%, refunds of 5% in half of their rows, 2,000 users: target_better 0 met (at most 120), 0 without the rule; target_worse 12 met (at most 120), 17 without the rule; unreadable 0
+equal, the new policy's action, 2% for 50%, purchases in 5%, refunds of 5% in half of their rows, 10,000 users: target_better 11 met (at most 120), 46 without the rule; target_worse 48 met (at most 120), 48 without the rule; unreadable 0
+equal, the new policy's action, 5% for 15%, amounts of 5% in every row, 2,000 users: target_better 17 met (at most 120), 17 without the rule; target_worse 0 met (at most 120), 81 without the rule; unreadable 0
+equal, the new policy's action, 5% for 15%, amounts of 5% in every row, 10,000 users: target_better 24 met (at most 120), 24 without the rule; target_worse 24 met (at most 120), 86 without the rule; unreadable 0
+equal, the new policy's action, 5% for 15%, purchases in 5%, refunds of 5% in half of their rows, 2,000 users: target_better 0 met (at most 120), 12 without the rule; target_worse 31 met (at most 120), 51 without the rule; unreadable 0
+equal, the new policy's action, 5% for 15%, purchases in 5%, refunds of 5% in half of their rows, 10,000 users: target_better 23 met (at most 120), 56 without the rule; target_worse 36 met (at most 120), 37 without the rule; unreadable 0
+equal, the other policy's action, 5% for 50%, amounts of 5% in every row, 2,000 users: target_better 0 met (at most 120), 2 without the rule; target_worse 21 met (at most 120), 21 without the rule; unreadable 0
+equal, the other policy's action, 5% for 50%, amounts of 5% in every row, 10,000 users: target_better 58 met (at most 120), 84 without the rule; target_worse 24 met (at most 120), 24 without the rule; unreadable 0
+equal, the other policy's action, 5% for 50%, purchases in 5%, refunds of 5% in half of their rows, 2,000 users: target_better 38 met (at most 120), 41 without the rule; target_worse 0 met (at most 120), 0 without the rule; unreadable 0
+equal, the other policy's action, 5% for 50%, purchases in 5%, refunds of 5% in half of their rows, 10,000 users: target_better 49 met (at most 120), 49 without the rule; target_worse 29 met (at most 120), 39 without the rule; unreadable 0
+equal: 32 of 32 met
+equal: 3,483 seconds
+
+$ python docs/losses.py mirror mixed
+ope_checks of commit 628f95f49f3f1178fafa1ff5eb9406fe5c798a32, Python 3.13.18, numpy 2.5.5; 4 CPUs
+mirror, clicks: 3,000 logs, 808 with a direction and 87 held back by the rule: 0 met (at most 0) do not turn; 0 more have two most common rewards, a value and its negative, and 0 of them do not turn
+mirror, amounts: 3,000 logs, 580 with a direction and 37 held back by the rule: 0 met (at most 0) do not turn; 0 more have two most common rewards, a value and its negative, and 0 of them do not turn
+mirror, complaints: 3,000 logs, 772 with a direction and 72 held back by the rule: 0 met (at most 0) do not turn; 0 more have two most common rewards, a value and its negative, and 0 of them do not turn
+mirror, clicks and complaints: 3,000 logs, 638 with a direction and 184 held back by the rule: 0 met (at most 0) do not turn; 0 more have two most common rewards, a value and its negative, and 0 of them do not turn
+mirror, purchases and refunds: 3,000 logs, 338 with a direction and 48 held back by the rule: 0 met (at most 0) do not turn; 0 more have two most common rewards, a value and its negative, and 0 of them do not turn
+mirror, a click in nearly every row: 3,000 logs, 81 with a direction and 6 held back by the rule: 0 met (at most 0) do not turn; 0 more have two most common rewards, a value and its negative, and 0 of them do not turn
+mirror, ratings from -2 to 2: 3,000 logs, 250 with a direction and 36 held back by the rule: 0 met (at most 0) do not turn; 0 more have two most common rewards, a value and its negative, and 0 of them do not turn
+mirror, an amount in every row: 3,000 logs, 225 with a direction and 13 held back by the rule: 0 met (at most 0) do not turn; 0 more have two most common rewards, a value and its negative, and 0 of them do not turn
+mirror, a profit in every row: 3,000 logs, 341 with a direction and 26 held back by the rule: 0 met (at most 0) do not turn; 0 more have two most common rewards, a value and its negative, and 0 of them do not turn
+mirror: 27,000 logs, of which with {'cost': 3422, 'current': 8089, 'segment': 8057}
+mirror: 9 of 9 met
+mirror: 539 seconds
+
+mixed, clicks and complaints, 1% for 5% of the users, 5% above and 1% below, 2,000 users: target_better 0 met (at most 45), 9 without the rule; target_worse 0 met (at most 45), 58 without the rule; unreadable 0
+mixed, clicks and complaints, 1% for 5% of the users, 5% above and 1% below, 10,000 users: target_better 0 met (at most 45), 15 without the rule; target_worse 1 met (at most 45), 43 without the rule; unreadable 0
+mixed, clicks and complaints, 1% for 15% of the users, 5% above and 1% below, 2,000 users: target_better 0 met (at most 45), 4 without the rule; target_worse 0 met (at most 45), 123 without the rule; unreadable 0
+mixed, clicks and complaints, 1% for 15% of the users, 5% above and 1% below, 10,000 users: target_better 1 met (at most 45), 15 without the rule; target_worse 6 met (at most 45), 33 without the rule; unreadable 0
+mixed, clicks and complaints, 1% for 50% of the users, 5% above and 1% below, 2,000 users: target_better 0 met (at most 45), 14 without the rule; target_worse 3 met (at most 45), 56 without the rule; unreadable 0
+mixed, clicks and complaints, 1% for 50% of the users, 5% above and 1% below, 10,000 users: target_better 6 met (at most 45), 17 without the rule; target_worse 20 met (at most 45), 24 without the rule; unreadable 0
+mixed, clicks and complaints, 1% for 15% of the users, 2% above and 2% below, 2,000 users: target_better 0 met (at most 45), 6 without the rule; target_worse 0 met (at most 45), 61 without the rule; unreadable 0
+mixed, clicks and complaints, 1% for 15% of the users, 2% above and 2% below, 10,000 users: target_better 1 met (at most 45), 23 without the rule; target_worse 1 met (at most 45), 42 without the rule; unreadable 0
+mixed, the other policy's action, 1% for 15% of the users, 5% above and 1% below, 2,000 users: target_better 0 met (at most 45), 79 without the rule; target_worse 0 met (at most 45), 5 without the rule; unreadable 0
+mixed, the other policy's action, 1% for 15% of the users, 5% above and 1% below, 10,000 users: target_better 8 met (at most 45), 25 without the rule; target_worse 1 met (at most 45), 15 without the rule; unreadable 0
+mixed, purchases and refunds, 1% for 15% of the users, 5% above and 2% below, 2,000 users: target_better 0 met (at most 60), 3 without the rule; target_worse 0 met (at most 60), 70 without the rule; unreadable 0
+mixed, purchases and refunds, 1% for 15% of the users, 5% above and 2% below, 10,000 users: target_better 2 met (at most 60), 12 without the rule; target_worse 21 met (at most 60), 67 without the rule; unreadable 0
+mixed, clicks and complaints, 2% for 5% of the users, 5% above and 1% below, 2,000 users: target_better 0 met (at most 45), 16 without the rule; target_worse 0 met (at most 45), 42 without the rule; unreadable 0
+mixed, clicks and complaints, 2% for 5% of the users, 5% above and 1% below, 10,000 users: target_better 0 met (at most 45), 17 without the rule; target_worse 2 met (at most 45), 24 without the rule; unreadable 0
+mixed, clicks and complaints, 2% for 15% of the users, 5% above and 1% below, 2,000 users: target_better 0 met (at most 45), 11 without the rule; target_worse 0 met (at most 45), 50 without the rule; unreadable 0
+mixed, clicks and complaints, 2% for 15% of the users, 5% above and 1% below, 10,000 users: target_better 3 met (at most 45), 15 without the rule; target_worse 11 met (at most 45), 22 without the rule; unreadable 0
+mixed, clicks and complaints, 2% for 50% of the users, 5% above and 1% below, 2,000 users: target_better 1 met (at most 45), 10 without the rule; target_worse 15 met (at most 45), 35 without the rule; unreadable 0
+mixed, clicks and complaints, 2% for 50% of the users, 5% above and 1% below, 10,000 users: target_better 5 met (at most 45), 13 without the rule; target_worse 21 met (at most 45), 21 without the rule; unreadable 0
+mixed, clicks and complaints, 2% for 15% of the users, 2% above and 2% below, 2,000 users: target_better 0 met (at most 45), 24 without the rule; target_worse 0 met (at most 45), 54 without the rule; unreadable 0
+mixed, clicks and complaints, 2% for 15% of the users, 2% above and 2% below, 10,000 users: target_better 4 met (at most 45), 28 without the rule; target_worse 8 met (at most 45), 35 without the rule; unreadable 0
+mixed, the other policy's action, 2% for 15% of the users, 5% above and 1% below, 2,000 users: target_better 0 met (at most 45), 34 without the rule; target_worse 1 met (at most 45), 13 without the rule; unreadable 0
+mixed, the other policy's action, 2% for 15% of the users, 5% above and 1% below, 10,000 users: target_better 25 met (at most 45), 38 without the rule; target_worse 2 met (at most 45), 15 without the rule; unreadable 0
+mixed, purchases and refunds, 2% for 15% of the users, 5% above and 2% below, 2,000 users: target_better 1 met (at most 60), 8 without the rule; target_worse 9 met (at most 60), 67 without the rule; unreadable 0
+mixed, purchases and refunds, 2% for 15% of the users, 5% above and 2% below, 10,000 users: target_better 10 met (at most 60), 16 without the rule; target_worse 48 met (at most 60), 58 without the rule; unreadable 0
+mixed, clicks and complaints, 5% for 5% of the users, 5% above and 1% below, 2,000 users: target_better 1 met (at most 45), 19 without the rule; target_worse 2 met (at most 45), 32 without the rule; unreadable 0
+mixed, clicks and complaints, 5% for 5% of the users, 5% above and 1% below, 10,000 users: target_better 9 met (at most 45), 20 without the rule; target_worse 17 met (at most 45), 23 without the rule; unreadable 0
+mixed, clicks and complaints, 5% for 15% of the users, 5% above and 1% below, 2,000 users: target_better 4 met (at most 45), 19 without the rule; target_worse 7 met (at most 45), 27 without the rule; unreadable 0
+mixed, clicks and complaints, 5% for 15% of the users, 5% above and 1% below, 10,000 users: target_better 14 met (at most 45), 23 without the rule; target_worse 16 met (at most 45), 18 without the rule; unreadable 0
+mixed, clicks and complaints, 5% for 50% of the users, 5% above and 1% below, 2,000 users: target_better 4 met (at most 45), 12 without the rule; target_worse 17 met (at most 45), 24 without the rule; unreadable 0
+mixed, clicks and complaints, 5% for 50% of the users, 5% above and 1% below, 10,000 users: target_better 17 met (at most 45), 24 without the rule; target_worse 26 met (at most 45), 26 without the rule; unreadable 0
+mixed, clicks and complaints, 5% for 15% of the users, 2% above and 2% below, 2,000 users: target_better 2 met (at most 45), 24 without the rule; target_worse 1 met (at most 45), 25 without the rule; unreadable 0
+mixed, clicks and complaints, 5% for 15% of the users, 2% above and 2% below, 10,000 users: target_better 8 met (at most 45), 15 without the rule; target_worse 19 met (at most 45), 30 without the rule; unreadable 0
+mixed, the other policy's action, 5% for 15% of the users, 5% above and 1% below, 2,000 users: target_better 9 met (at most 45), 18 without the rule; target_worse 6 met (at most 45), 19 without the rule; unreadable 0
+mixed, the other policy's action, 5% for 15% of the users, 5% above and 1% below, 10,000 users: target_better 16 met (at most 45), 19 without the rule; target_worse 11 met (at most 45), 16 without the rule; unreadable 0
+mixed, purchases and refunds, 5% for 15% of the users, 5% above and 2% below, 2,000 users: target_better 2 met (at most 60), 5 without the rule; target_worse 23 met (at most 60), 31 without the rule; unreadable 0
+mixed, purchases and refunds, 5% for 15% of the users, 5% above and 2% below, 10,000 users: target_better 17 met (at most 60), 24 without the rule; target_worse 40 met (at most 60), 41 without the rule; unreadable 0
+mixed: 72 of 72 met
+mixed: 3,363 seconds
+
+$ python docs/losses.py each price
+ope_checks of commit 628f95f49f3f1178fafa1ff5eb9406fe5c798a32, Python 3.13.18, numpy 2.5.5; 4 CPUs
+each, clicks in 2%, 2,000 users: target_better 24, 27 without the rule; target_worse 4, 31 without the rule; unreadable 0
+each, clicks in 2%, 10,000 users: target_better 17, 17 without the rule; target_worse 7, 27 without the rule; unreadable 0
+each, clicks in 5%, 2,000 users: target_better 22, 24 without the rule; target_worse 2, 16 without the rule; unreadable 0
+each, clicks in 5%, 10,000 users: target_better 17, 17 without the rule; target_worse 14, 19 without the rule; unreadable 0
+each, complaints in 2%, 2,000 users: target_better 4, 25 without the rule; target_worse 23, 25 without the rule; unreadable 0
+each, complaints in 2%, 10,000 users: target_better 8, 35 without the rule; target_worse 18, 18 without the rule; unreadable 0
+each, complaints in 5%, 2,000 users: target_better 5, 23 without the rule; target_worse 19, 20 without the rule; unreadable 0
+each, complaints in 5%, 10,000 users: target_better 20, 31 without the rule; target_worse 23, 23 without the rule; unreadable 0
+each, clicks in 2% and complaints in 2%, 2,000 users: target_better 0, 40 without the rule; target_worse 0, 19 without the rule; unreadable 0
+each, clicks in 2% and complaints in 2%, 10,000 users: target_better 13, 29 without the rule; target_worse 12, 32 without the rule; unreadable 0
+each, clicks in 5% and complaints in 1%, 2,000 users: target_better 2, 31 without the rule; target_worse 1, 24 without the rule; unreadable 0
+each, clicks in 5% and complaints in 1%, 10,000 users: target_better 4, 16 without the rule; target_worse 10, 15 without the rule; unreadable 0
+each: 1,039 seconds
+
+price, the new policy: 0.5 times the clicks, 2,000 users: 908 of 968 right directions stay, in 1,000 logs
+price, the new policy: 0.5 times the clicks, 10,000 users: 997 of 999 right directions stay, in 1,000 logs
+price, the new policy: 0.8 times the clicks, 2,000 users: 298 of 419 right directions stay, in 1,000 logs
+price, the new policy: 0.8 times the clicks, 10,000 users: 909 of 922 right directions stay, in 1,000 logs
+price, the new policy: 0.5 times the complaints, 2,000 users: 96 of 193 right directions stay, in 1,000 logs
+price, the new policy: 0.5 times the complaints, 10,000 users: 637 of 692 right directions stay, in 1,000 logs
+price, the new policy: 0.8 times the complaints, 2,000 users: 22 of 53 right directions stay, in 1,000 logs
+price, the new policy: 0.8 times the complaints, 10,000 users: 120 of 144 right directions stay, in 1,000 logs
+price: 737 seconds
+
+$ python docs/unseen.py kept own
+ope_checks of commit 628f95f49f3f1178fafa1ff5eb9406fe5c798a32, Python 3.13.18, numpy 2.5.5; 4 CPUs
+kept, the new policy: it earns 0.5 times as much, 2,000 users: 926 of 971 right directions stay met (at least 95%), in 1,000 logs
+kept, the new policy: it earns 0.5 times as much, 10,000 users: 998 of 1000 right directions stay met (at least 95%), in 1,000 logs
+kept, the new policy: it earns 0.8 times as much, 2,000 users: 351 of 462 right directions stay met (at least 75%), in 1,000 logs
+kept, the new policy: it earns 0.8 times as much, 10,000 users: 900 of 914 right directions stay met (at least 75%), in 1,000 logs
+kept, the new policy: its actions, rare for some, bring 1.5 times as much, 10,000 users: 1000 of 1000 right directions stay met (at least 100%), in 1,000 logs
+kept: 5 of 5 met
+kept: 536 seconds
+
+own, the new policy: it earns 0.5 times as much, 2,000 users: 311 of 941 right directions stay, in 1,000 logs
+own, the new policy: it earns 0.5 times as much, 10,000 users: 993 of 998 right directions stay, in 1,000 logs
+own, the new policy: it earns 0.8 times as much, 2,000 users: 10 of 368 right directions stay, in 1,000 logs
+own, the new policy: it earns 0.8 times as much, 10,000 users: 283 of 852 right directions stay, in 1,000 logs
+own, the new policy: it earns 0.5 times as much, 50,000 users: 200 of 200 right directions stay, in 200 logs
+own, the new policy: it earns 0.8 times as much, 50,000 users: 200 of 200 right directions stay, in 200 logs
+own: 681 seconds
+
+$ LOGS="rewards" python docs/losses.py before
+ope_checks of commit 628f95f49f3f1178fafa1ff5eb9406fe5c798a32, BEFORE of commit 9824d03e7b36841bedf9538f3e5af2adda7b71ae, push-lab of commit 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+before, rewards: of 76,965 logs with rewards above the most common one alone 4 have another result; of 3,419 with rewards below it 2; of 10,216 with rewards above and below it 6
+  rewards, 11: fewer and larger (0.4, 'tail', 0.0, 0.8), log, 2,000 users, ours, rewards above: {'target_worse to cannot_tell': 1}
+  rewards, 2: both shown, medium, log, 1,000 users, ours, rewards above: {'right to cannot_tell': 1}
+  rewards, 7: teams ('each', 1.0, -0.2, 1.2), column, 2,000 users, ours, rewards above: {'right to cannot_tell': 1}
+  rewards, 7: teams ('each', 1.0, -0.2, 1.2), costless, 2,000 users, ours, rewards above: {'right to cannot_tell': 1}
+  rewards, 2: both shown, normal, log, 1,000 users, ours, rewards above and below: {'right to cannot_tell': 1, 'wrong to cannot_tell': 1}
+  rewards, 2: both shown, normal, log, 6,000 users, ours, rewards above and below: {'right to cannot_tell': 1, 'wrong to cannot_tell': 1}
+  rewards, 5: costs up to 1%, softmax, log, 1,000 users, ours, rewards above and below: {'right to cannot_tell': 1}
+  rewards, 7: teams ('each', 1.0, -0.2, 1.2), log, 2,000 users, ours, rewards above and below: {'right to cannot_tell': 1}
+  rewards, 2: both shown, common, log, 1,000 users, ours, rewards below: {'cannot_tell to right': 1}
+  rewards, 2: both shown, common, log, 6,000 users, ours, rewards below: {'right to cannot_tell': 1}
+before: 4,408 seconds
+
+$ LOGS="verdict segments factors faults blocks units" python docs/losses.py before
+ope_checks of commit 628f95f49f3f1178fafa1ff5eb9406fe5c798a32, BEFORE of commit 9824d03e7b36841bedf9538f3e5af2adda7b71ae, push-lab of commit 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+before, verdict: of 3,060 logs with rewards above the most common one alone 0 have another result; of 400 with rewards below it 0; of 0 with rewards above and below it 0
+before, segments: of 14,100 logs with rewards above the most common one alone 0 have another result; of 0 with rewards below it 0; of 0 with rewards above and below it 0
+before, factors: of 12,792 logs with rewards above the most common one alone 1 have another result; of 6,408 with rewards below it 0; of 0 with rewards above and below it 0
+  factors, other model 0.3, 20 rows a user, 6,000 users, ours, rewards above: {'right to cannot_tell': 1}
+before, faults: of 16,000 logs with rewards above the most common one alone 0 have another result; of 0 with rewards below it 0; of 0 with rewards above and below it 0
+before, blocks: of 28,800 logs with rewards above the most common one alone 0 have another result; of 0 with rewards below it 0; of 0 with rewards above and below it 0
+before, units: of 7,200 logs with rewards above the most common one alone 0 have another result; of 0 with rewards below it 0; of 0 with rewards above and below it 0
+before: 4,357 seconds
+
+$ LOGS="rare" UNSEEN_SLICE=1/3 python docs/losses.py before
+ope_checks of commit 628f95f49f3f1178fafa1ff5eb9406fe5c798a32, BEFORE of commit 9824d03e7b36841bedf9538f3e5af2adda7b71ae, push-lab of commit 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+before, rare: of 30,000 logs with rewards above the most common one alone 0 have another result; of 0 with rewards below it 0; of 0 with rewards above and below it 0
+before: 3,400 seconds
+
+$ LOGS="rare" UNSEEN_SLICE=2/3 python docs/losses.py before
+ope_checks of commit 628f95f49f3f1178fafa1ff5eb9406fe5c798a32, BEFORE of commit 9824d03e7b36841bedf9538f3e5af2adda7b71ae, push-lab of commit 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+before, rare: of 30,000 logs with rewards above the most common one alone 2 have another result; of 0 with rewards below it 0; of 0 with rewards above and below it 0
+  rare, a cost for each action, 2% for 15% of the users, a reward in 5%, 2,000 users, rewards above: {'target_worse to cannot_tell': 1}
+  rare, clicks, 5% for 50% of the users, a reward in 10%, 2,000 users, rewards above: {'target_worse to cannot_tell': 1}
+before: 2,870 seconds
+
+$ LOGS="rare" UNSEEN_SLICE=3/3 python docs/losses.py before
+ope_checks of commit 628f95f49f3f1178fafa1ff5eb9406fe5c798a32, BEFORE of commit 9824d03e7b36841bedf9538f3e5af2adda7b71ae, push-lab of commit 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+before, rare: of 30,000 logs with rewards above the most common one alone 3 have another result; of 0 with rewards below it 0; of 0 with rewards above and below it 0
+  rare, amounts, sigma 1, 2% for 15% of the users, a reward in 5%, 2,000 users, rewards above: {'target_worse to cannot_tell': 1}
+  rare, clicks, 10% for 5% of the users, a reward in 10%, 10,000 users, rewards above: {'target_worse to cannot_tell': 1}
+  rare, clicks, 5% for 5% of the users, a reward in 10%, 10,000 users, rewards above: {'target_worse to cannot_tell': 1}
+before: 3,128 seconds
+
+$ python docs/pitfalls.py late numbers units equal
+ope_checks of commit 628f95f49f3f1178fafa1ff5eb9406fe5c798a32, Python 3.13.18, numpy 2.5.5; 4 CPUs
+late, read when it ends: {'target_worse': 500} of 500
+late, read ten days later: {'cannot_tell': 482, 'target_worse': 14, 'target_better': 4} of 500
+late: 93 seconds
+
+numbers, no fault: {'target_better': 200} of 200; the new policy 1.00 times what it earns, the difference 1.00 times
+numbers, half of the rows without a reward left out: {'target_better': 199, 'unreadable': 1} of 200; the new policy 1.78 times what it earns, the difference 1.77 times
+numbers, users without a reward left out: {'target_better': 198, 'unreadable': 2} of 200; the new policy 2.10 times what it earns, the difference 2.09 times
+numbers, rewards joined by user alone: {'target_better': 145, 'cannot_tell': 55} of 200; the new policy 2.85 times what it earns, the difference 0.42 times
+numbers, 3 in 10 rewarded rows twice, at another time: {'target_better': 200} of 200; the new policy 1.25 times what it earns, the difference 1.25 times
+numbers: 80 seconds
+
+units, effects that move with hours, 2,000 users: a direction on 27 of 500 by users, 20 by blocks of 60 minutes, 20 by both; labels on 20: blocks adequate 4, blocks unresolved 16, users adequate 17, users unresolved 3
+units, effects that move with hours, 10,000 users: a direction on 44 of 500 by users, 9 by blocks of 60 minutes, 9 by both; labels on 20: blocks adequate 7, blocks unresolved 13, users adequate 20
+units, effects that move with users, 2,000 users: a direction on 17 of 500 by users, 15 by blocks of 60 minutes, 15 by both; labels on 20: blocks adequate 1, blocks under-covers 3, blocks unresolved 16, users adequate 16, users unresolved 4
+units, effects that move with users, 10,000 users: a direction on 17 of 500 by users, 17 by blocks of 60 minutes, 14 by both; labels on 20: blocks under-covers 2, blocks unresolved 18, users adequate 19, users unresolved 1
+units, effects that move with hours and users, 2,000 users: a direction on 21 of 500 by users, 16 by blocks of 60 minutes, 15 by both; labels on 20: blocks under-covers 6, blocks unresolved 14, users adequate 13, users unresolved 7
+units, effects that move with hours and users, 10,000 users: a direction on 40 of 500 by users, 19 by blocks of 60 minutes, 19 by both; labels on 20: blocks adequate 1, blocks under-covers 2, blocks unresolved 17, users adequate 19, users unresolved 1
+units: 647 seconds
+
+equal, 2,000 users: 15 / 21 / 964 / 0 of 1,000
+equal, 500 users: 9 / 21 / 970 / 0 of 1,000
+equal, 20,000 users: 21 / 17 / 962 / 0 of 1,000
+equal, a click in 200 rows: 17 / 29 / 954 / 0 of 1,000
+equal, a click in 2 rows: 12 / 7 / 981 / 0 of 1,000
+equal, one row a user: 20 / 14 / 966 / 0 of 1,000
+equal, a few users with most rows: 17 / 21 / 962 / 0 of 1,000
+equal, users far apart: 20 / 18 / 962 / 0 of 1,000
+equal, an action kept for a user: 8 / 10 / 982 / 0 of 1,000
+equal, a new policy that picks at random: 9 / 15 / 976 / 0 of 1,000
+equal, a new policy that picks evenly: 17 / 14 / 969 / 0 of 1,000
+equal, 20 actions: 17 / 26 / 957 / 0 of 1,000
+equal, a policy at 90% for one action: 24 / 16 / 960 / 0 of 1,000
+equal, against a policy at 90%: 18 / 27 / 955 / 0 of 1,000
+equal, amounts, sigma 0.8: 9 / 21 / 970 / 0 of 1,000
+equal, amounts, sigma 1.6: 12 / 16 / 972 / 0 of 1,000
+equal, against another policy: 20 / 22 / 958 / 0 of 1,000
+equal, a cost for each action: 15 / 15 / 970 / 0 of 1,000
+equal, the new policy's action at 1% for 15%: 6 / 0 / 994 / 0 of 1,000
+equal, the new policy's action at 2% for 15%: 13 / 0 / 987 / 0 of 1,000
+equal, the new policy's action at 5% for 15%: 17 / 11 / 972 / 0 of 1,000
+equal, the other policy's action at 1% for 15%: 0 / 9 / 991 / 0 of 1,000
+equal, the other policy's action at 2% for 15%: 1 / 17 / 982 / 0 of 1,000
+equal, the other policy's action at 5% for 15%: 13 / 18 / 969 / 0 of 1,000
+equal: 1,663 seconds

@@ -52,17 +52,17 @@ It returns `Comparison(verdict, reason, ips, snips, blocks, seed)`. `ips` and `s
    - The log may hide what the policy that fewer rows show earns or loses. Against this policy a direction is in doubt where the rows whose action it prefers most brought few rewards above the most common one. For this policy it is in doubt where they brought few below it, such as complaints or refunds. The verdict stays open while as many more as they could have brought unseen would move an interval to 0 ([D031 and D033](DECISIONS.md)). It counts users, or blocks of time where the log has no `impression`: the rows of a user who keeps an action are one chance of a complaint ([D034](DECISIONS.md)). It does not count by time where the log has users. Rewards 5 times as large as the others are looked for apart as well, so that clicks do not hide that orders are lacking ([D035](DECISIONS.md)). A kind that the log does not hold at all has no size, and nothing is looked for. Take those actions more often in the system that you log, or log more users, or try the policy on some of the users.
 3. "target_better" or "target_worse", where the intervals of the difference by IPS and by SNIPS both lie above 0, or both below.
 
-What it still gets wrong, and how often. Where no other run is named, the counts are those of [compare.txt](compare.txt), with what D031 and D032 changed in [rule.txt](rule.txt) and what D033 changed in [losses.txt](losses.txt):
+What it still gets wrong, and how often. Where no other run is named, the counts are those of [compare.txt](compare.txt), with what D031 and D032 changed in [rule.txt](rule.txt), D033 in [losses.txt](losses.txt), and D034 to D036 in [sizes.txt](sizes.txt):
 
-- Chance. Policies that earn the same got a direction on 6 to 46 of 1,000 logs in each of 24 kinds of worlds ([pitfalls.txt](pitfalls.txt)). In 90 more, where one policy prefers an action that 5% to 50% of the users got with a probability of 1% to 10%, it was on up to 52 of 1,000 with clicks and on up to 61 with amounts ([unseen.txt](unseen.txt)). In 36 with clicks and complaints, or purchases and refunds, in one log it was on up to 43 and on up to 58 ([losses.txt](losses.txt)).
-- Complaints or refunds of which the log holds none. The package cannot know that they exist, and a new policy that brings them can come out as "target_better" with nothing in `reason`. If rewards can be below 0, see that the log holds some before you trust this verdict.
-- Right directions that D031 and D033 hold back. A new policy earned less, and the logs with a right direction are counted with the rule and without it. In the first column the logging policy's probabilities go by five groups of users, in the second every row has its own:
+- Chance. Policies that earn the same got a direction on 6 to 46 of 1,000 logs in each of 24 kinds of worlds ([pitfalls.txt](pitfalls.txt)). In 90 more, where one policy prefers an action that 5% to 50% of the users got with a probability of 1% to 10%, it was on up to 52 of 1,000 with clicks and on up to 61 with amounts ([unseen.txt](unseen.txt)). In 36 with clicks and complaints, or purchases and refunds, in one log it was on up to 43 and on up to 58 ([losses.txt](losses.txt)). In 88 with a cost left in `reward`, clicks and orders in one log, or refunds of different sizes, it was on up to 93 of 2,000 ([sizes.txt](sizes.txt)).
+- Complaints or refunds of which the log holds none. The package cannot know that they exist, and a new policy that brings them can come out as "target_better" with nothing in `reason`. If rewards can be below 0, see that the log holds some before you trust this verdict. The same holds for refunds that are rare and very large. Where a new policy sold half as much more and lost it by refunds in 0.1% of its rows, each of 20 purchases in the mean, it was called better on 5 to 79 of 2,000 logs in 8 kinds ([sizes.txt](sizes.txt)).
+- Right directions that D031 to D035 hold back. A new policy earned less, and the logs with a right direction are counted with the rule and without it. In the first column the logging policy's probabilities go by five groups of users, in the second every row has its own:
 
   | The new policy earns | Users | By group | By row |
   |---|---|---|---|
-  | half | 2,000 | 927 of 971 | 311 of 941 |
+  | half | 2,000 | 926 of 971 | 311 of 941 |
   | half | 10,000 | 998 of 1,000 | 993 of 998 |
-  | 20% less | 2,000 | 353 of 462 | 10 of 368 |
+  | 20% less | 2,000 | 351 of 462 | 10 of 368 |
   | 20% less | 10,000 | 900 of 914 | 283 of 852 |
 
   With 50,000 users and probabilities by row all directions stayed, on 200 logs each. "target_better" is held back too, where the log may lack complaints about the new policy, or rewards of the current one. The second needs `current`, or a log with few rewards. With clicks in 5% of the rows, complaints in 2% and probabilities by group, a new policy that has fewer complaints was called better on so many logs with the rule and without it ([losses.txt](losses.txt)):
@@ -72,6 +72,8 @@ What it still gets wrong, and how often. Where no other run is named, the counts
   | half | 96 of 193 | 637 of 692 |
   | 20% fewer | 22 of 53 | 120 of 144 |
 - Rewards that few users bring. Where 5% of the users clicked or complained in every row, every user kept an action and the new one had a probability of 5%, 3,899 of 4,455 right directions stayed with 10,000 users and 94 of 1,815 with 2,000 ([clumped.txt](clumped.txt)). In the small logs at most 3 of the users with the new action were to bring a reward, and none may mean that it does not come. Give the new action to more users, or try the policy on some of them.
+- Clicks and orders in one reward. Where the new policy prefers a rare action that has brought no order yet, its clicks do not stand in for one. With clicks in 30% of the rows, orders of 20 in 1% and 10,000 users, a new policy that earned half was called worse on 0 of 1,000 logs, and on 347 without this rule ([sizes.txt](sizes.txt)). In a shop where 2% of the orders are 10 times as large the trials of [D035](DECISIONS.md) lost all of 520 to 640 right directions in 1,000 logs. Compare clicks and orders in two calls. Or cap the largest orders at an amount fixed before the log, and say that the numbers are of capped orders.
+- Refunds of different sizes. With twice the purchases, refunds in 0.3% of the rows and 10,000 users, 239 to 580 of 1,000 logs got the right direction in 4 kinds of logs, and 624 to 986 where no refunds of equal size were asked for. With half as many purchases more it was 31 to 129, and 134 to 619 ([sizes.txt](sizes.txt)). With 2,000 users there are fewer still. Log more users.
 - Propensities written as the actions' shares of the log while the policy went by a group, without `segment`: the mean weight is 1 and the verdict follows the wrong numbers, on 200 of 200 logs of 2,000 users.
 - The new policy's probabilities 5% too low, with 6,000 users: the right direction came on 83 of 1,200 logs, and with right probabilities on 504.
 - An action that a tenth of the users never got, beside another action at 1%: the rare one widens the range of the mean weight until the gap stays inside it. With 2,000 users the direction was wrong on 104 of 200 logs. push-lab-ope finds this with its column `propensity_target`, which this package does not have ([D022](DECISIONS.md)).
@@ -100,7 +102,7 @@ What it still gets wrong, and how often. Where no other run is named, the counts
   | rewards joined by the user alone, so that all rows of a user have one | 2.85 times | 0.42 times |
   | 3 in 10 rewarded rows twice, the second at another time | 1.25 times | 1.25 times |
 
-- A new policy that sells fewer and larger: in 16 worlds where it earns the same it got a direction on 202 of 6,400 logs of 2,000 users. The most were 71 of 400, with 0.4 orders for one of the current policy and a longer tail than the log shows. With refunds in place of orders it is the other way round, and the new policy is called better.
+- A new policy that sells fewer and larger: in 16 worlds where it earns the same it got a direction on 201 of 6,400 logs of 2,000 users. The most were 70 of 400, with 0.4 orders for one of the current policy and a longer tail than the log shows. With refunds in place of orders it is the other way round, and the new policy is called better.
 
 ## `block_interval`
 
