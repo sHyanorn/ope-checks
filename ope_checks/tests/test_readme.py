@@ -878,8 +878,8 @@ def test_the_figures_on_two_sizes_and_on_refunds_are_those_of_their_record():
         ends += [f"{min(x)} to {max(x)}" for x in zip(*some, strict=True)]
     assert len(some) == 4
     assert (
-        f"{ends[0]} of 1,000 logs got the right direction in 4 kinds of logs, and {ends[1]} where "
-        "no refunds of equal size were asked for. With half as many purchases more it was "
+        f"{ends[0]} of 1,000 logs got the right direction in 4 kinds of logs, and {ends[1]} "
+        "without the count of 20 equal refunds. With half as many purchases more it was "
         f"{ends[2]}, and {ends[3]} ([sizes.txt]"
     ) in text
 
