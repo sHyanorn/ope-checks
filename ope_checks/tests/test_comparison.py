@@ -489,12 +489,32 @@ def test_much_larger_rewards_are_a_kind_of_their_own():
     assert kinds(0.5, 2, 2, 2, 2, 6, 14) == [0.5, 6] and kinds(1, 2, 2, 2) == [1]
 
 
+def test_orders_of_different_sizes_tell_as_much_as_fewer_equal_ones():
+    # 12 orders on the 400 rows of the rare action, with a mean of 1, and 204 on 3,600 others
+    for sizes, verdict in (([1.0], "target_worse"), ([0.2, 0.6, 2.2], "cannot_tell")):
+        rare, common = (
+            np.resize(sizes, n) * (np.arange(n) < k) for n, k in ((400, 12), (3_600, 204))
+        )
+        got = judged(rows(rare, common, (0.1, 0.9)))
+        assert max(got.ips.high, got.snips.high) < 0 and got.verdict == verdict
+    assert "for 12 of them these brought rewards above 0" in got.reason
+
+
 def test_the_unseen_rewards_are_the_most_over_all_beginnings():
     rng = np.random.default_rng(0)
+
+    def unseen(r):
+        """UNSEEN, on a line between two counts."""
+        low, table = int(r), [*comparison.UNSEEN, 0, 0]
+        return table[low] + (r - low) * (table[low + 1] - table[low]) if r < 29 else 0
+
     for _ in range(100):
         n = int(rng.integers(9, 60))
         b = np.maximum(rng.choice([-1.0, 2, 3, 4, 5], n), 0)
-        other, found = rng.random(n) < rng.choice([0.05, 0.5]), []
+        amounts, found = rng.lognormal(0, rng.choice([0, 0.7, 1.5]), n), []
+        amounts[1:] *= rng.random(n - 1) < rng.choice([0.05, 0.5])
+        other = amounts > 0
+        times = other.sum() * (amounts**2).sum() / amounts.sum() ** 2
         unit = rng.integers(rng.choice([4, n, 100 * n]), size=n)
         # the rows of a unit that brings one, but for one of them each
         those = [np.flatnonzero(unit == u) for u in set(unit[other])]
@@ -503,14 +523,15 @@ def test_the_unseen_rewards_are_the_most_over_all_beginnings():
         for least in set(b[b > 0]):
             rows_ = b >= least
             k, r = len(set(unit[rows_])), len(set(unit[rows_ & other]))
-            hidden = comparison.UNSEEN[r] if r < 29 else 0
+            most = unseen(r) + r + 1.96 * math.sqrt(r)
+            hidden = min(times * unseen(r / times), most, k)
             worth = [np.sort(b[rows_ & (unit == u)])[::-1] for u in set(unit[rows_])]
             each = sum(x[0] + again * x[1:].sum() for x in worth) / k
-            found.append((min(hidden, k) * each, k, r))
-        assert comparison._hidden(b, other, unit) == pytest.approx(max(found))
+            found.append((hidden * each, k, r))
+        assert comparison._hidden(b, amounts, unit) == pytest.approx(max(found))
         # rounding tells no two equal weights apart
         rounded = b * (1 + 1e-12 * rng.random(n))
-        assert comparison._hidden(rounded, other, unit) == pytest.approx(max(found))
+        assert comparison._hidden(rounded, amounts, unit) == pytest.approx(max(found))
 
 
 def fixed():
