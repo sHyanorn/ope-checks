@@ -259,7 +259,7 @@ def compare_policies(
         b, shift, kinds = np.maximum(few * apart, 0), -1.0, _kinds(lacking)
         for least in kinds:
             big = lacking >= least
-            hidden, units_there, brought = _hidden(b, big, units[-1])
+            hidden, units_there, brought = _hidden(b, lacking * big, units[-1])
             moved = hidden * lacking[big].mean() / n
             if moved > shift:
                 shift, k, r, size = moved, units_there, brought, least
@@ -357,11 +357,15 @@ def _kinds(lacking):
     return [sizes[0], *sizes[1:][part]]
 
 
-def _hidden(b, other, unit):
+def _hidden(b, amounts, unit):
     """The most that rewards which the log does not hold could move the difference, as a sum over
     the rows of weight times rewards, and in how many units, of which how many brought one
     (docs/DECISIONS.md, D031 and D034). `b` is by how much each row speaks for the policy that fewer
-    rows show, `other` marks the rows with such a reward, and `unit` names the unit of each row."""
+    rows show, `amounts` holds the size of such a reward or 0, and `unit` names the unit of each
+    row. Rewards of different sizes tell as much as fewer equal ones do, each `times` the mean
+    (D037)."""
+    other = amounts > 0
+    times = max(other.sum() / effective(amounts), 1)
     brought = np.bincount(unit, other) > 0
     # In a unit that brings one, how often each of its other rows does too
     again = (other.sum() - brought.sum()) / max(brought[unit].sum() - brought.sum(), 1)
@@ -378,7 +382,10 @@ def _hidden(b, other, unit):
     # rows with the same weight, but for rounding, count together
     last = np.flatnonzero(np.append(b[1:] < (1 - 1e-9) * b[:-1], True))
     k, r = head.cumsum()[last], first(np.flatnonzero(other)).cumsum()[last]
-    more = np.minimum(np.append(UNSEEN, 0)[np.minimum(r, len(UNSEEN))], k)
+    seen, unseen = np.arange(len(UNSEEN) + 1), np.append(UNSEEN, 0)
+    # no more than there can be in all, were those that the log holds worth nothing
+    most = np.interp(r, seen, unseen) + r + 1.96 * np.sqrt(r)
+    more = np.minimum(times * np.interp(r / times, seen, unseen), np.minimum(most, k))
     adds = more * np.cumsum(b * np.where(head, 1, again))[last] / k
     j = adds.argmax()
     return adds[j], k[j], r[j]
