@@ -9,12 +9,13 @@ python docs/orders.py PART..., from the root of the checkout
            ones: the right directions before the rule and with it
 `same`     logs whose rewards have one size, and those of the nine kinds of docs/losses.py, by both
            packages: whether anything changes, and what
-`capped NAME...`  the cells of `equal` with these names as they are, and with every order cut at an
-           amount fixed before the log: the 99th percentile of 1,000 earlier orders
+`capped NAME...`  the shops with these names as they are, and with every order cut at an amount
+           fixed before the log: the 99th percentile of 1,000 earlier orders. The new policy has as
+           many orders, half and twice as many
 
 The package before the rule is a checkout whose folder is in BEFORE. ORDERS_SLICE="1/2" takes the
-first half of the cells of `equal`. Every interval takes 1,000 resamples, and every draw comes from
-a fixed seed.
+first half of the cells of `equal`, and "1/3" to "3/3" the three new policies of `capped` one by
+one. Every interval takes 1,000 resamples, and every draw comes from a fixed seed.
 """
 
 import os
@@ -83,9 +84,9 @@ def store(rng, users, p, rate, amounts, factor=1, cost=0.0, common=False, cap=No
 
 
 def shops():
-    """Of the shops of `equal`: by name, the arguments of `store` and the number of logs. Those
-    with 2,000 logs had a wrong direction on more than 28 of 1,000 before the rule, or grew
-    towards it with the users."""
+    """By name, the arguments of `store` and the number of logs in `equal`. Those with 2,000 logs
+    had a wrong direction on more than 28 of 1,000 before the rule, or grew towards it with the
+    users. The one with 100,000 users has none there and is for `capped`."""
     often = {  # by the chance of an order and sigma: the users, and p in %
         (5, 0.5): {2_000: [5], 10_000: [2], 20_000: [1, 2, 5]},
         (5, 1): dict.fromkeys(LOGGED, RARE),
@@ -104,7 +105,7 @@ def shops():
     ]
     cells += [(x, 5, users, p, 0) for x in (few, many) for users in (5_000, 10_000) for p in (2, 5)]
     cells += [(1.5, 5, 50_000, p, 0) for p in (1, 2)] + [(1.5, 1, 50_000, p, 0) for p in (1, 2, 5)]
-    cells += [(1, 5, users, 2, 0.02) for users in LOGGED[:2]]
+    cells += [(1, 5, users, 2, 0.02) for users in LOGGED[:2]] + [(1.5, 5, 100_000, 2, 0)]
     named = {}
     for amounts, rate, users, p, cost in cells:
         prices = isinstance(amounts, tuple)
@@ -113,7 +114,7 @@ def shops():
         name += f", which costs {cost} a row and earns it" * (cost > 0)
         world = {"users": users, "p": p / 100, "rate": rate / 100, "amounts": amounts, "cost": cost}
         long = cost or p in often.get((rate, amounts), {}).get(users, [])
-        named[name] = world, 2_000 if long else 500
+        named[name] = world, 0 if users == 100_000 else 2_000 if long else 500
     return named
 
 
@@ -214,6 +215,7 @@ def capped_log(task):
 
 def run(part, names, pool):
     met = []
+    first, step = map(int, os.environ.get("ORDERS_SLICE", "1/1").split("/"))
 
     def against(value, bound, low=False):
         if bound is None:
@@ -223,13 +225,13 @@ def run(part, names, pool):
         return f"{value} {'met' if met[-1] else 'NOT MET'} ({most} {bound:g})"
 
     if part == "equal":
-        first, step = map(int, os.environ.get("ORDERS_SLICE", "1/1").split("/"))
         cells = {}
         for name, (world, logs) in shops().items():
             # half of 4 rows a user, whose action at p brings what it costs on top
             orders = 2 * world["users"] * world["p"] * (world["rate"] + world["cost"])
             text = f"{name}, {orders:.0f} orders of the rare action"
-            cells[name] = text, logs, orders < FEW
+            if logs:
+                cells[name] = text, logs, orders < FEW
         cells |= {name: (name, logs, bound) for name, (_, bound, logs) in others().items()}
         cells = dict(list(cells.items())[first - 1 :: step])
         found = Counter()
@@ -264,7 +266,8 @@ def run(part, names, pool):
             bound = 0 if kind in ONE_SIZE or kind not in losses.KINDS else None
             print(f"same, {kind}: {against(sum(changed.values()), bound)} changed; {changed}")
     else:
-        found, logs = Counter(), {1: 1_000, 0.5: 500, 2: 500}
+        found = Counter()
+        logs = dict([(1, 1_000), (0.5, 500), (2, 500)][first - 1 :: step])
         tasks = [(name, x, r) for name in names for x, n in logs.items() for r in range(n)]
         for name, factor, *verdicts in pool.imap_unordered(capped_log, tasks, chunksize=8):
             for how, verdict in zip(("as they are", "capped"), verdicts, strict=True):
