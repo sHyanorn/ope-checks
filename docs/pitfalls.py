@@ -11,6 +11,8 @@ python docs/pitfalls.py PART..., from the root of the checkout
 `units`    policies that earn the same, where the effects of the actions move from hour to hour, or
            from user to user, or both: the logs with a direction by users, by blocks of 60 minutes,
            and by both at once, and the labels of `coverage_check` on the first 20 logs
+`mailings` policies that earn the same, in logs whose rows all come at 9 o'clock on 8 Mondays, or
+           on each of 56 days: the logs with a direction by users, by days, and by both at once
 `equal`    policies that earn the same in the worlds of `WORLDS`, by users: the logs with
            `target_better`, with `target_worse`, with `cannot_tell` and with `unreadable`
 
@@ -104,17 +106,21 @@ def shop(
     hourly=0.0,
     taste=0.0,
     loss=0.0,
+    sends=0,
 ):
     """The columns of a log, the arguments of its comparison, and what the new policy and the one
     that made the log earn a row. `rate` is the chance of a reward for a user in the middle, one for
     all or one for each group and action. `effect` is by how much the action of the new policy
     moves the logit of a reward, and `hourly` and `taste` are the spreads of what each action adds
     to it in an hour and for a user. `loss`, given as `rate`, is the chance that a row without a
-    reward brings one below 0."""
+    reward brings one below 0. With `sends` all rows come at so many times, whose number takes the
+    place of the hour."""
     many = rng.integers(1, rows + 1, users) if rows != "tail" else 1 + rng.pareto(1.1, users)
     user = np.repeat(np.arange(users), np.minimum(many, 500).astype(int))
     n, group = len(user), rng.choice(len(groups), users, p=groups)[user]
     chances, hour = np.array(sender), rng.random(n) * WEEK
+    if sends:
+        hour = hour * sends // WEEK
     u = rng.random(users)[user] if kept else rng.random(n)
     a = (u[:, None] > chances[group].cumsum(axis=1)[:, :-1]).sum(axis=1)
     k = chances.shape[1]
@@ -207,6 +213,19 @@ def units(task):
     return name, users, found, labels
 
 
+def mailings(task):
+    """The verdicts by users and, where there are enough of them, by days."""
+    sends, moves, users, r = task
+    rng = np.random.default_rng([SEED, 5, sends, round(10 * moves), users, r])
+    columns, _, _ = shop(rng, users=users, hourly=moves, sends=sends)
+    apart = 7 if sends == 8 else 1  # days
+    columns["time"] = (columns["time"] / 3_600 * apart * 24 + 9) * 3_600
+    found = [judged(columns, r).verdict]
+    if sends > 8:
+        found.append(judged(columns, r, 24 * 60, start=0).verdict)
+    return task[:3], found
+
+
 def equal(task):
     name, r = task
     rng = np.random.default_rng([SEED, 4, r, *name.encode()])
@@ -252,6 +271,21 @@ def run(part, pool):
                 f"{cell['both']} by both; labels on 20: "
                 + ", ".join(f"{k} {v}" for k, v in sorted(cell.items()) if " " in k)
             )
+    if part == "mailings":
+        cells = [(s, m, n) for m in (0, 0.5) for s in (8, 56) for n in (2_000, 10_000)]
+        found = {cell: Counter() for cell in cells}
+        tasks = [(*cell, r) for cell in cells for r in range(500)]
+        for cell, verdicts in pool.imap(mailings, tasks, chunksize=4):
+            sides = [v in ("target_better", "target_worse") for v in verdicts]
+            found[cell].update({"users": sides[0], "days": sides[-1]})
+            found[cell]["both"] += all(sides) and verdicts[0] == verdicts[-1]
+        for (sends, moves, users), cell in found.items():
+            what = "effects that move from one to the next" if moves else "the same effects in all"
+            days = f", {cell['days']} by days, {cell['both']} by both" if sends > 8 else ""
+            print(
+                f"mailings, {sends}, {what}, {users:,} users: a direction on {cell['users']} of "
+                f"500 by users{days}"
+            )
     if part == "equal":
         tasks = [(name, r) for name in WORLDS for r in range(1_000)]
         found = {name: Counter() for name in WORLDS}
@@ -265,7 +299,7 @@ def run(part, pool):
 
 
 if __name__ == "__main__":
-    if not sys.argv[1:] or {*sys.argv[1:]} - {"late", "numbers", "units", "equal"}:
+    if not sys.argv[1:] or {*sys.argv[1:]} - {"late", "numbers", "units", "mailings", "equal"}:
         sys.exit(__doc__)
     commit = subprocess.run(
         ["git", "-C", os.path.dirname(ope_checks.__file__), "rev-parse", "HEAD"],

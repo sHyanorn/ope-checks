@@ -241,11 +241,12 @@ def compare_policies(
         )
         reason = (
             f"the difference can lie on either side of 0: its interval by {name.upper()} goes "
-            f"from {found[name].low:.3g} to {found[name].high:.3g}"
+            f"from {found[name].low:.3g} to {found[name].high:.3g}. Four {longer} would about "
+            "halve it"
         )
-        # with rewards of several sizes the largest are yet to come, and widen it again
-        if _alike(np.abs(log.reward - usual)):
-            reason += f". Four {longer} would about halve it"
+        # the largest are yet to come, and widen it again
+        if not _alike(np.abs(log.reward - usual)):
+            reason += "; with rewards of different sizes it can take far more"
         return told("cannot_tell", reason)
     if len(units) > 1 and not _by_ids(found, new, now, gain, ids):
         return told(
@@ -411,14 +412,16 @@ def _lacks(reward, usual, apart, units, side, near, longer, ask):
     rows = 2 * min(more.sum(), less.sum()) * far.sum() / squares(apart)
     rewards = rows * (far @ other) / far.sum()
     rewards_seen = min(rewards, effective(far * other))
-    # Each count, how many are needed, how many times the log would hold them, and its name
+    # Each count, how many are needed, how many times the log would hold them, its name, and which
+    # rows hold one
     counts = [
-        (rows, FEW, FEW / max(rows, 1e-9), "rows in which the two policies differ"),
+        (rows, FEW, FEW / max(rows, 1e-9), "rows in which the two policies differ", far),
         (
             rewards,
             REWARDS,
             REWARDS / max(rewards_seen, 1e-9),
             f"rewards other than {usual:g} where the two policies differ",
+            far * other,
         ),
     ]
     alike = _alike(away)
@@ -434,21 +437,28 @@ def _lacks(reward, usual, apart, units, side, near, longer, ask):
                 equal,
                 REWARDS,
                 REWARDS / equal,
-                f"equal rewards {'above' if sign > 0 else 'below'} {usual:g} where the two "
-                "policies differ, by size",
+                f"rewards {'above' if sign > 0 else 'below'} {usual:g} where the two policies "
+                "differ",
+                far * lacking,
             )
         )
     short = [x for x in counts if not x[0] >= x[1]]
     if not short:
         return None
-    count, needed, times, name = max(short, key=lambda x: x[2])
+    count, needed, times, name, held = max(short, key=lambda x: x[2])
     large, times = len(counts) == 3 and not counts[2][0] >= REWARDS, SPARE * times
     said = f"{'at least' if large else 'about'} {times:.{0 if times >= 10 else 1}f}"
     if not times <= 100:
         said = "more than 100"
-    count = min(count, rewards_seen if name.startswith("rewards") else count, needed - 1)
+    count = min(count, rewards_seen if needed == REWARDS else count, needed - 1)
+    total, like = np.count_nonzero(held), f"{count:.0f}"
+    if total > round(count):
+        like = f"{total:,} {name}, which tell as much as about {like} of equal weight"
+        like += " and size" * (held is counts[-1][-1] and len(counts) == 3)
+    else:
+        like += f" {name}"
     text = (
-        f"too little log: it holds about {count:.0f} {name}, and {needed} are needed. "
+        f"too little log: it holds {like}, and {needed} are needed. "
         f"{said[0].upper()}{said[1:]} {longer} would hold enough"
     )
     if large:

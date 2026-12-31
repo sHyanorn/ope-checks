@@ -288,12 +288,13 @@ def test_a_log_with_rows_in_fewer_than_twelve_blocks_has_no_interval():
         time = (np.array(blocks)[:, None] * 10 + np.arange(10)).ravel() * MINUTE  # a row a minute
         return Log(reward=np.arange(len(time)) % 2, time=time)
 
-    # rows in 6 blocks, and in 6 of 16: the empty blocks between them do not count
-    for blocks in (range(6), range(0, 16, 3)):
+    # rows in 6 blocks, and in 6 of 16: the empty blocks between them do not count, and shorter
+    # ones would only cut what came at one time
+    for blocks, do in ((range(6), "Shorter blocks give"), (range(0, 16, 3), "Resample users")):
         with pytest.raises(
             ValueError,
             match=r"the log has rows in 6 of its blocks of 10 minutes; block_interval needs "
-            r"at least 12, .* coverage_check",
+            rf"at least 12, .*{do}",
         ):
             block_interval(log(blocks), minutes=10, seed=0)
     assert block_interval(log(range(12)), minutes=10, n_replicates=100, seed=0).blocks == 12
@@ -302,7 +303,7 @@ def test_a_log_with_rows_in_fewer_than_twelve_blocks_has_no_interval():
 def test_the_blocks_of_the_reference_do_not_count_toward_twelve():
     log = Log(reward=np.arange(60) % 2, time=np.arange(60) * MINUTE)  # rows in 6 blocks
     reference = Log(reward=np.ones(120), time=np.arange(120) * MINUTE)  # and in 12
-    with pytest.raises(ValueError, match="the log has rows in 6 of its blocks of 10 minutes"):
+    with pytest.raises(ValueError, match="6 of its blocks of 10 minutes; .*Shorter blocks"):
         block_interval(log, minutes=10, reference=reference, seed=0)
 
 
