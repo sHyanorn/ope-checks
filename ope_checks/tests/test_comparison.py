@@ -94,7 +94,8 @@ def test_a_difference_that_can_lie_on_either_side_of_0_gives_no_direction():
     assert got.reason.endswith("Four times as many users would about halve it")
     # amounts of several sizes can bring a larger one, which widens it again
     amounts = judged(columns | {"reward": columns["reward"] * (1 + columns["impression"] % 3)})
-    assert amounts.reason.startswith("the difference can lie") and "Four" not in amounts.reason
+    assert amounts.reason.startswith("the difference can lie")
+    assert amounts.reason.endswith("halve it; with rewards of different sizes it can take far more")
     same = judged(columns | {"target": columns["propensity"]})
     assert same.verdict == "cannot_tell" and "are the same in every row" in same.reason
     low, high = (
@@ -112,7 +113,7 @@ def test_a_cost_is_taken_off_and_does_not_count_as_a_reward():
     assert (got.snips.low, got.snips.high) == pytest.approx((net.snips.low, net.snips.high))
     # 200 rows of which 15 have a reward: the cost of the others is no reward
     few = rows(np.arange(100) < 10, np.arange(100) < 5)
-    assert "holds about 15 rewards" in judged(few, cost=np.full(200, 0.1)).reason
+    assert "it holds 15 rewards" in judged(few, cost=np.full(200, 0.1)).reason
 
 
 @pytest.mark.parametrize("loses", [True, False])
@@ -144,7 +145,7 @@ def test_costs_that_the_reward_holds_are_asked_for_where_the_log_holds_too_littl
     large = np.where(np.arange(800) < 3, 200.0, 10.0) * (np.arange(800) < 60)
     columns = rows(np.zeros(200), large - 0.01 - np.arange(800) / 1e5, (0.2, 0.8))
     reason, asks = judged(columns).reason, "take it out and pass it as `cost`"
-    assert "equal rewards above" in reason and asks in reason
+    assert "2 of equal weight and size" in reason and asks in reason
     # and not where one was passed
     passed = judged(columns, cost=np.zeros(1_000)).reason
     assert reason.startswith(passed) and asks not in passed
@@ -206,14 +207,15 @@ def test_a_log_with_too_few_rows_in_which_the_policies_differ_gives_no_direction
     now = np.select([(at >= 15) & (at < 60), at >= 170], [1, 0], 0.5)
     columns["reward"][:60] = 1
     got = judged(columns, current=now)
-    assert "it holds about 30 rows in which the two policies differ" in got.reason
+    rows_there = "rows in which the two policies differ, which tell as much as about"
+    assert f"it holds 60 {rows_there} 30 of equal weight, and 50" in got.reason
 
 
 def test_the_rows_of_a_user_who_keeps_an_action_count_as_one():
     # 60 users with 4 rows of one action: 22 of the target's, so 2 x 22 = 44 effective rows
     columns = rows(np.arange(88) % 9 < 5, np.arange(152) % 9 < 5)
     got = judged(columns | {"impression": np.arange(240) // 4})
-    assert "it holds about 44 rows in which the two policies differ" in got.reason
+    assert "differ, which tell as much as about 44 of equal weight, and 50" in got.reason
 
 
 @pytest.mark.parametrize("minutes, unit", [("impressions", "users"), (60, "blocks of 60 minutes")])
@@ -235,7 +237,7 @@ def test_a_log_with_too_few_rewards_gives_no_direction_and_says_how_much_longer(
     got = judged(rows(np.arange(100) < 15, np.zeros(100)))
     assert min(got.ips.low, got.snips.low) > 0
     assert got.verdict == "cannot_tell"
-    assert "about 15 rewards other than 0 where the two policies differ, and 20" in got.reason
+    assert "holds 15 rewards other than 0 where the two policies differ, and 20" in got.reason
     assert "About 1.7 times as many users" in got.reason
     by_time = judged(rows(np.arange(100) < 15, np.zeros(100)), 1)
     assert "About 1.7 times as long a log" in by_time.reason
@@ -244,7 +246,7 @@ def test_a_log_with_too_few_rewards_gives_no_direction_and_says_how_much_longer(
     # 15 rows with weights of 20 bring 2 rewards, which weigh as 3.8 of the others: the log saw 2
     heavy = rows(np.arange(300) < 2, np.zeros(300))
     heavy["propensity"][:15], heavy["target"][15:300] = 0.05, 0.5
-    assert "about 2 rewards other than 0" in judged(heavy).reason
+    assert "it holds 2 rewards other than 0" in judged(heavy).reason
     assert "About 12 times as many users" in judged(heavy).reason
     # 70 rewards, but 60 of them where the policies hardly differ
     columns = rows(np.arange(150) % 5 == 0, np.arange(150) % 5 == 0)
@@ -254,7 +256,7 @@ def test_a_log_with_too_few_rewards_gives_no_direction_and_says_how_much_longer(
     now[strong] = 1 - columns["target"][strong]
     columns["target"] = np.where(strong, columns["target"], 0.5)
     got = judged(columns, current=now)
-    assert "rewards other than 0 where the two policies differ, and 20" in got.reason
+    assert "it holds 70 rewards other than 0 where the two policies differ, which" in got.reason
 
 
 def test_a_few_large_rewards_give_no_direction_against_the_policy_that_fewer_rows_show():
@@ -266,12 +268,12 @@ def test_a_few_large_rewards_give_no_direction_against_the_policy_that_fewer_row
     sizes[:3] = 200
     large = judged(rows(np.zeros(200), sizes, (0.2, 0.8)))
     assert max(large.ips.high, large.snips.high) < 0
-    assert large.verdict == "cannot_tell" and "equal rewards" in large.reason
+    assert large.verdict == "cannot_tell" and "of equal weight and size" in large.reason
     assert "At least" in large.reason
     # 60 rewards that weigh as 33 equal ones: a log like it holds that share of what it should
     sizes[:60] = np.where(np.arange(60) < 10, 50, 10)
     got = judged(rows(np.zeros(200), sizes, (0.2, 0.8)))
-    assert got.verdict == "cannot_tell" and "about 19 equal rewards" in got.reason
+    assert got.verdict == "cannot_tell" and "about 19 of equal weight and size" in got.reason
 
 
 def test_the_rewards_that_a_log_can_hide_are_those_of_a_poisson_count():
@@ -375,7 +377,7 @@ def test_refunds_of_different_sizes_ask_for_more_log_only_if_they_could_turn_the
             # the target weighs its rows 2.5 less 1, and the others 0 less 1
             shares.append((1.5 * size + 2 * size) / 4_000 / near)
             assert got.verdict == ("cannot_tell" if 3 * shares[-1] >= 1 else "target_better")
-            assert ("2 equal rewards below 0 where" in got.reason) == (3 * shares[-1] >= 1)
+            assert ("2 rewards below 0 where" in got.reason) == (3 * shares[-1] >= 1)
     assert 0.29 < max(x for x in shares if 3 * x < 1) and min(x for x in shares if 3 * x > 1) < 0.38
 
 

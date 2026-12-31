@@ -205,11 +205,20 @@ def blocks(logs, minutes, start=None, end=None):
         n_blocks = dict.fromkeys(logs, n)
         held = np.count_nonzero(np.bincount(block["log"]))
         if held < MIN_BLOCKS:
+            do = (
+                "Shorter blocks give more of them, and coverage_check shows how often the "
+                "intervals of a block length cover on this log"
+            )
+            if np.ptp(block["log"]) >= MIN_BLOCKS:  # rows at a few times, as of a weekly mailing
+                do = (
+                    "Its rows come at few times, and shorter blocks do not help. Resample users, "
+                    "with their id as `impression` and minutes='impressions': what comes out holds "
+                    "for these times, and at others the actions can do better or worse"
+                )
             raise ValueError(
                 f"the log has rows in {held} of its blocks of {minutes} minutes; block_interval "
                 f"needs at least {MIN_BLOCKS}, as with fewer its 95% intervals cover less than "
-                "90% of the time. Shorter blocks give more of them, and coverage_check shows "
-                "how often the intervals of a block length cover on this log"
+                f"90% of the time. {do}"
             )
     return block, n_blocks
 
