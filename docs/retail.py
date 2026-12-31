@@ -83,10 +83,10 @@ def spent(path):
     return out[:, :-1]  # the last week is cut short
 
 
-def shop(path):
+def shop(path, shares=(0.99,)):
     """The rows of all customers, one after the other: what each brings by group. Then where the
     rows of each customer begin, how many there are, and by the cap, `np.inf` for none, and by what
-    the new policy earns the constant for bags."""
+    the new policy earns the constant for bags. The caps are these percentiles, as shares of 1."""
     bought = spent(path)
     weeks = bought.shape[1]
     active = np.stack(
@@ -102,7 +102,7 @@ def shop(path):
     share = (np.minimum(k, last) - np.maximum(k - length + 1, 0) + 1) / starts.repeat(many)
     early = bought[:, :BEFORE, 1:]
     constants = {}
-    for cap in (np.inf, np.quantile(early[early > 0], 0.99)):
+    for cap in (np.inf, *np.quantile(early[early > 0], shares)):
         others = share @ np.minimum(rows[:, 1:], cap).mean(axis=1)
         for factor in FACTORS:
             low, high = 0.0, 1e3
@@ -115,11 +115,15 @@ def shop(path):
     return rows, begin, many, constants
 
 
-def read(task):
-    """The verdict that users and hours share, or `cannot_tell`, without the cap and with it."""
-    users, factor, r = task
+def take(given):
+    """What `shop` found, for the logs of this process."""
+    global SHOP
+    SHOP = given
+
+
+def log(rng, users, factor):
+    """Each cap, and the columns of the log with it."""
     rows, begin, many, constants = SHOP
-    rng = np.random.default_rng([SEED, users, round(10 * factor), r])
     customer = rng.integers(len(many), size=users)
     first = begin[customer] + rng.integers(np.maximum(many[customer] - ROWS, 0) + 1)
     taken = np.minimum(many[customer], ROWS)
@@ -128,17 +132,26 @@ def read(task):
     chance = np.append(RARE, np.full(6, (1 - RARE) / 6))
     sent = rng.choice(7, len(user), p=chance)
     brings, when = rows[first.repeat(taken) + week, sent], (week + rng.random(len(user))) * 604_800
-    verdicts = []
     for cap in dict.fromkeys(cap for cap, _ in constants):
         reward = np.minimum(brings * np.where(sent == 0, constants[cap, factor], 1), cap)
-        columns = {
-            "reward": reward,
-            "time": when,
-            "propensity": chance[sent],
-            "target": (sent == 0).astype(float),
-            "action": sent,
-            "impression": user,
-        }
+        yield (
+            cap,
+            {
+                "reward": reward,
+                "time": when,
+                "propensity": chance[sent],
+                "target": (sent == 0).astype(float),
+                "action": sent,
+                "impression": user,
+            },
+        )
+
+
+def read(task):
+    """The verdict that users and hours share, or `cannot_tell`, without the cap and with it."""
+    users, factor, r = task
+    verdicts = []
+    for _, columns in log(np.random.default_rng([SEED, users, round(10 * factor), r]), *task[:2]):
         by_users = judged(columns, r).verdict
         by_hours = judged(columns, r, 60).verdict if by_users in SIDES else by_users
         verdicts.append(by_users if by_users == by_hours else "cannot_tell")
@@ -157,8 +170,8 @@ if __name__ == "__main__":
         f"{np.__version__}; {os.cpu_count()} CPUs"
     )
     began = time.perf_counter()
-    SHOP = shop(sys.argv[1])
-    rows, _, many, constants = SHOP
+    given = shop(sys.argv[1])
+    rows, _, many, constants = given
     cap = max(cap for cap, _ in constants if cap < np.inf)
     print(
         f"{len(many):,} customers with {len(rows):,} rows; the six other groups bring something in "
@@ -167,7 +180,7 @@ if __name__ == "__main__":
     )
     found = Counter()
     tasks = [(n, x, r) for n, logs in LOGS.items() for x, k in logs.items() for r in range(k)]
-    with Pool(initializer=globals().update, initargs=[{"SHOP": SHOP}]) as pool:
+    with Pool(initializer=take, initargs=[given]) as pool:
         for users, factor, *verdicts in pool.imap_unordered(read, tasks, chunksize=2):
             for how, verdict in zip(("as they are", "capped"), verdicts, strict=True):
                 found[users, factor, how, verdict] += 1
