@@ -1,0 +1,792 @@
+Runs of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, the first with D037 in it, on a shared machine
+of 4 CPUs. The shop of 100,000 users in capped ran at da4dfe4d83d8, which only adds it to docs/orders.py.
+The first line of a run names its commit. BEFORE is a checkout of the last commit before D037, a19a1f5.
+
+$ python docs/orders.py same
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+same, clicks: 0 met (at most 0) changed; {}
+same, amounts: 9 (no bound) changed; {'target_worse to cannot_tell': 9}
+same, complaints: 0 met (at most 0) changed; {}
+same, clicks and complaints: 0 met (at most 0) changed; {}
+same, purchases and refunds: 11 (no bound) changed; {'target_worse to cannot_tell': 10, 'target_better to cannot_tell': 1}
+same, a click in nearly every row: 0 met (at most 0) changed; {}
+same, ratings from -2 to 2: 1 (no bound) changed; {'target_worse to cannot_tell': 1}
+same, an amount in every row: 9 (no bound) changed; {'target_worse to cannot_tell': 9}
+same, a profit in every row: 8 (no bound) changed; {'cannot_tell to cannot_tell': 1, 'target_worse to cannot_tell': 3, 'target_better to cannot_tell': 4}
+same, orders of 19.99, a rare action: 0 met (at most 0) changed; {}
+same, orders of 19.99, all often: 0 met (at most 0) changed; {}
+same: 6 of 6 met
+same: 518 seconds
+
+$ python docs/orders.py right
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+right, 0.5 times the orders, sigma 1, a rare action at 2% for half of the users, 2,000 users: 117 (no bound), 434 before; 1,000 logs
+right, 0.5 times the orders, sigma 1, a rare action at 2% for half of the users, 5,000 users: 431 met (at least 369), 615 before; 1,000 logs
+right, 0.5 times the orders, sigma 1, a rare action at 2% for half of the users, 10,000 users: 713 met (at least 594), 792 before; 1,000 logs
+right, 0.8 times the orders, sigma 1, a rare action at 2% for half of the users, 2,000 users: 18 (no bound), 140 before; 1,000 logs
+right, 0.8 times the orders, sigma 1, a rare action at 2% for half of the users, 5,000 users: 97 (no bound), 231 before; 1,000 logs
+right, 0.8 times the orders, sigma 1, a rare action at 2% for half of the users, 10,000 users: 223 (no bound), 306 before; 1,000 logs
+right, 2 times the orders, sigma 1, a rare action at 2% for half of the users, 2,000 users: 461 met (at least 456.39), 461 before; 1,000 logs
+right, 2 times the orders, sigma 1, a rare action at 2% for half of the users, 5,000 users: 922 met (at least 912.78), 922 before; 1,000 logs
+right, 2 times the orders, sigma 1, a rare action at 2% for half of the users, 10,000 users: 997 met (at least 987.03), 997 before; 1,000 logs
+right, 0.5 times the orders, sigma 1, actions that all users got often, 2,000 users: 783 met (at least 730.8), 812 before; 1,000 logs
+right, 0.5 times the orders, sigma 1, actions that all users got often, 5,000 users: 978 met (at least 882), 980 before; 1,000 logs
+right, 0.5 times the orders, sigma 1, actions that all users got often, 10,000 users: 998 met (at least 898.2), 998 before; 1,000 logs
+right, 0.8 times the orders, sigma 1, actions that all users got often, 2,000 users: 178 (no bound), 227 before; 1,000 logs
+right, 0.8 times the orders, sigma 1, actions that all users got often, 5,000 users: 424 (no bound), 434 before; 1,000 logs
+right, 0.8 times the orders, sigma 1, actions that all users got often, 10,000 users: 665 (no bound), 665 before; 1,000 logs
+right, 2 times the orders, sigma 1, actions that all users got often, 2,000 users: 995 met (at least 985.05), 995 before; 1,000 logs
+right, 2 times the orders, sigma 1, actions that all users got often, 5,000 users: 1000 met (at least 990), 1000 before; 1,000 logs
+right, 2 times the orders, sigma 1, actions that all users got often, 10,000 users: 1000 met (at least 990), 1000 before; 1,000 logs
+right: 11 of 11 met
+right: 3,611 seconds
+
+$ ORDERS_SLICE=1/17 python docs/orders.py equal
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+equal, orders in 1%, sigma 0.5, an action at 1%, 2,000 users, 0 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 0.5, an action at 2%, 2,000 users, 4 orders of the rare action: target_better 3 met (at most 30), 3 before; target_worse 4 met (at most 30), 12 before; 500 logs
+equal, orders in 1%, sigma 1, an action at 5%, 2,000 users, 2 orders of the rare action: target_better 2 met (at most 30), 2 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 1, an action at 10%, 2,000 users, 20 orders of the rare action: target_better 20 met (at most 120), 20 before; target_worse 41 met (at most 120), 99 before; 2,000 logs
+equal, orders in 1%, sigma 1.5, an action at 1%, 5,000 users, 1 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 1.5, an action at 2%, 5,000 users, 10 orders of the rare action: target_better 1 met (at most 120), 1 before; target_worse 2 met (at most 120), 94 before; 2,000 logs
+equal, orders in 1%, sigma 2, an action at 5%, 5,000 users, 5 orders of the rare action: target_better 4 met (at most 30), 4 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 2, an action at 10%, 5,000 users, 50 orders of the rare action: target_better 5 (no bound), 5 before; target_worse 0 (no bound), 0 before; 500 logs
+equal, orders in 1%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 1%, 10,000 users, 2 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 2%, 10,000 users, 20 orders of the rare action: target_better 2 met (at most 30), 2 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 1%, sigma 1.5, an action at 1%, 50,000 users, 10 orders of the rare action: target_better 1 met (at most 120), 1 before; target_worse 2 met (at most 120), 198 before; 2,000 logs
+equal, refunds in 0.3% of 1, sigma 1, actions that all users got often, 2,000 users: target_better 1 met (at most 30), 1 before; target_worse 7 met (at most 30), 12 before; 500 logs
+equal, half as many purchases more, and refunds in 2.0% of 1 more, sigma 1, actions that all users got often, 10,000 users: target_better 0 met (at most 30), 0 before; target_worse 8 met (at most 30), 10 before; 500 logs
+equal, refunds in 0.3% of 5, sigma 2, an action that half of the users got at 5%, 2,000 users: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, half as many purchases more, and refunds in 0.4% of 5 more, sigma 2, an action that half of the users got at 5%, 10,000 users: target_better 4 met (at most 30), 4 before; target_worse 1 met (at most 30), 2 before; 500 logs
+equal: 28 of 28 met
+equal: 3,054 seconds
+
+$ ORDERS_SLICE=2/17 python docs/orders.py equal
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+equal, orders in 1%, sigma 0.5, an action at 2%, 2,000 users, 1 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 0.5, an action at 5%, 2,000 users, 10 orders of the rare action: target_better 20 met (at most 120), 20 before; target_worse 55 met (at most 120), 68 before; 2,000 logs
+equal, orders in 1%, sigma 1, an action at 10%, 2,000 users, 4 orders of the rare action: target_better 3 met (at most 30), 3 before; target_worse 0 met (at most 30), 2 before; 500 logs
+equal, orders in 5%, sigma 1, an action at 1%, 5,000 users, 5 orders of the rare action: target_better 4 met (at most 120), 4 before; target_worse 4 met (at most 120), 168 before; 2,000 logs
+equal, orders in 1%, sigma 1.5, an action at 2%, 5,000 users, 2 orders of the rare action: target_better 1 met (at most 30), 1 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 1.5, an action at 5%, 5,000 users, 25 orders of the rare action: target_better 9 met (at most 120), 9 before; target_worse 25 met (at most 120), 69 before; 2,000 logs
+equal, orders in 1%, sigma 2, an action at 10%, 5,000 users, 10 orders of the rare action: target_better 3 met (at most 30), 3 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 2, an action at 1%, 10,000 users, 10 orders of the rare action: target_better 1 met (at most 30), 1 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 1%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 2%, 10,000 users, 4 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 5%, 10,000 users, 50 orders of the rare action: target_better 4 (no bound), 4 before; target_worse 0 (no bound), 0 before; 500 logs
+equal, orders in 1%, sigma 1.5, an action at 2%, 50,000 users, 20 orders of the rare action: target_better 11 met (at most 120), 11 before; target_worse 16 met (at most 120), 161 before; 2,000 logs
+equal, refunds in 0.3% of 1, sigma 1, actions that all users got often, 10,000 users: target_better 0 met (at most 30), 0 before; target_worse 16 met (at most 30), 19 before; 500 logs
+equal, half as many purchases more, and refunds in 2.0% of 1 more, sigma 1, an action that half of the users got at 5%, 2,000 users: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 3 before; 500 logs
+equal, refunds in 0.3% of 5, sigma 2, an action that half of the users got at 5%, 10,000 users: target_better 0 met (at most 30), 0 before; target_worse 5 met (at most 30), 9 before; 500 logs
+equal, half as many purchases more, and refunds in 0.1% of 20 more, sigma 2, actions that all users got often, 2,000 users: target_better 11 (no bound), 11 before; target_worse 0 (no bound), 0 before; 500 logs
+equal: 26 of 26 met
+equal: 2,966 seconds
+
+$ ORDERS_SLICE=3/17 python docs/orders.py equal
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+equal, orders in 1%, sigma 0.5, an action at 5%, 2,000 users, 2 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 0.5, an action at 10%, 2,000 users, 20 orders of the rare action: target_better 3 met (at most 30), 3 before; target_worse 9 met (at most 30), 10 before; 500 logs
+equal, orders in 1%, sigma 1, an action at 1%, 5,000 users, 1 orders of the rare action: target_better 1 met (at most 120), 1 before; target_worse 0 met (at most 120), 0 before; 2,000 logs
+equal, orders in 5%, sigma 1, an action at 2%, 5,000 users, 10 orders of the rare action: target_better 10 met (at most 120), 10 before; target_worse 26 met (at most 120), 153 before; 2,000 logs
+equal, orders in 1%, sigma 1.5, an action at 5%, 5,000 users, 5 orders of the rare action: target_better 1 met (at most 30), 1 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 1.5, an action at 10%, 5,000 users, 50 orders of the rare action: target_better 15 (no bound), 15 before; target_worse 35 (no bound), 63 before; 2,000 logs
+equal, orders in 1%, sigma 2, an action at 1%, 10,000 users, 2 orders of the rare action: target_better 2 met (at most 30), 2 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 2, an action at 2%, 10,000 users, 20 orders of the rare action: target_better 1 met (at most 30), 1 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 1%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 5%, 10,000 users, 10 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 10%, 10,000 users, 100 orders of the rare action: target_better 7 (no bound), 7 before; target_worse 7 (no bound), 7 before; 500 logs
+equal, orders in 1%, sigma 1.5, an action at 5%, 50,000 users, 50 orders of the rare action: target_better 15 (no bound), 15 before; target_worse 45 (no bound), 131 before; 2,000 logs
+equal, refunds in 0.3% of 1, sigma 1, an action that half of the users got at 5%, 2,000 users: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 1 before; 500 logs
+equal, half as many purchases more, and refunds in 2.0% of 1 more, sigma 1, an action that half of the users got at 5%, 10,000 users: target_better 0 met (at most 30), 0 before; target_worse 12 met (at most 30), 13 before; 500 logs
+equal, refunds in 1.0% of 1, sigma 2, actions that all users got often, 2,000 users: target_better 0 met (at most 30), 0 before; target_worse 5 met (at most 30), 8 before; 500 logs
+equal, half as many purchases more, and refunds in 0.1% of 20 more, sigma 2, actions that all users got often, 10,000 users: target_better 19 (no bound), 19 before; target_worse 0 (no bound), 0 before; 500 logs
+equal: 22 of 22 met
+equal: 3,129 seconds
+
+$ ORDERS_SLICE=4/17 python docs/orders.py equal
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+equal, orders in 1%, sigma 0.5, an action at 10%, 2,000 users, 4 orders of the rare action: target_better 2 met (at most 30), 2 before; target_worse 3 met (at most 30), 7 before; 500 logs
+equal, orders in 5%, sigma 0.5, an action at 1%, 5,000 users, 5 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 6 met (at most 30), 16 before; 500 logs
+equal, orders in 1%, sigma 1, an action at 2%, 5,000 users, 2 orders of the rare action: target_better 3 met (at most 120), 3 before; target_worse 0 met (at most 120), 1 before; 2,000 logs
+equal, orders in 5%, sigma 1, an action at 5%, 5,000 users, 25 orders of the rare action: target_better 18 met (at most 120), 18 before; target_worse 75 met (at most 120), 123 before; 2,000 logs
+equal, orders in 1%, sigma 1.5, an action at 10%, 5,000 users, 10 orders of the rare action: target_better 2 met (at most 30), 2 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 1.5, an action at 1%, 10,000 users, 10 orders of the rare action: target_better 3 met (at most 120), 3 before; target_worse 1 met (at most 120), 204 before; 2,000 logs
+equal, orders in 1%, sigma 2, an action at 2%, 10,000 users, 4 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 2, an action at 5%, 10,000 users, 50 orders of the rare action: target_better 2 (no bound), 2 before; target_worse 0 (no bound), 0 before; 500 logs
+equal, orders in 1%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 10%, 10,000 users, 20 orders of the rare action: target_better 3 met (at most 30), 3 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 1%, 20,000 users, 20 orders of the rare action: target_better 3 met (at most 30), 3 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 1, an action at 2%, 2,000 users, which costs 0.02 a row and earns it, 6 orders of the rare action: target_better 15 met (at most 120), 15 before; target_worse 10 met (at most 120), 162 before; 2,000 logs
+equal, refunds in 0.3% of 1, sigma 1, an action that half of the users got at 5%, 10,000 users: target_better 0 met (at most 30), 0 before; target_worse 10 met (at most 30), 15 before; 500 logs
+equal, half as many purchases more, and refunds in 0.4% of 5 more, sigma 1, actions that all users got often, 2,000 users: target_better 2 met (at most 30), 2 before; target_worse 4 met (at most 30), 4 before; 500 logs
+equal, refunds in 1.0% of 1, sigma 2, actions that all users got often, 10,000 users: target_better 0 met (at most 30), 0 before; target_worse 9 met (at most 30), 12 before; 500 logs
+equal, half as many purchases more, and refunds in 0.1% of 20 more, sigma 2, an action that half of the users got at 5%, 2,000 users: target_better 0 (no bound), 0 before; target_worse 0 (no bound), 0 before; 500 logs
+equal: 26 of 26 met
+equal: 1,866 seconds
+
+$ ORDERS_SLICE=5/17 python docs/orders.py equal
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+equal, orders in 1%, sigma 0.5, an action at 1%, 5,000 users, 1 orders of the rare action: target_better 1 met (at most 30), 1 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 0.5, an action at 2%, 5,000 users, 10 orders of the rare action: target_better 3 met (at most 30), 3 before; target_worse 11 met (at most 30), 15 before; 500 logs
+equal, orders in 1%, sigma 1, an action at 5%, 5,000 users, 5 orders of the rare action: target_better 11 met (at most 120), 11 before; target_worse 9 met (at most 120), 92 before; 2,000 logs
+equal, orders in 5%, sigma 1, an action at 10%, 5,000 users, 50 orders of the rare action: target_better 22 (no bound), 22 before; target_worse 66 (no bound), 78 before; 2,000 logs
+equal, orders in 1%, sigma 1.5, an action at 1%, 10,000 users, 2 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 1 before; 500 logs
+equal, orders in 5%, sigma 1.5, an action at 2%, 10,000 users, 20 orders of the rare action: target_better 5 met (at most 120), 5 before; target_worse 14 met (at most 120), 167 before; 2,000 logs
+equal, orders in 1%, sigma 2, an action at 5%, 10,000 users, 10 orders of the rare action: target_better 3 met (at most 30), 3 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 2, an action at 10%, 10,000 users, 100 orders of the rare action: target_better 3 (no bound), 3 before; target_worse 0 (no bound), 0 before; 500 logs
+equal, orders in 1%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 1%, 20,000 users, 4 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 2%, 20,000 users, 40 orders of the rare action: target_better 5 (no bound), 5 before; target_worse 0 (no bound), 0 before; 500 logs
+equal, orders in 5%, sigma 1, an action at 2%, 5,000 users, which costs 0.02 a row and earns it, 14 orders of the rare action: target_better 12 met (at most 120), 12 before; target_worse 51 met (at most 120), 139 before; 2,000 logs
+equal, refunds in 0.3% of 5, sigma 1, actions that all users got often, 2,000 users: target_better 0 met (at most 30), 0 before; target_worse 5 met (at most 30), 6 before; 500 logs
+equal, half as many purchases more, and refunds in 0.4% of 5 more, sigma 1, actions that all users got often, 10,000 users: target_better 0 met (at most 30), 0 before; target_worse 7 met (at most 30), 8 before; 500 logs
+equal, refunds in 1.0% of 1, sigma 2, an action that half of the users got at 5%, 2,000 users: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, half as many purchases more, and refunds in 0.1% of 20 more, sigma 2, an action that half of the users got at 5%, 10,000 users: target_better 10 (no bound), 10 before; target_worse 0 (no bound), 0 before; 500 logs
+equal: 22 of 22 met
+equal: 2,041 seconds
+
+$ ORDERS_SLICE=6/17 python docs/orders.py equal
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+equal, orders in 1%, sigma 0.5, an action at 2%, 5,000 users, 2 orders of the rare action: target_better 4 met (at most 30), 4 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 0.5, an action at 5%, 5,000 users, 25 orders of the rare action: target_better 6 met (at most 30), 6 before; target_worse 15 met (at most 30), 16 before; 500 logs
+equal, orders in 1%, sigma 1, an action at 10%, 5,000 users, 10 orders of the rare action: target_better 22 met (at most 120), 22 before; target_worse 35 met (at most 120), 88 before; 2,000 logs
+equal, orders in 5%, sigma 1, an action at 1%, 10,000 users, 10 orders of the rare action: target_better 7 met (at most 120), 7 before; target_worse 45 met (at most 120), 182 before; 2,000 logs
+equal, orders in 1%, sigma 1.5, an action at 2%, 10,000 users, 4 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 1 met (at most 30), 6 before; 500 logs
+equal, orders in 5%, sigma 1.5, an action at 5%, 10,000 users, 50 orders of the rare action: target_better 13 (no bound), 13 before; target_worse 61 (no bound), 133 before; 2,000 logs
+equal, orders in 1%, sigma 2, an action at 10%, 10,000 users, 20 orders of the rare action: target_better 2 met (at most 30), 2 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 2, an action at 1%, 20,000 users, 20 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 1 before; 500 logs
+equal, orders in 1%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 2%, 20,000 users, 8 orders of the rare action: target_better 1 met (at most 30), 1 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 5%, 20,000 users, 100 orders of the rare action: target_better 8 (no bound), 8 before; target_worse 8 (no bound), 8 before; 500 logs
+equal, amounts, sigma 1, 1% for 15% of the users, a reward in 5%, 2,000 users: target_better 1 met (at most 30), 1 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, refunds in 0.3% of 5, sigma 1, actions that all users got often, 10,000 users: target_better 0 met (at most 30), 0 before; target_worse 10 met (at most 30), 11 before; 500 logs
+equal, half as many purchases more, and refunds in 0.4% of 5 more, sigma 1, an action that half of the users got at 5%, 2,000 users: target_better 1 met (at most 30), 1 before; target_worse 0 met (at most 30), 1 before; 500 logs
+equal, refunds in 1.0% of 1, sigma 2, an action that half of the users got at 5%, 10,000 users: target_better 0 met (at most 30), 0 before; target_worse 4 met (at most 30), 11 before; 500 logs
+equal, refunds of 5% of the orders, actions that all users got often, 2,000 users: target_better 2 met (at most 30), 2 before; target_worse 10 met (at most 30), 14 before; 500 logs
+equal: 26 of 26 met
+equal: 1,946 seconds
+
+$ ORDERS_SLICE=7/17 python docs/orders.py equal
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+equal, orders in 1%, sigma 0.5, an action at 5%, 5,000 users, 5 orders of the rare action: target_better 4 met (at most 30), 4 before; target_worse 4 met (at most 30), 11 before; 500 logs
+equal, orders in 5%, sigma 0.5, an action at 10%, 5,000 users, 50 orders of the rare action: target_better 3 (no bound), 3 before; target_worse 22 (no bound), 22 before; 500 logs
+equal, orders in 1%, sigma 1, an action at 1%, 10,000 users, 2 orders of the rare action: target_better 2 met (at most 120), 2 before; target_worse 0 met (at most 120), 1 before; 2,000 logs
+equal, orders in 5%, sigma 1, an action at 2%, 10,000 users, 20 orders of the rare action: target_better 13 met (at most 120), 13 before; target_worse 75 met (at most 120), 152 before; 2,000 logs
+equal, orders in 1%, sigma 1.5, an action at 5%, 10,000 users, 10 orders of the rare action: target_better 1 met (at most 30), 1 before; target_worse 0 met (at most 30), 4 before; 500 logs
+equal, orders in 5%, sigma 1.5, an action at 10%, 10,000 users, 100 orders of the rare action: target_better 21 (no bound), 21 before; target_worse 79 (no bound), 105 before; 2,000 logs
+equal, orders in 1%, sigma 2, an action at 1%, 20,000 users, 4 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 2, an action at 2%, 20,000 users, 40 orders of the rare action: target_better 1 (no bound), 1 before; target_worse 1 (no bound), 1 before; 500 logs
+equal, orders in 1%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 5%, 20,000 users, 20 orders of the rare action: target_better 6 met (at most 30), 6 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 10%, 20,000 users, 200 orders of the rare action: target_better 7 (no bound), 7 before; target_worse 10 (no bound), 10 before; 500 logs
+equal, amounts, sigma 1, 1% for 15% of the users, a reward in 5%, 10,000 users: target_better 2 met (at most 30), 2 before; target_worse 0 met (at most 30), 20 before; 500 logs
+equal, refunds in 0.3% of 5, sigma 1, an action that half of the users got at 5%, 2,000 users: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, half as many purchases more, and refunds in 0.4% of 5 more, sigma 1, an action that half of the users got at 5%, 10,000 users: target_better 0 met (at most 30), 0 before; target_worse 3 met (at most 30), 3 before; 500 logs
+equal, refunds in 1.0% of 5, sigma 2, actions that all users got often, 2,000 users: target_better 0 met (at most 30), 0 before; target_worse 4 met (at most 30), 7 before; 500 logs
+equal, refunds of 5% of the orders, actions that all users got often, 10,000 users: target_better 0 met (at most 30), 0 before; target_worse 14 met (at most 30), 16 before; 500 logs
+equal: 22 of 22 met
+equal: 2,373 seconds
+
+$ ORDERS_SLICE=8/17 python docs/orders.py equal
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+equal, orders in 1%, sigma 0.5, an action at 10%, 5,000 users, 10 orders of the rare action: target_better 3 met (at most 30), 3 before; target_worse 9 met (at most 30), 14 before; 500 logs
+equal, orders in 5%, sigma 0.5, an action at 1%, 10,000 users, 10 orders of the rare action: target_better 6 met (at most 30), 6 before; target_worse 13 met (at most 30), 20 before; 500 logs
+equal, orders in 1%, sigma 1, an action at 2%, 10,000 users, 4 orders of the rare action: target_better 5 met (at most 120), 5 before; target_worse 4 met (at most 120), 99 before; 2,000 logs
+equal, orders in 5%, sigma 1, an action at 5%, 10,000 users, 50 orders of the rare action: target_better 40 (no bound), 40 before; target_worse 93 (no bound), 113 before; 2,000 logs
+equal, orders in 1%, sigma 1.5, an action at 10%, 10,000 users, 20 orders of the rare action: target_better 8 met (at most 30), 8 before; target_worse 3 met (at most 30), 5 before; 500 logs
+equal, orders in 5%, sigma 1.5, an action at 1%, 20,000 users, 20 orders of the rare action: target_better 9 met (at most 120), 9 before; target_worse 12 met (at most 120), 222 before; 2,000 logs
+equal, orders in 1%, sigma 2, an action at 2%, 20,000 users, 8 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 2, an action at 5%, 20,000 users, 100 orders of the rare action: target_better 2 (no bound), 2 before; target_worse 0 (no bound), 0 before; 500 logs
+equal, orders in 1%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 10%, 20,000 users, 40 orders of the rare action: target_better 4 (no bound), 4 before; target_worse 0 (no bound), 0 before; 500 logs
+equal, orders in 5%, prices of 5, 20 and 200 in (0.7, 0.29, 0.01), an action at 2%, 5,000 users, 10 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, amounts, sigma 1, 2% for 15% of the users, a reward in 5%, 2,000 users: target_better 7 met (at most 30), 7 before; target_worse 1 met (at most 30), 11 before; 500 logs
+equal, refunds in 0.3% of 5, sigma 1, an action that half of the users got at 5%, 10,000 users: target_better 0 met (at most 30), 0 before; target_worse 4 met (at most 30), 4 before; 500 logs
+equal, half as many purchases more, and refunds in 0.1% of 20 more, sigma 1, actions that all users got often, 2,000 users: target_better 14 (no bound), 14 before; target_worse 0 (no bound), 3 before; 500 logs
+equal, refunds in 1.0% of 5, sigma 2, actions that all users got often, 10,000 users: target_better 0 met (at most 30), 0 before; target_worse 6 met (at most 30), 6 before; 500 logs
+equal, refunds of 20% of the orders, actions that all users got often, 2,000 users: target_better 0 met (at most 30), 0 before; target_worse 1 met (at most 30), 6 before; 500 logs
+equal: 22 of 22 met
+equal: 2,443 seconds
+
+$ ORDERS_SLICE=9/17 python docs/orders.py equal
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+equal, orders in 1%, sigma 0.5, an action at 1%, 10,000 users, 2 orders of the rare action: target_better 1 met (at most 30), 1 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 0.5, an action at 2%, 10,000 users, 20 orders of the rare action: target_better 22 met (at most 120), 22 before; target_worse 51 met (at most 120), 56 before; 2,000 logs
+equal, orders in 1%, sigma 1, an action at 5%, 10,000 users, 10 orders of the rare action: target_better 17 met (at most 120), 17 before; target_worse 34 met (at most 120), 127 before; 2,000 logs
+equal, orders in 5%, sigma 1, an action at 10%, 10,000 users, 100 orders of the rare action: target_better 18 (no bound), 18 before; target_worse 74 (no bound), 74 before; 2,000 logs
+equal, orders in 1%, sigma 1.5, an action at 1%, 20,000 users, 4 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 22 before; 500 logs
+equal, orders in 5%, sigma 1.5, an action at 2%, 20,000 users, 40 orders of the rare action: target_better 6 (no bound), 6 before; target_worse 56 (no bound), 202 before; 2,000 logs
+equal, orders in 1%, sigma 2, an action at 5%, 20,000 users, 20 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 2, an action at 10%, 20,000 users, 200 orders of the rare action: target_better 5 (no bound), 5 before; target_worse 0 (no bound), 0 before; 500 logs
+equal, orders in 5%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 1%, 2,000 users, 2 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, prices of 5, 20 and 200 in (0.7, 0.29, 0.01), an action at 5%, 5,000 users, 25 orders of the rare action: target_better 2 met (at most 30), 2 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, amounts, sigma 1, 2% for 15% of the users, a reward in 5%, 10,000 users: target_better 6 met (at most 30), 6 before; target_worse 1 met (at most 30), 18 before; 500 logs
+equal, refunds in 1.0% of 1, sigma 1, actions that all users got often, 2,000 users: target_better 0 met (at most 30), 0 before; target_worse 9 met (at most 30), 11 before; 500 logs
+equal, half as many purchases more, and refunds in 0.1% of 20 more, sigma 1, actions that all users got often, 10,000 users: target_better 2 (no bound), 2 before; target_worse 2 (no bound), 2 before; 500 logs
+equal, refunds in 1.0% of 5, sigma 2, an action that half of the users got at 5%, 2,000 users: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, refunds of 20% of the orders, actions that all users got often, 10,000 users: target_better 1 met (at most 30), 4 before; target_worse 13 met (at most 30), 18 before; 500 logs
+equal: 22 of 22 met
+equal: 3,009 seconds
+
+$ ORDERS_SLICE=10/17 python docs/orders.py equal
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+equal, orders in 1%, sigma 0.5, an action at 2%, 10,000 users, 4 orders of the rare action: target_better 4 met (at most 30), 4 before; target_worse 5 met (at most 30), 15 before; 500 logs
+equal, orders in 5%, sigma 0.5, an action at 5%, 10,000 users, 50 orders of the rare action: target_better 8 (no bound), 8 before; target_worse 19 (no bound), 20 before; 500 logs
+equal, orders in 1%, sigma 1, an action at 10%, 10,000 users, 20 orders of the rare action: target_better 20 met (at most 120), 20 before; target_worse 65 met (at most 120), 116 before; 2,000 logs
+equal, orders in 5%, sigma 1, an action at 1%, 20,000 users, 20 orders of the rare action: target_better 5 met (at most 120), 5 before; target_worse 83 met (at most 120), 163 before; 2,000 logs
+equal, orders in 1%, sigma 1.5, an action at 2%, 20,000 users, 8 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 14 before; 500 logs
+equal, orders in 5%, sigma 1.5, an action at 5%, 20,000 users, 100 orders of the rare action: target_better 20 (no bound), 20 before; target_worse 88 (no bound), 131 before; 2,000 logs
+equal, orders in 1%, sigma 2, an action at 10%, 20,000 users, 40 orders of the rare action: target_better 2 (no bound), 2 before; target_worse 0 (no bound), 0 before; 500 logs
+equal, orders in 1%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 1%, 2,000 users, 0 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 2%, 2,000 users, 4 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, prices of 5, 20 and 200 in (0.7, 0.29, 0.01), an action at 2%, 10,000 users, 20 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, a cost of the others that is fixed, orders of different sizes, a rare action at 2%, 2,000 users: target_better 4 met (at most 30), 4 before; target_worse 0 met (at most 30), 1 before; 500 logs
+equal, refunds in 1.0% of 1, sigma 1, actions that all users got often, 10,000 users: target_better 1 met (at most 30), 1 before; target_worse 12 met (at most 30), 14 before; 500 logs
+equal, half as many purchases more, and refunds in 0.1% of 20 more, sigma 1, an action that half of the users got at 5%, 2,000 users: target_better 0 (no bound), 0 before; target_worse 0 (no bound), 0 before; 500 logs
+equal, refunds in 1.0% of 5, sigma 2, an action that half of the users got at 5%, 10,000 users: target_better 0 met (at most 30), 0 before; target_worse 1 met (at most 30), 1 before; 500 logs
+equal, half as many purchases more, and refunds in 0.02% of 100 more, sigma 1, actions that all users got often, 5,000 users: target_better 110 (no bound), 110 before; target_worse 0 (no bound), 0 before; 2,000 logs
+equal: 20 of 20 met
+equal: 2,869 seconds
+
+$ ORDERS_SLICE=11/17 python docs/orders.py equal
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+equal, orders in 1%, sigma 0.5, an action at 5%, 10,000 users, 10 orders of the rare action: target_better 21 met (at most 120), 21 before; target_worse 51 met (at most 120), 67 before; 2,000 logs
+equal, orders in 5%, sigma 0.5, an action at 10%, 10,000 users, 100 orders of the rare action: target_better 9 (no bound), 9 before; target_worse 12 (no bound), 12 before; 500 logs
+equal, orders in 1%, sigma 1, an action at 1%, 20,000 users, 4 orders of the rare action: target_better 5 met (at most 120), 5 before; target_worse 9 met (at most 120), 171 before; 2,000 logs
+equal, orders in 5%, sigma 1, an action at 2%, 20,000 users, 40 orders of the rare action: target_better 17 (no bound), 17 before; target_worse 99 (no bound), 134 before; 2,000 logs
+equal, orders in 1%, sigma 1.5, an action at 5%, 20,000 users, 20 orders of the rare action: target_better 5 met (at most 30), 5 before; target_worse 11 met (at most 30), 18 before; 500 logs
+equal, orders in 5%, sigma 1.5, an action at 10%, 20,000 users, 200 orders of the rare action: target_better 19 (no bound), 19 before; target_worse 96 (no bound), 103 before; 2,000 logs
+equal, orders in 5%, sigma 2, an action at 1%, 2,000 users, 2 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 1%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 2%, 2,000 users, 1 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 5%, 2,000 users, 10 orders of the rare action: target_better 1 met (at most 30), 1 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, prices of 5, 20 and 200 in (0.7, 0.29, 0.01), an action at 5%, 10,000 users, 50 orders of the rare action: target_better 3 (no bound), 3 before; target_worse 0 (no bound), 0 before; 500 logs
+equal, a cost of the others that is fixed, orders of different sizes, a rare action at 2%, 10,000 users: target_better 5 met (at most 30), 5 before; target_worse 1 met (at most 30), 2 before; 500 logs
+equal, refunds in 1.0% of 1, sigma 1, an action that half of the users got at 5%, 2,000 users: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 1 before; 500 logs
+equal, half as many purchases more, and refunds in 0.1% of 20 more, sigma 1, an action that half of the users got at 5%, 10,000 users: target_better 8 (no bound), 8 before; target_worse 0 (no bound), 0 before; 500 logs
+equal, half as many purchases more, and refunds in 2.0% of 1 more, sigma 2, actions that all users got often, 2,000 users: target_better 2 met (at most 30), 2 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal: 18 of 18 met
+equal: 3,110 seconds
+
+$ ORDERS_SLICE=12/17 python docs/orders.py equal
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+equal, orders in 1%, sigma 0.5, an action at 10%, 10,000 users, 20 orders of the rare action: target_better 10 met (at most 30), 10 before; target_worse 15 met (at most 30), 15 before; 500 logs
+equal, orders in 5%, sigma 0.5, an action at 1%, 20,000 users, 20 orders of the rare action: target_better 24 met (at most 120), 24 before; target_worse 63 met (at most 120), 73 before; 2,000 logs
+equal, orders in 1%, sigma 1, an action at 2%, 20,000 users, 8 orders of the rare action: target_better 9 met (at most 120), 9 before; target_worse 23 met (at most 120), 173 before; 2,000 logs
+equal, orders in 5%, sigma 1, an action at 5%, 20,000 users, 100 orders of the rare action: target_better 23 (no bound), 23 before; target_worse 83 (no bound), 83 before; 2,000 logs
+equal, orders in 1%, sigma 1.5, an action at 10%, 20,000 users, 40 orders of the rare action: target_better 22 (no bound), 22 before; target_worse 29 (no bound), 50 before; 2,000 logs
+equal, orders in 1%, sigma 2, an action at 1%, 2,000 users, 0 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 2, an action at 2%, 2,000 users, 4 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 1%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 5%, 2,000 users, 2 orders of the rare action: target_better 1 met (at most 30), 1 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 10%, 2,000 users, 20 orders of the rare action: target_better 1 met (at most 30), 1 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, prices of 5, 20 and 200 in (0.45, 0.45, 0.1), an action at 2%, 5,000 users, 10 orders of the rare action: target_better 3 met (at most 30), 3 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, a cost of the others that is fixed, orders of different sizes, a rare action at 5%, 2,000 users: target_better 5 met (at most 30), 5 before; target_worse 2 met (at most 30), 8 before; 500 logs
+equal, refunds in 1.0% of 1, sigma 1, an action that half of the users got at 5%, 10,000 users: target_better 1 met (at most 30), 1 before; target_worse 6 met (at most 30), 13 before; 500 logs
+equal, refunds in 0.3% of 1, sigma 2, actions that all users got often, 2,000 users: target_better 1 met (at most 30), 1 before; target_worse 10 met (at most 30), 13 before; 500 logs
+equal, half as many purchases more, and refunds in 2.0% of 1 more, sigma 2, actions that all users got often, 10,000 users: target_better 0 met (at most 30), 0 before; target_worse 3 met (at most 30), 3 before; 500 logs
+equal: 24 of 24 met
+equal: 3,183 seconds
+
+$ ORDERS_SLICE=13/17 python docs/orders.py equal
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+equal, orders in 1%, sigma 0.5, an action at 1%, 20,000 users, 4 orders of the rare action: target_better 4 met (at most 30), 4 before; target_worse 5 met (at most 30), 17 before; 500 logs
+equal, orders in 5%, sigma 0.5, an action at 2%, 20,000 users, 40 orders of the rare action: target_better 28 (no bound), 28 before; target_worse 78 (no bound), 82 before; 2,000 logs
+equal, orders in 1%, sigma 1, an action at 5%, 20,000 users, 20 orders of the rare action: target_better 24 met (at most 120), 24 before; target_worse 68 met (at most 120), 120 before; 2,000 logs
+equal, orders in 5%, sigma 1, an action at 10%, 20,000 users, 200 orders of the rare action: target_better 24 (no bound), 24 before; target_worse 82 (no bound), 82 before; 2,000 logs
+equal, orders in 5%, sigma 1.5, an action at 1%, 2,000 users, 2 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 1%, sigma 2, an action at 2%, 2,000 users, 1 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 2, an action at 5%, 2,000 users, 10 orders of the rare action: target_better 1 met (at most 30), 1 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 1%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 10%, 2,000 users, 4 orders of the rare action: target_better 3 met (at most 30), 3 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 1%, 5,000 users, 5 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, prices of 5, 20 and 200 in (0.45, 0.45, 0.1), an action at 5%, 5,000 users, 25 orders of the rare action: target_better 3 met (at most 30), 3 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, a cost of the others that is fixed, orders of different sizes, a rare action at 5%, 10,000 users: target_better 8 met (at most 30), 8 before; target_worse 1 met (at most 30), 7 before; 500 logs
+equal, refunds in 1.0% of 5, sigma 1, actions that all users got often, 2,000 users: target_better 0 met (at most 30), 0 before; target_worse 5 met (at most 30), 7 before; 500 logs
+equal, refunds in 0.3% of 1, sigma 2, actions that all users got often, 10,000 users: target_better 0 met (at most 30), 0 before; target_worse 10 met (at most 30), 14 before; 500 logs
+equal, half as many purchases more, and refunds in 2.0% of 1 more, sigma 2, an action that half of the users got at 5%, 2,000 users: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal: 24 of 24 met
+equal: 2,930 seconds
+
+$ ORDERS_SLICE=14/17 python docs/orders.py equal
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+equal, orders in 1%, sigma 0.5, an action at 2%, 20,000 users, 8 orders of the rare action: target_better 21 met (at most 120), 21 before; target_worse 50 met (at most 120), 70 before; 2,000 logs
+equal, orders in 5%, sigma 0.5, an action at 5%, 20,000 users, 100 orders of the rare action: target_better 25 (no bound), 25 before; target_worse 56 (no bound), 56 before; 2,000 logs
+equal, orders in 1%, sigma 1, an action at 10%, 20,000 users, 40 orders of the rare action: target_better 23 (no bound), 23 before; target_worse 82 (no bound), 103 before; 2,000 logs
+equal, orders in 1%, sigma 1.5, an action at 1%, 2,000 users, 0 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 1.5, an action at 2%, 2,000 users, 4 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 3 before; 500 logs
+equal, orders in 1%, sigma 2, an action at 5%, 2,000 users, 2 orders of the rare action: target_better 1 met (at most 30), 1 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 2, an action at 10%, 2,000 users, 20 orders of the rare action: target_better 1 met (at most 30), 1 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 1%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 1%, 5,000 users, 1 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 2%, 5,000 users, 10 orders of the rare action: target_better 2 met (at most 30), 2 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, prices of 5, 20 and 200 in (0.45, 0.45, 0.1), an action at 2%, 10,000 users, 20 orders of the rare action: target_better 4 met (at most 30), 4 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, a cost of the others that differs from row to row, orders of different sizes, a rare action at 2%, 2,000 users: target_better 3 met (at most 30), 3 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, refunds in 1.0% of 5, sigma 1, actions that all users got often, 10,000 users: target_better 1 met (at most 30), 4 before; target_worse 9 met (at most 30), 9 before; 500 logs
+equal, refunds in 0.3% of 1, sigma 2, an action that half of the users got at 5%, 2,000 users: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, half as many purchases more, and refunds in 2.0% of 1 more, sigma 2, an action that half of the users got at 5%, 10,000 users: target_better 0 met (at most 30), 0 before; target_worse 2 met (at most 30), 4 before; 500 logs
+equal: 24 of 24 met
+equal: 3,014 seconds
+
+$ ORDERS_SLICE=15/17 python docs/orders.py equal
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+equal, orders in 1%, sigma 0.5, an action at 5%, 20,000 users, 20 orders of the rare action: target_better 26 met (at most 120), 26 before; target_worse 67 met (at most 120), 80 before; 2,000 logs
+equal, orders in 5%, sigma 0.5, an action at 10%, 20,000 users, 200 orders of the rare action: target_better 4 (no bound), 4 before; target_worse 20 (no bound), 20 before; 500 logs
+equal, orders in 5%, sigma 1, an action at 1%, 2,000 users, 2 orders of the rare action: target_better 5 met (at most 120), 5 before; target_worse 0 met (at most 120), 0 before; 2,000 logs
+equal, orders in 1%, sigma 1.5, an action at 2%, 2,000 users, 1 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 1.5, an action at 5%, 2,000 users, 10 orders of the rare action: target_better 1 met (at most 30), 1 before; target_worse 0 met (at most 30), 5 before; 500 logs
+equal, orders in 1%, sigma 2, an action at 10%, 2,000 users, 4 orders of the rare action: target_better 4 met (at most 30), 4 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 2, an action at 1%, 5,000 users, 5 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 1%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 2%, 5,000 users, 2 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 5%, 5,000 users, 25 orders of the rare action: target_better 2 met (at most 30), 2 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, prices of 5, 20 and 200 in (0.45, 0.45, 0.1), an action at 5%, 10,000 users, 50 orders of the rare action: target_better 4 (no bound), 4 before; target_worse 5 (no bound), 5 before; 500 logs
+equal, a cost of the others that differs from row to row, orders of different sizes, a rare action at 2%, 10,000 users: target_better 2 met (at most 30), 2 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, refunds in 1.0% of 5, sigma 1, an action that half of the users got at 5%, 2,000 users: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, refunds in 0.3% of 1, sigma 2, an action that half of the users got at 5%, 10,000 users: target_better 1 met (at most 30), 1 before; target_worse 11 met (at most 30), 20 before; 500 logs
+equal, half as many purchases more, and refunds in 0.4% of 5 more, sigma 2, actions that all users got often, 2,000 users: target_better 6 met (at most 30), 6 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal: 24 of 24 met
+equal: 1,476 seconds
+
+$ ORDERS_SLICE=16/17 python docs/orders.py equal
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+equal, orders in 1%, sigma 0.5, an action at 10%, 20,000 users, 40 orders of the rare action: target_better 35 (no bound), 35 before; target_worse 70 (no bound), 74 before; 2,000 logs
+equal, orders in 1%, sigma 1, an action at 1%, 2,000 users, 0 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 1, an action at 2%, 2,000 users, 4 orders of the rare action: target_better 3 met (at most 120), 3 before; target_worse 6 met (at most 120), 103 before; 2,000 logs
+equal, orders in 1%, sigma 1.5, an action at 5%, 2,000 users, 2 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 1.5, an action at 10%, 2,000 users, 20 orders of the rare action: target_better 3 met (at most 30), 3 before; target_worse 1 met (at most 30), 5 before; 500 logs
+equal, orders in 1%, sigma 2, an action at 1%, 5,000 users, 1 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 2, an action at 2%, 5,000 users, 10 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 1%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 5%, 5,000 users, 5 orders of the rare action: target_better 2 met (at most 30), 2 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 10%, 5,000 users, 50 orders of the rare action: target_better 7 (no bound), 7 before; target_worse 0 (no bound), 0 before; 500 logs
+equal, orders in 5%, sigma 1.5, an action at 1%, 50,000 users, 50 orders of the rare action: target_better 7 (no bound), 7 before; target_worse 65 (no bound), 228 before; 2,000 logs
+equal, a cost of the others that differs from row to row, orders of different sizes, a rare action at 5%, 2,000 users: target_better 5 met (at most 30), 5 before; target_worse 2 met (at most 30), 8 before; 500 logs
+equal, refunds in 1.0% of 5, sigma 1, an action that half of the users got at 5%, 10,000 users: target_better 1 met (at most 30), 1 before; target_worse 1 met (at most 30), 1 before; 500 logs
+equal, refunds in 0.3% of 5, sigma 2, actions that all users got often, 2,000 users: target_better 0 met (at most 30), 0 before; target_worse 10 met (at most 30), 13 before; 500 logs
+equal, half as many purchases more, and refunds in 0.4% of 5 more, sigma 2, actions that all users got often, 10,000 users: target_better 2 met (at most 30), 2 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal: 22 of 22 met
+equal: 3,784 seconds
+
+$ ORDERS_SLICE=17/17 python docs/orders.py equal
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+equal, orders in 5%, sigma 0.5, an action at 1%, 2,000 users, 2 orders of the rare action: target_better 2 met (at most 30), 2 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 1%, sigma 1, an action at 2%, 2,000 users, 1 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 1, an action at 5%, 2,000 users, 10 orders of the rare action: target_better 5 met (at most 120), 5 before; target_worse 40 met (at most 120), 150 before; 2,000 logs
+equal, orders in 1%, sigma 1.5, an action at 10%, 2,000 users, 4 orders of the rare action: target_better 7 met (at most 30), 7 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 1.5, an action at 1%, 5,000 users, 5 orders of the rare action: target_better 5 met (at most 120), 5 before; target_worse 4 met (at most 120), 118 before; 2,000 logs
+equal, orders in 1%, sigma 2, an action at 2%, 5,000 users, 2 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 2, an action at 5%, 5,000 users, 25 orders of the rare action: target_better 2 met (at most 30), 2 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 1%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 10%, 5,000 users, 10 orders of the rare action: target_better 5 met (at most 30), 5 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, prices of 5, 20 and 200 in (0.6, 0.35, 0.05), an action at 1%, 10,000 users, 10 orders of the rare action: target_better 1 met (at most 30), 1 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal, orders in 5%, sigma 1.5, an action at 2%, 50,000 users, 100 orders of the rare action: target_better 13 (no bound), 13 before; target_worse 118 (no bound), 185 before; 2,000 logs
+equal, a cost of the others that differs from row to row, orders of different sizes, a rare action at 5%, 10,000 users: target_better 5 met (at most 30), 5 before; target_worse 1 met (at most 30), 4 before; 500 logs
+equal, half as many purchases more, and refunds in 2.0% of 1 more, sigma 1, actions that all users got often, 2,000 users: target_better 0 met (at most 30), 0 before; target_worse 8 met (at most 30), 11 before; 500 logs
+equal, refunds in 0.3% of 5, sigma 2, actions that all users got often, 10,000 users: target_better 0 met (at most 30), 0 before; target_worse 9 met (at most 30), 11 before; 500 logs
+equal, half as many purchases more, and refunds in 0.4% of 5 more, sigma 2, an action that half of the users got at 5%, 2,000 users: target_better 1 met (at most 30), 2 before; target_worse 0 met (at most 30), 0 before; 500 logs
+equal: 26 of 26 met
+equal: 3,173 seconds
+
+$ python docs/orders.py capped "orders in 5%, sigma 1, an action at 2%, 20,000 users"
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+capped, orders in 5%, sigma 1, an action at 2%, 20,000 users, 1 times the orders: as they are target_better 15, target_worse 51; capped target_better 17, target_worse 45; 1,000 logs
+capped, orders in 5%, sigma 1, an action at 2%, 20,000 users, 0.5 times the orders: as they are target_better 0, target_worse 447; capped target_better 0, target_worse 473; 500 logs
+capped, orders in 5%, sigma 1, an action at 2%, 20,000 users, 2 times the orders: as they are target_better 500, target_worse 0; capped target_better 500, target_worse 0; 500 logs
+capped: 1,756 seconds
+
+$ python docs/orders.py capped "orders in 5%, sigma 1.5, an action at 2%, 50,000 users"
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+capped, orders in 5%, sigma 1.5, an action at 2%, 50,000 users, 1 times the orders: as they are target_better 8, target_worse 66; capped target_better 13, target_worse 51; 1,000 logs
+capped, orders in 5%, sigma 1.5, an action at 2%, 50,000 users, 0.5 times the orders: as they are target_better 0, target_worse 375; capped target_better 0, target_worse 488; 500 logs
+capped, orders in 5%, sigma 1.5, an action at 2%, 50,000 users, 2 times the orders: as they are target_better 500, target_worse 0; capped target_better 500, target_worse 0; 500 logs
+capped: 4,204 seconds
+
+$ python docs/orders.py capped "orders in 5%, sigma 1.5, an action at 10%, 20,000 users"
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+capped, orders in 5%, sigma 1.5, an action at 10%, 20,000 users, 1 times the orders: as they are target_better 11, target_worse 48; capped target_better 13, target_worse 35; 1,000 logs
+capped, orders in 5%, sigma 1.5, an action at 10%, 20,000 users, 0.5 times the orders: as they are target_better 0, target_worse 383; capped target_better 0, target_worse 499; 500 logs
+capped, orders in 5%, sigma 1.5, an action at 10%, 20,000 users, 2 times the orders: as they are target_better 500, target_worse 0; capped target_better 500, target_worse 0; 500 logs
+capped: 1,643 seconds
+
+$ python docs/orders.py capped "orders in 5%, sigma 1, an action at 5%, 10,000 users"
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+capped, orders in 5%, sigma 1, an action at 5%, 10,000 users, 1 times the orders: as they are target_better 10, target_worse 36; capped target_better 15, target_worse 32; 1,000 logs
+capped, orders in 5%, sigma 1, an action at 5%, 10,000 users, 0.5 times the orders: as they are target_better 0, target_worse 471; capped target_better 0, target_worse 490; 500 logs
+capped, orders in 5%, sigma 1, an action at 5%, 10,000 users, 2 times the orders: as they are target_better 500, target_worse 0; capped target_better 500, target_worse 0; 500 logs
+capped: 935 seconds
+
+$ ORDERS_SLICE=1/3 python docs/orders.py capped "orders in 5%, sigma 1.5, an action at 2%, 100,000 users"
+ope_checks of commit da4dfe4d83d84da02574090b48c19aff8e32285e, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+capped, orders in 5%, sigma 1.5, an action at 2%, 100,000 users, 1 times the orders: as they are target_better 9, target_worse 79; capped target_better 12, target_worse 50; 1,000 logs
+capped: 4,293 seconds
+
+$ ORDERS_SLICE=2/3 python docs/orders.py capped "orders in 5%, sigma 1.5, an action at 2%, 100,000 users"
+ope_checks of commit da4dfe4d83d84da02574090b48c19aff8e32285e, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+capped, orders in 5%, sigma 1.5, an action at 2%, 100,000 users, 0.5 times the orders: as they are target_better 0, target_worse 439; capped target_better 0, target_worse 500; 500 logs
+capped: 2,112 seconds
+
+$ ORDERS_SLICE=3/3 python docs/orders.py capped "orders in 5%, sigma 1.5, an action at 2%, 100,000 users"
+ope_checks of commit da4dfe4d83d84da02574090b48c19aff8e32285e, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+capped, orders in 5%, sigma 1.5, an action at 2%, 100,000 users, 2 times the orders: as they are target_better 500, target_worse 0; capped target_better 500, target_worse 0; 500 logs
+capped: 2,209 seconds
+
+Runs of older scripts done again, with the seeds that they had, where rewards of different sizes
+can move a figure of the documents:
+
+$ LOGS="rewards" python docs/losses.py before
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, push-lab of commit 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+before, rewards: of 76,965 logs with rewards above the most common one alone 109 have another result; of 3,419 with rewards below it 0; of 10,216 with rewards above and below it 19
+  rewards, 10: fewer and larger (0.7, 'tail', 0.1, 1.2), log, 2,000 users, ours, rewards above: {'wrong to cannot_tell': 1}
+  rewards, 11: fewer and larger (0.4, 'all', 0.0, 0.8), log, 2,000 users, ours, rewards above: {'target_worse to cannot_tell': 3}
+  rewards, 11: fewer and larger (0.4, 'tail', 0.0, 0.8), log, 2,000 users, ours, rewards above: {'target_worse to cannot_tell': 4}
+  rewards, 11: fewer and larger (0.7, 'all', 0.0, 0.8), log, 2,000 users, ours, rewards above: {'target_worse to cannot_tell': 3}
+  rewards, 11: fewer and larger (0.7, 'tail', 0.0, 0.8), log, 2,000 users, ours, rewards above: {'target_worse to cannot_tell': 3}
+  rewards, 11: fewer and larger (0.7, 'tail', 0.0, 1.2), log, 2,000 users, ours, rewards above: {'target_worse to cannot_tell': 1}
+  rewards, 3: few, amounts, greedy, log, 5,000 users, ours, rewards above: {'right to cannot_tell': 1}
+  rewards, 3: few, amounts, softmax, log, 5,000 users, ours, rewards above: {'right to cannot_tell': 4}
+  rewards, 4: large, 0.8, greedy, log, 5,000 users, ours, rewards above: {'right to cannot_tell': 7, 'wrong to cannot_tell': 2}
+  rewards, 4: large, 0.8, softmax, log, 1,000 users, ours, rewards above: {'right to cannot_tell': 1}
+  rewards, 4: large, 0.8, softmax, log, 5,000 users, ours, rewards above: {'right to cannot_tell': 1, 'wrong to cannot_tell': 1}
+  rewards, 4: large, 1.2, greedy, log, 5,000 users, ours, rewards above: {'right to cannot_tell': 7, 'wrong to cannot_tell': 1}
+  rewards, 4: large, 1.2, softmax, log, 5,000 users, ours, rewards above: {'right to cannot_tell': 3, 'wrong to cannot_tell': 3}
+  rewards, 4: large, 1.6, softmax, log, 5,000 users, ours, rewards above: {'wrong to cannot_tell': 1}
+  rewards, 4: large, Pareto, greedy, log, 5,000 users, ours, rewards above: {'right to cannot_tell': 3, 'wrong to cannot_tell': 3}
+  rewards, 4: large, Pareto, softmax, log, 1,000 users, ours, rewards above: {'wrong to cannot_tell': 1}
+  rewards, 4: large, Pareto, softmax, log, 5,000 users, ours, rewards above: {'right to cannot_tell': 3, 'wrong to cannot_tell': 4}
+  rewards, 5: costs up to 1%, softmax, column, 5,000 users, ours, rewards above: {'right to cannot_tell': 2, 'wrong to cannot_tell': 1}
+  rewards, 5: costs up to 1%, softmax, costless, 5,000 users, ours, rewards above: {'wrong to cannot_tell': 1}
+  rewards, 7: teams ('each', 0.3, -0.1, 1.2), column, 2,000 users, ours, rewards above: {'right to cannot_tell': 4}
+  rewards, 7: teams ('each', 0.3, -0.1, 1.2), costless, 2,000 users, ours, rewards above: {'right to cannot_tell': 7}
+  rewards, 7: teams ('each', 1.0, -0.2, 1.2), costless, 2,000 users, ours, rewards above: {'right to cannot_tell': 1}
+  rewards, 7: teams ('no', 0.3, -0.1, 1.2), log, 2,000 users, ours, rewards above: {'right to cannot_tell': 5}
+  rewards, 7: teams ('no', 0.3, 0.0, 1.2), log, 2,000 users, ours, rewards above: {'target_worse to cannot_tell': 1}
+  rewards, 7: teams ('one', 0.3, -0.1, 1.2), column, 2,000 users, ours, rewards above: {'right to cannot_tell': 4}
+  rewards, 7: teams ('one', 0.3, -0.1, 1.2), costless, 2,000 users, ours, rewards above: {'right to cannot_tell': 4}
+  rewards, 7: teams ('one', 0.3, -0.1, 1.2), log, 2,000 users, ours, rewards above: {'right to cannot_tell': 4}
+  rewards, 9: fewer and larger, sigma 0.8, log, 2,000 users, ours, rewards above: {'right to cannot_tell': 4, 'wrong to cannot_tell': 2}
+  rewards, 9: fewer and larger, sigma 1.2, log, 2,000 users, ours, rewards above: {'right to cannot_tell': 7, 'wrong to cannot_tell': 1}
+  rewards, 2: both shown, normal, log, 1,000 users, ours, rewards above and below: {'right to cannot_tell': 6, 'wrong to cannot_tell': 1}
+  rewards, 2: both shown, normal, log, 6,000 users, ours, rewards above and below: {'right to cannot_tell': 6}
+  rewards, 5: costs up to 1%, softmax, log, 1,000 users, ours, rewards above and below: {'right to cannot_tell': 1}
+  rewards, 5: costs up to 1%, softmax, log, 5,000 users, ours, rewards above and below: {'right to cannot_tell': 1}
+  rewards, 7: teams ('each', 0.3, -0.1, 1.2), log, 2,000 users, ours, rewards above and below: {'right to cannot_tell': 4}
+before: 6,455 seconds
+
+$ LOGS="faults" python docs/losses.py before
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, push-lab of commit 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+before, faults: of 16,000 logs with rewards above the most common one alone 0 have another result; of 0 with rewards below it 0; of 0 with rewards above and below it 0
+before: 1,093 seconds
+
+$ for each UNSEEN_SLICE of 79/90 80/90 87/90 88/90 89/90 90/90 python docs/unseen.py rare
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, Python 3.13.18, numpy 2.5.5; 4 CPUs
+rare, amounts, sigma 1, 1% for 15% of the users, a reward in 5%, 2,000 users: target_better 6 met (at most 60), 6 without the rule; target_worse 0 met (at most 60), 125 without the rule; unreadable 0
+rare: 2 of 2 met
+rare: 43 seconds
+
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, Python 3.13.18, numpy 2.5.5; 4 CPUs
+rare, amounts, sigma 1, 1% for 15% of the users, a reward in 5%, 10,000 users: target_better 9 met (at most 60), 9 without the rule; target_worse 6 met (at most 60), 107 without the rule; unreadable 0
+rare: 2 of 2 met
+rare: 200 seconds
+
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, Python 3.13.18, numpy 2.5.5; 4 CPUs
+rare, amounts, sigma 1, 2% for 15% of the users, a reward in 5%, 2,000 users: target_better 7 met (at most 60), 7 without the rule; target_worse 1 met (at most 60), 80 without the rule; unreadable 0
+rare: 2 of 2 met
+rare: 43 seconds
+
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, Python 3.13.18, numpy 2.5.5; 4 CPUs
+rare, amounts, sigma 1, 2% for 15% of the users, a reward in 5%, 10,000 users: target_better 8 met (at most 60), 8 without the rule; target_worse 18 met (at most 60), 68 without the rule; unreadable 0
+rare: 2 of 2 met
+rare: 172 seconds
+
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, Python 3.13.18, numpy 2.5.5; 4 CPUs
+rare, a cost for each action, 2% for 15% of the users, a reward in 5%, 2,000 users: target_better 5 met (at most 45), 5 without the rule; target_worse 0 met (at most 45), 66 without the rule; unreadable 0
+rare: 2 of 2 met
+rare: 38 seconds
+
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, Python 3.13.18, numpy 2.5.5; 4 CPUs
+rare, a cost for each action, 2% for 15% of the users, a reward in 5%, 10,000 users: target_better 24 met (at most 45), 24 without the rule; target_worse 13 met (at most 45), 32 without the rule; unreadable 0
+rare: 2 of 2 met
+rare: 174 seconds
+
+$ SIZES_SLICE=1/3 python docs/sizes.py mixed
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, Python 3.13.18, numpy 2.5.5; 4 CPUs
+mixed, a cost of the rare action that is fixed, complaints, a rare action at 2%, 2,000 users: target_better 0 met (at most 90), 386 without the rule of D031; target_worse 7 met (at most 90), 7 without the rule of D031; unreadable 0
+mixed, a cost of the rare action that is fixed, complaints, a rare action at 5%, 10,000 users: target_better 4 met (at most 90), 90 without the rule of D031; target_worse 19 met (at most 90), 19 without the rule of D031; unreadable 0
+mixed, a cost of the rare action that differs from row to row, complaints, a rare action at 5%, 2,000 users: target_better 6 met (at most 90), 100 without the rule of D031; target_worse 19 met (at most 90), 19 without the rule of D031; unreadable 0
+mixed, a cost of the others that is fixed, orders, a rare action at 2%, 10,000 users: target_better 10 met (at most 90), 10 without the rule of D031; target_worse 0 met (at most 90), 323 without the rule of D031; unreadable 0
+mixed, a cost of the others that differs from row to row, orders, a rare action at 2%, 2,000 users: target_better 11 met (at most 90), 12 without the rule of D031; target_worse 0 met (at most 90), 330 without the rule of D031; unreadable 0
+mixed, a cost of the others that differs from row to row, orders, a rare action at 5%, 10,000 users: target_better 17 met (at most 90), 18 without the rule of D031; target_worse 5 met (at most 90), 96 without the rule of D031; unreadable 0
+mixed, a cost of the others that is fixed, orders of different sizes, a rare action at 5%, 2,000 users: target_better 12 met (at most 120), 12 without the rule of D031; target_worse 3 met (at most 120), 115 without the rule of D031; unreadable 0
+mixed, a cost of the others that differs from row to row, orders of different sizes, a rare action at 2%, 10,000 users: target_better 7 met (at most 120), 8 without the rule of D031; target_worse 0 met (at most 120), 274 without the rule of D031; unreadable 0
+mixed, clicks in 30%, orders of 20 in 1%, a rare action at 2%, 2,000 users: target_better 5 met (at most 90), 5 without the rule of D031; target_worse 0 met (at most 90), 195 without the rule of D031; unreadable 0
+mixed, clicks in 30%, orders of 20 in 1%, a rare action at 5%, 10,000 users: target_better 8 met (at most 90), 8 without the rule of D031; target_worse 0 met (at most 90), 185 without the rule of D031; unreadable 0
+mixed, clicks in 5%, orders of 20 in 2%, a rare action at 5%, 2,000 users: target_better 22 met (at most 90), 22 without the rule of D031; target_worse 0 met (at most 90), 202 without the rule of D031; unreadable 0
+mixed, complaints of -1 in 30%, of -20 in 1%, a rare action at 2%, 10,000 users: target_better 0 met (at most 90), 222 without the rule of D031; target_worse 6 met (at most 90), 6 without the rule of D031; unreadable 0
+mixed: 24 of 24 met
+mixed: 2,948 seconds
+
+$ SIZES_SLICE=2/3 python docs/sizes.py mixed
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, Python 3.13.18, numpy 2.5.5; 4 CPUs
+mixed, a cost of the rare action that is fixed, complaints, a rare action at 2%, 10,000 users: target_better 0 met (at most 90), 393 without the rule of D031; target_worse 9 met (at most 90), 9 without the rule of D031; unreadable 0
+mixed, a cost of the rare action that differs from row to row, complaints, a rare action at 2%, 2,000 users: target_better 0 met (at most 90), 350 without the rule of D031; target_worse 9 met (at most 90), 9 without the rule of D031; unreadable 0
+mixed, a cost of the rare action that differs from row to row, complaints, a rare action at 5%, 10,000 users: target_better 3 met (at most 90), 114 without the rule of D031; target_worse 20 met (at most 90), 20 without the rule of D031; unreadable 0
+mixed, a cost of the others that is fixed, orders, a rare action at 5%, 2,000 users: target_better 20 met (at most 90), 20 without the rule of D031; target_worse 6 met (at most 90), 89 without the rule of D031; unreadable 0
+mixed, a cost of the others that differs from row to row, orders, a rare action at 2%, 10,000 users: target_better 15 met (at most 90), 17 without the rule of D031; target_worse 0 met (at most 90), 286 without the rule of D031; unreadable 0
+mixed, a cost of the others that is fixed, orders of different sizes, a rare action at 2%, 2,000 users: target_better 8 met (at most 120), 8 without the rule of D031; target_worse 2 met (at most 120), 301 without the rule of D031; unreadable 0
+mixed, a cost of the others that is fixed, orders of different sizes, a rare action at 5%, 10,000 users: target_better 14 met (at most 120), 14 without the rule of D031; target_worse 5 met (at most 120), 106 without the rule of D031; unreadable 0
+mixed, a cost of the others that differs from row to row, orders of different sizes, a rare action at 5%, 2,000 users: target_better 10 met (at most 120), 11 without the rule of D031; target_worse 3 met (at most 120), 120 without the rule of D031; unreadable 0
+mixed, clicks in 30%, orders of 20 in 1%, a rare action at 2%, 10,000 users: target_better 1 met (at most 90), 1 without the rule of D031; target_worse 0 met (at most 90), 221 without the rule of D031; unreadable 0
+mixed, clicks in 5%, orders of 20 in 2%, a rare action at 2%, 2,000 users: target_better 2 met (at most 90), 2 without the rule of D031; target_worse 0 met (at most 90), 452 without the rule of D031; unreadable 0
+mixed, clicks in 5%, orders of 20 in 2%, a rare action at 5%, 10,000 users: target_better 16 met (at most 90), 16 without the rule of D031; target_worse 0 met (at most 90), 245 without the rule of D031; unreadable 0
+mixed, complaints of -1 in 30%, of -20 in 1%, a rare action at 5%, 2,000 users: target_better 0 met (at most 90), 194 without the rule of D031; target_worse 5 met (at most 90), 5 without the rule of D031; unreadable 0
+mixed: 24 of 24 met
+mixed: 3,201 seconds
+
+$ SIZES_SLICE=3/3 python docs/sizes.py mixed
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, Python 3.13.18, numpy 2.5.5; 4 CPUs
+mixed, a cost of the rare action that is fixed, complaints, a rare action at 5%, 2,000 users: target_better 3 met (at most 90), 99 without the rule of D031; target_worse 18 met (at most 90), 18 without the rule of D031; unreadable 0
+mixed, a cost of the rare action that differs from row to row, complaints, a rare action at 2%, 10,000 users: target_better 0 met (at most 90), 375 without the rule of D031; target_worse 15 met (at most 90), 15 without the rule of D031; unreadable 0
+mixed, a cost of the others that is fixed, orders, a rare action at 2%, 2,000 users: target_better 12 met (at most 90), 12 without the rule of D031; target_worse 0 met (at most 90), 321 without the rule of D031; unreadable 0
+mixed, a cost of the others that is fixed, orders, a rare action at 5%, 10,000 users: target_better 21 met (at most 90), 21 without the rule of D031; target_worse 7 met (at most 90), 102 without the rule of D031; unreadable 0
+mixed, a cost of the others that differs from row to row, orders, a rare action at 5%, 2,000 users: target_better 13 met (at most 90), 13 without the rule of D031; target_worse 6 met (at most 90), 87 without the rule of D031; unreadable 0
+mixed, a cost of the others that is fixed, orders of different sizes, a rare action at 2%, 10,000 users: target_better 7 met (at most 120), 7 without the rule of D031; target_worse 5 met (at most 120), 314 without the rule of D031; unreadable 0
+mixed, a cost of the others that differs from row to row, orders of different sizes, a rare action at 2%, 2,000 users: target_better 9 met (at most 120), 10 without the rule of D031; target_worse 0 met (at most 120), 299 without the rule of D031; unreadable 0
+mixed, a cost of the others that differs from row to row, orders of different sizes, a rare action at 5%, 10,000 users: target_better 19 met (at most 120), 19 without the rule of D031; target_worse 5 met (at most 120), 141 without the rule of D031; unreadable 0
+mixed, clicks in 30%, orders of 20 in 1%, a rare action at 5%, 2,000 users: target_better 7 met (at most 90), 7 without the rule of D031; target_worse 0 met (at most 90), 161 without the rule of D031; unreadable 0
+mixed, clicks in 5%, orders of 20 in 2%, a rare action at 2%, 10,000 users: target_better 1 met (at most 90), 1 without the rule of D031; target_worse 0 met (at most 90), 469 without the rule of D031; unreadable 0
+mixed, complaints of -1 in 30%, of -20 in 1%, a rare action at 2%, 2,000 users: target_better 0 met (at most 90), 225 without the rule of D031; target_worse 1 met (at most 90), 1 without the rule of D031; unreadable 0
+mixed, complaints of -1 in 30%, of -20 in 1%, a rare action at 5%, 10,000 users: target_better 0 met (at most 90), 175 without the rule of D031; target_worse 15 met (at most 90), 15 without the rule of D031; unreadable 0
+mixed: 24 of 24 met
+mixed: 3,399 seconds
+
+$ SIZES_SLICE=1/4 python docs/sizes.py refunds
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+refunds, refunds in 0.3% of 1, sigma 1, actions that all users got often, 2,000 users: target_better 3 met (at most 120), 3 of them before the two rules too, 4 without the rule of D031; target_worse 27 met (at most 120), 27 of them before the two rules too, 78 without the rule of D031; unreadable 0
+refunds, refunds in 0.3% of 5, sigma 1, actions that all users got often, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 15 met (at most 120), 15 of them before the two rules too, 49 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 1, sigma 1, actions that all users got often, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 21 met (at most 120), 21 of them before the two rules too, 65 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 5, sigma 1, actions that all users got often, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 16 met (at most 120), 16 of them before the two rules too, 30 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 2.0% of 1 more, sigma 1, actions that all users got often, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 26 met (at most 120), 26 of them before the two rules too, 59 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.4% of 5 more, sigma 1, actions that all users got often, 2,000 users: target_better 27 met (at most 120), 27 of them before the two rules too, 30 without the rule of D031; target_worse 9 met (at most 120), 9 of them before the two rules too, 20 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.1% of 20 more, sigma 1, actions that all users got often, 2,000 users: target_better 53, 53 of them before the two rules too, 65 without the rule of D031; target_worse 4, 4 of them before the two rules too, 9 without the rule of D031; unreadable 0
+refunds, refunds in 0.3% of 1, sigma 2, actions that all users got often, 2,000 users: target_better 6 met (at most 120), 6 of them before the two rules too, 9 without the rule of D031; target_worse 18 met (at most 120), 18 of them before the two rules too, 62 without the rule of D031; unreadable 0
+refunds, refunds in 0.3% of 5, sigma 2, actions that all users got often, 2,000 users: target_better 2 met (at most 120), 2 of them before the two rules too, 2 without the rule of D031; target_worse 20 met (at most 120), 20 of them before the two rules too, 54 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 1, sigma 2, actions that all users got often, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 21 met (at most 120), 21 of them before the two rules too, 61 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 5, sigma 2, actions that all users got often, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 12 met (at most 120), 12 of them before the two rules too, 36 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 2.0% of 1 more, sigma 2, actions that all users got often, 2,000 users: target_better 5 met (at most 120), 5 of them before the two rules too, 5 without the rule of D031; target_worse 9 met (at most 120), 9 of them before the two rules too, 21 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.4% of 5 more, sigma 2, actions that all users got often, 2,000 users: target_better 33 met (at most 120), 33 of them before the two rules too, 41 without the rule of D031; target_worse 2 met (at most 120), 2 of them before the two rules too, 13 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.1% of 20 more, sigma 2, actions that all users got often, 2,000 users: target_better 79, 79 of them before the two rules too, 93 without the rule of D031; target_worse 0, 0 of them before the two rules too, 3 without the rule of D031; unreadable 0
+refunds, refunds of 5% of the orders, actions that all users got often, 2,000 users: target_better 10 met (at most 120), 10 of them before the two rules too, 11 without the rule of D031; target_worse 23 met (at most 120), 23 of them before the two rules too, 92 without the rule of D031; unreadable 0
+refunds: 26 of 26 met
+refunds: 1,377 seconds
+
+$ SIZES_SLICE=2/8 python docs/sizes.py refunds
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+refunds, refunds in 0.3% of 1, sigma 1, actions that all users got often, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 48 met (at most 120), 48 of them before the two rules too, 54 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 1, sigma 1, actions that all users got often, 10,000 users: target_better 5 met (at most 120), 5 of them before the two rules too, 6 without the rule of D031; target_worse 40 met (at most 120), 40 of them before the two rules too, 43 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 2.0% of 1 more, sigma 1, actions that all users got often, 10,000 users: target_better 11 met (at most 120), 11 of them before the two rules too, 11 without the rule of D031; target_worse 39 met (at most 120), 39 of them before the two rules too, 50 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.1% of 20 more, sigma 1, actions that all users got often, 10,000 users: target_better 15, 15 of them before the two rules too, 15 without the rule of D031; target_worse 7, 7 of them before the two rules too, 10 without the rule of D031; unreadable 0
+refunds, refunds in 0.3% of 5, sigma 2, actions that all users got often, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 28 met (at most 120), 28 of them before the two rules too, 32 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 5, sigma 2, actions that all users got often, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 20 met (at most 120), 20 of them before the two rules too, 25 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.4% of 5 more, sigma 2, actions that all users got often, 10,000 users: target_better 8 met (at most 120), 8 of them before the two rules too, 8 without the rule of D031; target_worse 3 met (at most 120), 3 of them before the two rules too, 3 without the rule of D031; unreadable 0
+refunds, refunds of 5% of the orders, actions that all users got often, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 49 met (at most 120), 49 of them before the two rules too, 61 without the rule of D031; unreadable 0
+refunds: 14 of 14 met
+refunds: 3,211 seconds
+
+$ SIZES_SLICE=6/8 python docs/sizes.py refunds
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+refunds, refunds in 0.3% of 5, sigma 1, actions that all users got often, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 38 met (at most 120), 38 of them before the two rules too, 43 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 5, sigma 1, actions that all users got often, 10,000 users: target_better 10 met (at most 120), 10 of them before the two rules too, 32 without the rule of D031; target_worse 36 met (at most 120), 36 of them before the two rules too, 38 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.4% of 5 more, sigma 1, actions that all users got often, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 20 met (at most 120), 20 of them before the two rules too, 21 without the rule of D031; unreadable 0
+refunds, refunds in 0.3% of 1, sigma 2, actions that all users got often, 10,000 users: target_better 1 met (at most 120), 1 of them before the two rules too, 1 without the rule of D031; target_worse 51 met (at most 120), 51 of them before the two rules too, 59 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 1, sigma 2, actions that all users got often, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 39 met (at most 120), 39 of them before the two rules too, 44 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 2.0% of 1 more, sigma 2, actions that all users got often, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 11 met (at most 120), 11 of them before the two rules too, 14 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.1% of 20 more, sigma 2, actions that all users got often, 10,000 users: target_better 41, 41 of them before the two rules too, 41 without the rule of D031; target_worse 0, 0 of them before the two rules too, 1 without the rule of D031; unreadable 0
+refunds: 12 of 12 met
+refunds: 2,431 seconds
+
+$ SIZES_SLICE=3/4 python docs/sizes.py refunds
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+refunds, refunds in 0.3% of 1, sigma 1, an action that half of the users got at 5%, 2,000 users: target_better 1 met (at most 120), 1 of them before the two rules too, 4 without the rule of D031; target_worse 0 met (at most 120), 0 of them before the two rules too, 39 without the rule of D031; unreadable 0
+refunds, refunds in 0.3% of 5, sigma 1, an action that half of the users got at 5%, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 1 without the rule of D031; target_worse 0 met (at most 120), 0 of them before the two rules too, 22 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 1, sigma 1, an action that half of the users got at 5%, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 1 met (at most 120), 1 of them before the two rules too, 100 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 5, sigma 1, an action that half of the users got at 5%, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 0 met (at most 120), 0 of them before the two rules too, 10 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 2.0% of 1 more, sigma 1, an action that half of the users got at 5%, 2,000 users: target_better 1 met (at most 120), 1 of them before the two rules too, 5 without the rule of D031; target_worse 2 met (at most 120), 2 of them before the two rules too, 94 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.4% of 5 more, sigma 1, an action that half of the users got at 5%, 2,000 users: target_better 2 met (at most 120), 2 of them before the two rules too, 13 without the rule of D031; target_worse 0 met (at most 120), 0 of them before the two rules too, 24 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.1% of 20 more, sigma 1, an action that half of the users got at 5%, 2,000 users: target_better 4, 4 of them before the two rules too, 30 without the rule of D031; target_worse 0, 0 of them before the two rules too, 12 without the rule of D031; unreadable 0
+refunds, refunds in 0.3% of 1, sigma 2, an action that half of the users got at 5%, 2,000 users: target_better 2 met (at most 120), 2 of them before the two rules too, 8 without the rule of D031; target_worse 0 met (at most 120), 0 of them before the two rules too, 35 without the rule of D031; unreadable 0
+refunds, refunds in 0.3% of 5, sigma 2, an action that half of the users got at 5%, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 1 without the rule of D031; target_worse 0 met (at most 120), 0 of them before the two rules too, 20 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 1, sigma 2, an action that half of the users got at 5%, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 0 met (at most 120), 0 of them before the two rules too, 77 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 5, sigma 2, an action that half of the users got at 5%, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 0 met (at most 120), 0 of them before the two rules too, 16 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 2.0% of 1 more, sigma 2, an action that half of the users got at 5%, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 7 without the rule of D031; target_worse 0 met (at most 120), 0 of them before the two rules too, 47 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.4% of 5 more, sigma 2, an action that half of the users got at 5%, 2,000 users: target_better 3 met (at most 120), 3 of them before the two rules too, 23 without the rule of D031; target_worse 0 met (at most 120), 0 of them before the two rules too, 22 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.1% of 20 more, sigma 2, an action that half of the users got at 5%, 2,000 users: target_better 10, 10 of them before the two rules too, 40 without the rule of D031; target_worse 0, 0 of them before the two rules too, 16 without the rule of D031; unreadable 0
+refunds, refunds of 20% of the orders, actions that all users got often, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 18 met (at most 120), 18 of them before the two rules too, 73 without the rule of D031; unreadable 0
+refunds: 26 of 26 met
+refunds: 1,122 seconds
+
+$ SIZES_SLICE=4/8 python docs/sizes.py refunds
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+refunds, refunds in 0.3% of 1, sigma 1, an action that half of the users got at 5%, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 45 met (at most 120), 45 of them before the two rules too, 128 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 1, sigma 1, an action that half of the users got at 5%, 10,000 users: target_better 2 met (at most 120), 2 of them before the two rules too, 6 without the rule of D031; target_worse 34 met (at most 120), 34 of them before the two rules too, 81 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 2.0% of 1 more, sigma 1, an action that half of the users got at 5%, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 27 met (at most 120), 27 of them before the two rules too, 60 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.1% of 20 more, sigma 1, an action that half of the users got at 5%, 10,000 users: target_better 38, 38 of them before the two rules too, 38 without the rule of D031; target_worse 2, 2 of them before the two rules too, 6 without the rule of D031; unreadable 0
+refunds, refunds in 0.3% of 5, sigma 2, an action that half of the users got at 5%, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 13 met (at most 120), 13 of them before the two rules too, 34 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 5, sigma 2, an action that half of the users got at 5%, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 2 met (at most 120), 2 of them before the two rules too, 6 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.4% of 5 more, sigma 2, an action that half of the users got at 5%, 10,000 users: target_better 13 met (at most 120), 13 of them before the two rules too, 13 without the rule of D031; target_worse 3 met (at most 120), 3 of them before the two rules too, 9 without the rule of D031; unreadable 0
+refunds, refunds of 20% of the orders, actions that all users got often, 10,000 users: target_better 29 met (at most 120), 29 of them before the two rules too, 40 without the rule of D031; target_worse 51 met (at most 120), 51 of them before the two rules too, 62 without the rule of D031; unreadable 0
+refunds: 14 of 14 met
+refunds: 3,000 seconds
+
+$ SIZES_SLICE=8/8 python docs/sizes.py refunds
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+refunds, refunds in 0.3% of 5, sigma 1, an action that half of the users got at 5%, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 10 met (at most 120), 10 of them before the two rules too, 29 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 5, sigma 1, an action that half of the users got at 5%, 10,000 users: target_better 1 met (at most 120), 1 of them before the two rules too, 59 without the rule of D031; target_worse 10 met (at most 120), 10 of them before the two rules too, 14 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.4% of 5 more, sigma 1, an action that half of the users got at 5%, 10,000 users: target_better 3 met (at most 120), 3 of them before the two rules too, 3 without the rule of D031; target_worse 12 met (at most 120), 12 of them before the two rules too, 23 without the rule of D031; unreadable 0
+refunds, refunds in 0.3% of 1, sigma 2, an action that half of the users got at 5%, 10,000 users: target_better 3 met (at most 120), 3 of them before the two rules too, 4 without the rule of D031; target_worse 27 met (at most 120), 27 of them before the two rules too, 104 without the rule of D031; unreadable 0
+refunds, refunds in 1.0% of 1, sigma 2, an action that half of the users got at 5%, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 14 met (at most 120), 14 of them before the two rules too, 55 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 2.0% of 1 more, sigma 2, an action that half of the users got at 5%, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 11 met (at most 120), 11 of them before the two rules too, 20 without the rule of D031; unreadable 0
+refunds, half as many purchases more, and refunds in 0.1% of 20 more, sigma 2, an action that half of the users got at 5%, 10,000 users: target_better 47, 47 of them before the two rules too, 47 without the rule of D031; target_worse 0, 0 of them before the two rules too, 3 without the rule of D031; unreadable 0
+refunds: 12 of 12 met
+refunds: 2,960 seconds
+
+$ SIZES_SLICE=1/4 python docs/sizes.py right
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+right, 0.5 times the rewards, clicks in 30%, orders of 20 in 1%, a rare action at 5%, 2,000 users: 0 right directions, 0 before the two rules, and 105 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 0.5 times the rewards, clicks in 5%, orders of 20 in 2%, a rare action at 5%, 2,000 users: 0 right directions, 0 before the two rules, and 12 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 0.5 times the rewards, orders of 1 in 5%, of 10 in 0.1%, a rare action at 5%, 2,000 users: 0 right directions, 0 before the two rules, and 3 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 0.5 times the rewards, orders of different sizes in 5%, a rare action at 5%, 2,000 users: 8 right directions, 36 before the two rules, and 8 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 2 times the purchases, refunds in 0.3%, sigma 1, actions that all users got often, 2,000 users: 161 right directions, 161 before the two rules, and 253 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, half the purchases, refunds in 0.3%, sigma 1, actions that all users got often, 2,000 users: 234 right directions, 295 before the two rules, and 261 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 1.5 times the purchases, refunds in 0.3%, sigma 2, actions that all users got often, 10,000 users: 129 right directions, 129 before the two rules, and 469 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 2 times the purchases, refunds in 0.3%, sigma 2, an action that half of the users got at 5%, 2,000 users: 29 right directions, 29 before the two rules, and 51 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 1.5 times the purchases, refunds in 0.3%, sigma 1, an action that half of the users got at 5%, 10,000 users: 31 right directions, 31 before the two rules, and 84 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 1.2 times the purchases, refunds of 5% of the orders, 2,000 users: 10 right directions, 10 before the two rules, and 16 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right: 1,883 seconds
+
+$ SIZES_SLICE=3/4 python docs/sizes.py right
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+right, 2 times the rewards, clicks in 30%, orders of 20 in 1%, a rare action at 5%, 2,000 users: 264 right directions, 264 before the two rules, and 264 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 2 times the rewards, clicks in 5%, orders of 20 in 2%, a rare action at 5%, 2,000 users: 91 right directions, 91 before the two rules, and 91 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 2 times the rewards, orders of 1 in 5%, of 10 in 0.1%, a rare action at 5%, 2,000 users: 152 right directions, 152 before the two rules, and 152 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 2 times the rewards, orders of different sizes in 5%, a rare action at 5%, 2,000 users: 116 right directions, 116 before the two rules, and 116 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 2 times the purchases, refunds in 0.3%, sigma 2, actions that all users got often, 2,000 users: 282 right directions, 282 before the two rules, and 382 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 1.5 times the purchases, refunds in 0.3%, sigma 1, actions that all users got often, 10,000 users: 33 right directions, 33 before the two rules, and 521 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 2 times the purchases, refunds in 0.3%, sigma 1, an action that half of the users got at 5%, 2,000 users: 11 right directions, 11 before the two rules, and 13 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, half the purchases, refunds in 0.3%, sigma 1, an action that half of the users got at 5%, 2,000 users: 0 right directions, 2 before the two rules, and 0 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 1.5 times the purchases, refunds in 0.3%, sigma 2, an action that half of the users got at 5%, 10,000 users: 55 right directions, 56 before the two rules, and 106 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 1.2 times the purchases, refunds of 20% of the orders, 2,000 users: 0 right directions, 0 before the two rules, and 16 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right: 1,879 seconds
+
+$ SIZES_SLICE=2/8 python docs/sizes.py right
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+right, 0.5 times the rewards, clicks in 30%, orders of 20 in 1%, a rare action at 5%, 10,000 users: 0 right directions, 0 before the two rules, and 107 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 0.5 times the rewards, orders of 1 in 5%, of 10 in 0.1%, a rare action at 5%, 10,000 users: 0 right directions, 0 before the two rules, and 12 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 1.5 times the purchases, refunds in 0.3%, sigma 1, actions that all users got often, 2,000 users: 21 right directions, 21 before the two rules, and 42 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, half the purchases, refunds in 0.3%, sigma 1, actions that all users got often, 10,000 users: 932 right directions, 945 before the two rules, and 932 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 2 times the purchases, refunds in 0.3%, sigma 2, an action that half of the users got at 5%, 10,000 users: 323 met (at least 33% of 498) right directions, 326 before the two rules, and 498 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right: 1 of 1 met
+right: 2,110 seconds
+
+$ SIZES_SLICE=6/8 python docs/sizes.py right
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+right, 0.5 times the rewards, clicks in 5%, orders of 20 in 2%, a rare action at 5%, 10,000 users: 0 right directions, 0 before the two rules, and 17 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 0.5 times the rewards, orders of different sizes in 5%, a rare action at 5%, 10,000 users: 15 right directions, 51 before the two rules, and 15 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 2 times the purchases, refunds in 0.3%, sigma 1, actions that all users got often, 10,000 users: 467 met (at least 33% of 980) right directions, 467 before the two rules, and 980 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 1.5 times the purchases, refunds in 0.3%, sigma 2, an action that half of the users got at 5%, 2,000 users: 5 right directions, 5 before the two rules, and 7 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 1.2 times the purchases, refunds of 5% of the orders, 10,000 users: 7 right directions, 7 before the two rules, and 120 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right: 1 of 1 met
+right: 1,967 seconds
+
+$ SIZES_SLICE=4/8 python docs/sizes.py right
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+right, 2 times the rewards, clicks in 30%, orders of 20 in 1%, a rare action at 5%, 10,000 users: 274 right directions, 274 before the two rules, and 274 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 2 times the rewards, orders of 1 in 5%, of 10 in 0.1%, a rare action at 5%, 10,000 users: 137 right directions, 137 before the two rules, and 137 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 1.5 times the purchases, refunds in 0.3%, sigma 2, actions that all users got often, 2,000 users: 64 right directions, 65 before the two rules, and 90 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 1.5 times the purchases, refunds in 0.3%, sigma 1, an action that half of the users got at 5%, 2,000 users: 3 right directions, 3 before the two rules, and 3 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, half the purchases, refunds in 0.3%, sigma 1, an action that half of the users got at 5%, 10,000 users: 547 right directions, 616 before the two rules, and 547 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right: 1,846 seconds
+
+$ SIZES_SLICE=8/8 python docs/sizes.py right
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+right, 2 times the rewards, clicks in 5%, orders of 20 in 2%, a rare action at 5%, 10,000 users: 94 right directions, 94 before the two rules, and 94 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 2 times the rewards, orders of different sizes in 5%, a rare action at 5%, 10,000 users: 121 right directions, 121 before the two rules, and 121 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 2 times the purchases, refunds in 0.3%, sigma 2, actions that all users got often, 10,000 users: 580 met (at least 33% of 889) right directions, 580 before the two rules, and 889 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 2 times the purchases, refunds in 0.3%, sigma 1, an action that half of the users got at 5%, 10,000 users: 239 met (at least 33% of 487) right directions, 239 before the two rules, and 487 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right, 1.2 times the purchases, refunds of 20% of the orders, 10,000 users: 101 right directions, 115 before the two rules, and 112 with neither the breaks nor the 20 equal rewards, in 1,000 logs
+right: 2 of 2 met
+right: 2,578 seconds
+
+$ python docs/losses.py mixed
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, Python 3.13.18, numpy 2.5.5; 4 CPUs
+mixed, clicks and complaints, 1% for 5% of the users, 5% above and 1% below, 2,000 users: target_better 0 met (at most 45), 9 without the rule; target_worse 0 met (at most 45), 58 without the rule; unreadable 0
+mixed, clicks and complaints, 1% for 5% of the users, 5% above and 1% below, 10,000 users: target_better 0 met (at most 45), 15 without the rule; target_worse 1 met (at most 45), 43 without the rule; unreadable 0
+mixed, clicks and complaints, 1% for 15% of the users, 5% above and 1% below, 2,000 users: target_better 0 met (at most 45), 4 without the rule; target_worse 0 met (at most 45), 123 without the rule; unreadable 0
+mixed, clicks and complaints, 1% for 15% of the users, 5% above and 1% below, 10,000 users: target_better 1 met (at most 45), 15 without the rule; target_worse 6 met (at most 45), 33 without the rule; unreadable 0
+mixed, clicks and complaints, 1% for 50% of the users, 5% above and 1% below, 2,000 users: target_better 0 met (at most 45), 14 without the rule; target_worse 3 met (at most 45), 56 without the rule; unreadable 0
+mixed, clicks and complaints, 1% for 50% of the users, 5% above and 1% below, 10,000 users: target_better 6 met (at most 45), 17 without the rule; target_worse 20 met (at most 45), 24 without the rule; unreadable 0
+mixed, clicks and complaints, 1% for 15% of the users, 2% above and 2% below, 2,000 users: target_better 0 met (at most 45), 6 without the rule; target_worse 0 met (at most 45), 61 without the rule; unreadable 0
+mixed, clicks and complaints, 1% for 15% of the users, 2% above and 2% below, 10,000 users: target_better 1 met (at most 45), 23 without the rule; target_worse 1 met (at most 45), 42 without the rule; unreadable 0
+mixed, the other policy's action, 1% for 15% of the users, 5% above and 1% below, 2,000 users: target_better 0 met (at most 45), 79 without the rule; target_worse 0 met (at most 45), 5 without the rule; unreadable 0
+mixed, the other policy's action, 1% for 15% of the users, 5% above and 1% below, 10,000 users: target_better 8 met (at most 45), 25 without the rule; target_worse 1 met (at most 45), 15 without the rule; unreadable 0
+mixed, purchases and refunds, 1% for 15% of the users, 5% above and 2% below, 2,000 users: target_better 0 met (at most 60), 3 without the rule; target_worse 0 met (at most 60), 70 without the rule; unreadable 0
+mixed, purchases and refunds, 1% for 15% of the users, 5% above and 2% below, 10,000 users: target_better 0 met (at most 60), 12 without the rule; target_worse 3 met (at most 60), 67 without the rule; unreadable 0
+mixed, clicks and complaints, 2% for 5% of the users, 5% above and 1% below, 2,000 users: target_better 0 met (at most 45), 16 without the rule; target_worse 0 met (at most 45), 42 without the rule; unreadable 0
+mixed, clicks and complaints, 2% for 5% of the users, 5% above and 1% below, 10,000 users: target_better 0 met (at most 45), 17 without the rule; target_worse 2 met (at most 45), 24 without the rule; unreadable 0
+mixed, clicks and complaints, 2% for 15% of the users, 5% above and 1% below, 2,000 users: target_better 0 met (at most 45), 11 without the rule; target_worse 0 met (at most 45), 50 without the rule; unreadable 0
+mixed, clicks and complaints, 2% for 15% of the users, 5% above and 1% below, 10,000 users: target_better 3 met (at most 45), 15 without the rule; target_worse 11 met (at most 45), 22 without the rule; unreadable 0
+mixed, clicks and complaints, 2% for 50% of the users, 5% above and 1% below, 2,000 users: target_better 1 met (at most 45), 10 without the rule; target_worse 15 met (at most 45), 35 without the rule; unreadable 0
+mixed, clicks and complaints, 2% for 50% of the users, 5% above and 1% below, 10,000 users: target_better 5 met (at most 45), 13 without the rule; target_worse 21 met (at most 45), 21 without the rule; unreadable 0
+mixed, clicks and complaints, 2% for 15% of the users, 2% above and 2% below, 2,000 users: target_better 0 met (at most 45), 24 without the rule; target_worse 0 met (at most 45), 54 without the rule; unreadable 0
+mixed, clicks and complaints, 2% for 15% of the users, 2% above and 2% below, 10,000 users: target_better 4 met (at most 45), 28 without the rule; target_worse 8 met (at most 45), 35 without the rule; unreadable 0
+mixed, the other policy's action, 2% for 15% of the users, 5% above and 1% below, 2,000 users: target_better 0 met (at most 45), 34 without the rule; target_worse 1 met (at most 45), 13 without the rule; unreadable 0
+mixed, the other policy's action, 2% for 15% of the users, 5% above and 1% below, 10,000 users: target_better 25 met (at most 45), 38 without the rule; target_worse 2 met (at most 45), 15 without the rule; unreadable 0
+mixed, purchases and refunds, 2% for 15% of the users, 5% above and 2% below, 2,000 users: target_better 1 met (at most 60), 8 without the rule; target_worse 1 met (at most 60), 67 without the rule; unreadable 0
+mixed, purchases and refunds, 2% for 15% of the users, 5% above and 2% below, 10,000 users: target_better 2 met (at most 60), 16 without the rule; target_worse 12 met (at most 60), 58 without the rule; unreadable 0
+mixed, clicks and complaints, 5% for 5% of the users, 5% above and 1% below, 2,000 users: target_better 1 met (at most 45), 19 without the rule; target_worse 2 met (at most 45), 32 without the rule; unreadable 0
+mixed, clicks and complaints, 5% for 5% of the users, 5% above and 1% below, 10,000 users: target_better 9 met (at most 45), 20 without the rule; target_worse 17 met (at most 45), 23 without the rule; unreadable 0
+mixed, clicks and complaints, 5% for 15% of the users, 5% above and 1% below, 2,000 users: target_better 4 met (at most 45), 19 without the rule; target_worse 7 met (at most 45), 27 without the rule; unreadable 0
+mixed, clicks and complaints, 5% for 15% of the users, 5% above and 1% below, 10,000 users: target_better 14 met (at most 45), 23 without the rule; target_worse 16 met (at most 45), 18 without the rule; unreadable 0
+mixed, clicks and complaints, 5% for 50% of the users, 5% above and 1% below, 2,000 users: target_better 4 met (at most 45), 12 without the rule; target_worse 17 met (at most 45), 24 without the rule; unreadable 0
+mixed, clicks and complaints, 5% for 50% of the users, 5% above and 1% below, 10,000 users: target_better 17 met (at most 45), 24 without the rule; target_worse 26 met (at most 45), 26 without the rule; unreadable 0
+mixed, clicks and complaints, 5% for 15% of the users, 2% above and 2% below, 2,000 users: target_better 2 met (at most 45), 24 without the rule; target_worse 1 met (at most 45), 25 without the rule; unreadable 0
+mixed, clicks and complaints, 5% for 15% of the users, 2% above and 2% below, 10,000 users: target_better 8 met (at most 45), 15 without the rule; target_worse 19 met (at most 45), 30 without the rule; unreadable 0
+mixed, the other policy's action, 5% for 15% of the users, 5% above and 1% below, 2,000 users: target_better 9 met (at most 45), 18 without the rule; target_worse 6 met (at most 45), 19 without the rule; unreadable 0
+mixed, the other policy's action, 5% for 15% of the users, 5% above and 1% below, 10,000 users: target_better 16 met (at most 45), 19 without the rule; target_worse 11 met (at most 45), 16 without the rule; unreadable 0
+mixed, purchases and refunds, 5% for 15% of the users, 5% above and 2% below, 2,000 users: target_better 1 met (at most 60), 5 without the rule; target_worse 2 met (at most 60), 31 without the rule; unreadable 0
+mixed, purchases and refunds, 5% for 15% of the users, 5% above and 2% below, 10,000 users: target_better 11 met (at most 60), 24 without the rule; target_worse 31 met (at most 60), 41 without the rule; unreadable 0
+mixed: 72 of 72 met
+mixed: 4,775 seconds
+
+$ python docs/pitfalls.py late numbers units equal
+ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, Python 3.13.18, numpy 2.5.5; 4 CPUs
+late, read when it ends: {'target_worse': 500} of 500
+late, read ten days later: {'cannot_tell': 482, 'target_worse': 14, 'target_better': 4} of 500
+late: 132 seconds
+
+numbers, no fault: {'target_better': 200} of 200; the new policy 1.00 times what it earns, the difference 1.00 times
+numbers, half of the rows without a reward left out: {'target_better': 199, 'unreadable': 1} of 200; the new policy 1.78 times what it earns, the difference 1.77 times
+numbers, users without a reward left out: {'target_better': 198, 'unreadable': 2} of 200; the new policy 2.10 times what it earns, the difference 2.09 times
+numbers, rewards joined by user alone: {'target_better': 145, 'cannot_tell': 55} of 200; the new policy 2.85 times what it earns, the difference 0.42 times
+numbers, 3 in 10 rewarded rows twice, at another time: {'target_better': 200} of 200; the new policy 1.25 times what it earns, the difference 1.25 times
+numbers: 114 seconds
+
+units, effects that move with hours, 2,000 users: a direction on 27 of 500 by users, 20 by blocks of 60 minutes, 20 by both; labels on 20: blocks adequate 4, blocks unresolved 16, users adequate 17, users unresolved 3
+units, effects that move with hours, 10,000 users: a direction on 44 of 500 by users, 9 by blocks of 60 minutes, 9 by both; labels on 20: blocks adequate 7, blocks unresolved 13, users adequate 20
+units, effects that move with users, 2,000 users: a direction on 17 of 500 by users, 15 by blocks of 60 minutes, 15 by both; labels on 20: blocks adequate 1, blocks under-covers 3, blocks unresolved 16, users adequate 16, users unresolved 4
+units, effects that move with users, 10,000 users: a direction on 17 of 500 by users, 17 by blocks of 60 minutes, 14 by both; labels on 20: blocks under-covers 2, blocks unresolved 18, users adequate 19, users unresolved 1
+units, effects that move with hours and users, 2,000 users: a direction on 21 of 500 by users, 16 by blocks of 60 minutes, 15 by both; labels on 20: blocks under-covers 6, blocks unresolved 14, users adequate 13, users unresolved 7
+units, effects that move with hours and users, 10,000 users: a direction on 40 of 500 by users, 19 by blocks of 60 minutes, 19 by both; labels on 20: blocks adequate 1, blocks under-covers 2, blocks unresolved 17, users adequate 19, users unresolved 1
+units: 1,030 seconds
+
+equal, 2,000 users: 15 / 21 / 964 / 0 of 1,000
+equal, 500 users: 9 / 21 / 970 / 0 of 1,000
+equal, 20,000 users: 21 / 17 / 962 / 0 of 1,000
+equal, a click in 200 rows: 17 / 29 / 954 / 0 of 1,000
+equal, a click in 2 rows: 12 / 7 / 981 / 0 of 1,000
+equal, one row a user: 20 / 14 / 966 / 0 of 1,000
+equal, a few users with most rows: 17 / 21 / 962 / 0 of 1,000
+equal, users far apart: 20 / 18 / 962 / 0 of 1,000
+equal, an action kept for a user: 8 / 10 / 982 / 0 of 1,000
+equal, a new policy that picks at random: 9 / 15 / 976 / 0 of 1,000
+equal, a new policy that picks evenly: 17 / 14 / 969 / 0 of 1,000
+equal, 20 actions: 17 / 26 / 957 / 0 of 1,000
+equal, a policy at 90% for one action: 24 / 16 / 960 / 0 of 1,000
+equal, against a policy at 90%: 18 / 27 / 955 / 0 of 1,000
+equal, amounts, sigma 0.8: 9 / 20 / 971 / 0 of 1,000
+equal, amounts, sigma 1.6: 12 / 9 / 979 / 0 of 1,000
+equal, against another policy: 20 / 22 / 958 / 0 of 1,000
+equal, a cost for each action: 15 / 15 / 970 / 0 of 1,000
+equal, the new policy's action at 1% for 15%: 6 / 0 / 994 / 0 of 1,000
+equal, the new policy's action at 2% for 15%: 13 / 0 / 987 / 0 of 1,000
+equal, the new policy's action at 5% for 15%: 17 / 11 / 972 / 0 of 1,000
+equal, the other policy's action at 1% for 15%: 0 / 9 / 991 / 0 of 1,000
+equal, the other policy's action at 2% for 15%: 1 / 17 / 982 / 0 of 1,000
+equal, the other policy's action at 5% for 15%: 13 / 18 / 969 / 0 of 1,000
+equal: 2,342 seconds

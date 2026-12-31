@@ -77,8 +77,6 @@ Decide before you start how long you log, and read the verdict once. Stopping at
 | `cannot_tell` | the log leaves it open. The policies need not be equal | `reason` says what is missing, mostly more log |
 | `unreadable` | something looks wrong in the log, and no number can be trusted | `reason` names the column to look at |
 
-`reason` asks what a careful reader would: is the mean weight 1? Do at least 50 users and 20 rewards tell the policies apart? Do a few large orders decide it? Is an order in the log twice?
-
 Four arguments of `compare_policies` fit it to your case:
 
 - `segment`: name the group of each row where your policy used other probabilities for other groups of users, or changed during the log.
@@ -88,7 +86,7 @@ Four arguments of `compare_policies` fit it to your case:
 
 ## Which unit to resample
 
-Rows of one user depend on each other, and so may rows of one hour. Intervals that ignore it are too narrow, so compare by both. The check does not replace that: where an action works well in one hour and badly in the next it called users adequate on 20 of 20 logs of 10,000 users. In six kinds of logs, policies that earn the same got a direction on 3% to 9% by users alone and 2% to 4% by both.
+Rows of one user depend on each other, and so may rows of one hour. Intervals that ignore it are too narrow, and the check does not see what hours do. In six kinds of logs, equal policies got a direction on 3% to 9% by users alone and 2% to 4% by both.
 
 The check says for each unit how often its intervals hold the true value:
 
@@ -97,17 +95,18 @@ The check says for each unit how often its intervals hold the true value:
 - over-covers: too often, so they are too wide.
 - unresolved: 1,000 logs are too few to say. Give the check `n_data_sets=4_000`.
 
-Give each visitor without an account an id of their own in `impression`: with one id on more than a fifth of the rows the verdict is `cannot_tell`.
+Give each visitor without an account an id of their own: with one id on more than a fifth of the rows the verdict is `cannot_tell`.
 
 ## What can still be wrong
 
 The figures count simulated logs. [docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#compare_policies) names the run behind each.
 
-- **Chance.** Two policies that earn the same got a direction on 1% to 5% of the logs in each of 24 kinds, and on up to 6% with amounts and a rarely taken action.
-- **A direction that comes late.** If your policy seldom takes an action that the new one prefers, the log may lack its rewards or complaints. While more of them could turn the result, the verdict is `cannot_tell`. This costs most where each row has its own probabilities: a policy that earns 20% less was called worse on 28% of the logs of 10,000 users. Compare clicks and orders in two calls. A kind that the log does not hold is not looked for: if complaints or refunds can come, see that it holds some before trusting `target_better`.
-- **Probabilities that are wrong and look right.** Shares of the actions in the log, written as `propensity` while your policy went by the user's group, have a mean weight of 1. The verdict was wrong on 200 of 200 such logs, and `unreadable` on all with the group as `segment`. New probabilities 5% too low hide a difference: the right direction came on 7% of the logs in place of 42%.
+- **Chance.** Two policies that earn the same got a direction on 1% to 5% of the logs in each of 24 kinds.
+- **Large orders.** A few orders hold much of the income, and the log may lack those of a rarely taken action. Two policies that earn the same got a direction on up to 9% of the logs, mostly `target_worse`. That was in the largest shop tried, with 100,000 users: orders in 5% of the rows, one in a hundred above 10 times the mean, and an action taken 2% of the time. More users did not help. Cap every order at an amount fixed before the log, such as the 99th percentile of earlier orders. It was 6% then, and a policy that earns half was called worse on all logs in place of 88%. The verdict is then on income up to the cap.
+- **A direction that comes late.** If your policy seldom takes an action that the new one prefers, the log may lack its rewards or complaints. While more of them could turn the result, the verdict is `cannot_tell`. Compare clicks and orders in two calls, and act on the one for orders, even if it cannot tell. A kind that the log does not hold is not looked for: if complaints or refunds can come, see that it holds some as large as they can be before trusting `target_better`.
+- **Probabilities that are wrong and look right.** Shares of the actions in the log, written as `propensity` while your policy went by the user's group, have a mean weight of 1. The verdict was wrong on 200 of 200 such logs, and `unreadable` on all with the group as `segment`.
 - **An action your policy never took** for a tenth of the users, beside another that it takes one time in a hundred: wrong on 104 of 200 logs of 2,000 users.
-- **A new policy that sells fewer and larger.** The log may lack its largest orders, and the verdict can call it worse. With 0.4 orders for one of the current policy and the same earnings it got a direction on up to 18% of the logs of 2,000 users. Look at its largest orders before you drop it.
+- **A new policy that sells fewer and larger** got a direction on up to 17% of the logs of 2,000 users, with 0.4 orders for one of the current policy and the same earnings. Look at its largest orders before you drop it.
 - **Rewards that are not in yet.** Two actions earned the same, and the new policy's paid after two days in place of six hours: on the day the log ended the verdict was `target_worse` on 500 of 500 logs. Wait until all rewards are in, or drop the last days.
 - **Numbers that are off though the direction is right.** With half of the rows without a click left out, the new policy seemed to earn 1.8 times what it does. [Four such faults](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#compare_policies) show in no reason.
 
