@@ -1,0 +1,54 @@
+Runs on a shared machine of 4 CPUs. The first line of a run names its commit, the first with D038 in it. BEFORE is a
+checkout of the last commit before D038, 89ee45c.
+
+$ python docs/looks.py equal
+ope_checks of commit 3faf0de4efa833e7be8931f393ead89e3dfc64e1, Python 3.13.18, numpy 2.5.5; 4 CPUs
+equal, clicks: 13 / 19 met (at most 45) with looks=5; 49 / 65 without; 13 / 17 at the last look alone, without
+equal, clicks, an action at 2% for 15%: 10 / 13 met (at most 45) with looks=5; 45 / 51 without; 17 / 20 at the last look alone, without
+equal, orders, sigma 1, actions that all got often: 13 / 35 met (at most 60) with looks=5; 61 / 92 without; 23 / 29 at the last look alone, without
+equal, orders, sigma 1, an action at 2% for half: 2 / 56 met (at most 60) with looks=5; 24 / 126 without; 10 / 70 at the last look alone, without
+equal, orders, sigma 1, an action at 5% for half: 15 / 46 met (at most 60) with looks=5; 50 / 141 without; 28 / 55 at the last look alone, without
+equal, orders, sigma 1.5, an action at 2% for half: 1 / 22 met (at most 60) with looks=5; 11 / 40 without; 5 / 30 at the last look alone, without
+equal, orders, sigma 1.5, an action at 2% for half, capped: 1 / 55 (no bound) with looks=5; 16 / 105 without; 8 / 55 at the last look alone, without
+equal: 12 of 12 met
+equal: 5,680 seconds
+
+$ python docs/looks.py right
+ope_checks of commit 3faf0de4efa833e7be8931f393ead89e3dfc64e1, Python 3.13.18, numpy 2.5.5; 4 CPUs
+right, clicks, 0.8 times: [221, 407, 493, 500, 500] with looks=5, [334, 465, 499, 500, 500] without
+right, clicks, 1.2 times: [124, 318, 471, 499, 500] with looks=5, [247, 427, 495, 499, 500] without
+right, clicks, 0.5 times: [500, 500, 500, 500, 500] with looks=5, [500, 500, 500, 500, 500] without
+right, orders, sigma 1, actions that all got often, 0.8 times: [49, 85, 173, 315, 469] with looks=5, [88, 172, 293, 412, 492] without
+right, orders, sigma 1, actions that all got often, 1.2 times: [22, 66, 145, 299, 454] with looks=5, [62, 130, 265, 390, 486] without
+right, orders, sigma 1, actions that all got often, 0.5 times: [324, 460, 499, 499, 499] with looks=5, [404, 485, 499, 499, 500] without
+right, orders, sigma 1, an action at 2% for half, 0.8 times: [4, 10, 40, 68, 133] with looks=5, [7, 22, 79, 129, 222] without
+right, orders, sigma 1, an action at 2% for half, 1.2 times: [1, 2, 6, 22, 56] with looks=5, [5, 11, 32, 74, 151] without
+right, orders, sigma 1, an action at 2% for half, 0.5 times: [37, 109, 254, 359, 464] with looks=5, [53, 159, 310, 421, 477] without
+right: 6,402 seconds
+
+$ python docs/looks.py width
+ope_checks of commit 3faf0de4efa833e7be8931f393ead89e3dfc64e1, Python 3.13.18, numpy 2.5.5; 4 CPUs
+width, clicks: 0.50 in the median, 0.46 to 0.54 in 8 of 10
+width, clicks, an action at 2% for 15%: 0.50 in the median, 0.41 to 0.68 in 8 of 10
+width, orders, sigma 1, actions that all got often: 0.52 in the median, 0.39 to 0.64 in 8 of 10
+width, orders, sigma 1, an action at 2% for half: 0.57 in the median, 0.33 to 1.24 in 8 of 10
+width, orders, sigma 1, an action at 5% for half: 0.55 in the median, 0.36 to 0.87 in 8 of 10
+width, orders, sigma 1.5, an action at 2% for half: 0.60 in the median, 0.31 to 1.44 in 8 of 10
+width, orders, sigma 1.5, an action at 2% for half, capped: 0.68 in the median, 0.32 to 1.85 in 8 of 10
+width: 195 seconds
+
+$ python docs/orders.py same
+ope_checks of commit 3faf0de4efa833e7be8931f393ead89e3dfc64e1, BEFORE of commit 89ee45c1052cc41642484cbbfbbb1dbc444c0cdd, Python 3.13.18, numpy 2.5.5; 4 CPUs
+same, clicks: 0 met (at most 0) changed; {}
+same, amounts: 0 (no bound) changed; {}
+same, complaints: 0 met (at most 0) changed; {}
+same, clicks and complaints: 0 met (at most 0) changed; {}
+same, purchases and refunds: 0 (no bound) changed; {}
+same, a click in nearly every row: 0 met (at most 0) changed; {}
+same, ratings from -2 to 2: 0 (no bound) changed; {}
+same, an amount in every row: 0 (no bound) changed; {}
+same, a profit in every row: 0 (no bound) changed; {}
+same, orders of 19.99, a rare action: 0 met (at most 0) changed; {}
+same, orders of 19.99, all often: 0 met (at most 0) changed; {}
+same: 6 of 6 met
+same: 289 seconds

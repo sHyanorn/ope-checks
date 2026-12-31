@@ -1,0 +1,9 @@
+Runs on a shared machine of 4 CPUs, from a checkout of the commit that the first line of each names.
+
+$ python docs/caps.py bulk
+ope_checks of commit bd3bb203b6d29d90addfc4f2447025dd0b3e6aea, Python 3.13.18, numpy 2.5.5; 4 CPUs
+bulk, orders in 10%, 1 in 100 of them 30 times as large, the new policy earns half: as they are 0 / 296; at the 99th percentile 0 / 488; at the 95th 0 / 500; 500 logs
+bulk, orders in 10%, 1 in 100 of them 30 times as large, the new policy earns as much: as they are 11 / 337; at the 99th percentile 18 / 90; at the 95th 24 / 53; 2,000 logs
+bulk, orders in 5%, 1 in 50 of them 20 times as large, the new policy earns half: as they are 0 / 264; at the 99th percentile 0 / 347; at the 95th 0 / 500; 500 logs
+bulk, orders in 5%, 1 in 50 of them 20 times as large, the new policy earns as much: as they are 11 / 281; at the 99th percentile 19 / 229; at the 95th 39 / 62; 2,000 logs
+bulk: 3,663 seconds

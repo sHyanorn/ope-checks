@@ -612,6 +612,12 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   | Orders with a sigma of 1.5, an action at 2% for half | 0 / 10 | 3 / 25 | 1 / 18 |
 
   - Where the new policy earns about a fifth less, on 200 logs with orders with a sigma of 1 and an action at 2%, five looks with `looks=5` found it in 89 and the last look alone, without `looks`, in 91. At the last look it was 66 with `looks=5`. With clicks and 4,000 users it was 130 with `looks=5` and 163 without, and from 16,000 users on nearly all
+- Result 2026-12-31 ([looks.txt](looks.txt)): both lines are met, and D038 stays
+  - Line 1: in all twelve counts. The most were 56 `target_worse` of 1,000 logs, with orders with a sigma of 1 and an action at 2% for half of the users. Without `looks` it was 126 there over five looks, and 70 at the last look alone
+  - Line 2: nothing changed on any of the 11,000 logs
+- Reported: with a cap on the orders, 1 `target_better` and 55 `target_worse` over five looks with `looks=5`, 16 and 105 without, and 8 and 55 at the last look alone
+- Reported: where the new policy earns 20% less, it was called worse at the five sizes on 221, 407, 493, 500 and 500 of 500 logs with clicks and `looks=5`, and on 334, 465, 499, 500 and 500 without. With orders with a sigma of 1 and actions that all got often it was 49, 85, 173, 315 and 469, and 88, 172, 293, 412 and 492. With an action at 2% for half it was 4, 10, 40, 68 and 133, and 7, 22, 79, 129 and 222
+- Reported: with four times as many users the interval with `looks=5` had 0.50 times its width in the median with clicks, and 0.52 to 0.68 times with orders. On one log in ten with orders and an action at 2% it was 1.24 times as wide or wider. So `reason` says "would about halve it", and of amounts that it can take far more
 
 ## D039 What a cap on the orders does goes by how many the rare action brought
 - Date: 2026-12-31. Its second run is registered before any number of it
@@ -624,3 +630,29 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   3. If there is such an N, README says from how many orders on a cap helps and where to put it. If not, README recommends no cap, and names what was measured on both sides
   - Reported without a line: `python docs/caps.py bulk`, the two shops with bulk orders and 20,000 users on 2,000 logs, and where the new policy earns half on 500. README names the most wrong directions of all shops tried, and what that shop is like
   - The rule of D037 stays whatever comes out: a fault of its kind that is found later is written down as a limit
+
+## D040 A line of pandas shows whose propensity is wrong, and no rule does
+- Date: 2026-12-31
+- Where it comes from: a first user put four faults into real logs, and no `reason` spoke of them: 0.02 written as 0.2, the shares of the whole log for a policy that goes by groups, only the rows with an order, and no orders in the last two weeks
+- Decision: README sums 1 / propensity over the rows of each action, over all rows. With right probabilities that is the share of the rows in which the action could be taken, so about 1 where it always can be and never more. README says to do it within each group where the policy goes by groups. For amounts it says to give `coverage_check` whether each row has an order, since its note on the last days sees the fourth fault
+- Rationale: whether an action could always be taken only the user knows, so a sum below 1 can be right. A rule could judge a sum above 1 alone, and that would have found none of the four
+- Alternative, tried and not taken: "unreadable" where the sum of an action lies above the range of D014
+  - It came on none of 4,740 logs with right probabilities, and on all of 1,280 in which those of a rare action were half or a tenth of the right ones. The rule on the mean weight says "unreadable" on 741 of these already. Of the others 114 had a direction, all but one the right one, with numbers that are off
+  - The shares of the whole log give a sum of 1 for each action by construction. Of 640 logs that kept only the rows with an order none had a sum above its range
+- A week of rows that is in the log twice brings no note either, since `reason` knows a join by copies of rewarded rows alone. That user found no more wrong directions on 300 such logs, so nothing changes but the words
+
+## D041 A few mailings tell of themselves alone
+- Date: 2026-12-31
+- Where it comes from: a first user has a shop that sends on Mondays at nine, for eight weeks. The second round of README's loop stopped with an error that asked for shorter blocks, and shorter blocks hold the same eight times
+- Decision: where the rows of the log lie far apart in fewer than 12 blocks, the error says to resample users, and that what comes out holds for these times. README says so, and to send to a part of the users each day where later mailings count
+- Rationale: users resampled at eight times hold the chance of the users and not that of the times. What the actions do from one mailing to the next stays in the difference, however many users there are
+- The run, without a line: `python docs/pitfalls.py mailings`. The effects of the actions move from one time to the next as much as in `units` they do from hour to hour
+- Result 2026-12-31 ([mailings.txt](mailings.txt)), as logs with a direction of 500, though both policies earn the same over many mailings
+  - Effects that move, 8 mailings by users: 129 with 2,000 users and 307 with 10,000. By days there is no verdict, since the call stops with the error
+  - Effects that move, 56 days: 52 and 120 by users, and 29 and 28 by users and days both
+  - Effects that stay the same: 24 and 22 with 8 mailings by users, and 17 and 16 with 56 days by both
+
+## D042 What `reason` says of a log that is too short
+- Date: 2026-12-31
+- Decision: a count names both what the log holds and what that is worth, as in "it holds 26,615 rewards other than 0 where the two policies differ, which tell as much as about 1 of equal weight". It said "about 1 rewards other than 0", and a first user with that many clicks could not make sense of it. "Four times as many users would about halve it" is now said of amounts too, with the warning that it can take far more. D032 had left it out there, and the reader was left with an interval and no next step
+- No verdict and no number changes
