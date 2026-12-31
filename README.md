@@ -37,7 +37,7 @@ You need ope-checks 0.7.0, Python 3.10 or later, and here pandas with pyarrow. W
 | `propensity` | the probability with which your policy took this action then |
 | `target` | the probability with which the new policy would take it: 1 or 0 if it does not pick at random |
 | `action` | which action |
-| `impression` | the user's id, so that a user's rows are taken together. Give each visitor without an account one of their own |
+| `impression` | the user's id. Give each visitor without an account one of their own |
 
 ```python
 import pandas as pd
@@ -70,9 +70,9 @@ The first lines show for each action the share of the rows in which it could be 
 
 For amounts, give the check `reward=df.amount > 0`: it takes only 0 and 1, and notes where the last days hold no orders.
 
-Act on a direction only if users and hours both give it, and quote the wider interval. Rows of one user depend on each other, and so may rows of one hour: equal policies got a direction on 3% to 9% of the logs by users alone and 2% to 4% by both. If you send at a few times only, such as every Monday, it holds for those mailings alone: to decide on later ones, send to a part of the users on each of 56 days, and compare by users and by days (`minutes=1440`).
+Act on a direction only if users and hours both give it, and quote the wider interval. Rows of one user depend on each other, and so may rows of one hour: equal policies got a direction on 3% to 9% of the logs by users alone and 2% to 4% by both. If you send at few times only, such as every Monday, it holds for those mailings alone: to decide on later ones, send to a part of the users on each of 56 days, and compare by users and by days (`minutes=1440`).
 
-Decide before you start how often you will look at most, and pass it each time, as in `looks=5`. The log can grow between looks, and you can stop at the first direction. Each new policy that you compare counts as a look. More looks than that void it.
+Decide before you start how often you will look at most, and pass it each time: `looks=5`. The log can grow between looks, and you can stop at the first direction. Each new policy you compare counts as a look. More looks than that void it.
 
 ## The verdict
 
@@ -86,7 +86,7 @@ Four more arguments of `compare_policies`:
 
 - `segment`: the group of each row, where your policy used other probabilities for other users, or changed during the log.
 - `current`: the probability of each logged action by another policy, to compare with that one.
-- `cost`: what the action of each row cost, known when you took it. `reward` must not hold it already.
+- `cost`: what each row's action cost, known when you took it. `reward` must not hold it already.
 - `start`: where your policy drew an action once an hour or a day and kept it, resample blocks that long and start them at a draw.
 
 ## What the check says
@@ -100,10 +100,10 @@ It counts how often the intervals of each unit hold the true value, and does not
 
 ## What can still be wrong
 
-[docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#compare_policies) names the simulated logs behind each figure.
+[docs/intervals.md](https://github.com/sHyanorn/ope-checks/blob/main/docs/intervals.md#compare_policies) names the logs behind each figure.
 
 - **Chance.** Equal policies got a direction on 1% to 5% of the logs in each of 24 kinds.
-- **Large orders.** The log may lack the few large orders of a rarely taken action. Equal policies got a direction on 17% of the logs, mostly `target_worse`, in the worst shop tried: 20,000 users, orders in 10% of the rows, one in a hundred 30 times as large, and an action taken 2% of the time. A cap on each order, fixed before the log, can help or harm: on real orders wrong directions rose from 2.0% to 6.1% with 10,000 users, and fell from 8.5% to 5.5% with 50,000. The verdict is then on income up to the cap. A new policy with fewer and larger orders and the same earnings got one on up to 17%: look at the largest before you drop it.
+- **Large orders.** The log may lack the few large orders of a rarely taken action. Equal policies got a direction on 17% of the logs, mostly `target_worse`, in the worst shop tried: 20,000 users, orders in 10% of the rows, one in a hundred 30 times as large, and an action taken 2% of the time. Fix a cap before the log, at the 95th percentile of earlier orders, and cut orders at it only if that action brought 50 or more: in five shops wrong directions then came on 4% to 6% of logs in place of 5% to 13%. With fewer the cap made them more. The verdict is on income up to the cap. A new policy that sells fewer and larger for the same earnings got one on up to 17%: look at the largest before you drop it.
 - **A direction that comes late.** If your policy seldom takes an action that the new one prefers, the verdict is `cannot_tell` while rewards or complaints that the log lacks could turn it. Take that action more often in the system that you log, or log more users. Compare clicks and orders in two calls: where the one for orders cannot tell, more clicks decide nothing. A kind that the log does not hold is not looked for: if refunds can come, see that it holds some as large as they can be.
 - **The actions' shares of the log as `propensity`**, while your policy went by the user's group, gave a wrong verdict on 200 of 200 logs, and `unreadable` on all with the group as `segment`.
 - **An action your policy never took** for a tenth of the users, beside another taken one time in a hundred: wrong on 104 of 200 logs of 2,000 users.

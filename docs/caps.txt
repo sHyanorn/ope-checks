@@ -1,4 +1,6 @@
 Runs on a shared machine of 4 CPUs, from a checkout of the commit that the first line of each names.
+ZIP is online+retail+ii.zip. In `counted` a line holds the logs from its number of orders up to that
+of the next line of the shop. The first line holds those below 25.
 
 $ python docs/caps.py bulk
 ope_checks of commit bd3bb203b6d29d90addfc4f2447025dd0b3e6aea, Python 3.13.18, numpy 2.5.5; 4 CPUs
@@ -7,3 +9,46 @@ bulk, orders in 10%, 1 in 100 of them 30 times as large, the new policy earns as
 bulk, orders in 5%, 1 in 50 of them 20 times as large, the new policy earns half: as they are 0 / 264; at the 99th percentile 0 / 347; at the 95th 0 / 500; 500 logs
 bulk, orders in 5%, 1 in 50 of them 20 times as large, the new policy earns as much: as they are 11 / 281; at the 99th percentile 19 / 229; at the 95th 39 / 62; 2,000 logs
 bulk: 3,663 seconds
+
+$ python docs/caps.py counted ZIP "orders in 10%, 1 in 100 of them 30 times as large"
+ope_checks of commit bd3bb203b6d29d90addfc4f2447025dd0b3e6aea, Python 3.13.18, numpy 2.5.5; 4 CPUs
+counted, orders in 10%, 1 in 100 of them 30 times as large, 0 orders or more of the rare action: as they are 0 / 1; at the 99th percentile 2 / 15; at the 95th 4 / 21; 726 logs
+counted, orders in 10%, 1 in 100 of them 30 times as large, 25 orders or more of the rare action: as they are 1 / 4; at the 99th percentile 2 / 12; at the 95th 5 / 8; 440 logs
+counted, orders in 10%, 1 in 100 of them 30 times as large, 50 orders or more of the rare action: as they are 0 / 47; at the 99th percentile 3 / 16; at the 95th 8 / 9; 426 logs
+counted, orders in 10%, 1 in 100 of them 30 times as large, 100 orders or more of the rare action: as they are 2 / 67; at the 99th percentile 8 / 21; at the 95th 8 / 15; 407 logs
+counted, orders in 10%, 1 in 100 of them 30 times as large, 200 orders or more of the rare action: as they are 1 / 44; at the 99th percentile 3 / 15; at the 95th 4 / 9; 401 logs
+counted: 2,117 seconds
+
+$ python docs/caps.py counted ZIP "orders in 5%, 1 in 50 of them 20 times as large"
+ope_checks of commit bd3bb203b6d29d90addfc4f2447025dd0b3e6aea, Python 3.13.18, numpy 2.5.5; 4 CPUs
+counted, orders in 5%, 1 in 50 of them 20 times as large, 0 orders or more of the rare action: as they are 1 / 5; at the 99th percentile 1 / 15; at the 95th 1 / 24; 745 logs
+counted, orders in 5%, 1 in 50 of them 20 times as large, 25 orders or more of the rare action: as they are 1 / 31; at the 99th percentile 1 / 39; at the 95th 3 / 13; 427 logs
+counted, orders in 5%, 1 in 50 of them 20 times as large, 50 orders or more of the rare action: as they are 1 / 53; at the 99th percentile 1 / 43; at the 95th 7 / 16; 418 logs
+counted, orders in 5%, 1 in 50 of them 20 times as large, 100 orders or more of the rare action: as they are 3 / 52; at the 99th percentile 3 / 31; at the 95th 11 / 12; 410 logs
+counted, orders in 5%, 1 in 50 of them 20 times as large, 200 orders or more of the rare action: as they are 3 / 32; at the 99th percentile 5 / 21; at the 95th 8 / 14; 400 logs
+counted: 3,894 seconds
+
+$ python docs/caps.py counted ZIP "orders in 5%, sigma 1"
+ope_checks of commit bd3bb203b6d29d90addfc4f2447025dd0b3e6aea, Python 3.13.18, numpy 2.5.5; 4 CPUs
+counted, orders in 5%, sigma 1, 0 orders or more of the rare action: as they are 4 / 27; at the 99th percentile 3 / 38; at the 95th 5 / 36; 753 logs
+counted, orders in 5%, sigma 1, 25 orders or more of the rare action: as they are 3 / 19; at the 99th percentile 5 / 17; at the 95th 6 / 14; 422 logs
+counted, orders in 5%, sigma 1, 50 orders or more of the rare action: as they are 7 / 25; at the 99th percentile 6 / 23; at the 95th 5 / 17; 414 logs
+counted, orders in 5%, sigma 1, 100 orders or more of the rare action: as they are 9 / 22; at the 99th percentile 10 / 16; at the 95th 13 / 12; 411 logs
+counted: 4,018 seconds
+
+$ python docs/caps.py counted ZIP "orders in 5%, sigma 1.5"
+ope_checks of commit bd3bb203b6d29d90addfc4f2447025dd0b3e6aea, Python 3.13.18, numpy 2.5.5; 4 CPUs
+counted, orders in 5%, sigma 1.5, 0 orders or more of the rare action: as they are 1 / 3; at the 99th percentile 2 / 22; at the 95th 3 / 31; 733 logs
+counted, orders in 5%, sigma 1.5, 25 orders or more of the rare action: as they are 2 / 12; at the 99th percentile 3 / 24; at the 95th 3 / 14; 428 logs
+counted, orders in 5%, sigma 1.5, 50 orders or more of the rare action: as they are 2 / 19; at the 99th percentile 2 / 15; at the 95th 5 / 7; 432 logs
+counted, orders in 5%, sigma 1.5, 100 orders or more of the rare action: as they are 2 / 25; at the 99th percentile 9 / 16; at the 95th 11 / 20; 407 logs
+counted: 3,732 seconds
+
+$ python docs/caps.py counted ZIP "orders of docs/retail.py"
+ope_checks of commit bd3bb203b6d29d90addfc4f2447025dd0b3e6aea, Python 3.13.18, numpy 2.5.5; 4 CPUs
+counted, orders of docs/retail.py, 0 orders or more of the rare action: as they are 0 / 13; at the 99th percentile 3 / 41; at the 95th 7 / 46; 938 logs
+counted, orders of docs/retail.py, 25 orders or more of the rare action: as they are 1 / 8; at the 99th percentile 2 / 28; at the 95th 1 / 18; 410 logs
+counted, orders of docs/retail.py, 50 orders or more of the rare action: as they are 2 / 12; at the 99th percentile 5 / 24; at the 95th 5 / 15; 368 logs
+counted, orders of docs/retail.py, 100 orders or more of the rare action: as they are 2 / 17; at the 99th percentile 7 / 23; at the 95th 9 / 13; 376 logs
+counted, orders of docs/retail.py, 200 orders or more of the rare action: as they are 3 / 15; at the 99th percentile 5 / 6; at the 95th 2 / 3; 308 logs
+counted: 2,409 seconds
