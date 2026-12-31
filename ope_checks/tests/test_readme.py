@@ -1026,13 +1026,49 @@ def test_the_figures_on_a_cap_on_real_orders_are_those_of_their_record():
             for x, kind in zip(row, kinds, strict=True)
         ]
         assert f"  | {users} | {' | '.join(shown)} |\n" in text
-    few, many = (
-        [f"{x / k:.1%}" for x in wrong[n, "as much"]]
-        for n, k in (("10,000", 1_000), ("50,000", 400))
+
+
+def test_the_figures_on_when_to_cap_are_those_of_their_record():
+    rows = re.findall(
+        r"^counted, (.*), (\d+) orders or more of the rare action: as they are (\d+) / (\d+); at "
+        r"the 99th percentile (\d+) / (\d+); at the 95th (\d+) / (\d+); (\d+) logs$",
+        (DOCS / "caps.txt").read_text(encoding="utf-8"),
+        re.M,
     )
+    shops = list(dict.fromkeys(row[0] for row in rows))
+    assert len(shops) == 5 and sum(int(row[-1]) for row in rows) == 11_200
+
+    def pooled(shop, least, below=math.inf):
+        """As they are, at the 99th and at the 95th, better and worse for each, and the logs."""
+        found = [
+            [*map(int, row[2:])] for row in rows if row[0] == shop and least <= int(row[1]) < below
+        ]
+        return [sum(x) for x in zip(*found, strict=True)]
+
+    def helps(least, i):  # the rule of D039
+        for counts in (pooled(shop, least) for shop in shops):
+            if not counts or sum(counts[i : i + 2]) > sum(counts[:2]):
+                return False
+            if max(counts[i : i + 2]) > 0.06 * counts[-1]:
+                return False
+        return True
+
+    steps = sorted({int(row[1]) for row in rows})
+    assert next(n for n in steps if helps(n, 4)) == 50 and not any(helps(n, 2) for n in steps)
+    text = (DOCS / "intervals.md").read_text(encoding="utf-8")
+    shown = text.split("| Fewer than 50 orders of the action |")[1].split("\n\n")[0].splitlines()
+    before, after = [], []
+    for shop, line in zip(shops, shown[2:], strict=True):
+        few, many = pooled(shop, 0, 50), pooled(shop, 50)
+        a, b, c, d = (sum(x) for x in (few[:2], few[4:6], many[:2], many[4:6]))
+        assert a < b and line.endswith(
+            f" | {a} of {few[-1]:,}, capped {b} | {c} of {many[-1]:,}, capped {d} |"
+        )
+        before.append(c / many[-1])
+        after.append(d / many[-1])
     assert (
-        f"on real orders wrong directions rose from {few[0]} to {few[1]} with 10,000 users, and "
-        f"fell from {many[0]} to {many[1]} with 50,000"
+        f"in five shops wrong directions then came on {min(after):.0%} to {max(after):.0%} of logs "
+        f"in place of {min(before):.0%} to {max(before):.0%}. With fewer the cap made them more."
     ) in README.read_text(encoding="utf-8")
 
 

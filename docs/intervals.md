@@ -84,8 +84,20 @@ What it still gets wrong, and how often. Where no other run is named, the counts
   | 1% | 1 of 2,000 | 12 of 2,000 | 65 of 2,000 | not run |
   | 2% | 14 of 2,000 | 56 of 2,000 | 118 of 2,000 | 79 of 1,000 |
 
-  The shop of 100,000 users was added when the others had been seen. With "target_better" it had a direction on 88 of 1,000 logs, the most of all.
-- What a cap on the orders does. It gives more directions, right ones and in small shops wrong ones too ([D039](DECISIONS.md)). On the orders of a wholesaler, each cut at the 99th percentile of earlier ones, with a new policy that always takes an action at 2%, users and hours both gave a direction on so many logs ([retail.txt](retail.txt)):
+  The shop of 100,000 users was added when the others had been seen. With "target_better" it had a direction on 88 of 1,000 logs, the most of these.
+- What a cap on the orders does. Where the action that the new policy prefers brought 50 orders or more, a cap at the 95th percentile of earlier orders left fewer wrong directions in each of five shops. Where it brought fewer, the cap made them more ([D039](DECISIONS.md)). So fix the cap before the log and from other orders, count the rows with an order of that action, and use the cap only from 50 on. In these shops both policies earn the same, and the action had a probability of 2%, in those with a sigma for half of the users. A direction came by users on so many logs ([caps.txt](caps.txt)):
+
+  | The shop | Fewer than 50 orders of the action | 50 or more |
+  |---|---|---|
+  | Orders in 10% of the rows, 1 in 100 of them 30 times as large | 6 of 1,166, capped 38 | 161 of 1,234, capped 53 |
+  | Orders in 5%, 1 in 50 of them 20 times as large | 38 of 1,172, capped 41 | 144 of 1,228, capped 68 |
+  | Orders in 5%, sigma 1 | 53 of 1,175, capped 61 | 63 of 825, capped 47 |
+  | Orders in 5%, sigma 1.5 | 18 of 1,161, capped 51 | 48 of 839, capped 43 |
+  | The orders of the wholesaler | 22 of 1,348, capped 72 | 51 of 1,052, capped 47 |
+
+  In the last two shops it hardly moved, and with a sigma of 1.5 the logs with 100 orders or more had 27 of 407 without the cap and 31 with it. The cap has to lie below the bulk orders. Where 1 in 50 is one, the 99th percentile lies among them, and with a cap there it was still 104 of 1,228. The verdict is then on income up to the cap: what larger orders bring above it is left out, so say so, and look at these orders by themselves.
+
+  A cap brings more right directions as well. On the orders of the wholesaler, each cut at the 99th percentile of earlier ones, with a new policy that always takes an action at 2%, users and hours both gave a direction on so many logs ([retail.txt](retail.txt)):
 
   | Users | Both earn the same | Called worse, and it earns 20% less | Called worse, and it earns half |
   |---|---|---|---|
@@ -103,14 +115,14 @@ What it still gets wrong, and how often. Where no other run is named, the counts
   | 50,000, 1.5, 2% | 74 of 1,000, capped 64 | 375 of 500, capped 488 |
   | 100,000, 1.5, 2% | 88 of 1,000, capped 62 | 439 of 500, capped 500 |
 
-  In two shops a few orders are bulk orders. Both have 20,000 users, who all get the action that the new policy always takes at 2%. Each order was cut at the 99th or the 95th percentile of 1,000 earlier ones ([caps.txt](caps.txt)):
+  Two shops with a few bulk orders have 20,000 users each, who all get the action that the new policy always takes at 2%. Each order was cut at the 99th or the 95th percentile of 1,000 earlier ones ([caps.txt](caps.txt)):
 
   | Orders in the rows, and their sizes | A direction, though both earn the same | Called worse, and it earns half |
   |---|---|---|
   | 10%, 1 in 100 of them 30 times as large | 348 of 2,000, capped 108 or 77 | 296 of 500, capped 488 or 500 |
   | 5%, 1 in 50 of them 20 times as large | 292 of 2,000, capped 248 or 101 | 264 of 500, capped 347 or 500 |
 
-  The first is the most of all shops tried. A policy with twice the orders was called better on all logs of the five shops above, capped or not. Fix the cap before the log and from other orders. The verdict is then on income up to the cap: what larger orders bring above it is left out, so say so, and look at these orders by themselves.
+  The first is the most of all shops tried. A policy with twice the orders was called better on all logs of the five simulated shops of the table before, capped or not.
 - What the rule on orders of different sizes holds back. A new policy earned less by an action at 2% for half of the users, with orders in 5% of the rows and a sigma of 1. It was called worse on so many of 1,000 logs, with the rule and without it ([orders.txt](orders.txt)):
 
   | The new policy earns | 2,000 users | 5,000 users | 10,000 users |
