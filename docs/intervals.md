@@ -21,6 +21,30 @@ This installs the newest [release](https://github.com/sHyanorn/ope-checks/releas
 
 A value it cannot take stops the construction with a message that names the column and the first row, as in `propensity[12] is 0.0: a propensity must be above 0 and at most 1`.
 
+## Make the new policy from other users
+
+A policy that was made from a log looks better on that log than it is, since it shows what was lucky there. The log does not say where `target` comes from, so no `reason` can warn of it. Make the policy from some of the users, and judge it on the others:
+
+```python
+users = df.user_id.drop_duplicates()
+makes = df.user_id.isin(users.sample(frac=0.5, random_state=7))
+# make the new policy from df[makes] alone, and the log to compare from df[~makes]
+```
+
+The same goes for a model that is trained on the log. In the runs of the table all four actions earned the same, so that every direction was wrong. The new policy showed each group of users the action with the most clicks a row. `target_better` and `target_worse` came by users on so many of 1,000 logs ([picked.txt](picked.txt), [D043](DECISIONS.md)):
+
+| Users in the log | Groups | Judged on the same log | With `looks=5` | Made from half of the users, judged on the others | With `looks=5` |
+|---|---|---|---|---|---|
+| 5,000 | 10 | 999 / 0 | 947 / 0 | 12 / 21 | 2 / 3 |
+| 20,000 | 10 | 999 / 0 | 956 / 0 | 15 / 21 | 7 / 1 |
+| 5,000 | 1 | 80 / 0 | 11 / 0 | 12 / 29 | 2 / 7 |
+| 20,000 | 1 | 68 / 0 | 8 / 0 | 19 / 25 | 4 / 4 |
+
+On the log that it was made from, the policy for ten groups seemed to earn 20.0% more in the median with 5,000 users and 9.9% with 20,000. More users make this smaller and the verdict no better. `looks` does not make up for it either, since four actions in ten groups are a million policies to pick from.
+
+- A later period with the same users is enough where every row draws its action anew. A policy for ten groups was made from the first of two weeks and judged on the second, and got a wrong direction on 39 of 1,000 logs with 5,000 users and on 41 with 20,000. Where each user kept the first action, `target_better` came on 45 and 68, and `target_worse` on 7 and 6: those who like to click are in both weeks with the same action. Judge on other users there.
+- Policies that were there before the log are another matter: each counts as a look. Of ten of them, the one that earned most in the log got `target_better` on 174 of 1,000 logs with 5,000 users and on 171 with 20,000, and with `looks=10` on 19 and 25. Its gain still looks larger than it is, by 8.0% and 4.0% in the median.
+
 ## `compare_policies`
 
 `compare_policies(log, *, minutes, current=None, cost=None, segment=None, start=None, looks=1, n_replicates=10_000, seed=None)`
@@ -31,7 +55,7 @@ It estimates what the target and the current policy earn a row, each by IPS and 
 - `current` is the current policy's probability of the logged action of each row, in [0, 1]. Without it the current policy is the one that made the log, whose weights are 1 and whose value is the mean reward.
 - `cost` is what the action of each row cost, 0 or more and known when it was taken. Every number is then of the reward less the cost, and the rewards are counted without it. Leave it out of `reward`: in there it counts as a small reward or loss of its own. A discount that is paid only with an order is known after it and belongs in `reward`.
 - `segment` is a label for each row: the group by which the logging policy chose its probabilities, such as the user's group at that time, or the period if the policy changed during the log. It must be fixed before the action is drawn. The mean weights are then judged in each segment too.
-- `looks` is how often at most you will ask this question, fixed before the first time, as when the log grows and you read it again. The interval of the difference is then one of 1 - 0.05 / `looks`, 99% with `looks=5`, so that the chances of a wrong direction at each look add up to those of one ([D038](DECISIONS.md)). Give the same number each time, and stop at the first direction. Several new policies that you compare with the current one count as well: three policies read twice are six looks. With more looks than you said this no longer holds. With many looks raise `n_replicates`, since the ends then rest on few resamples.
+- `looks` is how often at most you will ask this question, fixed before the first time, as when the log grows and you read it again. The interval of the difference is then one of 1 - 0.05 / `looks`, 99% with `looks=5`, so that the chances of a wrong direction at each look add up to those of one ([D038](DECISIONS.md)). Give the same number each time, and stop at the first direction. Several new policies that you compare with the current one count as well, if you had them before the log: three policies read twice are six looks. A policy that was made from the log needs [other users](#make-the-new-policy-from-other-users), and no number of looks makes up for that. With more looks than you said this no longer holds. With many looks raise `n_replicates`, since the ends then rest on few resamples.
 
 It returns `Comparison(verdict, reason, ips, snips, blocks, seed)`. `ips` and `snips` are each a `Difference(target, current, difference, low, high)`, whose last two are the ends of the interval of the difference, a 95% one without `looks`. SNIPS leaves out resamples without weight. `blocks` is the number of blocks or impressions that a replicate draws.
 

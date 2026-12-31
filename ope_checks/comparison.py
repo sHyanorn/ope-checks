@@ -104,6 +104,9 @@ def compare_policies(
     logged action of each row, another one. Both are estimated on the same resamples, of blocks
     of `minutes` from `start` on or of impressions, as `block_interval` draws them.
 
+    Make the target from other users than those of `log`. A policy that was picked from the log
+    that judges it looks better there than it is, no `reason` says so, and `looks` is no remedy.
+
     `cost` is what the action of each row costs, known when it is taken: the numbers are then of
     the reward less the cost, and the rewards are counted without it. `segment` names the group of
     each row by which the logging policy chose its probabilities, such as a group of users or a
