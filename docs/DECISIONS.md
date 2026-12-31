@@ -582,3 +582,33 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   - Of the 90,600 logs of `rewards` in D021 128 went from a direction to "cannot_tell", 90 of them from the right one
   - In `right` of docs/sizes.py, where the new policy sells half as much and refunds differ in size, 234 of 295, 932 of 945 and 547 of 616 right directions stay. Where only an action at 5% for 15% of the users brings half the orders it is 8 of 36 with 2,000 users and 15 of 51 with 10,000. Where it sells a fifth more and refunds are a fifth of the orders it is 101 of 115 with 10,000 users. No other cell loses more than 3
 - One part of `right` of docs/sizes.py was started twice, since the first start was cut off when its time was up. It gave no result, and the second took the same seeds
+
+## D038 Several looks at one question share the 5%
+- Date: 2026-12-31, registered before any run of it but the trials below
+- Where it comes from: README said to read the verdict once, and `reason` said to log more where it was "cannot_tell". A first user did both, on real logs that began with 2,000 users and doubled up to 64,000. By users alone 15 of 97 logs of policies that earn the same gave a direction at some look, and 26 of 94 with a cap on the orders
+- Decision: `compare_policies` takes `looks`, how often this question is asked at most, fixed before the first time
+  - The interval of the difference is one of 1 - 0.05 / `looks`, and so is the one that takes the rows of an impression together. `reason` names the level
+  - Nothing else changes: not the counts of D021, D031 and D037, and not the checks for a fault. With `looks=1`, the default, every number stays
+- Rationale: the chances of a wrong direction at each look add up to 5% at most where every interval holds its level, however much the looks have in common. So the log can grow between two looks by any factor, and one can stop at the first direction. The same holds for several new policies that are compared with one: each is a look
+- Alternatives:
+  - only to say "read it once": then "cannot_tell", the most common verdict, leaves nothing to do
+  - boundaries that spend less at the first looks: they need the size of every look in advance
+  - the counts of D031 at the same level: a log hides the rewards of an action at one size and hardly at twice that size, so that these chances do not add up over the looks. The trials below need no change there
+- Rule for the run, fixed before it: `python docs/looks.py equal right width`, with seeds [20270117, ...] used by no run, and `python docs/orders.py same` with the commit before this one in BEFORE
+  1. `equal`: policies that earn the same, in logs that grow from 2,000 users to 4,000, 8,000, 16,000 and 32,000 and are read each time, by users, with `looks=5`. Each wrong direction for itself is the first one on at most 45 of 1,000 logs with clicks and on at most 60 with orders of different sizes. These are the lines of D031 and D037 for one look. They hold here in all six worlds without a cap, also where the rare action brings 30 orders or more
+  2. `same`: without `looks` the verdict, every number and `reason` are those of the package before, on 1,000 logs each of the eleven kinds
+  - Reported without a line: `right`, the logs with the right direction at each look where the new policy earns about 20% less, 20% more and half, with `looks=5` and without `looks`
+  - Reported without a line: one of the worlds of `equal` with every order cut at the 99th percentile of 1,000 earlier ones. And `width`, whether four times as many users about halve the interval with `looks=5` too, as `reason` says
+  - If a line is not met this entry says which and by how much, and whether D038 stays is decided then. No line is moved
+- Known from the trials, on 400 logs each with other seeds, as `target_better` and `target_worse`:
+
+  | The world | Five looks with `looks=5` | Five looks without | The last look alone |
+  |---|---|---|---|
+  | Clicks | 3 / 4 | 23 / 22 | 4 / 7 |
+  | Clicks, an action at 2% for 15% of the users | 4 / 4 | 17 / 14 | 5 / 8 |
+  | Orders with a sigma of 1, actions that all got often | 6 / 16 | 25 / 42 | 6 / 14 |
+  | Orders with a sigma of 1, an action at 2% for half | 0 / 18 | 7 / 40 | 1 / 21 |
+  | The same with an action at 5% | 4 / 15 | 8 / 40 | 4 / 7 |
+  | Orders with a sigma of 1.5, an action at 2% for half | 0 / 10 | 3 / 25 | 1 / 18 |
+
+  - Where the new policy earns about a fifth less, on 200 logs with orders with a sigma of 1 and an action at 2%, five looks with `looks=5` found it in 89 and the last look alone, without `looks`, in 91. At the last look it was 66 with `looks=5`. With clicks and 4,000 users it was 130 with `looks=5` and 163 without, and from 16,000 users on nearly all

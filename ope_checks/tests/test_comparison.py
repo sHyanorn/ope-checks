@@ -87,6 +87,25 @@ def test_the_verdict_names_the_policy_that_earns_more(minutes):
     assert max(worse.ips.high, worse.snips.high) < 0
 
 
+@pytest.mark.parametrize("looks, level", [(1, "95%"), (5, "99%")])
+def test_each_of_several_looks_takes_its_share_of_the_5_percent(looks, level):
+    columns, _ = shop()
+    got = judged(columns, looks=looks)
+    new, old = (
+        block_interval(Log(**columns | x), minutes="impressions", n_replicates=500, seed=1)
+        for x in ({}, {"target": columns["propensity"]})
+    )
+    tail = 2.5 / looks
+    apart = np.percentile(new.replicates - old.replicates, [tail, 100 - tail])
+    assert (got.ips.low, got.ips.high) == pytest.approx(tuple(apart))
+    assert got.reason.startswith(f"the {level} intervals")
+    # with the rows of a user together too: here the difference lies 1.96 errors from 0, not 2.58
+    columns, _ = shop(1, users=600, effect=0.15, kept=True)
+    got = judged(columns, 60, looks=looks)
+    assert min(got.ips.low, got.snips.low) > 0
+    assert (got.verdict == "target_better") == (looks == 1)
+
+
 def test_a_difference_that_can_lie_on_either_side_of_0_gives_no_direction():
     columns, _ = shop(effect=0)
     got = judged(columns)
@@ -781,6 +800,7 @@ def test_blocks_of_time_give_no_direction_that_users_who_keep_an_action_do_not()
         ({"cost": [0.0, -1.0]}, r"cost\[1\] is -1.0: a cost must be 0 or more"),
         ({"segment": [0]}, "segment has 1 rows and reward 1200"),
         ({"n_replicates": 99}, "n_replicates must be at least 100, got 99"),
+        ({"looks": 0}, "looks must be at least 1, got 0"),
     ],
 )
 def test_arguments_that_cannot_be_used_are_refused(arguments, message):
