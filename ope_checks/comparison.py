@@ -4,6 +4,7 @@ import datetime
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
+from statistics import NormalDist
 from typing import Any, Literal
 
 import numpy as np
@@ -26,7 +27,6 @@ from ope_checks.intervals import (
     unusable,
 )
 from ope_checks.log import Log, _column, _first, _numbers, codes, indexes
-from ope_checks.moments import Z
 
 # What a direction needs (docs/DECISIONS.md, D021): this many units in which the policies differ,
 # as large an effective sample size of each, as many rows in which they differ, and rewards there.
@@ -56,7 +56,8 @@ SPARE = 1.25  # a log just as long as the counts ask for falls short again about
 @dataclass(frozen=True)
 class Difference:
     """What `target` and `current` earn a row by one estimator, and `difference`, the first less
-    the second, with the ends of its 95% interval over the resamples that both share."""
+    the second, with the ends of its interval over the resamples that both share. It is a 95%
+    interval, and with `looks` one of 1 - 0.05 / `looks`."""
 
     target: float
     current: float
@@ -69,7 +70,7 @@ class Difference:
 class Comparison:
     """Whether the target beats the current policy, why, and by how much.
 
-    `verdict` is "target_better" or "target_worse" where the 95% intervals of the difference by
+    `verdict` is "target_better" or "target_worse" where the intervals of the difference by
     IPS and by SNIPS lie on that side of 0 and the log holds enough to rest it on, "cannot_tell"
     where the log leaves it open, which does not say that the policies are equal, and
     "unreadable" where something looks wrong in the log and no number here can be trusted.
@@ -93,6 +94,7 @@ def compare_policies(
     cost: ArrayLike | None = None,
     segment: ArrayLike | None = None,
     start: float | np.datetime64 | datetime.datetime | None = None,
+    looks: int = 1,
     n_replicates: int = 10_000,
     seed: int | Sequence[int] | None = None,
 ) -> Comparison:
@@ -106,12 +108,21 @@ def compare_policies(
     the reward less the cost, and the rewards are counted without it. `segment` names the group of
     each row by which the logging policy chose its probabilities, such as a group of users or a
     period: propensities that hold on the whole log and not in a group show in no other way.
+
+    `looks` is how often this is asked at most, fixed before the first time, as when the log grows
+    from one look to the next. You can then stop at the first direction: the intervals of the
+    difference are wider, so that all looks together find a direction where there is none about as
+    rarely as one look does.
     """
     if log.propensity is None:
         raise ValueError("the log needs propensity and target")
     n_replicates = _integer("n_replicates", n_replicates)
     if n_replicates < 100:
         raise ValueError(f"n_replicates must be at least 100, got {n_replicates}")
+    looks = _integer("looks", looks)
+    if looks < 1:
+        raise ValueError(f"looks must be at least 1, got {looks}")
+    tail = 2.5 / looks  # % on each side
     seed, n, one = _seed(seed), len(log), np.ones(len(log))
     weights = {"target": log.weight, "current": one}
     if current is not None:
@@ -159,7 +170,7 @@ def compare_policies(
             values.append(float(ratio(s.sum(axis=0)[of], name)))
             replicates.append(ratio(drawn[:, of], name))
             own[policy].append(np.nanpercentile(replicates[-1], [2.5, 97.5]))
-        low, high = map(float, np.nanpercentile(replicates[0] - replicates[1], [2.5, 97.5]))
+        low, high = map(float, np.nanpercentile(replicates[0] - replicates[1], [tail, 100 - tail]))
         found[name] = Difference(values[0], values[1], values[0] - values[1], low, high)
         sides[name] = int(low > 0) - int(high < 0)
 
@@ -248,7 +259,7 @@ def compare_policies(
         if not _alike(np.abs(log.reward - usual)):
             reason += "; with rewards of different sizes it can take far more"
         return told("cannot_tell", reason)
-    if len(units) > 1 and not _by_ids(found, new, now, gain, ids):
+    if len(units) > 1 and not _by_ids(found, new, now, gain, ids, tail):
         return told(
             "cannot_tell",
             "the rows of an impression depend on each other over more than a block, and by "
@@ -284,7 +295,9 @@ def compare_policies(
             return told("cannot_tell", reason)
     where, verdict = ("above", "target_better") if side > 0 else ("below", "target_worse")
     return told(
-        verdict, f"the 95% intervals of the difference by IPS and by SNIPS both lie {where} 0"
+        verdict,
+        f"the {100 - 2 * tail:.4g}% intervals of the difference by IPS and by SNIPS both lie "
+        f"{where} 0",
     )
 
 
@@ -472,13 +485,14 @@ def _lacks(reward, usual, apart, units, side, near, longer, ask):
     return text
 
 
-def _by_ids(found, new, now, gain, ids):
-    """Whether the difference by each estimator also lies 1.96 standard errors from 0 with the
-    rows of an impression taken together."""
+def _by_ids(found, new, now, gain, ids, tail):
+    """Whether the normal interval of the difference by each estimator, with `tail` % on each side,
+    lies on one side of 0 too with the rows of an impression taken together."""
+    z = NormalDist().inv_cdf(1 - tail / 100)
     for name, d in found.items():
         by = [np.ones(len(w)) if name == "ips" else w for w in (new, now)]
         parts = (new * gain - d.target * by[0]) / by[0].sum()
         parts = parts - (now * gain - d.current * by[1]) / by[1].sum()
-        if abs(d.difference) <= Z * math.sqrt((np.bincount(ids, parts) ** 2).sum()):
+        if abs(d.difference) <= z * math.sqrt((np.bincount(ids, parts) ** 2).sum()):
             return False
     return True
