@@ -662,3 +662,20 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
 - Date: 2026-12-31
 - Decision: a count names both what the log holds and what that is worth, as in "it holds 26,615 rewards other than 0 where the two policies differ, which tell as much as about 1 of equal weight". It said "about 1 rewards other than 0", and a first user with that many clicks could not make sense of it. "Four times as many users would about halve it" is now said of amounts too, with the warning that it can take far more. D032 had left it out there, and the reader was left with an interval and no next step
 - No verdict and no number changes
+
+## D043 A new policy is judged by users that it was not made from
+- Date: 2026-12-31
+- Where it comes from: a reader took a log in which all actions earn the same, gave each of ten groups its most clicked action, and compared this policy on that log. It was "target_better" on 300 of 300 logs. No text here said a word of it, and a new user is likely to do just that
+- Decision: README, docs/intervals.md and the text of `compare_policies` say to make the policy from other users than those that judge it, and how to part them. README says that `looks` is no remedy, and counts as looks only policies that were there before the log. The package does not change
+- Rationale: `target` holds numbers, and the log does not say where they come from. So no rule can see it, and no `reason` can warn
+- Alternatives:
+  - to judge on a later period with the same users: that is enough where every row draws an action, and not where users keep theirs
+  - to count every policy that could have been picked as a look: four actions in ten groups are 1,048,576 policies
+  - a function that parts the log: two lines of pandas do
+- The run, without a line: `python docs/picked.py made weeks ready`, with seeds [20270119, ...] used by no run ([picked.txt](picked.txt)). All actions earn the same, on 1,000 logs each of 5,000 and of 20,000 users, read by users
+  - Made for ten groups and judged on the same log: "target_better" on 999 and 999 logs, and on 947 and 956 with `looks=5`. The gain seemed to be 20.0% and 9.9% in the median. By users and hours both it was 999 and 998
+  - Made from half of the users and judged on the others: a direction on 33 and 36, and on 5 and 8 with `looks=5`
+  - One action for all users: "target_better" on 80 and 68 on the same log, and a direction on 41 and 44 by halves
+  - Made from the first of two weeks and judged on the second, with the same users: a direction on 39 and 41 where every row draws an action. Where each user keeps one, "target_better" on 45 and 68, and "target_worse" on 7 and 6
+  - The best of ten policies that were there before: "target_better" on 174 and 171, and on 19 and 25 with `looks=10`
+- README keeps to its length. The figure of chance by worlds and the action that a part of the users never got now stand in docs/intervals.md alone

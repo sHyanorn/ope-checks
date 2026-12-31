@@ -81,6 +81,8 @@ def test_the_python_blocks_run_on_a_log_of_their_columns(tmp_path, monkeypatch, 
     assert d.low < d.difference < d.high and result.verdict == "cannot_tell"
     # for amounts, the count that says how far to trust the interval
     run_blocks(DOCS / "intervals.md", names)
+    makes, judges = (set(df.user_id[x]) for x in (names["makes"], ~names["makes"]))
+    assert len(makes) == len(judges) == 150 and not makes & judges
     money = names["money"]
     assert money.low < money.estimate < money.high
     said = f"{money.high:.4f}, on about {money.equal_rewards:,.0f} equal rewards\n"
@@ -685,7 +687,6 @@ def test_the_figures_on_wrong_directions_are_those_of_their_record():
     assert f"on {right[0]} of 1,200 logs, and with right probabilities on {right[1]}." in text
     rare = "segments, (iii) never sent, second world, an action at 1%"
     wrong = cells[rare, few, "ours"][0]
-    assert f"on {wrong} of 200 logs of 2,000 users" in readme
     assert f"wrong on {wrong} of 200 logs" in text
     larger = [
         row
@@ -728,7 +729,6 @@ def test_the_figures_on_wrong_directions_are_those_of_their_record():
 
 
 def test_the_figures_on_rare_actions_are_those_of_their_record():
-    readme = README.read_text(encoding="utf-8")
     text = (DOCS / "intervals.md").read_text(encoding="utf-8")
     unseen = (DOCS / "unseen.txt").read_text(encoding="utf-8")
     sizes = (DOCS / "sizes.txt").read_text(encoding="utf-8")
@@ -737,10 +737,6 @@ def test_the_figures_on_rare_actions_are_those_of_their_record():
         int(a) + int(b)
         for a, b in re.findall(r"^equal, .+: (\d+) / (\d+) / .* of 1,000$", orders, re.M)
     ]
-    assert (
-        f"on {min(worlds) / 1_000:.0%} to {max(worlds) / 1_000:.0%} of the logs in each of "
-        f"{len(worlds)} kinds"
-    ) in readme
     assert f"on {min(worlds)} to {max(worlds)} of 1,000 logs in each of {len(worlds)} " in text
     fewer = dict(
         re.findall(
@@ -1147,3 +1143,55 @@ def test_the_figures_on_a_few_mailings_are_those_of_their_record():
     for users in ("2,000", "10,000"):
         few, (alone, both) = moved["8", users][0], moved["56", users]
         assert f"  | {users} | {few} | {alone} | {both} |\n" in text
+
+
+def test_the_figures_on_policies_picked_from_their_log_are_those_of_their_record():
+    found = {}
+    for what, groups, users, looks, better, worse, gain in re.findall(
+        r"^\w+, (.*), groups=(\d+), ([\d,]+) users, looks=(\d+): (\d+) / (\d+) by users, .* by "
+        r"both; gain \+?(-?[\d.]+)%$",
+        (DOCS / "picked.txt").read_text(encoding="utf-8"),
+        re.M,
+    ):
+        found[what, groups, users, looks] = int(better), int(worse), gain
+    assert len(found) == 24
+    text = (DOCS / "intervals.md").read_text(encoding="utf-8")
+    readme = README.read_text(encoding="utf-8")
+    same, half = "the same log", "the other half of the users"
+    sizes = ("5,000", "20,000")
+    for groups in ("10", "1"):
+        for users in sizes:
+            cells = [found[what, groups, users, looks] for what in (same, half) for looks in "15"]
+            shown = " | ".join(f"{better:,} / {worse}" for better, worse, _ in cells)
+            assert f"\n| {users} | {groups} | {shown} |\n" in text
+    gains = [found[same, "10", users, "1"][2] for users in sizes]
+    assert (
+        f"seemed to earn {gains[0]}% more in the median with 5,000 users and {gains[1]}% with "
+        "20,000. More"
+    ) in text
+    a, b = (f"{float(x):.0f}%" for x in gains)
+    assert f"seemed to earn {a} more with 5,000 users and {b} with 20,000, but earned the" in readme
+    halves = [sum(found[half, "10", users, "1"][:2]) for users in sizes]
+    assert (
+        f"got `target_better` on {found[same, '10', '5,000', '1'][0]} of 1,000 logs that it was "
+        f"made from. By halves a direction came on up to {max(halves)}."
+    ) in readme
+    anew, stays = (
+        [found[f"an action {how}", "10", users, "1"][:2] for users in sizes]
+        for how in ("for every row", "that stays")
+    )
+    assert (
+        f"on {sum(anew[0])} of 1,000 logs with 5,000 users and on {sum(anew[1])} with 20,000. Where"
+    ) in text
+    assert (
+        f"`target_better` came on {stays[0][0]} and {stays[1][0]}, and `target_worse` on "
+        f"{stays[0][1]} and {stays[1][1]}: those who"
+    ) in text
+    once, ten = (
+        [found["the best of ten", "10", users, looks] for users in sizes] for looks in ("1", "10")
+    )
+    assert (
+        f"on {once[0][0]} of 1,000 logs with 5,000 users and on {once[1][0]} with 20,000, and with "
+        f"`looks=10` on {ten[0][0]} and {ten[1][0]}. Its gain still looks larger than it is, by "
+        f"{once[0][2]}% and {once[1][2]}% in the median"
+    ) in text
