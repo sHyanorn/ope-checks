@@ -1,4 +1,5 @@
 import math
+import re
 
 import numpy as np
 import pytest
@@ -683,6 +684,73 @@ def test_the_columns_of_the_current_policy_are_judged_too():
     assert "at the current column (the current policy's probability" in got.reason
 
 
+def mails(p, rows=3_000, lacking=True, propensity=None):
+    """A log of a shop that sends nothing or one of the mails with the probabilities `p`, which do
+    nothing. The new policy sends the first to those who buy more. With `lacking` the rows of users
+    who got nothing are missing, and the mean weight of the new policy is about 1."""
+    rng = np.random.default_rng(3)
+    a = rng.choice(len(p), 20 * rows, p=p)
+    a = a[a > 0][:rows] if lacking else a[:rows]
+    buyer = rng.random(rows) < (1 - p[0] if lacking or propensity else 0.5)
+    return {
+        "reward": rng.random(rows) < np.where(buyer, 0.15, 0.05),
+        "time": rng.random(rows) * 28 * 86_400,
+        "propensity": np.full(rows, propensity) if propensity else np.array(p)[a],
+        "target": buyer if propensity else np.where(a == 0, ~buyer, buyer & (a == 1)),
+        "action": np.array(["none", "mail", "text"])[a],
+        "impression": np.arange(rows),
+    }
+
+
+@pytest.mark.parametrize("minutes", ["impressions", 60])
+@pytest.mark.parametrize(
+    "columns, least",
+    [
+        (mails((0.5, 0.5)), 1.9),
+        (mails((0.1, 0.9)), 1.1),
+        (mails((0.5, 0.25, 0.25)), 1.9),
+        (mails((0.9, 0.1), lacking=False, propensity=0.1), 8.5),
+    ],
+)
+def test_an_action_that_the_log_shows_too_often_is_named(minutes, columns, least):
+    got = judged(columns, minutes)
+    said = re.match(
+        r"the log shows action (\w+) too often: 1 / `propensity` over its rows sums to ([\d.]+) "
+        r"times the number of rows, and right probabilities keep it below ([\d.]+)\. ",
+        got.reason,
+    )
+    assert got.verdict == "unreadable" and said
+    sums = {
+        a: ((columns["action"] == a) / columns["propensity"]).mean()
+        for a in np.unique(columns["action"])
+    }
+    assert sums[said[1]] == max(sums.values()) == pytest.approx(float(said[2]), abs=6e-4)
+    assert least < float(said[2]) < 10 and 1 < float(said[3]) < float(said[2])
+    for cause in ("the propensity column", "rows with other actions that are missing"):
+        assert cause in got.reason
+    # only the action can tell, and no other fault is found
+    assert judged(columns | {"action": None}, minutes).verdict != "unreadable"
+
+
+def test_an_action_that_the_log_shows_seldom_or_by_chance_is_not_named():
+    # rows of each action as often as its probability says
+    assert judged(mails((0.5, 0.5), lacking=False)).verdict != "unreadable"
+    # an action that can be taken in some rows only: its sum is far below 1
+    columns, group = shop()
+    assert judged(columns | {"action": 3 * group + columns["action"]}).verdict == "target_better"
+    # 20 users with 50 rows each who keep one of ten actions, and five of them the same one
+    columns = {
+        "reward": np.arange(1_000) % 20 == 0,
+        "time": np.arange(1_000) * 600.0,
+        "propensity": np.full(1_000, 0.1),
+        "target": np.full(1_000, 0.1),
+        "action": np.repeat(np.r_[np.zeros(5), np.arange(15) % 9 + 1], 50).astype(int),
+        "impression": np.repeat(np.arange(20), 50),
+    }
+    assert "too often" not in judged(columns).reason
+    assert "too often" in judged(columns | {"impression": np.arange(1_000)}).reason
+
+
 def written(factor, plus=0.95, minus=0.95):
     """A log of 4,000 rows whose target is written `factor` times too high, which moves IPS and not
     SNIPS. Its two actions bring a reward in the shares `plus` and `minus` of the rows."""
@@ -723,7 +791,7 @@ def test_copies_of_rewarded_rows_are_unreadable():
     assert got.verdict == "unreadable" and "are exact copies of another" in got.reason
 
 
-def test_copies_among_items_shown_together_need_the_action():
+def test_copies_among_items_shown_together_need_the_action(monkeypatch):
     rng, visits = np.random.default_rng(0), 4_500
     item = (rng.integers(12, size=visits)[:, None] + np.arange(3)).ravel() % 12
     reward = (rng.random(3 * visits) < 0.05).astype(float)
@@ -741,8 +809,12 @@ def test_copies_among_items_shown_together_need_the_action():
     assert judged(joined).verdict == "unreadable"
     got = judged(joined | {"action": None})
     assert got.verdict == "cannot_tell" and got.reason.startswith("give `action` to `Log`")
-    # an action that the log gives is not asked for, here one for all rows
-    assert judged(joined | {"action": 0 * joined["action"]}).verdict == "target_better"
+    # one action for all rows hides the copies, and shows too often itself
+    one = joined | {"action": 0 * joined["action"]}
+    assert judged(one).reason.startswith("the log shows action 0 too often")
+    # an action that the log gives is not asked for
+    monkeypatch.setattr(comparison, "_often", lambda *_: [])
+    assert judged(one).verdict == "target_better"
     # nor is one where something else is wrong
     wrong = joined | {"action": None, "propensity": joined["propensity"] / 2}
     assert judged(wrong).verdict == "unreadable"
