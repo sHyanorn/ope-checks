@@ -679,3 +679,13 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   - Made from the first of two weeks and judged on the second, with the same users: a direction on 39 and 41 where every row draws an action. Where each user keeps one, "target_better" on 45 and 68, and "target_worse" on 7 and 6
   - The best of ten policies that were there before: "target_better" on 174 and 171, and on 19 and 25 with `looks=10`
 - README keeps to its length. The figure of chance by worlds and the action that a part of the users never got now stand in docs/intervals.md alone
+
+## D044 Large orders are capped first, and no shop tried is the worst one
+- Date: 2027-01-01, with the programs of its runs pushed before their numbers
+- Where it comes from: the two readers of 0.7.0. README named 17% as the most wrong directions of all shops tried. One reader made a shop that no run here had, where a direction came on 254 of 1,000 logs though both policies earn the same. In two more a cap at the 95th percentile left more wrong directions than none, and with `looks=5` the shop with 1 in 100 orders 30 times as large was called worse on 190 of 1,000 logs. The other reader gave the new policy fewer and larger orders with the same income, and with a cap it was called worse on more logs the longer they were
+- Decision: README says to cap amounts first, before `looks` and before any verdict. It names one shop as an example and not as the worst one, and says that the cap changes the question: the verdict is on the income up to it
+- The runs, without a line, with the seeds of D038 and D039 and new names, which no run used
+  - `python docs/caps.py bulk` with the shop of 40,000 users, orders in 10% of the rows, 1 in 200 of them 50 times as large, and an action at 1%
+  - `python docs/caps.py counted` with that shop, with one where 2 in 25 orders are bulk orders, so that the 95th percentile lies among them, and with one where half of the users get the action at 1% and the others often
+  - `python docs/caps.py fewer`: two thirds as many orders, each one and a half times as large, with 5,000 to 200,000 users
+  - `python docs/looks.py bulk`: the shop with 1 in 100 orders 30 times as large, read five times with `looks=5`, as it is and as README says to read it
