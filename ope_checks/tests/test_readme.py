@@ -1114,9 +1114,9 @@ def test_the_figures_on_bulk_orders_are_those_of_their_record():
     text = (DOCS / "intervals.md").read_text(encoding="utf-8")
     shops = {key[:3] for key in rows}
     assert len(shops) == 3 and len(rows) == 6
-    for shop in shops:
-        equal, half = (rows[(*shop, earns)] for earns in ("as much", "half"))
-        assert f"  | {' | '.join((', '.join(shop[:2]), shop[2]))} | {equal} | {half} |\n" in text
+    for rate, sizes, users in shops:
+        equal, half = (rows[rate, sizes, users, earns] for earns in ("as much", "half"))
+        assert f"  | {rate}, {sizes} | {users} | {equal} | {half} |\n" in text
     assert most[-1] == max(most)  # "is worse than both"
     assert (
         f"got a direction on up to {max(most):.0%} of the logs in three shops with a few bulk "
