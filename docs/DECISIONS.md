@@ -755,9 +755,9 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
 
 ## D048 README says how to fill a row, `propensity`, `target` and `current` where users go wrong
 - Date: 2027-01-01
-- Where it comes from: a reader filled every column and option wrongly once, on made-up shops whose truth is known. These four ended in a firm wrong verdict and no word of it: no rows for those who got nothing, `target` or `propensity` as the probability of sending in every row, a `target` that knows the clicks, and a policy that changed during the log without `current`
+- Where it comes from: a reader filled every column and option wrongly once, on made-up shops whose truth is known. These four ended in a firm wrong verdict and no word of it: no rows for those who got nothing, `target` or `propensity` as the probability of sending in every row, a `target` that knows the clicks, and a policy that changed during the log without `current`. Two more came of the rows of those who got nothing: a 0 for what they bought, and purchases counted by the mail's link where there was a mail, and all of them where there was none
 - Decision: README says in the place where each column is filled what it holds
-  - Doing nothing is an action too, and each user who got nothing has a row, with what that user bought all the same as its `reward`
+  - Doing nothing is an action too, and each user who got nothing has a row, with what that user bought all the same as its `reward`. Purchases are counted the same way in every row, and not by the mail's link
   - `propensity` and `target` are probabilities of this row's action, in a row without a mail that of sending none. For a policy that does not pick at random README gives the code, `(df.item_id == df.new_item).astype(float)`, which compares this row's action with the one that the policy takes. Times 1.0 in place of `astype` raises a `TypeError` where pandas holds the columns as `string`
   - `target` uses only what was known before the action
   - `current` is the policy that you run now, and is needed where it changed during the log and where the log is a test on some of the users. Without it the new policy is compared with the average of what made the log. For the rows before the change it is the probability of the policy of now, and `df.pscore` is another

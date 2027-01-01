@@ -210,9 +210,10 @@ def compare_policies(
             text += f"below {FEW}: a few rows with heavy weights decide what it earns"
             wrong.append(text)
     # the cost of a row that brought nothing, as it is or in cents (D046)
-    cents = np.round(-paid, 2)
     held = (paid > 0) & np.isclose(log.reward, -paid, atol=0)
-    held |= (cents < 0) & np.isclose(log.reward, cents, atol=0)
+    for half in (1 - 1e-9, 1 + 1e-9):  # a half of a cent goes either way
+        cents = np.round(-paid * half, 2)
+        held |= (cents < 0) & np.isclose(log.reward, cents, atol=0)
     if 2 * held.sum() > np.count_nonzero(paid):
         wrong.append(
             f"{held.sum():,} of the {np.count_nonzero(paid):,} rows with a cost have a reward of "
