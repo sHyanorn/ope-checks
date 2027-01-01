@@ -9,6 +9,8 @@ python docs/columns.py PART..., from the root of the checkout
            none (D047): the logs that are unreadable, and those with a direction without the rule
 `right`    logs with right probabilities and every row, most of them those of other scripts: how
            often the rule of D047 speaks
+`draws`    right logs of a policy that draws one action for an hour or a day and keeps it: the same,
+           by blocks of that length from a draw on and by users
 `time`     how long a call takes, and how much of it the rule of D047
 
 Neither rule reads the resamples, so a call takes 100 of them, and 1,000 where the direction
@@ -279,6 +281,32 @@ def right_log(task):
     return world, cell, bool(said), other
 
 
+# `draws`
+
+
+def draws_log(task):
+    """Whether the rule speaks on a log, and if not, whether it is unreadable."""
+    p, hours, spans, unit, r = task
+    rng = np.random.default_rng([SEED, 5, len(p), hours, spans, r])
+    user = np.arange(2_000).repeat(rng.integers(1, 10, 2_000))
+    when = rng.random(len(user)) * spans
+    a = rng.choice(len(p), spans, p=p)[when.astype(int)]
+    if not (a == 1).any():  # the new policy has no weight, and there is no verdict
+        return task[:-1], False, False
+    columns = {
+        "reward": rng.random(len(user)) < 0.08,
+        "time": when * hours * 3_600,
+        "propensity": np.array(p)[a],
+        "target": a == 1,
+        "action": a,
+        "impression": user,
+    }
+    by = {"minutes": 60 * hours, "start": 0} if unit == "blocks" else {}
+    got = judged(columns, r, **by)
+    said = OFTEN in got.reason
+    return task[:-1], said, got.verdict == "unreadable" and not said
+
+
 # `time`
 
 
@@ -368,6 +396,26 @@ def run(part, pool):
         logs = sum(x[-1] for x in cells if x[0] not in ("equal", "no ids"))
         k = sum(x for (world, _), x in said.items() if world not in ("equal", "no ids"))
         print(f"right: the rule speaks on {k} of the {logs:,} logs with a bound")
+    if part == "draws":
+        cells = [
+            (p, hours, spans, unit)
+            for p in ((0.5, 0.5), (0.6, 0.3, 0.1))
+            for hours, spans in ((1, 168), (24, 14), (24, 28), (24, 56))
+            for unit in ("blocks", "users")
+        ]
+        said, other = Counter(), Counter()
+        tasks = [(*cell, r) for cell in cells for r in range(LOGS)]
+        for cell, speaks_, unreadable in pool.imap_unordered(draws_log, tasks, chunksize=8):
+            said[cell] += speaks_
+            other[cell] += unreadable
+        for cell in cells:
+            (p, hours, spans, unit), k = cell, said[cell]
+            if unit == "blocks":
+                k = against(k, "at most 2", k <= 2)
+            print(
+                f"draws, {len(p)} actions, {spans} draws that hold for {hours} hours, by {unit}: "
+                f"the rule speaks on {k} of {LOGS:,}, and {other[cell]} unreadable without it"
+            )
     if part == "time":
         for actions in (3, 200, 5_000):
             for kept in (False, True):
@@ -381,7 +429,7 @@ def run(part, pool):
 
 
 if __name__ == "__main__":
-    if not sys.argv[1:] or {*sys.argv[1:]} - {"cost", "lacking", "right", "time"}:
+    if not sys.argv[1:] or {*sys.argv[1:]} - {"cost", "lacking", "right", "draws", "time"}:
         sys.exit(__doc__)
     commit = subprocess.run(
         ["git", "-C", os.path.dirname(ope_checks.__file__), "rev-parse", "HEAD"],
