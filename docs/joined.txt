@@ -125,3 +125,242 @@ right, no action, 50% rewarded, times to seconds: copies named on 0, the action 
 right, no action, 50% rewarded, times to minutes: copies named on 0, the action asked for on 0 of 3,000
 right, no action, 50% rewarded, times to hours: copies named on 0, the action asked for on 0 of 3,000
 right: 220 seconds
+
+With the rule of D049:
+
+$ JOINED_SEED=20270124 python docs/joined.py right
+ope_checks of commit 65ed19cda431bf767c9e7b58051258d7c311f566, Python 3.13.18, numpy 2.5.5; 4 CPUs
+right, apart, 10% rewarded, times to seconds: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, apart, 10% rewarded, times to minutes: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, apart, 10% rewarded, times to hours: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, apart, 20% rewarded, times to seconds: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, apart, 20% rewarded, times to minutes: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, apart, 20% rewarded, times to hours: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, apart, 30% rewarded, times to seconds: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, apart, 30% rewarded, times to minutes: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, apart, 30% rewarded, times to hours: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, apart, 50% rewarded, times to seconds: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, apart, 50% rewarded, times to minutes: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, apart, 50% rewarded, times to hours: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, together, 10% rewarded, times to seconds: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, together, 10% rewarded, times to minutes: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, together, 10% rewarded, times to hours: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, together, 20% rewarded, times to seconds: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, together, 20% rewarded, times to minutes: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, together, 20% rewarded, times to hours: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, together, 30% rewarded, times to seconds: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, together, 30% rewarded, times to minutes: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, together, 30% rewarded, times to hours: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, together, 50% rewarded, times to seconds: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, together, 50% rewarded, times to minutes: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, together, 50% rewarded, times to hours: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, many a day, 10% rewarded, times to seconds: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, many a day, 10% rewarded, times to minutes: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, many a day, 10% rewarded, times to hours: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, many a day, 20% rewarded, times to seconds: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, many a day, 20% rewarded, times to minutes: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, many a day, 20% rewarded, times to hours: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, many a day, 30% rewarded, times to seconds: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, many a day, 30% rewarded, times to minutes: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, many a day, 30% rewarded, times to hours: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, many a day, 50% rewarded, times to seconds: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, many a day, 50% rewarded, times to minutes: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, many a day, 50% rewarded, times to hours: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, all or none, 10% rewarded, times to seconds: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, all or none, 10% rewarded, times to minutes: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, all or none, 10% rewarded, times to hours: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, all or none, 20% rewarded, times to seconds: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, all or none, 20% rewarded, times to minutes: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, all or none, 20% rewarded, times to hours: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, all or none, 30% rewarded, times to seconds: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, all or none, 30% rewarded, times to minutes: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, all or none, 30% rewarded, times to hours: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, all or none, 50% rewarded, times to seconds: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, all or none, 50% rewarded, times to minutes: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, all or none, 50% rewarded, times to hours: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, no action, 10% rewarded, times to seconds: copies named on 0 met (at most 3), the action asked for on 3000 of 3,000
+right, no action, 10% rewarded, times to minutes: copies named on 0 met (at most 3), the action asked for on 3000 of 3,000
+right, no action, 10% rewarded, times to hours: copies named on 0 met (at most 3), the action asked for on 3000 of 3,000
+right, no action, 20% rewarded, times to seconds: copies named on 0 met (at most 3), the action asked for on 1560 of 3,000
+right, no action, 20% rewarded, times to minutes: copies named on 0 met (at most 3), the action asked for on 1504 of 3,000
+right, no action, 20% rewarded, times to hours: copies named on 0 met (at most 3), the action asked for on 1461 of 3,000
+right, no action, 30% rewarded, times to seconds: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, no action, 30% rewarded, times to minutes: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, no action, 30% rewarded, times to hours: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, no action, 50% rewarded, times to seconds: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, no action, 50% rewarded, times to minutes: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, no action, 50% rewarded, times to hours: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, clickers, 10% rewarded, times to seconds: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, clickers, 10% rewarded, times to minutes: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, clickers, 10% rewarded, times to hours: copies named on 1 met (at most 3), the action asked for on 0 of 3,000
+right, clickers, 20% rewarded, times to seconds: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, clickers, 20% rewarded, times to minutes: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, clickers, 20% rewarded, times to hours: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, clickers, 30% rewarded, times to seconds: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, clickers, 30% rewarded, times to minutes: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, clickers, 30% rewarded, times to hours: copies named on 1 met (at most 3), the action asked for on 0 of 3,000
+right, clickers, 50% rewarded, times to seconds: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, clickers, 50% rewarded, times to minutes: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right, clickers, 50% rewarded, times to hours: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
+right: 72 of 72 met
+right: 405 seconds
+
+$ JOINED_SEED=20270124 python docs/joined.py joined
+ope_checks of commit 65ed19cda431bf767c9e7b58051258d7c311f566, Python 3.13.18, numpy 2.5.5; 4 CPUs
+joined, 3% rewarded, lines of one, times to seconds, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 3% rewarded, lines of one, times to seconds, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 3% rewarded, lines of one, times to minutes, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 3% rewarded, lines of one, times to minutes, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 3% rewarded, lines of one, times to hours, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 3% rewarded, lines of one, times to hours, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 3% rewarded, lines of both, times to seconds, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 3% rewarded, lines of both, times to seconds, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 3% rewarded, lines of both, times to minutes, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 3% rewarded, lines of both, times to minutes, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 3% rewarded, lines of both, times to hours, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 3% rewarded, lines of both, times to hours, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 3% rewarded, lines of few, times to seconds, 600 users: better 0, worse 2, cannot_tell 8, unreadable 190, named 190 of 200
+joined, 3% rewarded, lines of few, times to seconds, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 3% rewarded, lines of few, times to minutes, 600 users: better 0, worse 2, cannot_tell 10, unreadable 188, named 188 of 200
+joined, 3% rewarded, lines of few, times to minutes, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 3% rewarded, lines of few, times to hours, 600 users: better 2, worse 32, cannot_tell 153, unreadable 13, named 13 of 200
+joined, 3% rewarded, lines of few, times to hours, 3,000 users: better 0, worse 125, cannot_tell 75, unreadable 0, named 0 of 200
+joined, 8% rewarded, lines of one, times to seconds, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 8% rewarded, lines of one, times to seconds, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 8% rewarded, lines of one, times to minutes, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 8% rewarded, lines of one, times to minutes, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 8% rewarded, lines of one, times to hours, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 8% rewarded, lines of one, times to hours, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 8% rewarded, lines of both, times to seconds, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 8% rewarded, lines of both, times to seconds, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 8% rewarded, lines of both, times to minutes, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 8% rewarded, lines of both, times to minutes, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 8% rewarded, lines of both, times to hours, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 8% rewarded, lines of both, times to hours, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 8% rewarded, lines of few, times to seconds, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 8% rewarded, lines of few, times to seconds, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 8% rewarded, lines of few, times to minutes, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 8% rewarded, lines of few, times to minutes, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 8% rewarded, lines of few, times to hours, 600 users: better 0, worse 15, cannot_tell 14, unreadable 171, named 171 of 200
+joined, 8% rewarded, lines of few, times to hours, 3,000 users: better 0, worse 3, cannot_tell 0, unreadable 197, named 197 of 200
+joined, 12% rewarded, lines of one, times to seconds, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 12% rewarded, lines of one, times to seconds, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 12% rewarded, lines of one, times to minutes, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 12% rewarded, lines of one, times to minutes, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 12% rewarded, lines of one, times to hours, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 194 of 200
+joined, 12% rewarded, lines of one, times to hours, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 12% rewarded, lines of both, times to seconds, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 12% rewarded, lines of both, times to seconds, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 12% rewarded, lines of both, times to minutes, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 12% rewarded, lines of both, times to minutes, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 12% rewarded, lines of both, times to hours, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 12% rewarded, lines of both, times to hours, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 12% rewarded, lines of few, times to seconds, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 12% rewarded, lines of few, times to seconds, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 12% rewarded, lines of few, times to minutes, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 12% rewarded, lines of few, times to minutes, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 12% rewarded, lines of few, times to hours, 600 users: better 0, worse 1, cannot_tell 1, unreadable 198, named 198 of 200
+joined, 12% rewarded, lines of few, times to hours, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 16% rewarded, lines of one, times to seconds, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 16% rewarded, lines of one, times to seconds, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 16% rewarded, lines of one, times to minutes, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 16% rewarded, lines of one, times to minutes, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 16% rewarded, lines of one, times to hours, 600 users: better 1, worse 0, cannot_tell 0, unreadable 199, named 187 of 200
+joined, 16% rewarded, lines of one, times to hours, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 16% rewarded, lines of both, times to seconds, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 16% rewarded, lines of both, times to seconds, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 16% rewarded, lines of both, times to minutes, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 16% rewarded, lines of both, times to minutes, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 16% rewarded, lines of both, times to hours, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 16% rewarded, lines of both, times to hours, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 16% rewarded, lines of few, times to seconds, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 16% rewarded, lines of few, times to seconds, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 16% rewarded, lines of few, times to minutes, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 16% rewarded, lines of few, times to minutes, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 16% rewarded, lines of few, times to hours, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 16% rewarded, lines of few, times to hours, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 19% rewarded, lines of one, times to seconds, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 19% rewarded, lines of one, times to seconds, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 19% rewarded, lines of one, times to minutes, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 19% rewarded, lines of one, times to minutes, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 19% rewarded, lines of one, times to hours, 600 users: better 2, worse 0, cannot_tell 0, unreadable 198, named 186 of 200
+joined, 19% rewarded, lines of one, times to hours, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 19% rewarded, lines of both, times to seconds, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 19% rewarded, lines of both, times to seconds, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 19% rewarded, lines of both, times to minutes, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 19% rewarded, lines of both, times to minutes, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 19% rewarded, lines of both, times to hours, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 19% rewarded, lines of both, times to hours, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 19% rewarded, lines of few, times to seconds, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 19% rewarded, lines of few, times to seconds, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 19% rewarded, lines of few, times to minutes, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 19% rewarded, lines of few, times to minutes, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 19% rewarded, lines of few, times to hours, 600 users: better 0, worse 99, cannot_tell 34, unreadable 67, named 67 of 200
+joined, 19% rewarded, lines of few, times to hours, 3,000 users: better 0, worse 177, cannot_tell 0, unreadable 23, named 23 of 200
+joined, 30% rewarded, lines of one, times to seconds, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 30% rewarded, lines of one, times to seconds, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 30% rewarded, lines of one, times to minutes, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 30% rewarded, lines of one, times to minutes, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 30% rewarded, lines of one, times to hours, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 171 of 200
+joined, 30% rewarded, lines of one, times to hours, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 30% rewarded, lines of both, times to seconds, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 30% rewarded, lines of both, times to seconds, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 30% rewarded, lines of both, times to minutes, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 30% rewarded, lines of both, times to minutes, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 30% rewarded, lines of both, times to hours, 600 users: better 0, worse 0, cannot_tell 1, unreadable 199, named 199 of 200
+joined, 30% rewarded, lines of both, times to hours, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 30% rewarded, lines of few, times to seconds, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 30% rewarded, lines of few, times to seconds, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 30% rewarded, lines of few, times to minutes, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 30% rewarded, lines of few, times to minutes, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 30% rewarded, lines of few, times to hours, 600 users: better 0, worse 177, cannot_tell 23, unreadable 0, named 0 of 200
+joined, 30% rewarded, lines of few, times to hours, 3,000 users: better 0, worse 200, cannot_tell 0, unreadable 0, named 0 of 200
+joined, 50% rewarded, lines of one, times to seconds, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 50% rewarded, lines of one, times to seconds, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 50% rewarded, lines of one, times to minutes, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 50% rewarded, lines of one, times to minutes, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 50% rewarded, lines of one, times to hours, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 128 of 200
+joined, 50% rewarded, lines of one, times to hours, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 174 of 200
+joined, 50% rewarded, lines of both, times to seconds, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 50% rewarded, lines of both, times to seconds, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 50% rewarded, lines of both, times to minutes, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 50% rewarded, lines of both, times to minutes, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
+joined, 50% rewarded, lines of both, times to hours, 600 users: better 0, worse 4, cannot_tell 0, unreadable 196, named 196 of 200
+joined, 50% rewarded, lines of both, times to hours, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 50% rewarded, lines of few, times to seconds, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 50% rewarded, lines of few, times to seconds, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 50% rewarded, lines of few, times to minutes, 600 users: better 0, worse 5, cannot_tell 0, unreadable 195, named 195 of 200
+joined, 50% rewarded, lines of few, times to minutes, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 50% rewarded, lines of few, times to hours, 600 users: better 0, worse 199, cannot_tell 1, unreadable 0, named 0 of 200
+joined, 50% rewarded, lines of few, times to hours, 3,000 users: better 0, worse 200, cannot_tell 0, unreadable 0, named 0 of 200
+joined: 112 of 112 met
+joined: 835 seconds
+
+The run of D016 again, which differs from rewards.txt in one line, that on 3 in 10 rewarded rows twice:
+
+$ python docs/rewards.py notes 3000 200
+commit 65ed19cda431bf767c9e7b58051258d7c311f566, Python 3.13.18, numpy 2.5.5
+logs without a fault: how many, and how many say twice and late
+  even: 3,000, 0 and 0 [] []
+  visits: 3,000, 0 and 0 [] []
+  hours: 3,000, 0 and 0 [] []
+  sparse: 3,000, 0 and 0 [] []
+  dawn: 3,000, 0 and 0 [] []
+  alike: 3,000, 0 and 0 [] []
+  no id: 3,000, 0 and 0 [] []
+faults: the interval over users misses, the note is given, it is given of those missed
+target that follows the reward rates
+  none: 0.035, 0.000, 0.000 (7)
+  3 in 10 rewarded rows twice: 0.985, 1.000, 1.000 (197)
+  1 in 20 rewarded rows twice: 0.470, 1.000, 1.000 (94)
+  rewards of the last 12 hours missing: 0.320, 1.000, 1.000 (64)
+  rewards of the last 36 hours missing: 0.810, 1.000, 1.000 (162)
+  rewards of the last 3 hours missing: 0.045, 1.000, 1.000 (9)
+target that goes against the reward rates
+  none: 0.105, 0.000, 0.000 (21)
+  3 in 10 rewarded rows twice: 0.725, 1.000, 1.000 (145)
+  1 in 20 rewarded rows twice: 0.120, 1.000, 1.000 (24)
+  rewards of the last 12 hours missing: 0.130, 1.000, 1.000 (26)
+  rewards of the last 36 hours missing: 0.430, 1.000, 1.000 (86)
+  rewards of the last 3 hours missing: 0.105, 1.000, 1.000 (21)
+667 seconds

@@ -795,3 +795,11 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   3. `python docs/rewards.py notes 3000 200` and `python docs/copies.py 3000 100`: on no kind of logs without a fault does a note come more often than the lines of D016 and D017 allow, and in no cell with a fault is it given less often than in [rewards.txt](rewards.txt) and [copies.txt](copies.txt)
   - Reported without a limit: times to hours, 1 in 10 rewarded rows repeated once, and how often the action is asked for
   - If a limit is missed the rule is taken out, the numbers stand here, and the texts say that copies go unseen in such a log
+- Result 2027-01-01 ([joined.txt](joined.txt)): every limit is met, and the rule stays. The runs took place at 65ed19c
+  1. Without a copy: some were named on 2 of 216,000 logs, and on at most 1 of a cell. Both hold users who click in every row, with times to hours
+  2. After a join: the copies were named on 11,200 of 11,200 logs, and `target_better` came on none
+  3. The run of D017 gives every count of [copies.txt](copies.txt) again. That of D016 differs from [rewards.txt](rewards.txt) in one: with 3 in 10 rewarded rows twice and a target that goes against the rates the note comes on 200 of 200 logs, where it came on 199. Only a log with a reward on more than a fifth of its rows can change
+  - Reported: with times to hours the copies were named on 128 to 200 of 200 logs of each cell where the rows are there 1 to 5 times. Where 1 in 10 rewarded rows is there twice it was 188 to 200 with times to seconds and minutes, and with times to hours on none of 800 logs with rewards on 30% or 50% of the rows
+  - Reported: without `action`, and with items shown at one time, the action is asked for on all logs with rewards on 10% of the rows and on half of those with 20%, as before
+  - Tried after the run: the line of a fifth for the share without the copies, on 600 logs of each kind of D016. It named copies on sound logs of four kinds, more often than 1 in 1,000
+- What stays silent: copies in a log without an id, or whose times are so coarse that other rows look alike too; a few copies among many rewards with times to hours; copies that carry the amount of their own line; rows that were numbered or given a time after the join; and the last of D030
