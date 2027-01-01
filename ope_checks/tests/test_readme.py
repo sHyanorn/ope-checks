@@ -1050,6 +1050,20 @@ def test_the_figures_on_actions_shown_too_often_are_those_of_their_record():
     assert len(cells) == 16
     assert f"It found {sum(map(int, cells)):,} of 1,600 logs without the rows" in text
 
+    def spoke(part):
+        """In each cell with a limit, and in each without one, and of how many logs."""
+        found = re.findall(rf"^{part}, .* speaks on (\d+)( met .*?)? of ([\d,]+)", record, re.M)
+        return [
+            [(int(k), int(n.replace(",", ""))) for k, met, n in found if bool(met) is limit]
+            for limit in (True, False)
+        ]
+
+    (right, _), (blocks, users) = spoke("right"), spoke("draws")
+    k, n = map(sum, zip(*right, strict=True))
+    assert f"on {k} of {n:,} logs with right probabilities, in {len(right)} kinds" in text
+    k, n = map(sum, zip(*blocks, strict=True))
+    assert f"on up to {max(users)[0]} of 1,000 logs, and on {k} of {n:,} by blocks as long" in text
+
 
 def test_the_figures_on_when_to_cap_are_those_of_their_record():
     rows = re.findall(

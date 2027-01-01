@@ -363,8 +363,8 @@ def _often(log, action, ids, by_time):
                 "row without a mail holds the probability of sending one), for rows with other "
                 "actions that are missing, such as those of users who got nothing, and at the "
                 "action column (one name for several actions). If the logging policy drew an "
-                "action once and kept it for hours or days, resample blocks that long, with "
-                "`start` at a draw"
+                "action once and kept it for a user or for hours, resample users, with their id as "
+                "`impression`, or blocks that long, with `start` at a draw"
             ]
     return []
 

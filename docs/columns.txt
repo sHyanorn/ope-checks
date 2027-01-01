@@ -71,3 +71,335 @@ time, 200,000 rows of 20,000 users, 200 actions, one for each user: 11.3 seconds
 time, 200,000 rows of 20,000 users, 5,000 actions, one for each row: 11.3 seconds, 0.001 of them the rule
 time, 200,000 rows of 20,000 users, 5,000 actions, one for each user: 11.3 seconds, 0.001 of them the rule
 time: 69 seconds
+
+$ python docs/columns.py draws
+ope_checks of commit bdeb76cf5ebcbeebda56e4e07d87542b0c46574c, Python 3.13.18, numpy 2.5.5; 4 CPUs
+draws, 2 actions, 168 draws that hold for 1 hours, by blocks: the rule speaks on 0 met (at most 2) of 1,000, and 2 unreadable without it
+draws, 2 actions, 168 draws that hold for 1 hours, by users: the rule speaks on 7 of 1,000, and 518 unreadable without it
+draws, 2 actions, 14 draws that hold for 24 hours, by blocks: the rule speaks on 0 met (at most 2) of 1,000, and 40 unreadable without it
+draws, 2 actions, 14 draws that hold for 24 hours, by users: the rule speaks on 0 of 1,000, and 779 unreadable without it
+draws, 2 actions, 28 draws that hold for 24 hours, by blocks: the rule speaks on 0 met (at most 2) of 1,000, and 29 unreadable without it
+draws, 2 actions, 28 draws that hold for 24 hours, by users: the rule speaks on 0 of 1,000, and 846 unreadable without it
+draws, 2 actions, 56 draws that hold for 24 hours, by blocks: the rule speaks on 0 met (at most 2) of 1,000, and 8 unreadable without it
+draws, 2 actions, 56 draws that hold for 24 hours, by users: the rule speaks on 9 of 1,000, and 700 unreadable without it
+draws, 3 actions, 168 draws that hold for 1 hours, by blocks: the rule speaks on 0 met (at most 2) of 1,000, and 1 unreadable without it
+draws, 3 actions, 168 draws that hold for 1 hours, by users: the rule speaks on 218 of 1,000, and 480 unreadable without it
+draws, 3 actions, 14 draws that hold for 24 hours, by blocks: the rule speaks on 0 met (at most 2) of 1,000, and 64 unreadable without it
+draws, 3 actions, 14 draws that hold for 24 hours, by users: the rule speaks on 226 of 1,000, and 762 unreadable without it
+draws, 3 actions, 28 draws that hold for 24 hours, by blocks: the rule speaks on 0 met (at most 2) of 1,000, and 23 unreadable without it
+draws, 3 actions, 28 draws that hold for 24 hours, by users: the rule speaks on 174 of 1,000, and 723 unreadable without it
+draws, 3 actions, 56 draws that hold for 24 hours, by blocks: the rule speaks on 0 met (at most 2) of 1,000, and 15 unreadable without it
+draws, 3 actions, 56 draws that hold for 24 hours, by users: the rule speaks on 200 of 1,000, and 679 unreadable without it
+draws: 8 of 8 met
+draws: 119 seconds
+
+$ COLUMNS_SLICE=1/4 python docs/columns.py right
+ope_checks of commit e7161be73ade6279d8e372523d7ca6874e3a09bc, Python 3.13.18, numpy 2.5.5; 4 CPUs
+right, rates, 0.005, blocks: the rule speaks on 0 met (at most 2) of 1,000
+right, rates, users, blocks: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 1% for 5% of the users, a reward in 2%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 1% for 5% of the users, a reward in 10%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 1% for 15% of the users, a reward in 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 1% for 50% of the users, a reward in 2%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 1% for 50% of the users, a reward in 10%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 2% for 5% of the users, a reward in 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 2% for 15% of the users, a reward in 2%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 2% for 15% of the users, a reward in 10%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 2% for 50% of the users, a reward in 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 5% for 5% of the users, a reward in 2%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 5% for 5% of the users, a reward in 10%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 5% for 15% of the users, a reward in 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 5% for 50% of the users, a reward in 2%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 5% for 50% of the users, a reward in 10%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 10% for 5% of the users, a reward in 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 10% for 15% of the users, a reward in 2%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 10% for 15% of the users, a reward in 10%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 10% for 50% of the users, a reward in 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, the other policy's action, 1% for 15% of the users, a reward in 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, 8 times the rewards there, 1% for 15% of the users, a reward in 2%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, the other policy's action, 2% for 15% of the users, a reward in 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, 8 times the rewards there, 2% for 15% of the users, a reward in 2%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, a cost for each action, 2% for 15% of the users, a reward in 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, kept, 0.8, 10000: the rule speaks on 0 met (at most 2) of 1,000
+right, own, 0.8, 2000: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, a cost of the rare action that is fixed, complaints, a rare action at 2%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, a cost of the rare action that differs from row to row, complaints, a rare action at 2%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, a cost of the others that is fixed, orders, a rare action at 2%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, a cost of the others that differs from row to row, orders, a rare action at 2%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, a cost of the others that is fixed, orders of different sizes, a rare action at 2%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, a cost of the others that differs from row to row, orders of different sizes, a rare action at 2%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, clicks in 30%, orders of 20 in 1%, a rare action at 2%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, clicks in 5%, orders of 20 in 2%, a rare action at 2%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, complaints of -1 in 30%, of -20 in 1%, a rare action at 2%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 0.3% of 1, sigma 1, actions that all users got often, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 0.3% of 5, sigma 1, actions that all users got often, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 1.0% of 1, sigma 1, actions that all users got often, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 1.0% of 5, sigma 1, actions that all users got often, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, half as many purchases more, and refunds in 2.0% of 1 more, sigma 1, actions that all users got often, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, half as many purchases more, and refunds in 0.4% of 5 more, sigma 1, actions that all users got often, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, half as many purchases more, and refunds in 0.1% of 20 more, sigma 1, actions that all users got often, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 0.3% of 1, sigma 2, actions that all users got often, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 0.3% of 5, sigma 2, actions that all users got often, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 1.0% of 1, sigma 2, actions that all users got often, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 1.0% of 5, sigma 2, actions that all users got often, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, half as many purchases more, and refunds in 2.0% of 1 more, sigma 2, actions that all users got often, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, half as many purchases more, and refunds in 0.4% of 5 more, sigma 2, actions that all users got often, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, half as many purchases more, and refunds in 0.1% of 20 more, sigma 2, actions that all users got often, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds of 5% of the orders, actions that all users got often, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 0.5 times the rewards, clicks in 30%, orders of 20 in 1%, a rare action at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 0.5 times the rewards, clicks in 5%, orders of 20 in 2%, a rare action at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 0.5 times the rewards, orders of 1 in 5%, of 10 in 0.1%, a rare action at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 0.5 times the rewards, orders of different sizes in 5%, a rare action at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 2 times the purchases, refunds in 0.3%, sigma 1, actions that all users got often, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, half the purchases, refunds in 0.3%, sigma 1, actions that all users got often, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 1.5 times the purchases, refunds in 0.3%, sigma 2, actions that all users got often, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 2 times the purchases, refunds in 0.3%, sigma 2, an action that half of the users got at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 1.5 times the purchases, refunds in 0.3%, sigma 1, an action that half of the users got at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 1.2 times the purchases, refunds of 5% of the orders, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, drawn, the log of docs/example.py, impressions: the rule speaks on 0 met (at most 2) of 1,000
+right, drawn, the policy of docs/retail.py, 10,000 users, impressions: the rule speaks on 0 met (at most 2) of 1,000
+right, drawn, an action in one hour of ten, 10,000 users, impressions: the rule speaks on 0 met (at most 2) of 1,000
+right, drawn, 200 actions, each at 0.5%, 10,000 users, impressions: the rule speaks on 0 met (at most 2) of 1,000
+right, drawn, 200 actions, by group of users, 10,000 users, impressions: the rule speaks on 0 met (at most 2) of 1,000
+right, equal, 20,000 users: the rule speaks on 0 of 1,000
+right, equal, a few users with most rows: the rule speaks on 0 of 1,000
+right, equal, a new policy that picks evenly: the rule speaks on 0 of 1,000
+right, equal, amounts, sigma 0.8: the rule speaks on 0 of 1,000
+right, equal, the new policy's action at 1% for 15%: the rule speaks on 0 of 1,000
+right, equal, the other policy's action at 2% for 15%: the rule speaks on 0 of 1,000
+right: the rule speaks on 0 of the 66,000 logs with a bound
+right: 66 of 66 met
+right: 1,431 seconds
+
+$ COLUMNS_SLICE=2/4 python docs/columns.py right
+ope_checks of commit e7161be73ade6279d8e372523d7ca6874e3a09bc, Python 3.13.18, numpy 2.5.5; 4 CPUs
+right, rates, 0.2, blocks: the rule speaks on 0 met (at most 2) of 1,000
+right, rates, weeks, blocks: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 1% for 5% of the users, a reward in 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 1% for 15% of the users, a reward in 2%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 1% for 15% of the users, a reward in 10%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 1% for 50% of the users, a reward in 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 2% for 5% of the users, a reward in 2%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 2% for 5% of the users, a reward in 10%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 2% for 15% of the users, a reward in 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 2% for 50% of the users, a reward in 2%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 2% for 50% of the users, a reward in 10%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 5% for 5% of the users, a reward in 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 5% for 15% of the users, a reward in 2%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 5% for 15% of the users, a reward in 10%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 5% for 50% of the users, a reward in 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 10% for 5% of the users, a reward in 2%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 10% for 5% of the users, a reward in 10%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 10% for 15% of the users, a reward in 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 10% for 50% of the users, a reward in 2%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 10% for 50% of the users, a reward in 10%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, 4 times the rewards there, 1% for 15% of the users, a reward in 2%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, amounts, sigma 1, 1% for 15% of the users, a reward in 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, 4 times the rewards there, 2% for 15% of the users, a reward in 2%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, amounts, sigma 1, 2% for 15% of the users, a reward in 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, kept, 0.5, 2000: the rule speaks on 0 met (at most 2) of 1,000
+right, kept, 1.5, 10000: the rule speaks on 0 met (at most 2) of 1,000
+right, own, 0.8, 10000: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, a cost of the rare action that is fixed, complaints, a rare action at 2%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, a cost of the rare action that differs from row to row, complaints, a rare action at 2%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, a cost of the others that is fixed, orders, a rare action at 2%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, a cost of the others that differs from row to row, orders, a rare action at 2%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, a cost of the others that is fixed, orders of different sizes, a rare action at 2%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, a cost of the others that differs from row to row, orders of different sizes, a rare action at 2%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, clicks in 30%, orders of 20 in 1%, a rare action at 2%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, clicks in 5%, orders of 20 in 2%, a rare action at 2%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, complaints of -1 in 30%, of -20 in 1%, a rare action at 2%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 0.3% of 1, sigma 1, actions that all users got often, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 0.3% of 5, sigma 1, actions that all users got often, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 1.0% of 1, sigma 1, actions that all users got often, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 1.0% of 5, sigma 1, actions that all users got often, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, half as many purchases more, and refunds in 2.0% of 1 more, sigma 1, actions that all users got often, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, half as many purchases more, and refunds in 0.4% of 5 more, sigma 1, actions that all users got often, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, half as many purchases more, and refunds in 0.1% of 20 more, sigma 1, actions that all users got often, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 0.3% of 1, sigma 2, actions that all users got often, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 0.3% of 5, sigma 2, actions that all users got often, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 1.0% of 1, sigma 2, actions that all users got often, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 1.0% of 5, sigma 2, actions that all users got often, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, half as many purchases more, and refunds in 2.0% of 1 more, sigma 2, actions that all users got often, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, half as many purchases more, and refunds in 0.4% of 5 more, sigma 2, actions that all users got often, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, half as many purchases more, and refunds in 0.1% of 20 more, sigma 2, actions that all users got often, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds of 5% of the orders, actions that all users got often, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 0.5 times the rewards, clicks in 30%, orders of 20 in 1%, a rare action at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 0.5 times the rewards, clicks in 5%, orders of 20 in 2%, a rare action at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 0.5 times the rewards, orders of 1 in 5%, of 10 in 0.1%, a rare action at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 0.5 times the rewards, orders of different sizes in 5%, a rare action at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 1.5 times the purchases, refunds in 0.3%, sigma 1, actions that all users got often, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 2 times the purchases, refunds in 0.3%, sigma 1, actions that all users got often, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, half the purchases, refunds in 0.3%, sigma 1, actions that all users got often, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 1.5 times the purchases, refunds in 0.3%, sigma 2, an action that half of the users got at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 2 times the purchases, refunds in 0.3%, sigma 2, an action that half of the users got at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 1.2 times the purchases, refunds of 5% of the orders, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, drawn, the log of docs/example.py, 60: the rule speaks on 0 met (at most 2) of 1,000
+right, drawn, the policy of docs/retail.py, 10,000 users, 60: the rule speaks on 0 met (at most 2) of 1,000
+right, drawn, an action in one hour of ten, 10,000 users, 60: the rule speaks on 0 met (at most 2) of 1,000
+right, drawn, 200 actions, each at 0.5%, 10,000 users, 60: the rule speaks on 0 met (at most 2) of 1,000
+right, drawn, 200 actions, by group of users, 10,000 users, 60: the rule speaks on 0 met (at most 2) of 1,000
+right, equal, a click in 200 rows: the rule speaks on 0 of 1,000
+right, equal, users far apart: the rule speaks on 0 of 1,000
+right, equal, 20 actions: the rule speaks on 0 of 1,000
+right, equal, amounts, sigma 1.6: the rule speaks on 0 of 1,000
+right, equal, the new policy's action at 2% for 15%: the rule speaks on 0 of 1,000
+right, equal, the other policy's action at 5% for 15%: the rule speaks on 0 of 1,000
+right: the rule speaks on 0 of the 66,000 logs with a bound
+right: 66 of 66 met
+right: 1,111 seconds
+
+$ COLUMNS_SLICE=3/4 python docs/columns.py right
+ope_checks of commit e7161be73ade6279d8e372523d7ca6874e3a09bc, Python 3.13.18, numpy 2.5.5; 4 CPUs
+right, rates, 0.5, blocks: the rule speaks on 0 met (at most 2) of 1,000
+right, rates, users, users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 1% for 5% of the users, a reward in 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 1% for 15% of the users, a reward in 2%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 1% for 15% of the users, a reward in 10%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 1% for 50% of the users, a reward in 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 2% for 5% of the users, a reward in 2%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 2% for 5% of the users, a reward in 10%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 2% for 15% of the users, a reward in 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 2% for 50% of the users, a reward in 2%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 2% for 50% of the users, a reward in 10%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 5% for 5% of the users, a reward in 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 5% for 15% of the users, a reward in 2%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 5% for 15% of the users, a reward in 10%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 5% for 50% of the users, a reward in 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 10% for 5% of the users, a reward in 2%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 10% for 5% of the users, a reward in 10%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 10% for 15% of the users, a reward in 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 10% for 50% of the users, a reward in 2%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 10% for 50% of the users, a reward in 10%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, 4 times the rewards there, 1% for 15% of the users, a reward in 2%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, amounts, sigma 1, 1% for 15% of the users, a reward in 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, 4 times the rewards there, 2% for 15% of the users, a reward in 2%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, amounts, sigma 1, 2% for 15% of the users, a reward in 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, kept, 0.5, 10000: the rule speaks on 0 met (at most 2) of 1,000
+right, own, 0.5, 2000: the rule speaks on 0 met (at most 2) of 1,000
+right, own, 0.5, 50000: the rule speaks on 0 met (at most 0) of 200
+right, mixed, a cost of the rare action that is fixed, complaints, a rare action at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, a cost of the rare action that differs from row to row, complaints, a rare action at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, a cost of the others that is fixed, orders, a rare action at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, a cost of the others that differs from row to row, orders, a rare action at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, a cost of the others that is fixed, orders of different sizes, a rare action at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, a cost of the others that differs from row to row, orders of different sizes, a rare action at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, clicks in 30%, orders of 20 in 1%, a rare action at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, clicks in 5%, orders of 20 in 2%, a rare action at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, complaints of -1 in 30%, of -20 in 1%, a rare action at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 0.3% of 1, sigma 1, an action that half of the users got at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 0.3% of 5, sigma 1, an action that half of the users got at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 1.0% of 1, sigma 1, an action that half of the users got at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 1.0% of 5, sigma 1, an action that half of the users got at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, half as many purchases more, and refunds in 2.0% of 1 more, sigma 1, an action that half of the users got at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, half as many purchases more, and refunds in 0.4% of 5 more, sigma 1, an action that half of the users got at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, half as many purchases more, and refunds in 0.1% of 20 more, sigma 1, an action that half of the users got at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 0.3% of 1, sigma 2, an action that half of the users got at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 0.3% of 5, sigma 2, an action that half of the users got at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 1.0% of 1, sigma 2, an action that half of the users got at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 1.0% of 5, sigma 2, an action that half of the users got at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, half as many purchases more, and refunds in 2.0% of 1 more, sigma 2, an action that half of the users got at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, half as many purchases more, and refunds in 0.4% of 5 more, sigma 2, an action that half of the users got at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, half as many purchases more, and refunds in 0.1% of 20 more, sigma 2, an action that half of the users got at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds of 20% of the orders, actions that all users got often, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 2 times the rewards, clicks in 30%, orders of 20 in 1%, a rare action at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 2 times the rewards, clicks in 5%, orders of 20 in 2%, a rare action at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 2 times the rewards, orders of 1 in 5%, of 10 in 0.1%, a rare action at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 2 times the rewards, orders of different sizes in 5%, a rare action at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 2 times the purchases, refunds in 0.3%, sigma 2, actions that all users got often, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 1.5 times the purchases, refunds in 0.3%, sigma 1, actions that all users got often, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 2 times the purchases, refunds in 0.3%, sigma 1, an action that half of the users got at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, half the purchases, refunds in 0.3%, sigma 1, an action that half of the users got at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 1.5 times the purchases, refunds in 0.3%, sigma 2, an action that half of the users got at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 1.2 times the purchases, refunds of 20% of the orders, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, drawn, the policy of docs/retail.py, 2,000 users, impressions: the rule speaks on 0 met (at most 2) of 1,000
+right, drawn, an action in one hour of ten, 2,000 users, impressions: the rule speaks on 0 met (at most 2) of 1,000
+right, drawn, 200 actions, each at 0.5%, 2,000 users, impressions: the rule speaks on 0 met (at most 2) of 1,000
+right, drawn, 200 actions, by group of users, 2,000 users, impressions: the rule speaks on 0 met (at most 2) of 1,000
+right, equal, 2,000 users: the rule speaks on 0 of 1,000
+right, equal, a click in 2 rows: the rule speaks on 0 of 1,000
+right, equal, an action kept for a user: the rule speaks on 0 of 1,000
+right, equal, a policy at 90% for one action: the rule speaks on 0 of 1,000
+right, equal, against another policy: the rule speaks on 0 of 1,000
+right, equal, the new policy's action at 5% for 15%: the rule speaks on 0 of 1,000
+right, no ids, an action kept for a user in a log without ids, by blocks: the rule speaks on 42 of 1,000, and 40 unreadable without it
+right: the rule speaks on 0 of the 64,200 logs with a bound
+right: 65 of 65 met
+right: 893 seconds
+
+$ COLUMNS_SLICE=4/4 python docs/columns.py right
+ope_checks of commit e7161be73ade6279d8e372523d7ca6874e3a09bc, Python 3.13.18, numpy 2.5.5; 4 CPUs
+right, rates, hour, blocks: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 1% for 5% of the users, a reward in 2%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 1% for 5% of the users, a reward in 10%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 1% for 15% of the users, a reward in 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 1% for 50% of the users, a reward in 2%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 1% for 50% of the users, a reward in 10%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 2% for 5% of the users, a reward in 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 2% for 15% of the users, a reward in 2%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 2% for 15% of the users, a reward in 10%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 2% for 50% of the users, a reward in 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 5% for 5% of the users, a reward in 2%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 5% for 5% of the users, a reward in 10%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 5% for 15% of the users, a reward in 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 5% for 50% of the users, a reward in 2%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 5% for 50% of the users, a reward in 10%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 10% for 5% of the users, a reward in 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 10% for 15% of the users, a reward in 2%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 10% for 15% of the users, a reward in 10%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, clicks, 10% for 50% of the users, a reward in 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, the other policy's action, 1% for 15% of the users, a reward in 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, 8 times the rewards there, 1% for 15% of the users, a reward in 2%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, the other policy's action, 2% for 15% of the users, a reward in 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, 8 times the rewards there, 2% for 15% of the users, a reward in 2%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, rare, a cost for each action, 2% for 15% of the users, a reward in 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, kept, 0.8, 2000: the rule speaks on 0 met (at most 2) of 1,000
+right, own, 0.5, 10000: the rule speaks on 0 met (at most 2) of 1,000
+right, own, 0.8, 50000: the rule speaks on 0 met (at most 0) of 200
+right, mixed, a cost of the rare action that is fixed, complaints, a rare action at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, a cost of the rare action that differs from row to row, complaints, a rare action at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, a cost of the others that is fixed, orders, a rare action at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, a cost of the others that differs from row to row, orders, a rare action at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, a cost of the others that is fixed, orders of different sizes, a rare action at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, a cost of the others that differs from row to row, orders of different sizes, a rare action at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, clicks in 30%, orders of 20 in 1%, a rare action at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, clicks in 5%, orders of 20 in 2%, a rare action at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, mixed, complaints of -1 in 30%, of -20 in 1%, a rare action at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 0.3% of 1, sigma 1, an action that half of the users got at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 0.3% of 5, sigma 1, an action that half of the users got at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 1.0% of 1, sigma 1, an action that half of the users got at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 1.0% of 5, sigma 1, an action that half of the users got at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, half as many purchases more, and refunds in 2.0% of 1 more, sigma 1, an action that half of the users got at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, half as many purchases more, and refunds in 0.4% of 5 more, sigma 1, an action that half of the users got at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, half as many purchases more, and refunds in 0.1% of 20 more, sigma 1, an action that half of the users got at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 0.3% of 1, sigma 2, an action that half of the users got at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 0.3% of 5, sigma 2, an action that half of the users got at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 1.0% of 1, sigma 2, an action that half of the users got at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds in 1.0% of 5, sigma 2, an action that half of the users got at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, half as many purchases more, and refunds in 2.0% of 1 more, sigma 2, an action that half of the users got at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, half as many purchases more, and refunds in 0.4% of 5 more, sigma 2, an action that half of the users got at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, half as many purchases more, and refunds in 0.1% of 20 more, sigma 2, an action that half of the users got at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, refunds, refunds of 20% of the orders, actions that all users got often, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 2 times the rewards, clicks in 30%, orders of 20 in 1%, a rare action at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 2 times the rewards, clicks in 5%, orders of 20 in 2%, a rare action at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 2 times the rewards, orders of 1 in 5%, of 10 in 0.1%, a rare action at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 2 times the rewards, orders of different sizes in 5%, a rare action at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 1.5 times the purchases, refunds in 0.3%, sigma 2, actions that all users got often, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 2 times the purchases, refunds in 0.3%, sigma 2, actions that all users got often, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 1.5 times the purchases, refunds in 0.3%, sigma 1, an action that half of the users got at 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 2 times the purchases, refunds in 0.3%, sigma 1, an action that half of the users got at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, half the purchases, refunds in 0.3%, sigma 1, an action that half of the users got at 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, right, 1.2 times the purchases, refunds of 20% of the orders, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
+right, drawn, the policy of docs/retail.py, 2,000 users, 60: the rule speaks on 0 met (at most 2) of 1,000
+right, drawn, an action in one hour of ten, 2,000 users, 60: the rule speaks on 0 met (at most 2) of 1,000
+right, drawn, 200 actions, each at 0.5%, 2,000 users, 60: the rule speaks on 0 met (at most 2) of 1,000
+right, drawn, 200 actions, by group of users, 2,000 users, 60: the rule speaks on 0 met (at most 2) of 1,000
+right, equal, 500 users: the rule speaks on 0 of 1,000
+right, equal, one row a user: the rule speaks on 0 of 1,000
+right, equal, a new policy that picks at random: the rule speaks on 0 of 1,000
+right, equal, against a policy at 90%: the rule speaks on 0 of 1,000
+right, equal, a cost for each action: the rule speaks on 0 of 1,000
+right, equal, the other policy's action at 1% for 15%: the rule speaks on 0 of 1,000
+right: the rule speaks on 0 of the 64,200 logs with a bound
+right: 65 of 65 met
+right: 802 seconds
