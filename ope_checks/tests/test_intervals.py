@@ -565,6 +565,21 @@ def test_users_who_keep_an_action_are_judged_by_their_id_where_blocks_are_resamp
     assert "resample users, with their id as `impression`" in note
 
 
+@pytest.mark.parametrize("others, enough", [(0, 27), (1, 56)])
+def test_copies_among_many_rewards_are_set_against_the_other_rows_alike(others, enough):
+    # 500 rewarded rows, some of them twice, and 1,000 without a reward, `others` of them pairs
+    def said(copies):
+        rows = np.r_[np.arange(1_500 - others), np.arange(copies), 500 + np.arange(others)]
+        log = Log(rows < 500, 60 * rows)
+        return intervals.twice("log", log, rows, None)
+
+    # as often as 50 times one more pair than there are: 27 / 527 > 50 * 1 / 1,000
+    (note,) = said(enough)
+    assert note.startswith(f"{enough} of the {500 + enough} rewarded rows of the log are exact")
+    # and with fewer nothing is said, not that the action is missing either
+    assert said(enough - 1) == []
+
+
 @pytest.mark.parametrize("minutes", [60, "impressions"])
 @pytest.mark.parametrize("action", [False, True])
 def test_orders_that_a_join_repeats_are_named(minutes, action):

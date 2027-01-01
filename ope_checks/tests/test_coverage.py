@@ -903,12 +903,14 @@ def test_rewarded_rows_that_are_in_the_log_twice_are_named():
             else np.abs(x2[column][-40:] - change)
         )
         assert notes_of(Log(**x2)) == [], column
-    # nor does the note come where the other rows are in the log twice as often, or where so
-    # many rows are rewarded that chance pairs them
+    # nor does the note come where the other rows are in the log twice as often
     both = np.r_[rewarded[:40], others[: len(others) * 40 // len(rewarded)]]
     assert notes_of(Log(**again(x, both))) == []
+    # many rewards hide no copies
     many = x | {"reward": np.random.default_rng(1).random(len(x["reward"])) < 0.3}
-    assert notes_of(Log(**again(many, np.flatnonzero(many["reward"])[:400]))) == []
+    many = again(many, np.flatnonzero(many["reward"])[:400])
+    (said,) = notes_of(Log(**many))
+    assert said.startswith("400 of the ")
 
 
 def test_times_cut_to_the_day_make_no_copies_of_rewarded_rows_alone():
@@ -919,6 +921,9 @@ def test_times_cut_to_the_day_make_no_copies_of_rewarded_rows_alone():
     key = np.column_stack([rows[0].impression, actions[0], rows[0].t])
     assert len(np.unique(key, axis=0)) < len(log) / 2  # most rows look like another
     assert twice("log", log, rows[0].impression, actions[0]) == []
+    # nor where many rows are rewarded, though chance then pairs thousands of these
+    many = Log(**x | {"reward": np.random.default_rng(1).random(len(log)) < 0.5})
+    assert twice("log", many, rows[0].impression, actions[0]) == []
 
 
 def test_a_last_stretch_without_rewards_is_named():
