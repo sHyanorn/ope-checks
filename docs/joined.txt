@@ -1,0 +1,63 @@
+Runs on a shared machine of 4 CPUs. The first line of a run names its commit.
+
+With the rule as it was before D049, the package of 6399e85:
+
+$ python docs/joined.py joined
+ope_checks of commit 2f5af88ddbdb45417752b56932c60200a47f211b, Python 3.13.18, numpy 2.5.5; 4 CPUs
+joined, 3% rewarded, lines of one, times to seconds, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 3% rewarded, lines of one, times to seconds, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 3% rewarded, lines of one, times to minutes, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 3% rewarded, lines of one, times to minutes, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 3% rewarded, lines of both, times to seconds, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 3% rewarded, lines of both, times to seconds, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 3% rewarded, lines of both, times to minutes, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 3% rewarded, lines of both, times to minutes, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 8% rewarded, lines of one, times to seconds, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 8% rewarded, lines of one, times to seconds, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 8% rewarded, lines of one, times to minutes, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 8% rewarded, lines of one, times to minutes, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
+joined, 8% rewarded, lines of both, times to seconds, 600 users: better 0, worse 40, cannot_tell 88, unreadable 72, named 72 of 200
+joined, 8% rewarded, lines of both, times to seconds, 3,000 users: better 0, worse 148, cannot_tell 20, unreadable 32, named 32 of 200
+joined, 8% rewarded, lines of both, times to minutes, 600 users: better 0, worse 33, cannot_tell 96, unreadable 71, named 71 of 200
+joined, 8% rewarded, lines of both, times to minutes, 3,000 users: better 0, worse 149, cannot_tell 13, unreadable 38, named 38 of 200
+joined, 12% rewarded, lines of one, times to seconds, 600 users: better 84, worse 0, cannot_tell 0, unreadable 116, named 74 of 200
+joined, 12% rewarded, lines of one, times to seconds, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 43 of 200
+joined, 12% rewarded, lines of one, times to minutes, 600 users: better 79, worse 0, cannot_tell 0, unreadable 121, named 82 of 200
+joined, 12% rewarded, lines of one, times to minutes, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 50 of 200
+joined, 12% rewarded, lines of both, times to seconds, 600 users: better 0, worse 97, cannot_tell 103, unreadable 0, named 0 of 200
+joined, 12% rewarded, lines of both, times to seconds, 3,000 users: better 0, worse 199, cannot_tell 1, unreadable 0, named 0 of 200
+joined, 12% rewarded, lines of both, times to minutes, 600 users: better 0, worse 89, cannot_tell 111, unreadable 0, named 0 of 200
+joined, 12% rewarded, lines of both, times to minutes, 3,000 users: better 0, worse 195, cannot_tell 4, unreadable 1, named 0 of 200
+joined, 16% rewarded, lines of one, times to seconds, 600 users: better 40, worse 0, cannot_tell 0, unreadable 160, named 0 of 200
+joined, 16% rewarded, lines of one, times to seconds, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 0 of 200
+joined, 16% rewarded, lines of one, times to minutes, 600 users: better 45, worse 0, cannot_tell 0, unreadable 155, named 0 of 200
+joined, 16% rewarded, lines of one, times to minutes, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 0 of 200
+joined, 16% rewarded, lines of both, times to seconds, 600 users: better 0, worse 111, cannot_tell 89, unreadable 0, named 0 of 200
+joined, 16% rewarded, lines of both, times to seconds, 3,000 users: better 0, worse 197, cannot_tell 0, unreadable 3, named 0 of 200
+joined, 16% rewarded, lines of both, times to minutes, 600 users: better 0, worse 109, cannot_tell 91, unreadable 0, named 0 of 200
+joined, 16% rewarded, lines of both, times to minutes, 3,000 users: better 0, worse 200, cannot_tell 0, unreadable 0, named 0 of 200
+joined, 19% rewarded, lines of one, times to seconds, 600 users: better 10, worse 0, cannot_tell 0, unreadable 190, named 0 of 200
+joined, 19% rewarded, lines of one, times to seconds, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 0 of 200
+joined, 19% rewarded, lines of one, times to minutes, 600 users: better 13, worse 0, cannot_tell 0, unreadable 187, named 0 of 200
+joined, 19% rewarded, lines of one, times to minutes, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 0 of 200
+joined, 19% rewarded, lines of both, times to seconds, 600 users: better 0, worse 127, cannot_tell 73, unreadable 0, named 0 of 200
+joined, 19% rewarded, lines of both, times to seconds, 3,000 users: better 0, worse 198, cannot_tell 0, unreadable 2, named 0 of 200
+joined, 19% rewarded, lines of both, times to minutes, 600 users: better 0, worse 132, cannot_tell 68, unreadable 0, named 0 of 200
+joined, 19% rewarded, lines of both, times to minutes, 3,000 users: better 0, worse 199, cannot_tell 0, unreadable 1, named 0 of 200
+joined, 30% rewarded, lines of one, times to seconds, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 0 of 200
+joined, 30% rewarded, lines of one, times to seconds, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 0 of 200
+joined, 30% rewarded, lines of one, times to minutes, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 0 of 200
+joined, 30% rewarded, lines of one, times to minutes, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 0 of 200
+joined, 30% rewarded, lines of both, times to seconds, 600 users: better 0, worse 173, cannot_tell 27, unreadable 0, named 0 of 200
+joined, 30% rewarded, lines of both, times to seconds, 3,000 users: better 0, worse 169, cannot_tell 0, unreadable 31, named 0 of 200
+joined, 30% rewarded, lines of both, times to minutes, 600 users: better 0, worse 158, cannot_tell 42, unreadable 0, named 0 of 200
+joined, 30% rewarded, lines of both, times to minutes, 3,000 users: better 0, worse 168, cannot_tell 0, unreadable 32, named 0 of 200
+joined, 50% rewarded, lines of one, times to seconds, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 0 of 200
+joined, 50% rewarded, lines of one, times to seconds, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 0 of 200
+joined, 50% rewarded, lines of one, times to minutes, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 0 of 200
+joined, 50% rewarded, lines of one, times to minutes, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 0 of 200
+joined, 50% rewarded, lines of both, times to seconds, 600 users: better 0, worse 189, cannot_tell 7, unreadable 4, named 0 of 200
+joined, 50% rewarded, lines of both, times to seconds, 3,000 users: better 0, worse 48, cannot_tell 0, unreadable 152, named 0 of 200
+joined, 50% rewarded, lines of both, times to minutes, 600 users: better 0, worse 195, cannot_tell 4, unreadable 1, named 0 of 200
+joined, 50% rewarded, lines of both, times to minutes, 3,000 users: better 0, worse 55, cannot_tell 0, unreadable 145, named 0 of 200
+joined: 388 seconds

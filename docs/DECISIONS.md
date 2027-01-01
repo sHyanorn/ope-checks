@@ -766,3 +766,31 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   - A sum well above 1 in the first line of pandas has two causes, a propensity that is too low and rows with other actions that are missing
   - Of "unreadable" README said that `reason` names the column to look at. Where a few heavy weights decide, or rows are in the log twice, there is no such column. It now says that `reason` says what looks wrong
 - What no rule sees: `target` as the probability of sending, where the new policy sends to as many as the old one. Its mean weight is 1, and with one row a user the log holds nothing that tells the right column from the wrong one. Whoever has the policy's choice for each row can see it, since the weights of each choice have a mean of about 1, so [intervals.md](intervals.md) gives a line of pandas for it. Nor does one see a policy that changed, since only the user knows which of the two runs now. The mean weight of a `target` that knows the clicks lies above 1, and where that is by less than its range is wide nothing shows it
+
+## D049 Copies are looked for where many rows are rewarded too
+- Date: 2027-01-01, registered before the code of the rule and before any run of it
+- Where it comes from: the rule of D016 and D017 on rewarded rows that are in the log more than once reads no log with a reward on more than a fifth of its rows, and it counts the copies among these rows. So a join that repeats rewarded rows takes the log over that line by itself. Opens of a push message are often on 5% to 20% of the rows before the join
+- How it is today, counted before this entry was written ([joined.txt](joined.txt)): `python docs/joined.py joined` with the package at 6399e85. The new policy always sends the first of two messages, which brings 20% fewer rewards than the second, so `target_better` is wrong. 200 logs for each number, times to seconds / to minutes
+
+  | Rewarded before the join | The first message's rows 1 to 5 times, 600 users: `target_better` | The same: copies named | Those of both 1 to 5 times, 600 users: copies named |
+  |---|---|---|---|
+  | 3% | 0 / 0 | 200 / 200 | 200 / 200 |
+  | 8% | 0 / 0 | 200 / 200 | 72 / 71 |
+  | 12% | 84 / 79 | 74 / 82 | 0 / 0 |
+  | 16% | 40 / 45 | 0 / 0 | 0 / 0 |
+  | 19% | 10 / 13 | 0 / 0 | 0 / 0 |
+  | 30% | 0 / 0 | 0 / 0 | 0 / 0 |
+  | 50% | 0 / 0 | 0 / 0 | 0 / 0 |
+
+  - With 3,000 users all 2,800 logs of the first kind are "unreadable", by the mean weight or by the copies. Where the rows of both messages are repeated alike no direction was wrong, and from 12% on the copies were named on none of 4,000 logs, so that the difference is off and nothing says so
+- Decision, kept only if the run below meets its limits: up to a fifth of rewarded rows nothing changes. Above it, copies are named where they are more than 50 times as frequent among the rewarded rows as rows alike are among the others. With k copies among n rewarded rows, m rows without a reward, and o pairs of rows alike that are no copies: k / n > 50 (o + 1) / m. At least 5 copies and more than 1% of the rewarded rows stay asked for. No log that is named today loses its note, and where the log gives no action and the copies stay unproven nothing is asked for above a fifth, as today
+- Rationale: a join repeats rewarded rows and no others. Chance makes rows alike whether they are rewarded or not, and among the rewarded ones at most a few times as often: where those who get more rows click more, and where a visit is rewarded as a whole. One more pair than the log holds keeps a log with no such pair by chance from being named for a few copies. 50 lies between these few times and the hundreds or thousands of a join with times to the minute
+- Alternatives:
+  - the line of a fifth for the share without the copies, the simplest: where times are coarse and some users click in nearly every row, chance makes most of their rewarded rows alike. Taken off as copies, they bring a log with rewards on half of its rows below a fifth, and then the rule would name copies that are none. The logs of D016 hold such users
+  - a higher line, such as a half: with that many rewards chance alone pairs 5 rewarded rows of 9 alike ones often enough
+- Rule for the run, fixed before it, with seeds [20270124, ...] used by no run: `JOINED_SEED=20270124 python docs/joined.py right joined`, and the scripts of D016 and D017 as they are
+  1. `right`: logs without a copy of six kinds, with rewards on 10%, 20%, 30% and 50% of the rows and times to seconds, minutes and hours, 3,000 logs in each of 72 cells. Copies are named on at most 3 of each. Among the kinds are items shown at one time, users with 20 to 40 rows a day, and users who click in every row and get ten times as many rows as others
+  2. `joined`, where the rows of the first message or of both are there 1 to 5 times and times are to seconds or minutes: in each of the 56 cells the copies are named on at least 198 of 200 logs, and `target_better` comes on at most 1
+  3. `python docs/rewards.py notes 3000 200` and `python docs/copies.py 3000 100`: on no kind of logs without a fault does a note come more often than the lines of D016 and D017 allow, and in no cell with a fault is it given less often than in [rewards.txt](rewards.txt) and [copies.txt](copies.txt)
+  - Reported without a limit: times to hours, 1 in 10 rewarded rows repeated once, and how often the action is asked for
+  - If a limit is missed the rule is taken out, the numbers stand here, and the texts say that copies go unseen in such a log

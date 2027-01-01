@@ -7,7 +7,8 @@ python docs/joined.py PART..., from the root of the checkout
           users and how often `reason` names the copies. The new policy always sends the first
           message, which brings 20% fewer rewards than the second, so `target_better` is wrong. Its
           rewarded rows are there 1 to 5 times, and those of the second message once (`one`) or as
-          often (`both`)
+          often (`both`); or 1 in 10 of all rewarded rows is there twice (`few`). Cells with a limit
+          are those of `one` and `both` with times to seconds and minutes
 `right`   logs without a copy, by kind, share of rewarded rows and times: how often the rule on
           copies names some, and how often it asks for the action
 
@@ -22,6 +23,7 @@ parameters add up to 2. The kinds of `right`:
   of a visit are rewarded or none is.
 - no action: as together, in a log that does not give the action, with a new policy that shows half
   of the actions.
+- clickers: as apart, but 1 user in 20 gets ten times as many rows and has a reward in each.
 
 Every interval takes 1,000 resamples, and every draw comes from a fixed seed.
 """
@@ -49,7 +51,7 @@ SEED = int(os.environ.get("JOINED_SEED", 20270123))  # another one for a trial
 DAY = 86_400
 CUTS = {"seconds": 1, "minutes": 60, "hours": 3_600}
 SHARES = (0.03, 0.08, 0.12, 0.16, 0.19, 0.3, 0.5)  # of `joined`
-KINDS = ("apart", "together", "many a day", "all or none", "no action")
+KINDS = ("apart", "together", "many a day", "all or none", "no action", "clickers")
 
 
 def joined(task):
@@ -62,6 +64,8 @@ def joined(task):
     chance = rng.beta(2 * share, 2 - 2 * share, users)[user] * np.where(first, 8 / 9, 10 / 9)
     reward = rng.random(len(user)) < chance
     more = reward * (first if lines == "one" else 1) * rng.integers(0, 5, len(user))
+    if lines == "few":
+        more = reward * (rng.random(len(user)) < 0.1)
     rows = np.arange(len(user)).repeat(1 + more)
     when = rng.random(len(user)) * 7 * DAY // CUTS[cut] * CUTS[cut]
     columns = {
@@ -83,9 +87,12 @@ def right(task):
     users, actions = int(rng.integers(200, 3_001)), int(rng.choice([2, 10]))
     chance = rng.beta(2 * share, 2 - 2 * share, users)
     visits, shown = rng.integers(1, 6, users), 4
-    if kind in ("apart", "many a day"):
-        low, high = (1, 10) if kind == "apart" else (20, 41)
+    if kind in ("apart", "many a day", "clickers"):
+        low, high = (20, 41) if kind == "many a day" else (1, 10)
         visits, shown = rng.integers(low, high, users), 1
+    if kind == "clickers":
+        always = rng.random(users) < 0.05
+        visits, chance = np.where(always, 10, 1) * visits, np.where(always, 1, chance)
     visit = np.arange(visits.sum()).repeat(shown)
     of = np.arange(users).repeat(visits)
     when = rng.random(len(of)) * 7 * DAY
@@ -115,20 +122,28 @@ def right(task):
 
 
 def run(part, pool):
+    met = []
+
+    def against(value, bound, fine):
+        met.append(fine)
+        return f"{value} {'met' if fine else 'NOT MET'} ({bound})"
+
     if part == "joined":
-        cells = list(
-            itertools.product(SHARES, ("one", "both"), ("seconds", "minutes"), (600, 3_000))
-        )
+        cells = list(itertools.product(SHARES, ("one", "both", "few"), CUTS, (600, 3_000)))
         found = {cell: Counter() for cell in cells}
         tasks = [(*cell, r) for cell in cells for r in range(200)]
         for cell, verdict, named in pool.imap_unordered(joined, tasks, chunksize=4):
             found[cell].update({verdict: 1, "named": named})
         for cell in cells:
             (share, lines, cut, users), x = cell, found[cell]
+            better, named = x["target_better"], x["named"]
+            if lines != "few" and cut != "hours":
+                better = against(better, "at most 1", better <= 1)
+                named = against(named, "at least 198", named >= 198)
             print(
                 f"joined, {share:.0%} rewarded, lines of {lines}, times to {cut}, {users:,} users: "
-                f"better {x['target_better']}, worse {x['target_worse']}, cannot_tell "
-                f"{x['cannot_tell']}, unreadable {x['unreadable']}, named {x['named']} of 200"
+                f"better {better}, worse {x['target_worse']}, cannot_tell "
+                f"{x['cannot_tell']}, unreadable {x['unreadable']}, named {named} of 200"
             )
     else:
         cells = list(itertools.product(KINDS, (0.1, 0.2, 0.3, 0.5), CUTS))
@@ -138,10 +153,12 @@ def run(part, pool):
             found[cell][said] += 1
         for cell in cells:
             (kind, share, cut), x = cell, found[cell]
+            named = against(x["copies"], "at most 3", x["copies"] <= 3)
             print(
-                f"right, {kind}, {share:.0%} rewarded, times to {cut}: copies named on "
-                f"{x['copies']}, the action asked for on {x['action']} of 3,000"
+                f"right, {kind}, {share:.0%} rewarded, times to {cut}: copies named on {named}, "
+                f"the action asked for on {x['action']} of 3,000"
             )
+    print(f"{part}: {sum(met)} of {len(met)} met")
 
 
 if __name__ == "__main__":
