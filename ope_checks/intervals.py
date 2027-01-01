@@ -298,13 +298,13 @@ def twice(name, log, impression, action):
     alike, pair = np.logical_and.reduce(others), rewarded[order][1:]
     copies = alike & same & pair
     k, n = int(copies.sum()), int(rewarded.sum())
-    others = int(alike.sum()) - k
+    chance = int(alike.sum()) - k  # pairs of rows alike that are no copies
     if k < COPIES or k <= 0.01 * n:
         return []
-    if n > SELDOM * len(log):
-        if k * (len(log) - n) <= TIMES * n * (others + 1):
+    if rewarded.mean() > SELDOM:
+        if k * (len(log) - n) <= TIMES * n * (chance + 1):
             return []
-    elif k <= others:
+    elif k <= chance:
         return None if action is None else []
     adds = log.weight * log.reward
     high = (adds[order][1:][copies].mean() > adds.mean()) == (name == "log")
