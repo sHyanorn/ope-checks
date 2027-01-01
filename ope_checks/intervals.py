@@ -10,7 +10,7 @@ from typing import Any, Literal, cast
 
 import numpy as np
 
-from ope_checks.log import US, Log, codes, missing, to_time
+from ope_checks.log import GIVE, US, Log, codes, missing, to_time
 
 ESTIMATORS = ("ips", "snips")
 CHUNK = 1000  # replicates drawn at a time
@@ -209,11 +209,13 @@ def blocks(logs, minutes, start=None, end=None):
                 "Shorter blocks give more of them, and coverage_check shows how often the "
                 "intervals of a block length cover on this log"
             )
-            if np.ptp(block["log"]) >= MIN_BLOCKS:  # rows at a few times, as of a weekly mailing
+            if np.ptp(block["log"]) >= MIN_BLOCKS:  # as of a weekly mailing, or a log in two parts
                 do = (
-                    "Its rows come at few times, and shorter blocks do not help. Resample users, "
-                    "with their id as `impression` and minutes='impressions': what comes out holds "
-                    "for these times, and at others the actions can do better or worse"
+                    "Its rows come at few times, with gaps between them. Where all rows of a time "
+                    "come at once, as with a mailing, shorter blocks do not help: resample users, "
+                    "with their id as `impression` and minutes='impressions'. What comes out holds "
+                    "for these times, and at others the actions can do better or worse. Where they "
+                    "are spread over hours or days, shorter blocks give more of them"
                 )
             raise ValueError(
                 f"the log has rows in {held} of its blocks of {minutes} minutes; block_interval "
@@ -243,14 +245,9 @@ def unusable(column, name, log):
     D030)."""
     lost = missing(getattr(log, column))
     if lost.any():
-        do = {
-            "impression": "Give each visitor without an account an id of their own",
-            "action": "Give every row its own action. One label for all that are lost can hide "
-            "copies of rewarded rows",
-        }[column]
         return (
             f"`{column}` is missing in {lost.sum():,} of the {len(log):,} rows of the {name}, "
-            f"first in row {lost.argmax()}. {do}"
+            f"first in row {lost.argmax()}. {GIVE[column]}"
         )
     try:
         codes(column, {name: getattr(log, column)})

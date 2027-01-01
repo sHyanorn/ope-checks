@@ -153,6 +153,13 @@ def coverage_check(
         measured = _measured(logs, rows, clicks, quantity, lasting, grid)
         calibration = _calibrate(rows, actions, clicks, quantity, measured, lasting, grid, seed)
     except ValueError as error:  # a fault in the log can be what stops it
+        for name, x in zip(("log", "reference"), logs, strict=False):
+            if x.reward.all():
+                raise ValueError(
+                    f"every row of the {name} has a reward, and the check needs those without one "
+                    "too, with 0 in `reward`: a table of orders or clicks alone does not say how "
+                    "often an action brought none"
+                ) from error
         if not said:
             raise
         raise ValueError(f"{error}. Besides, {'. And '.join(said)}") from error

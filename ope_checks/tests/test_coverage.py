@@ -1190,6 +1190,10 @@ def with_none(labels, i):
             "the log has no reward that the target gives weight to",
         ),
         (
+            lambda x: {"reward": np.ones(len(x)), "target": x.propensity},
+            "every row of the log has a reward, and the check needs those without one too",
+        ),
+        (
             lambda x: {"action": with_none(x.action.astype(str), 3)},
             r"action\[3\] of the log is None, where most labels are str",
         ),

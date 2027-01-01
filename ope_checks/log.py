@@ -9,6 +9,11 @@ from numpy.typing import ArrayLike
 
 US = 1_000_000  # microseconds in a second
 DECADE = 10 * 365.25 * 86_400  # seconds: no log is as long
+GIVE = {  # what to do where a label is missing
+    "impression": "Give each visitor without an account an id of their own",
+    "action": "Give every row its own action. One label for all that are lost can hide copies of "
+    "rewarded rows",
+}
 
 
 @dataclass(frozen=True, eq=False, init=False)
@@ -65,6 +70,7 @@ class Log:
             if x is not None:
                 x = _column(name, x, n)
                 if x.dtype.kind == "f":
+                    _first(name, x, np.isnan(x), f"a label must not be missing. {GIVE[name]}")
                     _numbers(name, x)
             columns[name] = x
         for name, x in columns.items():
@@ -144,9 +150,8 @@ def codes(column, labels):
         if x.dtype.kind == "O":  # nan sorts among numbers, to a place that splits a label
             for i, v in enumerate(x):
                 if isinstance(v, float) and v != v:
-                    raise ValueError(
-                        f"{column}[{i}] of the {name} is nan: a label must not be missing"
-                    )
+                    text = f"{column}[{i}] of the {name} is nan: a label must not be missing"
+                    raise ValueError(f"{text}. {GIVE[column]}" if column in GIVE else text)
     try:
         return np.unique(np.concatenate(list(labels.values())), return_inverse=True)[1]
     except TypeError:  # labels that do not sort against each other, as None among strings
