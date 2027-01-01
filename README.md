@@ -4,7 +4,7 @@
 
 `ope_checks` tells you from the log of the policy you run whether a new one would earn more, by how much, and how far to trust that, before anyone sees it. It is for whoever picks an action for each user, at least partly at random, and logs its probability and what came of it, such as a shop or a news site.
 
-Try it on a synthetic shop of 3,000 users:
+Try it on a synthetic shop of 3,000 users. It computes for up to a minute and then prints:
 
 ```
 pip install ope-checks
