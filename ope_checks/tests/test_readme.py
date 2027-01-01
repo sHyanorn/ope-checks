@@ -96,6 +96,15 @@ def test_the_python_blocks_run_on_a_log_of_their_columns(tmp_path, monkeypatch, 
     assert names["result"].ips.difference == pytest.approx(result.ips.difference)
 
 
+def test_the_code_for_a_policy_that_does_not_pick_at_random_takes_every_kind_of_text():
+    pd, pa = (pytest.importorskip(name) for name in ("pandas", "pyarrow"))
+    code = re.search(r"`(\(df\.item_id == [^`]*)`", README.read_text(encoding="utf-8"))
+    assert code and f"`{code[1]}`" in (DOCS / "intervals.md").read_text(encoding="utf-8")
+    for kind in ("object", "string", pd.ArrowDtype(pa.string())):
+        df = pd.DataFrame({"item_id": ["mail", "none"], "new_item": "mail"}, dtype=kind)
+        assert eval(code[1], {"df": df}).tolist() == [1.0, 0.0]
+
+
 def test_the_data_sets_that_adequate_needs_are_those_the_texts_say():
     text = README.read_text(encoding="utf-8")
     band = re.search(r"adequate: in (\d+\.\d)% to (\d+\.\d)%", text)

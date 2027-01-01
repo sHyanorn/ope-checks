@@ -719,7 +719,9 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   - `cents`, four kinds of shops whose reward holds the cost and was rounded to cents, 100 logs each: 0.0125 for one action and 0.0625 for the other; 0.0375 for one action alone; one of three prices, 0.0125, 0.0225 and 0.0475, for one action alone; and a cost of its own in every row, from 0.6 to 5 cents. The check finds at least 99 of each
   - `cents`, three kinds of right shops with rewards in cents, 500 logs each: a cost of its own below half a cent; the same whole number of cents in every row with a cost; and whole cents beside losses of 1 to 5 cents in up to 30% of the rows. The check calls none of them so
   - If a limit is missed the code stays without it, and intervals.md says that the check does not see a cost where `reward` was rounded and `cost` was not
-- What stays silent: a cost taken off twice where more than half of the rows with one brought something, or where `reward` and `cost` were rounded to different places
+  - Result 2027-01-01 ([columns.txt](columns.txt)): every limit is met, and the cents stay. The check found all 400 logs of `cost` and called none of the 2,500 right ones so. In `cents` it found 100 of 100 logs of each of the four kinds, where the second form alone found none, and called none of the 1,500 right ones so
+  - The message no longer says to add the cost back to `reward`. Where the reward was rounded that leaves a part of a cent in every row, so it asks for the reward from before the cost
+- What stays silent: a cost taken off twice where more than half of the rows with one brought something, or where `reward` was rounded to other places than cents and `cost` was not
 
 ## D047 An action that the log shows too often is called so
 - Date: 2027-01-01, registered before the code of the rule and before any run of it
@@ -744,16 +746,19 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   - `draws`: on none of 8,000 logs by the blocks that README names. Reported: by users on up to 226 of 1,000, where the rule on the mean weight calls 480 to 846 others "unreadable" already. The probabilities are right there and the interval is too narrow, so `reason` ends with what to resample, as the text on the mean weight does
   - A call on 200,000 rows of 20,000 users takes 11.3 seconds, of which the rule takes 0.04 at most
   - The logs of docs/compare.py name no action, and the script passes the group of the user in its place. It leaves this rule out, so that it gives what it gave
+- Changed on 2027-01-01 after a second reading, in words alone: `reason` says that users who got nothing can have bought all the same, since rows with a 0 for them turn a mail that does nothing into one that sells. It says that one name for several actions is a fault where each had a probability of its own, and that leaving `action` out only hides the fault
+- What stays silent: rows that are missing where each action is open to some users only. With three languages, each with a mail of its own at 50%, each sum is about 0.67 over the whole log and 2 within a language. README says to look within each group where a sum is well below 1. A rule on the sums in each segment is not tried here
 - What it cannot know: an `action` that names a group of what the policy chose from, such as "mail" for ten different mails with a probability each, has a sum of ten with right probabilities. The log is then called unreadable, and the column to mend is `action`, which `reason` names as the third cause
 
 ## D048 README says how to fill a row, `propensity`, `target` and `current` where users go wrong
 - Date: 2027-01-01
 - Where it comes from: a reader filled every column and option wrongly once, on made-up shops whose truth is known. These four ended in a firm wrong verdict and no word of it: no rows for those who got nothing, `target` or `propensity` as the probability of sending in every row, a `target` that knows the clicks, and a policy that changed during the log without `current`
 - Decision: README says in the place where each column is filled what it holds
-  - Doing nothing is an action too, and each user who got nothing has a row
-  - `propensity` and `target` are probabilities of this row's action, in a row without a mail that of sending none. For a policy that does not pick at random README gives the code, `(df.item_id == df.new_item) * 1.0`, which compares this row's action with the one that the policy takes
+  - Doing nothing is an action too, and each user who got nothing has a row, with what that user bought all the same as its `reward`
+  - `propensity` and `target` are probabilities of this row's action, in a row without a mail that of sending none. For a policy that does not pick at random README gives the code, `(df.item_id == df.new_item).astype(float)`, which compares this row's action with the one that the policy takes. Times 1.0 in place of `astype` raises a `TypeError` where pandas holds the columns as `string`
   - `target` uses only what was known before the action
-  - `current` is the policy that you run now, and is needed where it changed during the log and where the log is a test on some of the users. Without it the new policy is compared with the average of what made the log
+  - `current` is the policy that you run now, and is needed where it changed during the log and where the log is a test on some of the users. Without it the new policy is compared with the average of what made the log. For the rows before the change it is the probability of the policy of now, and `df.pscore` is another
+  - `cost` is in the unit of `reward`
   - A sum well above 1 in the first line of pandas has two causes, a propensity that is too low and rows with other actions that are missing
   - Of "unreadable" README said that `reason` names the column to look at. Where a few heavy weights decide, or rows are in the log twice, there is no such column. It now says that `reason` says what looks wrong
 - What no rule sees: `target` as the probability of sending, where the new policy sends to as many as the old one. Its mean weight is 1, and with one row a user the log holds nothing that tells the right column from the wrong one. Whoever has the policy's choice for each row can see it, since the weights of each choice have a mean of about 1, so [intervals.md](intervals.md) gives a line of pandas for it. Nor does one see a policy that changed, since only the user knows which of the two runs now. The mean weight of a `target` that knows the clicks lies above 1, and where that is by less than its range is wide nothing shows it
