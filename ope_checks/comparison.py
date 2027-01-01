@@ -13,6 +13,7 @@ from numpy.typing import ArrayLike
 from ope_checks.coverage import LOW_ESS
 from ope_checks.intervals import (
     CHUNK,
+    ERRORS,
     ESTIMATORS,
     _ids,
     _integer,
@@ -181,6 +182,8 @@ def compare_policies(
     groups = None if segment is None else _column("segment", segment, n)
     for name in weights if current is not None else ("target",):
         wrong += _astray(log, name, weights[name], ids, by_time, groups)
+    if not wrong and action is not None:
+        wrong += _often(log, action, ids, by_time)
     for name, ((low, high), (least, most)) in own.items():
         if max(low, least) > min(high, most):
             wrong.append(
@@ -336,6 +339,29 @@ def _astray(log, name, w, ids, by_time, segment):
         where = f" of the {name} policy in segment {segment[at.argmax()]}"
         said += astray(mean, low, high, name, where)
     return said
+
+
+def _often(log, action, ids, by_time):
+    """What to say of the action whose rows, weighted by 1 / propensity, are the most times as many
+    as those of the log, where chance does not explain it (docs/DECISIONS.md, D047)."""
+    n, sure = len(action), 1 / log.propensity
+    cut = np.minimum(sure, math.sqrt(n))
+    share, low, squares = (np.bincount(action, x) / n for x in (sure, cut, cut**2))
+    # the range is never narrower than the one over rows, so few actions need `mean_weight`
+    beyond = low > 1 + ERRORS * np.sqrt(np.maximum(squares - low**2, 0) / n)
+    for a in sorted(np.flatnonzero(beyond), key=lambda a: -share[a]):
+        at = action == a
+        mean, (_, high) = mean_weight(at * sure, log.propensity, ids, by_time)
+        if mean > high:
+            return [
+                f"the log shows action {log.action[at][0]} too often: 1 / `propensity` over its "
+                f"rows sums to {mean:.3f} times the number of rows, and right probabilities keep "
+                f"it below {high:.3f}. Look at the propensity column (too low there, as where a "
+                "row without a mail holds the probability of sending one), for rows with other "
+                "actions that are missing, such as those of users who got nothing, and at the "
+                "action column (one name for several actions)"
+            ]
+    return []
 
 
 def _usual(reward):
