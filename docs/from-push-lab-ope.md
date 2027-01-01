@@ -19,11 +19,11 @@ result = compare_policies(log, minutes="impressions", current=df.current_prob)
 print(result.verdict, result.reason, sep="\n")
 ```
 
-Leave `current` out if the current policy made the log.
+Leave `current` out if the current policy made the log. If your file has the columns `segment` or `cost`, pass them to `compare_policies` too, as `segment=df.segment` and `cost=df.cost`.
 
 | Column there | Here |
 |---|---|
-| none | `time` of `Log`. If you have no times, `time=range(len(df))` will do to compare by users, but rows that a join wrote several times go unseen |
+| none | `time` of `Log`. If you have no times, number the rows before you join them with any other table, pass that number as `time`, leave `parse_dates` out and compare by users. Numbers that are given after a join hide the rows that it wrote several times |
 | `cluster` | `impression` of `Log`, with `minutes="impressions"` |
 | `reward`, `propensity` | the same, of `Log` |
 | `target_prob` | `target` of `Log` |
@@ -48,7 +48,7 @@ What differs in the verdict:
 
 - **The mean weight** is judged by the range of this package. With right probabilities it calls fewer logs `unreadable`, and it finds a wrong column more often where some action is rare. A mean weight that got a `note` there can be `unreadable` here.
 - **One id with more than a fifth of the rows** gives `cannot_tell`. In such a log a wrong probability column can stay unseen.
-- **Rows that a join wrote several times** give `unreadable`, where the log holds the time and the user. Give `action` to `Log` too if you show several items at one time: without it the verdict is `cannot_tell` where rewarded rows may be copies.
+- **Rows that a join wrote several times** give `unreadable`, where the log holds the time and the user. Give `action` to `Log` too if you show several items at one time: without it the verdict is `cannot_tell` where rewarded rows may be copies, and with a reward on more than a fifth of the rows nothing is said. Copies also go unseen where times are so coarse, as with dates alone, that many other rows look alike too, and where each copy holds the amount of its own line ([D049](DECISIONS.md)). Count the rows before and after each join.
 - **A log that is only short** gives `cannot_tell` in place of `unreadable`: fewer than 50 users in whom the policies differ, or an effective sample size below 50 without heavy weights.
 - **Actions that the log shows rarely** can give `cannot_tell` where push-lab-ope gives a direction: their rewards may be missing from the log. Of 130,560 logs drawn as in its own runs 295 lost a direction by this, and 152 of these were wrong.
 - **Rewards below the most common one**, such as costs and refunds, are counted apart from those above it, since a log can lack either. Of the same logs 252 gained a direction by this, 3 of them wrong, and 77 lost a right one. The counts by users and by size ([D034 to D036](DECISIONS.md)) took one from 12 more and gave one to 1. The count of orders of different sizes ([D037](DECISIONS.md)) took one from 128 more.
