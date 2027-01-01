@@ -202,11 +202,28 @@ def test_a_policy_that_is_worse_for_what_its_actions_cost_is_called_worse():
     assert judged(columns | {"reward": columns["reward"] - cost}).verdict == "target_worse"
 
 
-def test_a_cost_that_the_reward_holds_already_is_not_taken_off_twice():
+@pytest.mark.parametrize("each", [1, np.random.default_rng(1).uniform(0.5, 1.5, 6_000)])
+def test_a_cost_that_the_reward_holds_already_is_not_taken_off_twice(each):
     columns, _ = shop()
-    cost = np.full(len(columns["reward"]), 0.1)
-    got = judged(columns | {"reward": columns["reward"] - cost}, cost=cost)
+    # only one of the actions costs something, so the most common reward stays 0
+    some = columns["action"] == 1
+    cost = 0.1 * each * some
+    assert some.mean() < 0.3
+    got = judged(columns | {"reward": columns["reward"] - cost}, cost=np.float32(cost))
+    k, n = (some & (columns["reward"] == 0)).sum(), some.sum()
     assert got.verdict == "unreadable" and "taken off twice" in got.reason
+    assert f"{k:,} of the {n:,} rows with a cost have a reward of minus that cost" in got.reason
+    assert judged(columns, cost=cost).verdict != "unreadable"
+
+
+def test_a_loss_in_a_row_with_a_cost_is_not_the_cost():
+    columns, _ = shop()
+    n, rng = len(columns["reward"]), np.random.default_rng(1)
+    # in half of the rows with a cost, and not in more, a complaint as large as the cost
+    complaints = -0.1 * (np.arange(n) % 2)
+    for reward in (complaints, rng.normal(0, 1, n), -rng.uniform(0.5, 1.5, n)):
+        got = judged(columns | {"reward": reward}, cost=np.full(n, 0.1))
+        assert "taken off twice" not in got.reason
 
 
 def test_a_log_with_too_few_rows_in_which_the_policies_differ_gives_no_direction():

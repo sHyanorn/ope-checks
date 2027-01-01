@@ -209,12 +209,15 @@ def compare_policies(
         elif not size >= FEW:
             text += f"below {FEW}: a few rows with heavy weights decide what it earns"
             wrong.append(text)
-    usual = _usual(log.reward)
-    if usual < 0 and paid.any():
+    # the cost of a row that brought nothing (D046)
+    held = (paid > 0) & np.isclose(log.reward, -paid, atol=0)
+    if 2 * held.sum() > np.count_nonzero(paid):
         wrong.append(
-            f"the most common reward is {usual:g}, so `reward` most likely holds the cost already, "
-            "and it is taken off twice: add it back to `reward`"
+            f"{held.sum():,} of the {np.count_nonzero(paid):,} rows with a cost have a reward of "
+            "minus that cost, so `reward` most likely holds the cost already, and it is taken off "
+            "twice: add it back to `reward`"
         )
+    usual = _usual(log.reward)
     units = [block] if by_time is None or ids is None else [block, ids]
     side = sides["ips"] if sides["ips"] == sides["snips"] else 0
     near = min(d.low if side > 0 else -d.high for d in found.values())
