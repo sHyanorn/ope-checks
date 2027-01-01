@@ -4,6 +4,7 @@ python docs/columns.py PART..., from the root of the checkout
 
 `cost`     a cost that `reward` holds already, and right logs with a cost: how many the two forms of
            D046 call wrong, and how many `compare_policies` does
+`cents`    the same with rewards in cents and costs that need not be (D046)
 `lacking`  a shop whose mail does nothing and whose new policy sends it to the users that buy more,
            with `propensity` the probability of sending in every row, or without the rows that got
            none (D047): the logs that are unreadable, and those with a direction without the rule
@@ -121,6 +122,53 @@ def cost_log(task):
     }
     found = [form(reward, cost) for form in FORMS.values()]
     return held, kind, [*found, TWICE in judged(columns, r, cost=cost).reason]
+
+
+# `cents`: what a cost is, as the prices that a row has one of, or as the lowest and the highest of
+# those in between; whether one action alone costs something; and how many of the logs must be found
+CENTS = {
+    "0.0125 for one action and 0.0625 for the other": ((0.0125, 0.0625), False, 99),
+    "0.0375 for one action alone": ((0.0375,), True, 99),
+    "one of three prices for one action alone": ((0.0125, 0.0225, 0.0475), True, 99),
+    "a cost of its own in every row, from 0.6 to 5 cents": ((0.006, 0.05), None, 99),
+    "right, a cost of its own below half a cent": ((0.0005, 0.0049), None, 0),
+    "right, the same whole number of cents": ((0.01, 0.02, 0.05), True, 0),
+    "right, whole cents beside losses of 1 to 5 cents": ((0.01, 0.02, 0.05), False, 0),
+}
+
+
+def cents_log(task):
+    """Whether the second form of D046 finds the cost of a log, and whether `compare_policies`."""
+    name, r = task
+    prices, alone, least = CENTS[name]
+    rng = np.random.default_rng([SEED, 6, r, *name.encode()])
+    n = int(rng.integers(2_000, 20_001))
+    a = rng.random(n) < 0.5
+    if alone is None:
+        cost = rng.uniform(*prices, n)
+    elif not least:
+        cost = np.full(n, rng.choice(prices))
+    else:
+        cost = np.array(prices)[1 * a] if not alone else rng.choice(prices, n)
+    if alone:
+        cost = cost * a
+    brings = rng.random(n) < rng.uniform(0.01, 0.3)
+    reward = brings * np.round(10 * np.exp(rng.normal(size=n)), 2)
+    if name.endswith("losses of 1 to 5 cents"):
+        loses = ~brings & (rng.random(n) < rng.uniform(0.01, 0.3))
+        reward = reward - loses * rng.integers(1, 6, n) / 100
+    if least:
+        reward = np.round(reward - cost, 2)
+    columns = {
+        "reward": reward,
+        "time": rng.random(n) * WEEK,
+        "propensity": np.full(n, 0.5),
+        "target": a.astype(float),
+        "action": a,
+        "impression": np.arange(n),
+    }
+    *_, second = FORMS.values()
+    return name, second(reward, cost), TWICE in judged(columns, r, cost=cost).reason
 
 
 # `lacking`: the probability of no mail and of each other action, the one that `propensity` holds in
@@ -360,6 +408,17 @@ def run(part, pool):
                 f"cost, {name}: finds {against(yes, 'all 400', yes == 400)}, and calls "
                 f"{against(no, 'none of 2,500', no == 0)} right ones so"
             )
+    if part == "cents":
+        found = {name: np.zeros(2, int) for name in CENTS}
+        tasks = [(x, r) for x, (*_, least) in CENTS.items() for r in range(100 if least else 500)]
+        for name, *calls in pool.imap_unordered(cents_log, tasks, chunksize=8):
+            found[name] += calls
+        for name, (*_, least) in CENTS.items():
+            before, k = found[name]
+            text = against(
+                k, f"at least {least}" if least else "none", k >= least if least else k == 0
+            )
+            print(f"cents, {name}: {text} of {100 if least else 500}, {before} without cents")
     if part == "lacking":
         cells = [(way, rows, m) for way in WAYS for rows in (3_000, 20_000) for m in BOTH]
         found = {cell: Counter() for cell in cells}
@@ -429,7 +488,7 @@ def run(part, pool):
 
 
 if __name__ == "__main__":
-    if not sys.argv[1:] or {*sys.argv[1:]} - {"cost", "lacking", "right", "draws", "time"}:
+    if not sys.argv[1:] or {*sys.argv[1:]} - {"cost", "cents", "lacking", "right", "draws", "time"}:
         sys.exit(__doc__)
     commit = subprocess.run(
         ["git", "-C", os.path.dirname(ope_checks.__file__), "rev-parse", "HEAD"],

@@ -209,13 +209,15 @@ def compare_policies(
         elif not size >= FEW:
             text += f"below {FEW}: a few rows with heavy weights decide what it earns"
             wrong.append(text)
-    # the cost of a row that brought nothing (D046)
+    # the cost of a row that brought nothing, as it is or in cents (D046)
+    cents = np.round(-paid, 2)
     held = (paid > 0) & np.isclose(log.reward, -paid, atol=0)
+    held |= (cents < 0) & np.isclose(log.reward, cents, atol=0)
     if 2 * held.sum() > np.count_nonzero(paid):
         wrong.append(
             f"{held.sum():,} of the {np.count_nonzero(paid):,} rows with a cost have a reward of "
-            "minus that cost, so `reward` most likely holds the cost already, and it is taken off "
-            "twice: add it back to `reward`"
+            "minus that cost, rounded or not, so `reward` most likely holds the cost already, and "
+            "it is taken off twice: pass `reward` as it was before the cost"
         )
     usual = _usual(log.reward)
     units = [block] if by_time is None or ids is None else [block, ids]
@@ -361,10 +363,12 @@ def _often(log, action, ids, by_time):
                 f"rows sums to {mean:.3f} times the number of rows, and right probabilities keep "
                 f"it below {high:.3f}. Look at the propensity column (too low there, as where a "
                 "row without a mail holds the probability of sending one), for rows with other "
-                "actions that are missing, such as those of users who got nothing, and at the "
-                "action column (one name for several actions). If the logging policy drew an "
-                "action once and kept it for a user or for hours, resample users, with their id as "
-                "`impression`, or blocks that long, with `start` at a draw"
+                "actions that are missing, such as those of users who got nothing (with what they "
+                "bought all the same), and at the action column (one name for several actions that "
+                "each had a probability of their own). If the logging policy drew an action once "
+                "and kept it for a user or for hours, resample users, with their id as "
+                "`impression`, or blocks that long, with `start` at a draw. Leaving `action` out "
+                "only hides this"
             ]
     return []
 
