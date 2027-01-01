@@ -1043,6 +1043,14 @@ def test_the_figures_on_a_cap_on_real_orders_are_those_of_their_record():
         assert f"  | {users} | {' | '.join(shown)} |\n" in text
 
 
+def test_the_figures_on_actions_shown_too_often_are_those_of_their_record():
+    record = (DOCS / "columns.txt").read_text(encoding="utf-8")
+    text = (DOCS / "intervals.md").read_text(encoding="utf-8")
+    cells = re.findall(r"^lacking, .*: unreadable (\d+) met \(at least 95\) of 100, ", record, re.M)
+    assert len(cells) == 16
+    assert f"It found {sum(map(int, cells)):,} of 1,600 logs without the rows" in text
+
+
 def test_the_figures_on_when_to_cap_are_those_of_their_record():
     rows = re.findall(
         r"^counted, (.*), (\d+) orders or more of the rare action: as they are (\d+) / (\d+); at "
