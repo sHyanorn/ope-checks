@@ -216,6 +216,15 @@ def test_a_cost_that_the_reward_holds_already_is_not_taken_off_twice(each):
     assert judged(columns, cost=cost).verdict != "unreadable"
 
 
+def test_a_cost_taken_off_twice_shows_in_rewards_of_whole_cents():
+    columns, _ = shop()
+    cost = np.where(columns["action"] == 1, 0.0625, 0.0125)
+    got = judged(columns | {"reward": np.round(columns["reward"] - cost, 2)}, cost=cost)
+    assert got.verdict == "unreadable" and "taken off twice" in got.reason
+    # rounded, a cost below half a cent is 0, as the reward of most rows
+    assert "taken off twice" not in judged(columns, cost=cost / 20).reason
+
+
 def test_a_loss_in_a_row_with_a_cost_is_not_the_cost():
     columns, _ = shop()
     n, rng = len(columns["reward"]), np.random.default_rng(1)
