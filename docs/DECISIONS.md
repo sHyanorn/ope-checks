@@ -771,7 +771,7 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
 ## D049 Copies are looked for where many rows are rewarded too
 - Date: 2027-01-01, registered before the code of the rule and before any run of it
 - Where it comes from: the rule of D016 and D017 on rewarded rows that are in the log more than once reads no log with a reward on more than a fifth of its rows, and it counts the copies among these rows. So a join that repeats rewarded rows takes the log over that line by itself. Opens of a push message are often on 5% to 20% of the rows before the join
-- How it is today, counted before this entry was written ([joined.txt](joined.txt)): `python docs/joined.py joined` with the package at 6399e85. The new policy always sends the first of two messages, which brings 20% fewer rewards than the second, so `target_better` is wrong. 200 logs for each number, times to seconds / to minutes
+- How it is today, counted before this entry was written ([joined.txt](joined.txt)): `python docs/joined.py joined` with the package at 850e854. The new policy always sends the first of two messages, which brings 20% fewer rewards than the second, so `target_better` is wrong. 200 logs for each number, times to seconds / to minutes
 
   | Rewarded before the join | The first message's rows 1 to 5 times, 600 users: `target_better` | The same: copies named | Those of both 1 to 5 times, 600 users: copies named |
   |---|---|---|---|
@@ -795,7 +795,7 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   3. `python docs/rewards.py notes 3000 200` and `python docs/copies.py 3000 100`: on no kind of logs without a fault does a note come more often than the lines of D016 and D017 allow, and in no cell with a fault is it given less often than in [rewards.txt](rewards.txt) and [copies.txt](copies.txt)
   - Reported without a limit: times to hours, 1 in 10 rewarded rows repeated once, and how often the action is asked for
   - If a limit is missed the rule is taken out, the numbers stand here, and the texts say that copies go unseen in such a log
-- Result 2027-01-01 ([joined.txt](joined.txt)): every limit is met, and the rule stays. The runs took place at 65ed19c
+- Result 2027-01-01 ([joined.txt](joined.txt)): every limit is met, and the rule stays. The runs took place at afdb957
   1. Without a copy: some were named on 2 of 216,000 logs, and on at most 1 of a cell. Both hold users who click in every row, with times to hours
   2. After a join: the copies were named on 11,200 of 11,200 logs, and `target_better` came on none
   3. The run of D017 gives every count of [copies.txt](copies.txt) again. That of D016 differs from [rewards.txt](rewards.txt) in one: with 3 in 10 rewarded rows twice and a target that goes against the rates the note comes on 200 of 200 logs, where it came on 199. Only a log with a reward on more than a fifth of its rows can change

@@ -1,9 +1,9 @@
 Runs on a shared machine of 4 CPUs. The first line of a run names its commit.
 
-With the rule as it was before D049, the package of 6399e85:
+With the rule as it was before D049, the package of 850e854:
 
 $ python docs/joined.py joined
-ope_checks of commit 2f5af88ddbdb45417752b56932c60200a47f211b, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 150c9e322af71f2216c3decd1060f97a53d5bfe6, Python 3.13.18, numpy 2.5.5; 4 CPUs
 joined, 3% rewarded, lines of one, times to seconds, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
 joined, 3% rewarded, lines of one, times to seconds, 3,000 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
 joined, 3% rewarded, lines of one, times to minutes, 600 users: better 0, worse 0, cannot_tell 0, unreadable 200, named 200 of 200
@@ -63,7 +63,7 @@ joined, 50% rewarded, lines of both, times to minutes, 3,000 users: better 0, wo
 joined: 388 seconds
 
 $ python docs/joined.py right
-ope_checks of commit 15ca1485834db7251a6818d04dc0775105869311, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 1cef53febba2605c555033323be2f8cd93a12e03, Python 3.13.18, numpy 2.5.5; 4 CPUs
 right, apart, 10% rewarded, times to seconds: copies named on 0, the action asked for on 0 of 3,000
 right, apart, 10% rewarded, times to minutes: copies named on 0, the action asked for on 0 of 3,000
 right, apart, 10% rewarded, times to hours: copies named on 0, the action asked for on 0 of 3,000
@@ -129,7 +129,7 @@ right: 220 seconds
 With the rule of D049:
 
 $ JOINED_SEED=20270124 python docs/joined.py right
-ope_checks of commit 65ed19cda431bf767c9e7b58051258d7c311f566, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit afdb95799085197868f3a40fd8d57421dc079c0a, Python 3.13.18, numpy 2.5.5; 4 CPUs
 right, apart, 10% rewarded, times to seconds: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
 right, apart, 10% rewarded, times to minutes: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
 right, apart, 10% rewarded, times to hours: copies named on 0 met (at most 3), the action asked for on 0 of 3,000
@@ -206,7 +206,7 @@ right: 72 of 72 met
 right: 405 seconds
 
 $ JOINED_SEED=20270124 python docs/joined.py joined
-ope_checks of commit 65ed19cda431bf767c9e7b58051258d7c311f566, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit afdb95799085197868f3a40fd8d57421dc079c0a, Python 3.13.18, numpy 2.5.5; 4 CPUs
 joined, 3% rewarded, lines of one, times to seconds, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
 joined, 3% rewarded, lines of one, times to seconds, 3,000 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
 joined, 3% rewarded, lines of one, times to minutes, 600 users: better 0 met (at most 1), worse 0, cannot_tell 0, unreadable 200, named 200 met (at least 198) of 200
@@ -339,7 +339,7 @@ joined: 835 seconds
 The run of D016 again, which differs from rewards.txt in one line, that on 3 in 10 rewarded rows twice:
 
 $ python docs/rewards.py notes 3000 200
-commit 65ed19cda431bf767c9e7b58051258d7c311f566, Python 3.13.18, numpy 2.5.5
+commit afdb95799085197868f3a40fd8d57421dc079c0a, Python 3.13.18, numpy 2.5.5
 logs without a fault: how many, and how many say twice and late
   even: 3,000, 0 and 0 [] []
   visits: 3,000, 0 and 0 [] []

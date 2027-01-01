@@ -4,7 +4,7 @@ Runs on a shared machine of 4 CPUs, from a checkout of the commit that the first
 With the check of a cost as it was before D046:
 
 $ python docs/columns.py cost
-ope_checks of commit 85d514c7479696f7129b27078c76132628c24eb9, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit cb3cc6563c703ad390920d6bea4a5baa4ec5601f, Python 3.13.18, numpy 2.5.5; 4 CPUs
 cost, a cost that `reward` holds, clicks: 131, 134, 15 of 134
 cost, a cost that `reward` holds, orders: 121, 133, 15 of 133
 cost, a cost that `reward` holds, orders and refunds: 125, 133, 17 of 133
@@ -22,7 +22,7 @@ cost: 49 seconds
 With the check of D046:
 
 $ python docs/columns.py cost
-ope_checks of commit e7161be73ade6279d8e372523d7ca6874e3a09bc, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit c026a48a217b54795e15007c00055363f059adc3, Python 3.13.18, numpy 2.5.5; 4 CPUs
 cost, a cost that `reward` holds, clicks: 131, 134, 134 of 134
 cost, a cost that `reward` holds, orders: 121, 133, 133 of 133
 cost, a cost that `reward` holds, orders and refunds: 125, 133, 133 of 133
@@ -38,7 +38,7 @@ cost: 4 of 6 met
 cost: 49 seconds
 
 $ python docs/columns.py lacking
-ope_checks of commit e7161be73ade6279d8e372523d7ca6874e3a09bc, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit c026a48a217b54795e15007c00055363f059adc3, Python 3.13.18, numpy 2.5.5; 4 CPUs
 lacking, the probability of sending, 10%, in every row, 3,000 rows, by users: unreadable 100 met (at least 95) of 100, 100 of them by the rule; without it 0 unreadable, and 100 better and 0 worse
 lacking, the probability of sending, 10%, in every row, 3,000 rows, by blocks of 60 minutes: unreadable 100 met (at least 95) of 100, 100 of them by the rule; without it 0 unreadable, and 100 better and 0 worse
 lacking, the probability of sending, 10%, in every row, 20,000 rows, by users: unreadable 100 met (at least 95) of 100, 100 of them by the rule; without it 0 unreadable, and 100 better and 0 worse
@@ -63,7 +63,7 @@ lacking: 16 of 16 met
 lacking: 202 seconds
 
 $ python docs/columns.py time
-ope_checks of commit e7161be73ade6279d8e372523d7ca6874e3a09bc, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit c026a48a217b54795e15007c00055363f059adc3, Python 3.13.18, numpy 2.5.5; 4 CPUs
 time, 200,000 rows of 20,000 users, 3 actions, one for each row: 10.9 seconds, 0.001 of them the rule
 time, 200,000 rows of 20,000 users, 3 actions, one for each user: 11.2 seconds, 0.002 of them the rule
 time, 200,000 rows of 20,000 users, 200 actions, one for each row: 11.4 seconds, 0.001 of them the rule
@@ -73,7 +73,7 @@ time, 200,000 rows of 20,000 users, 5,000 actions, one for each user: 11.3 secon
 time: 69 seconds
 
 $ python docs/columns.py draws
-ope_checks of commit bdeb76cf5ebcbeebda56e4e07d87542b0c46574c, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 0ca2cb76ac5c98114b07ed03dc74d8b8a15cbba6, Python 3.13.18, numpy 2.5.5; 4 CPUs
 draws, 2 actions, 168 draws that hold for 1 hours, by blocks: the rule speaks on 0 met (at most 2) of 1,000, and 2 unreadable without it
 draws, 2 actions, 168 draws that hold for 1 hours, by users: the rule speaks on 7 of 1,000, and 518 unreadable without it
 draws, 2 actions, 14 draws that hold for 24 hours, by blocks: the rule speaks on 0 met (at most 2) of 1,000, and 40 unreadable without it
@@ -94,7 +94,7 @@ draws: 8 of 8 met
 draws: 119 seconds
 
 $ COLUMNS_SLICE=1/4 python docs/columns.py right
-ope_checks of commit e7161be73ade6279d8e372523d7ca6874e3a09bc, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit c026a48a217b54795e15007c00055363f059adc3, Python 3.13.18, numpy 2.5.5; 4 CPUs
 right, rates, 0.005, blocks: the rule speaks on 0 met (at most 2) of 1,000
 right, rates, users, blocks: the rule speaks on 0 met (at most 2) of 1,000
 right, rare, clicks, 1% for 5% of the users, a reward in 2%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
@@ -172,7 +172,7 @@ right: 66 of 66 met
 right: 1,431 seconds
 
 $ COLUMNS_SLICE=2/4 python docs/columns.py right
-ope_checks of commit e7161be73ade6279d8e372523d7ca6874e3a09bc, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit c026a48a217b54795e15007c00055363f059adc3, Python 3.13.18, numpy 2.5.5; 4 CPUs
 right, rates, 0.2, blocks: the rule speaks on 0 met (at most 2) of 1,000
 right, rates, weeks, blocks: the rule speaks on 0 met (at most 2) of 1,000
 right, rare, clicks, 1% for 5% of the users, a reward in 5%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
@@ -250,7 +250,7 @@ right: 66 of 66 met
 right: 1,111 seconds
 
 $ COLUMNS_SLICE=3/4 python docs/columns.py right
-ope_checks of commit e7161be73ade6279d8e372523d7ca6874e3a09bc, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit c026a48a217b54795e15007c00055363f059adc3, Python 3.13.18, numpy 2.5.5; 4 CPUs
 right, rates, 0.5, blocks: the rule speaks on 0 met (at most 2) of 1,000
 right, rates, users, users: the rule speaks on 0 met (at most 2) of 1,000
 right, rare, clicks, 1% for 5% of the users, a reward in 5%, 10,000 users: the rule speaks on 0 met (at most 2) of 1,000
@@ -328,7 +328,7 @@ right: 65 of 65 met
 right: 893 seconds
 
 $ COLUMNS_SLICE=4/4 python docs/columns.py right
-ope_checks of commit e7161be73ade6279d8e372523d7ca6874e3a09bc, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit c026a48a217b54795e15007c00055363f059adc3, Python 3.13.18, numpy 2.5.5; 4 CPUs
 right, rates, hour, blocks: the rule speaks on 0 met (at most 2) of 1,000
 right, rare, clicks, 1% for 5% of the users, a reward in 2%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
 right, rare, clicks, 1% for 5% of the users, a reward in 10%, 2,000 users: the rule speaks on 0 met (at most 2) of 1,000
@@ -407,7 +407,7 @@ right: 802 seconds
 With rewards in cents counted too, as the end of D046 says:
 
 $ COLUMNS_SEED=20270121 python docs/columns.py cost cents
-ope_checks of commit ea851c9b14625aaf60021ef680b244a6c17ca7ee, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 45300da927a027db853ee874653ff8a43e55db40, Python 3.13.18, numpy 2.5.5; 4 CPUs
 cost, a cost that `reward` holds, clicks: 132, 134, 134 of 134
 cost, a cost that `reward` holds, orders: 120, 133, 133 of 133
 cost, a cost that `reward` holds, orders and refunds: 120, 133, 133 of 133
@@ -435,7 +435,7 @@ cents: 39 seconds
 With both cents beside a half counted:
 
 $ COLUMNS_SEED=20270122 python docs/columns.py cost cents
-ope_checks of commit 743d45b387218a21ed97fdb96f1bcebd19975962, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit f3e70c3bf53ace975375f334fbdac04b2b4b2716, Python 3.13.18, numpy 2.5.5; 4 CPUs
 cost, a cost that `reward` holds, clicks: 127, 134, 134 of 134
 cost, a cost that `reward` holds, orders: 122, 133, 133 of 133
 cost, a cost that `reward` holds, orders and refunds: 117, 133, 133 of 133
