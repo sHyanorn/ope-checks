@@ -45,7 +45,9 @@ LOGGED, RARE = (2_000, 5_000, 10_000, 20_000), (1, 2, 5, 10)  # users, and p in 
 
 def drawn(rng, n, amounts):
     """The sizes of n orders: lognormal with a mean of 1 and this sigma, or prices of 5, 20 and 200
-    with these shares."""
+    with these shares, or what a function of `rng` and n gives."""
+    if callable(amounts):
+        return amounts(rng, n)
     if isinstance(amounts, tuple):
         return rng.choice([5.0, 20.0, 200.0], n, p=amounts)
     return np.exp(rng.normal(-amounts * amounts / 2, amounts, n))
