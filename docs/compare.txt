@@ -1,5 +1,5 @@
 Runs on a shared machine of 4 CPUs. The checkouts are those of commit 9c09ee9, which holds the registration of D021
-to D024, of 1b92eaa, which holds that of D027, and, for `units`, of the commit that its first line names.
+to D024, of c0ac9bd, which holds that of D027, and, for `units`, of the commit that its first line names.
 
 $ python docs/compare.py PUSH_LAB verdict
 ope_checks of commit 9c09ee928ea2ed9f1421805c6eeeb305679c7e9d, push-lab of 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
@@ -369,7 +369,7 @@ blocks: 24 of 24 met
 blocks: 229 seconds
 
 $ python docs/compare.py PUSH_LAB units
-ope_checks of commit a0e9489d9d3f7fe52ceed748fa10b92c78fcf959, push-lab of 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 49050ba7edaee80f7882590827bfb536f8a5b3ff, push-lab of 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
 units, better, moves, 2,000 users, 400 logs: by users 0 / 247 / 153 / 0 | reported
 units, better, moves, 10,000 users, 400 logs: by users 0 / 395 / 5 / 0 | reported
 units, better, rows, 2,000 users, 400 logs: by users 0 / 228 / 172 / 0 | reported
@@ -471,13 +471,13 @@ range: 78 of 80 met
 range: 379 seconds
 
 $ python docs/compare.py PUSH_LAB split
-ope_checks of commit 1b92eaabc073e9e95510a3e88d05d994a5252501, push-lab of 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit c0ac9bda186d0cc7380035b96a5510bc3ad73ff7, push-lab of 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
 split, heavy, kept, 5,000 users, 2,000 logs: on the log 21; only in a segment 0 here and 0 by the number of D014; push-lab-ope in all 15
 split, heavy, kept, 20,000 users, 500 logs: on the log 2; only in a segment 0 here and 1 by the number of D014; push-lab-ope in all 0
 split: 135 seconds
 
 $ COMPARE_SEED=20270108 python docs/compare.py PUSH_LAB groups
-ope_checks of commit 1b92eaabc073e9e95510a3e88d05d994a5252501, push-lab of 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit c0ac9bda186d0cc7380035b96a5510bc3ad73ff7, push-lab of 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
 groups, account, free, 60 users, 1,959 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 20: True
 groups, account, free, 200 users, 1,992 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 20: True
 groups, account, free, 1,000 users, 2,000 logs: on the log 0; only in a segment 0 here and 0 by the number of D014 | here <= 4: True

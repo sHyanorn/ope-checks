@@ -2,7 +2,7 @@ Runs on a shared machine of 4 CPUs, each from a checkout of the commit that its 
 BEFORE is a checkout of the commit before D034. The cells of the second third ran in three parts.
 
 $ CLUMPED_SLICE=1/3 python docs/clumped.py equal
-ope_checks of commit 5550b8c762ac7542d15d48dd1bf9e92c4d3da93e, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 05fc25ee49d724858ab33b1d01118594c23b310f, Python 3.13.18, numpy 2.5.5; 4 CPUs
 equal, the new policy's action, 5% for 50%, clicks of 5% of the users in every row, 2,000 users: target_better 19 met (at most 90), 19 without the rule; target_worse 0 met (at most 90), 1 without the rule; unreadable 0
 equal, the new policy's action, 5% for 50%, clicks of 20% in 30% of their rows, 10,000 users: target_better 22 met (at most 90), 22 without the rule; target_worse 45 met (at most 90), 45 without the rule; unreadable 0
 equal, the new policy's action, 5% for 50%, clicks in 5%, complaints of 20% in 30% of their rows, 2,000 users: target_better 26 met (at most 90), 58 without the rule; target_worse 47 met (at most 90), 50 without the rule; unreadable 0
@@ -26,7 +26,7 @@ equal: 38 of 38 met
 equal: 3,657 seconds
 
 $ CLUMPED_SLICE=2/9 python docs/clumped.py equal
-ope_checks of commit 5550b8c762ac7542d15d48dd1bf9e92c4d3da93e, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 05fc25ee49d724858ab33b1d01118594c23b310f, Python 3.13.18, numpy 2.5.5; 4 CPUs
 equal, the new policy's action, 5% for 50%, clicks of 5% of the users in every row, 10,000 users: target_better 17 met (at most 90), 17 without the rule; target_worse 42 met (at most 90), 70 without the rule; unreadable 0
 equal, the new policy's action, 5% for 50%, amounts of 5% in every row, 2,000 users: target_better 9 met (at most 120), 9 without the rule; target_worse 0 met (at most 120), 2 without the rule; unreadable 0
 equal, the new policy's action, 2% for 50%, clicks in 5%, complaints of 5% in every row, 10,000 users: target_better 33 met (at most 90), 111 without the rule; target_worse 25 met (at most 90), 25 without the rule; unreadable 0
@@ -38,7 +38,7 @@ equal: 14 of 14 met
 equal: 2,057 seconds
 
 $ CLUMPED_SLICE=5/9 python docs/clumped.py equal
-ope_checks of commit 5550b8c762ac7542d15d48dd1bf9e92c4d3da93e, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 05fc25ee49d724858ab33b1d01118594c23b310f, Python 3.13.18, numpy 2.5.5; 4 CPUs
 equal, the new policy's action, 5% for 50%, clicks in 5%, complaints of 5% in every row, 2,000 users: target_better 8 met (at most 90), 148 without the rule; target_worse 19 met (at most 90), 22 without the rule; unreadable 0
 equal, the new policy's action, 5% for 50%, purchases in 5%, refunds of 5% in half of their rows, 10,000 users: target_better 21 met (at most 120), 35 without the rule; target_worse 59 met (at most 120), 59 without the rule; unreadable 0
 equal, the new policy's action, 2% for 50%, clicks in 30%, complaints of -5 of 5% in every row, 2,000 users: target_better 0 met (at most 90), 406 without the rule; target_worse 4 met (at most 90), 6 without the rule; unreadable 0
@@ -49,7 +49,7 @@ equal: 12 of 12 met
 equal: 1,177 seconds
 
 $ CLUMPED_SLICE=8/9 python docs/clumped.py equal
-ope_checks of commit 5550b8c762ac7542d15d48dd1bf9e92c4d3da93e, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 05fc25ee49d724858ab33b1d01118594c23b310f, Python 3.13.18, numpy 2.5.5; 4 CPUs
 equal, the new policy's action, 5% for 50%, clicks in 5%, complaints of 20% in 30% of their rows, 10,000 users: target_better 57 met (at most 90), 57 without the rule; target_worse 43 met (at most 90), 43 without the rule; unreadable 0
 equal, the new policy's action, 2% for 50%, clicks of 20% in 30% of their rows, 2,000 users: target_better 0 met (at most 90), 0 without the rule; target_worse 0 met (at most 90), 0 without the rule; unreadable 0
 equal, the new policy's action, 2% for 50%, amounts of 5% in every row, 10,000 users: target_better 10 met (at most 120), 10 without the rule; target_worse 63 met (at most 120), 175 without the rule; unreadable 0
@@ -60,7 +60,7 @@ equal: 12 of 12 met
 equal: 1,405 seconds
 
 $ CLUMPED_SLICE=3/3 python docs/clumped.py equal
-ope_checks of commit 5550b8c762ac7542d15d48dd1bf9e92c4d3da93e, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 05fc25ee49d724858ab33b1d01118594c23b310f, Python 3.13.18, numpy 2.5.5; 4 CPUs
 equal, the new policy's action, 5% for 50%, clicks of 20% in 30% of their rows, 2,000 users: target_better 25 met (at most 90), 25 without the rule; target_worse 17 met (at most 90), 34 without the rule; unreadable 0
 equal, the new policy's action, 5% for 50%, clicks in 5%, complaints of 5% in every row, 10,000 users: target_better 49 met (at most 90), 78 without the rule; target_worse 32 met (at most 90), 32 without the rule; unreadable 0
 equal, the new policy's action, 5% for 50%, clicks in 30%, complaints of -5 of 5% in every row, 2,000 users: target_better 8 met (at most 90), 189 without the rule; target_worse 7 met (at most 90), 7 without the rule; unreadable 0
@@ -83,7 +83,7 @@ equal: 36 of 36 met
 equal: 4,402 seconds
 
 $ python docs/clumped.py right
-ope_checks of commit 5550b8c762ac7542d15d48dd1bf9e92c4d3da93e, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 05fc25ee49d724858ab33b1d01118594c23b310f, Python 3.13.18, numpy 2.5.5; 4 CPUs
 right, the new policy's action, 5% for 50%, clicks of 5% of the users in every row, 2,000 users, 0.5 times as many: 0 of 1 right directions stay, in 1,000 logs
 right, the new policy's action, 5% for 50%, clicks of 5% of the users in every row, 10,000 users, 0.5 times as many: 771 of 817 right directions stay, in 1,000 logs
 right, the new policy's action, 5% for 50%, clicks of 5% of the users in every row, 2,000 users, 0.8 times as many: 1 of 2 right directions stay, in 1,000 logs
@@ -111,13 +111,13 @@ right, the new policy's action, 5% for 15%, clicks in 5%, complaints of 5% in ev
 right: 3,355 seconds
 
 $ python docs/clumped.py single
-ope_checks of commit 5550b8c762ac7542d15d48dd1bf9e92c4d3da93e, BEFORE of commit 9824d03e7b36841bedf9538f3e5af2adda7b71ae, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 05fc25ee49d724858ab33b1d01118594c23b310f, BEFORE of commit ca37649dbced55fe9c69a6f6eede1ed2101e6f1c, Python 3.13.18, numpy 2.5.5; 4 CPUs
 single: 9,000 logs, 1791 with a direction and 216 held back by the rule: 0 met (at most 0) differ
 single: 1 of 1 met
 single: 1,041 seconds
 
 $ python docs/losses.py mirror mixed
-ope_checks of commit 5550b8c762ac7542d15d48dd1bf9e92c4d3da93e, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 05fc25ee49d724858ab33b1d01118594c23b310f, Python 3.13.18, numpy 2.5.5; 4 CPUs
 mirror, clicks: 3,000 logs, 808 with a direction and 87 held back by the rule: 0 met (at most 0) do not turn; 0 more have two most common rewards, a value and its negative, and 0 of them do not turn
 mirror, amounts: 3,000 logs, 580 with a direction and 37 held back by the rule: 0 met (at most 0) do not turn; 0 more have two most common rewards, a value and its negative, and 0 of them do not turn
 mirror, complaints: 3,000 logs, 772 with a direction and 72 held back by the rule: 0 met (at most 0) do not turn; 0 more have two most common rewards, a value and its negative, and 0 of them do not turn

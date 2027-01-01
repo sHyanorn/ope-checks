@@ -1,7 +1,7 @@
 Runs on a shared machine of 4 CPUs, from a checkout of the commit that the first line names.
 
 $ python docs/pitfalls.py late numbers units equal
-ope_checks of commit 54dc05144ece2d698f98fa72dcbd0ba6a9f30240, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit ddc9227c37c55b89973a058449f50a15ed00acdd, Python 3.13.18, numpy 2.5.5; 4 CPUs
 late, read when it ends: {'target_worse': 500} of 500
 late, read ten days later: {'cannot_tell': 482, 'target_worse': 14, 'target_better': 4} of 500
 late: 81 seconds

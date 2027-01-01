@@ -1,7 +1,7 @@
 A run on a shared machine of 4 CPUs, from a checkout of the commit that the first line names.
 
 $ python docs/retail.py online+retail+ii.zip
-ope_checks of commit 89ee45c1052cc41642484cbbfbbb1dbc444c0cdd, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit e77d9f084c6c919eca013c09ec9e9ed63c73a180, Python 3.13.18, numpy 2.5.5; 4 CPUs
 5,804 customers with 192,759 rows; the six other groups bring something in 6.4% of them and bags in 4.7%; the cap is 1,159.8
 2,000 users, the new policy earns as much: as they are target_better 0, target_worse 3; capped target_better 0, target_worse 13; 400 logs
 2,000 users, the new policy earns 20% more: as they are target_better 1, target_worse 4; capped target_better 1, target_worse 7; 400 logs

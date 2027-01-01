@@ -1,8 +1,8 @@
 Runs on a shared machine of 4 CPUs. The first line of a run names its commit, the first with D038 in it. BEFORE is a
-checkout of the last commit before D038, 89ee45c.
+checkout of the last commit before D038, e77d9f0.
 
 $ python docs/looks.py equal
-ope_checks of commit 3faf0de4efa833e7be8931f393ead89e3dfc64e1, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit dec69d3a687543e3b3950310bd2229d3fef0a8fb, Python 3.13.18, numpy 2.5.5; 4 CPUs
 equal, clicks: 13 / 19 met (at most 45) with looks=5; 49 / 65 without; 13 / 17 at the last look alone, without
 equal, clicks, an action at 2% for 15%: 10 / 13 met (at most 45) with looks=5; 45 / 51 without; 17 / 20 at the last look alone, without
 equal, orders, sigma 1, actions that all got often: 13 / 35 met (at most 60) with looks=5; 61 / 92 without; 23 / 29 at the last look alone, without
@@ -14,7 +14,7 @@ equal: 12 of 12 met
 equal: 5,680 seconds
 
 $ python docs/looks.py right
-ope_checks of commit 3faf0de4efa833e7be8931f393ead89e3dfc64e1, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit dec69d3a687543e3b3950310bd2229d3fef0a8fb, Python 3.13.18, numpy 2.5.5; 4 CPUs
 right, clicks, 0.8 times: [221, 407, 493, 500, 500] with looks=5, [334, 465, 499, 500, 500] without
 right, clicks, 1.2 times: [124, 318, 471, 499, 500] with looks=5, [247, 427, 495, 499, 500] without
 right, clicks, 0.5 times: [500, 500, 500, 500, 500] with looks=5, [500, 500, 500, 500, 500] without
@@ -27,7 +27,7 @@ right, orders, sigma 1, an action at 2% for half, 0.5 times: [37, 109, 254, 359,
 right: 6,402 seconds
 
 $ python docs/looks.py width
-ope_checks of commit 3faf0de4efa833e7be8931f393ead89e3dfc64e1, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit dec69d3a687543e3b3950310bd2229d3fef0a8fb, Python 3.13.18, numpy 2.5.5; 4 CPUs
 width, clicks: 0.50 in the median, 0.46 to 0.54 in 8 of 10
 width, clicks, an action at 2% for 15%: 0.50 in the median, 0.41 to 0.68 in 8 of 10
 width, orders, sigma 1, actions that all got often: 0.52 in the median, 0.39 to 0.64 in 8 of 10
@@ -38,13 +38,13 @@ width, orders, sigma 1.5, an action at 2% for half, capped: 0.68 in the median, 
 width: 195 seconds
 
 $ python docs/looks.py bulk
-ope_checks of commit 537142c8c5dbbee4ce80f5ceaf9e97f867c999ca, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 7b9ad690d908085eb2e005b6f8f2be8c61fdb205, Python 3.13.18, numpy 2.5.5; 4 CPUs
 bulk, bulk orders, as they are: 3 / 170 (no bound) with looks=5; 14 / 277 without; 7 / 118 at the last look alone, without
 bulk, bulk orders, capped and read from 50 on: 11 / 16 (no bound) with looks=5; 28 / 55 without; 14 / 30 at the last look alone, without
 bulk: 1,968 seconds
 
 $ python docs/orders.py same
-ope_checks of commit 3faf0de4efa833e7be8931f393ead89e3dfc64e1, BEFORE of commit 89ee45c1052cc41642484cbbfbbb1dbc444c0cdd, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit dec69d3a687543e3b3950310bd2229d3fef0a8fb, BEFORE of commit e77d9f084c6c919eca013c09ec9e9ed63c73a180, Python 3.13.18, numpy 2.5.5; 4 CPUs
 same, clicks: 0 met (at most 0) changed; {}
 same, amounts: 0 (no bound) changed; {}
 same, complaints: 0 met (at most 0) changed; {}

@@ -2,7 +2,7 @@ Runs on a shared machine of 4 CPUs, each from a checkout of the commit that its 
 holds the logs with a wrong direction / the right one / `cannot_tell` / `unreadable`.
 
 $ RULE_PARTS="rewards" python docs/compare.py PUSH_LAB rule
-ope_checks of commit 54dc05144ece2d698f98fa72dcbd0ba6a9f30240, push-lab of 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit ddc9227c37c55b89973a058449f50a15ed00acdd, push-lab of 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
 rule, rewards: 182 of 182 counts as recorded without D031 and D032; cannot_tell now, of 90,600: {'D031, target_better (right), ours': 79, 'D031, target_better (wrong), ours': 6, 'D031, target_worse (right), ours': 11, 'D031, target_worse (wrong), ours': 95, 'D032, unreadable (unreadable), ours': 720}
   rewards, 11: fewer and larger (0.4, 'all', 0.0, 0.8), log, 2,000 users, ours: 30 / 0 / 370 / 0 before, 29 / 0 / 371 / 0 now
   rewards, 11: fewer and larger (0.4, 'tail', 0.0, 0.8), log, 2,000 users, ours: 72 / 0 / 328 / 0 before, 71 / 0 / 329 / 0 now
@@ -102,7 +102,7 @@ rule, rewards: 182 of 182 counts as recorded without D031 and D032; cannot_tell 
 rule: 4,421 seconds
 
 $ RULE_PARTS="verdict segments factors faults blocks units" python docs/compare.py PUSH_LAB rule
-ope_checks of commit 54dc05144ece2d698f98fa72dcbd0ba6a9f30240, push-lab of 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit ddc9227c37c55b89973a058449f50a15ed00acdd, push-lab of 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
 rule, verdict: 10 of 10 counts as recorded without D031 and D032; cannot_tell now, of 3,460: {}
 rule, segments: 84 of 84 counts as recorded without D031 and D032; cannot_tell now, of 14,100: {}
 rule, factors: 16 of 16 counts as recorded without D031 and D032; cannot_tell now, of 19,200: {'D031, target_better (right), ours': 46, 'D031, target_worse (right), ours': 7, 'D031, target_worse (wrong), ours': 51, 'D032, unreadable (unreadable), ours': 4}

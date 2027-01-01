@@ -1,7 +1,7 @@
 Runs on a shared machine of 4 CPUs, from a checkout of the commit that the first line of each names.
 
 $ python docs/picked.py made
-ope_checks of commit 28a1e585e1f360a4777d1053495fef29bd713b7f, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit c870fcaebabd1fb5d97131ab9e76b036fb80d737, Python 3.13.18, numpy 2.5.5; 4 CPUs
 made, the same log, groups=10, 5,000 users, looks=1: 999 / 0 by users, 999 / 0 by both; gain +20.0%
 made, the same log, groups=10, 5,000 users, looks=5: 947 / 0 by users, 924 / 0 by both; gain +20.0%
 made, the other half of the users, groups=10, 5,000 users, looks=1: 12 / 21 by users, 7 / 18 by both; gain -0.1%
@@ -21,7 +21,7 @@ made, the other half of the users, groups=1, 20,000 users, looks=5: 4 / 4 by use
 made: 3,536 seconds
 
 $ python docs/picked.py weeks
-ope_checks of commit 28a1e585e1f360a4777d1053495fef29bd713b7f, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit c870fcaebabd1fb5d97131ab9e76b036fb80d737, Python 3.13.18, numpy 2.5.5; 4 CPUs
 weeks, an action for every row, groups=10, 5,000 users, looks=1: 15 / 24 by users, 12 / 23 by both; gain -0.2%
 weeks, an action that stays, groups=10, 5,000 users, looks=1: 45 / 7 by users, 41 / 7 by both; gain +3.3%
 weeks, an action for every row, groups=10, 20,000 users, looks=1: 18 / 23 by users, 15 / 22 by both; gain +0.0%
@@ -29,7 +29,7 @@ weeks, an action that stays, groups=10, 20,000 users, looks=1: 68 / 6 by users, 
 weeks: 806 seconds
 
 $ python docs/picked.py ready
-ope_checks of commit 28a1e585e1f360a4777d1053495fef29bd713b7f, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit c870fcaebabd1fb5d97131ab9e76b036fb80d737, Python 3.13.18, numpy 2.5.5; 4 CPUs
 ready, the best of ten, groups=10, 5,000 users, looks=1: 174 / 0 by users, 140 / 0 by both; gain +8.0%
 ready, the best of ten, groups=10, 5,000 users, looks=10: 19 / 0 by users, 7 / 0 by both; gain +8.0%
 ready, the best of ten, groups=10, 20,000 users, looks=1: 171 / 0 by users, 142 / 0 by both; gain +4.0%

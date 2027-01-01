@@ -135,26 +135,26 @@ rows 60,000, rewarded 3,738 (0.064), strings, dependent, users, long, units ('im
 The comparison of two policies and the interval of one, in turns, on 20,000 users with 20 rows each. Their target is no real one, so `block_interval` warns, which is left out here.
 
 $ python docs/timing.py 400000 0.064 comparison impressions users
-commit 9a56c5a6f7f0bb8da1678428f4e817e1b3c8f285, Python 3.13.18, numpy 2.5.5
+commit c6daa5dd5078415ec1366f86f5877bdf7ed14f01, Python 3.13.18, numpy 2.5.5
 4 CPUs, Intel(R) Xeon(R) Processor @ 2.10GHz; load average at the start 2.0
 rows 400,000, rewarded 25,659 (0.064), users, units ('impressions',), comparison: 10.5 seconds, peak 257 MiB; load average at the end 2.0
 $ python docs/timing.py 400000 0.064 interval impressions users
-commit 9a56c5a6f7f0bb8da1678428f4e817e1b3c8f285, Python 3.13.18, numpy 2.5.5
+commit c6daa5dd5078415ec1366f86f5877bdf7ed14f01, Python 3.13.18, numpy 2.5.5
 4 CPUs, Intel(R) Xeon(R) Processor @ 2.10GHz; load average at the start 2.0
 rows 400,000, rewarded 25,659 (0.064), users, units ('impressions',), interval: 10.5 seconds, peak 241 MiB; load average at the end 1.9
 $ python docs/timing.py 400000 0.064 comparison impressions users
-commit 9a56c5a6f7f0bb8da1678428f4e817e1b3c8f285, Python 3.13.18, numpy 2.5.5
+commit c6daa5dd5078415ec1366f86f5877bdf7ed14f01, Python 3.13.18, numpy 2.5.5
 4 CPUs, Intel(R) Xeon(R) Processor @ 2.10GHz; load average at the start 1.9
 rows 400,000, rewarded 25,659 (0.064), users, units ('impressions',), comparison: 10.5 seconds, peak 256 MiB; load average at the end 1.7
 $ python docs/timing.py 400000 0.064 interval impressions users
-commit 9a56c5a6f7f0bb8da1678428f4e817e1b3c8f285, Python 3.13.18, numpy 2.5.5
+commit c6daa5dd5078415ec1366f86f5877bdf7ed14f01, Python 3.13.18, numpy 2.5.5
 4 CPUs, Intel(R) Xeon(R) Processor @ 2.10GHz; load average at the start 1.7
 rows 400,000, rewarded 25,659 (0.064), users, units ('impressions',), interval: 10.5 seconds, peak 241 MiB; load average at the end 2.1
 $ python docs/timing.py 400000 0.064 comparison impressions users
-commit 9a56c5a6f7f0bb8da1678428f4e817e1b3c8f285, Python 3.13.18, numpy 2.5.5
+commit c6daa5dd5078415ec1366f86f5877bdf7ed14f01, Python 3.13.18, numpy 2.5.5
 4 CPUs, Intel(R) Xeon(R) Processor @ 2.10GHz; load average at the start 2.1
 rows 400,000, rewarded 25,659 (0.064), users, units ('impressions',), comparison: 10.5 seconds, peak 256 MiB; load average at the end 1.9
 $ python docs/timing.py 400000 0.064 interval impressions users
-commit 9a56c5a6f7f0bb8da1678428f4e817e1b3c8f285, Python 3.13.18, numpy 2.5.5
+commit c6daa5dd5078415ec1366f86f5877bdf7ed14f01, Python 3.13.18, numpy 2.5.5
 4 CPUs, Intel(R) Xeon(R) Processor @ 2.10GHz; load average at the start 1.9
 rows 400,000, rewarded 25,659 (0.064), users, units ('impressions',), interval: 10.5 seconds, peak 241 MiB; load average at the end 1.8

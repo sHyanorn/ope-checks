@@ -1,9 +1,9 @@
-Runs of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, the first with D037 in it, on a shared machine
-of 4 CPUs. The shop of 100,000 users in capped ran at da4dfe4d83d8, which only adds it to docs/orders.py.
-The first line of a run names its commit. BEFORE is a checkout of the last commit before D037, a19a1f5.
+Runs of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, the first with D037 in it, on a shared machine
+of 4 CPUs. The shop of 100,000 users in capped ran at 86d1f75d983f, which only adds it to docs/orders.py.
+The first line of a run names its commit. BEFORE is a checkout of the last commit before D037, 3111a99.
 
 $ python docs/orders.py same
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 same, clicks: 0 met (at most 0) changed; {}
 same, amounts: 9 (no bound) changed; {'target_worse to cannot_tell': 9}
 same, complaints: 0 met (at most 0) changed; {}
@@ -19,7 +19,7 @@ same: 6 of 6 met
 same: 518 seconds
 
 $ python docs/orders.py right
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 right, 0.5 times the orders, sigma 1, a rare action at 2% for half of the users, 2,000 users: 117 (no bound), 434 before; 1,000 logs
 right, 0.5 times the orders, sigma 1, a rare action at 2% for half of the users, 5,000 users: 431 met (at least 369), 615 before; 1,000 logs
 right, 0.5 times the orders, sigma 1, a rare action at 2% for half of the users, 10,000 users: 713 met (at least 594), 792 before; 1,000 logs
@@ -42,7 +42,7 @@ right: 11 of 11 met
 right: 3,611 seconds
 
 $ ORDERS_SLICE=1/17 python docs/orders.py equal
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 equal, orders in 1%, sigma 0.5, an action at 1%, 2,000 users, 0 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
 equal, orders in 5%, sigma 0.5, an action at 2%, 2,000 users, 4 orders of the rare action: target_better 3 met (at most 30), 3 before; target_worse 4 met (at most 30), 12 before; 500 logs
 equal, orders in 1%, sigma 1, an action at 5%, 2,000 users, 2 orders of the rare action: target_better 2 met (at most 30), 2 before; target_worse 0 met (at most 30), 0 before; 500 logs
@@ -62,7 +62,7 @@ equal: 28 of 28 met
 equal: 3,054 seconds
 
 $ ORDERS_SLICE=2/17 python docs/orders.py equal
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 equal, orders in 1%, sigma 0.5, an action at 2%, 2,000 users, 1 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
 equal, orders in 5%, sigma 0.5, an action at 5%, 2,000 users, 10 orders of the rare action: target_better 20 met (at most 120), 20 before; target_worse 55 met (at most 120), 68 before; 2,000 logs
 equal, orders in 1%, sigma 1, an action at 10%, 2,000 users, 4 orders of the rare action: target_better 3 met (at most 30), 3 before; target_worse 0 met (at most 30), 2 before; 500 logs
@@ -82,7 +82,7 @@ equal: 26 of 26 met
 equal: 2,966 seconds
 
 $ ORDERS_SLICE=3/17 python docs/orders.py equal
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 equal, orders in 1%, sigma 0.5, an action at 5%, 2,000 users, 2 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
 equal, orders in 5%, sigma 0.5, an action at 10%, 2,000 users, 20 orders of the rare action: target_better 3 met (at most 30), 3 before; target_worse 9 met (at most 30), 10 before; 500 logs
 equal, orders in 1%, sigma 1, an action at 1%, 5,000 users, 1 orders of the rare action: target_better 1 met (at most 120), 1 before; target_worse 0 met (at most 120), 0 before; 2,000 logs
@@ -102,7 +102,7 @@ equal: 22 of 22 met
 equal: 3,129 seconds
 
 $ ORDERS_SLICE=4/17 python docs/orders.py equal
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 equal, orders in 1%, sigma 0.5, an action at 10%, 2,000 users, 4 orders of the rare action: target_better 2 met (at most 30), 2 before; target_worse 3 met (at most 30), 7 before; 500 logs
 equal, orders in 5%, sigma 0.5, an action at 1%, 5,000 users, 5 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 6 met (at most 30), 16 before; 500 logs
 equal, orders in 1%, sigma 1, an action at 2%, 5,000 users, 2 orders of the rare action: target_better 3 met (at most 120), 3 before; target_worse 0 met (at most 120), 1 before; 2,000 logs
@@ -122,7 +122,7 @@ equal: 26 of 26 met
 equal: 1,866 seconds
 
 $ ORDERS_SLICE=5/17 python docs/orders.py equal
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 equal, orders in 1%, sigma 0.5, an action at 1%, 5,000 users, 1 orders of the rare action: target_better 1 met (at most 30), 1 before; target_worse 0 met (at most 30), 0 before; 500 logs
 equal, orders in 5%, sigma 0.5, an action at 2%, 5,000 users, 10 orders of the rare action: target_better 3 met (at most 30), 3 before; target_worse 11 met (at most 30), 15 before; 500 logs
 equal, orders in 1%, sigma 1, an action at 5%, 5,000 users, 5 orders of the rare action: target_better 11 met (at most 120), 11 before; target_worse 9 met (at most 120), 92 before; 2,000 logs
@@ -142,7 +142,7 @@ equal: 22 of 22 met
 equal: 2,041 seconds
 
 $ ORDERS_SLICE=6/17 python docs/orders.py equal
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 equal, orders in 1%, sigma 0.5, an action at 2%, 5,000 users, 2 orders of the rare action: target_better 4 met (at most 30), 4 before; target_worse 0 met (at most 30), 0 before; 500 logs
 equal, orders in 5%, sigma 0.5, an action at 5%, 5,000 users, 25 orders of the rare action: target_better 6 met (at most 30), 6 before; target_worse 15 met (at most 30), 16 before; 500 logs
 equal, orders in 1%, sigma 1, an action at 10%, 5,000 users, 10 orders of the rare action: target_better 22 met (at most 120), 22 before; target_worse 35 met (at most 120), 88 before; 2,000 logs
@@ -162,7 +162,7 @@ equal: 26 of 26 met
 equal: 1,946 seconds
 
 $ ORDERS_SLICE=7/17 python docs/orders.py equal
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 equal, orders in 1%, sigma 0.5, an action at 5%, 5,000 users, 5 orders of the rare action: target_better 4 met (at most 30), 4 before; target_worse 4 met (at most 30), 11 before; 500 logs
 equal, orders in 5%, sigma 0.5, an action at 10%, 5,000 users, 50 orders of the rare action: target_better 3 (no bound), 3 before; target_worse 22 (no bound), 22 before; 500 logs
 equal, orders in 1%, sigma 1, an action at 1%, 10,000 users, 2 orders of the rare action: target_better 2 met (at most 120), 2 before; target_worse 0 met (at most 120), 1 before; 2,000 logs
@@ -182,7 +182,7 @@ equal: 22 of 22 met
 equal: 2,373 seconds
 
 $ ORDERS_SLICE=8/17 python docs/orders.py equal
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 equal, orders in 1%, sigma 0.5, an action at 10%, 5,000 users, 10 orders of the rare action: target_better 3 met (at most 30), 3 before; target_worse 9 met (at most 30), 14 before; 500 logs
 equal, orders in 5%, sigma 0.5, an action at 1%, 10,000 users, 10 orders of the rare action: target_better 6 met (at most 30), 6 before; target_worse 13 met (at most 30), 20 before; 500 logs
 equal, orders in 1%, sigma 1, an action at 2%, 10,000 users, 4 orders of the rare action: target_better 5 met (at most 120), 5 before; target_worse 4 met (at most 120), 99 before; 2,000 logs
@@ -202,7 +202,7 @@ equal: 22 of 22 met
 equal: 2,443 seconds
 
 $ ORDERS_SLICE=9/17 python docs/orders.py equal
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 equal, orders in 1%, sigma 0.5, an action at 1%, 10,000 users, 2 orders of the rare action: target_better 1 met (at most 30), 1 before; target_worse 0 met (at most 30), 0 before; 500 logs
 equal, orders in 5%, sigma 0.5, an action at 2%, 10,000 users, 20 orders of the rare action: target_better 22 met (at most 120), 22 before; target_worse 51 met (at most 120), 56 before; 2,000 logs
 equal, orders in 1%, sigma 1, an action at 5%, 10,000 users, 10 orders of the rare action: target_better 17 met (at most 120), 17 before; target_worse 34 met (at most 120), 127 before; 2,000 logs
@@ -222,7 +222,7 @@ equal: 22 of 22 met
 equal: 3,009 seconds
 
 $ ORDERS_SLICE=10/17 python docs/orders.py equal
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 equal, orders in 1%, sigma 0.5, an action at 2%, 10,000 users, 4 orders of the rare action: target_better 4 met (at most 30), 4 before; target_worse 5 met (at most 30), 15 before; 500 logs
 equal, orders in 5%, sigma 0.5, an action at 5%, 10,000 users, 50 orders of the rare action: target_better 8 (no bound), 8 before; target_worse 19 (no bound), 20 before; 500 logs
 equal, orders in 1%, sigma 1, an action at 10%, 10,000 users, 20 orders of the rare action: target_better 20 met (at most 120), 20 before; target_worse 65 met (at most 120), 116 before; 2,000 logs
@@ -242,7 +242,7 @@ equal: 20 of 20 met
 equal: 2,869 seconds
 
 $ ORDERS_SLICE=11/17 python docs/orders.py equal
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 equal, orders in 1%, sigma 0.5, an action at 5%, 10,000 users, 10 orders of the rare action: target_better 21 met (at most 120), 21 before; target_worse 51 met (at most 120), 67 before; 2,000 logs
 equal, orders in 5%, sigma 0.5, an action at 10%, 10,000 users, 100 orders of the rare action: target_better 9 (no bound), 9 before; target_worse 12 (no bound), 12 before; 500 logs
 equal, orders in 1%, sigma 1, an action at 1%, 20,000 users, 4 orders of the rare action: target_better 5 met (at most 120), 5 before; target_worse 9 met (at most 120), 171 before; 2,000 logs
@@ -261,7 +261,7 @@ equal: 18 of 18 met
 equal: 3,110 seconds
 
 $ ORDERS_SLICE=12/17 python docs/orders.py equal
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 equal, orders in 1%, sigma 0.5, an action at 10%, 10,000 users, 20 orders of the rare action: target_better 10 met (at most 30), 10 before; target_worse 15 met (at most 30), 15 before; 500 logs
 equal, orders in 5%, sigma 0.5, an action at 1%, 20,000 users, 20 orders of the rare action: target_better 24 met (at most 120), 24 before; target_worse 63 met (at most 120), 73 before; 2,000 logs
 equal, orders in 1%, sigma 1, an action at 2%, 20,000 users, 8 orders of the rare action: target_better 9 met (at most 120), 9 before; target_worse 23 met (at most 120), 173 before; 2,000 logs
@@ -280,7 +280,7 @@ equal: 24 of 24 met
 equal: 3,183 seconds
 
 $ ORDERS_SLICE=13/17 python docs/orders.py equal
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 equal, orders in 1%, sigma 0.5, an action at 1%, 20,000 users, 4 orders of the rare action: target_better 4 met (at most 30), 4 before; target_worse 5 met (at most 30), 17 before; 500 logs
 equal, orders in 5%, sigma 0.5, an action at 2%, 20,000 users, 40 orders of the rare action: target_better 28 (no bound), 28 before; target_worse 78 (no bound), 82 before; 2,000 logs
 equal, orders in 1%, sigma 1, an action at 5%, 20,000 users, 20 orders of the rare action: target_better 24 met (at most 120), 24 before; target_worse 68 met (at most 120), 120 before; 2,000 logs
@@ -299,7 +299,7 @@ equal: 24 of 24 met
 equal: 2,930 seconds
 
 $ ORDERS_SLICE=14/17 python docs/orders.py equal
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 equal, orders in 1%, sigma 0.5, an action at 2%, 20,000 users, 8 orders of the rare action: target_better 21 met (at most 120), 21 before; target_worse 50 met (at most 120), 70 before; 2,000 logs
 equal, orders in 5%, sigma 0.5, an action at 5%, 20,000 users, 100 orders of the rare action: target_better 25 (no bound), 25 before; target_worse 56 (no bound), 56 before; 2,000 logs
 equal, orders in 1%, sigma 1, an action at 10%, 20,000 users, 40 orders of the rare action: target_better 23 (no bound), 23 before; target_worse 82 (no bound), 103 before; 2,000 logs
@@ -318,7 +318,7 @@ equal: 24 of 24 met
 equal: 3,014 seconds
 
 $ ORDERS_SLICE=15/17 python docs/orders.py equal
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 equal, orders in 1%, sigma 0.5, an action at 5%, 20,000 users, 20 orders of the rare action: target_better 26 met (at most 120), 26 before; target_worse 67 met (at most 120), 80 before; 2,000 logs
 equal, orders in 5%, sigma 0.5, an action at 10%, 20,000 users, 200 orders of the rare action: target_better 4 (no bound), 4 before; target_worse 20 (no bound), 20 before; 500 logs
 equal, orders in 5%, sigma 1, an action at 1%, 2,000 users, 2 orders of the rare action: target_better 5 met (at most 120), 5 before; target_worse 0 met (at most 120), 0 before; 2,000 logs
@@ -337,7 +337,7 @@ equal: 24 of 24 met
 equal: 1,476 seconds
 
 $ ORDERS_SLICE=16/17 python docs/orders.py equal
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 equal, orders in 1%, sigma 0.5, an action at 10%, 20,000 users, 40 orders of the rare action: target_better 35 (no bound), 35 before; target_worse 70 (no bound), 74 before; 2,000 logs
 equal, orders in 1%, sigma 1, an action at 1%, 2,000 users, 0 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
 equal, orders in 5%, sigma 1, an action at 2%, 2,000 users, 4 orders of the rare action: target_better 3 met (at most 120), 3 before; target_worse 6 met (at most 120), 103 before; 2,000 logs
@@ -356,7 +356,7 @@ equal: 22 of 22 met
 equal: 3,784 seconds
 
 $ ORDERS_SLICE=17/17 python docs/orders.py equal
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 equal, orders in 5%, sigma 0.5, an action at 1%, 2,000 users, 2 orders of the rare action: target_better 2 met (at most 30), 2 before; target_worse 0 met (at most 30), 0 before; 500 logs
 equal, orders in 1%, sigma 1, an action at 2%, 2,000 users, 1 orders of the rare action: target_better 0 met (at most 30), 0 before; target_worse 0 met (at most 30), 0 before; 500 logs
 equal, orders in 5%, sigma 1, an action at 5%, 2,000 users, 10 orders of the rare action: target_better 5 met (at most 120), 5 before; target_worse 40 met (at most 120), 150 before; 2,000 logs
@@ -375,45 +375,45 @@ equal: 26 of 26 met
 equal: 3,173 seconds
 
 $ python docs/orders.py capped "orders in 5%, sigma 1, an action at 2%, 20,000 users"
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 capped, orders in 5%, sigma 1, an action at 2%, 20,000 users, 1 times the orders: as they are target_better 15, target_worse 51; capped target_better 17, target_worse 45; 1,000 logs
 capped, orders in 5%, sigma 1, an action at 2%, 20,000 users, 0.5 times the orders: as they are target_better 0, target_worse 447; capped target_better 0, target_worse 473; 500 logs
 capped, orders in 5%, sigma 1, an action at 2%, 20,000 users, 2 times the orders: as they are target_better 500, target_worse 0; capped target_better 500, target_worse 0; 500 logs
 capped: 1,756 seconds
 
 $ python docs/orders.py capped "orders in 5%, sigma 1.5, an action at 2%, 50,000 users"
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 capped, orders in 5%, sigma 1.5, an action at 2%, 50,000 users, 1 times the orders: as they are target_better 8, target_worse 66; capped target_better 13, target_worse 51; 1,000 logs
 capped, orders in 5%, sigma 1.5, an action at 2%, 50,000 users, 0.5 times the orders: as they are target_better 0, target_worse 375; capped target_better 0, target_worse 488; 500 logs
 capped, orders in 5%, sigma 1.5, an action at 2%, 50,000 users, 2 times the orders: as they are target_better 500, target_worse 0; capped target_better 500, target_worse 0; 500 logs
 capped: 4,204 seconds
 
 $ python docs/orders.py capped "orders in 5%, sigma 1.5, an action at 10%, 20,000 users"
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 capped, orders in 5%, sigma 1.5, an action at 10%, 20,000 users, 1 times the orders: as they are target_better 11, target_worse 48; capped target_better 13, target_worse 35; 1,000 logs
 capped, orders in 5%, sigma 1.5, an action at 10%, 20,000 users, 0.5 times the orders: as they are target_better 0, target_worse 383; capped target_better 0, target_worse 499; 500 logs
 capped, orders in 5%, sigma 1.5, an action at 10%, 20,000 users, 2 times the orders: as they are target_better 500, target_worse 0; capped target_better 500, target_worse 0; 500 logs
 capped: 1,643 seconds
 
 $ python docs/orders.py capped "orders in 5%, sigma 1, an action at 5%, 10,000 users"
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 capped, orders in 5%, sigma 1, an action at 5%, 10,000 users, 1 times the orders: as they are target_better 10, target_worse 36; capped target_better 15, target_worse 32; 1,000 logs
 capped, orders in 5%, sigma 1, an action at 5%, 10,000 users, 0.5 times the orders: as they are target_better 0, target_worse 471; capped target_better 0, target_worse 490; 500 logs
 capped, orders in 5%, sigma 1, an action at 5%, 10,000 users, 2 times the orders: as they are target_better 500, target_worse 0; capped target_better 500, target_worse 0; 500 logs
 capped: 935 seconds
 
 $ ORDERS_SLICE=1/3 python docs/orders.py capped "orders in 5%, sigma 1.5, an action at 2%, 100,000 users"
-ope_checks of commit da4dfe4d83d84da02574090b48c19aff8e32285e, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 86d1f75d983fe6699f81eb8488d2ece92a101359, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 capped, orders in 5%, sigma 1.5, an action at 2%, 100,000 users, 1 times the orders: as they are target_better 9, target_worse 79; capped target_better 12, target_worse 50; 1,000 logs
 capped: 4,293 seconds
 
 $ ORDERS_SLICE=2/3 python docs/orders.py capped "orders in 5%, sigma 1.5, an action at 2%, 100,000 users"
-ope_checks of commit da4dfe4d83d84da02574090b48c19aff8e32285e, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 86d1f75d983fe6699f81eb8488d2ece92a101359, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 capped, orders in 5%, sigma 1.5, an action at 2%, 100,000 users, 0.5 times the orders: as they are target_better 0, target_worse 439; capped target_better 0, target_worse 500; 500 logs
 capped: 2,112 seconds
 
 $ ORDERS_SLICE=3/3 python docs/orders.py capped "orders in 5%, sigma 1.5, an action at 2%, 100,000 users"
-ope_checks of commit da4dfe4d83d84da02574090b48c19aff8e32285e, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 86d1f75d983fe6699f81eb8488d2ece92a101359, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 capped, orders in 5%, sigma 1.5, an action at 2%, 100,000 users, 2 times the orders: as they are target_better 500, target_worse 0; capped target_better 500, target_worse 0; 500 logs
 capped: 2,209 seconds
 
@@ -421,7 +421,7 @@ Runs of older scripts done again, with the seeds that they had, where rewards of
 can move a figure of the documents:
 
 $ LOGS="rewards" python docs/losses.py before
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, push-lab of commit 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, push-lab of commit 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
 before, rewards: of 76,965 logs with rewards above the most common one alone 109 have another result; of 3,419 with rewards below it 0; of 10,216 with rewards above and below it 19
   rewards, 10: fewer and larger (0.7, 'tail', 0.1, 1.2), log, 2,000 users, ours, rewards above: {'wrong to cannot_tell': 1}
   rewards, 11: fewer and larger (0.4, 'all', 0.0, 0.8), log, 2,000 users, ours, rewards above: {'target_worse to cannot_tell': 3}
@@ -460,43 +460,43 @@ before, rewards: of 76,965 logs with rewards above the most common one alone 109
 before: 6,455 seconds
 
 $ LOGS="faults" python docs/losses.py before
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, push-lab of commit 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, push-lab of commit 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
 before, faults: of 16,000 logs with rewards above the most common one alone 0 have another result; of 0 with rewards below it 0; of 0 with rewards above and below it 0
 before: 1,093 seconds
 
 $ for each UNSEEN_SLICE of 79/90 80/90 87/90 88/90 89/90 90/90 python docs/unseen.py rare
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, Python 3.13.18, numpy 2.5.5; 4 CPUs
 rare, amounts, sigma 1, 1% for 15% of the users, a reward in 5%, 2,000 users: target_better 6 met (at most 60), 6 without the rule; target_worse 0 met (at most 60), 125 without the rule; unreadable 0
 rare: 2 of 2 met
 rare: 43 seconds
 
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, Python 3.13.18, numpy 2.5.5; 4 CPUs
 rare, amounts, sigma 1, 1% for 15% of the users, a reward in 5%, 10,000 users: target_better 9 met (at most 60), 9 without the rule; target_worse 6 met (at most 60), 107 without the rule; unreadable 0
 rare: 2 of 2 met
 rare: 200 seconds
 
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, Python 3.13.18, numpy 2.5.5; 4 CPUs
 rare, amounts, sigma 1, 2% for 15% of the users, a reward in 5%, 2,000 users: target_better 7 met (at most 60), 7 without the rule; target_worse 1 met (at most 60), 80 without the rule; unreadable 0
 rare: 2 of 2 met
 rare: 43 seconds
 
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, Python 3.13.18, numpy 2.5.5; 4 CPUs
 rare, amounts, sigma 1, 2% for 15% of the users, a reward in 5%, 10,000 users: target_better 8 met (at most 60), 8 without the rule; target_worse 18 met (at most 60), 68 without the rule; unreadable 0
 rare: 2 of 2 met
 rare: 172 seconds
 
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, Python 3.13.18, numpy 2.5.5; 4 CPUs
 rare, a cost for each action, 2% for 15% of the users, a reward in 5%, 2,000 users: target_better 5 met (at most 45), 5 without the rule; target_worse 0 met (at most 45), 66 without the rule; unreadable 0
 rare: 2 of 2 met
 rare: 38 seconds
 
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, Python 3.13.18, numpy 2.5.5; 4 CPUs
 rare, a cost for each action, 2% for 15% of the users, a reward in 5%, 10,000 users: target_better 24 met (at most 45), 24 without the rule; target_worse 13 met (at most 45), 32 without the rule; unreadable 0
 rare: 2 of 2 met
 rare: 174 seconds
 
 $ SIZES_SLICE=1/3 python docs/sizes.py mixed
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, Python 3.13.18, numpy 2.5.5; 4 CPUs
 mixed, a cost of the rare action that is fixed, complaints, a rare action at 2%, 2,000 users: target_better 0 met (at most 90), 386 without the rule of D031; target_worse 7 met (at most 90), 7 without the rule of D031; unreadable 0
 mixed, a cost of the rare action that is fixed, complaints, a rare action at 5%, 10,000 users: target_better 4 met (at most 90), 90 without the rule of D031; target_worse 19 met (at most 90), 19 without the rule of D031; unreadable 0
 mixed, a cost of the rare action that differs from row to row, complaints, a rare action at 5%, 2,000 users: target_better 6 met (at most 90), 100 without the rule of D031; target_worse 19 met (at most 90), 19 without the rule of D031; unreadable 0
@@ -513,7 +513,7 @@ mixed: 24 of 24 met
 mixed: 2,948 seconds
 
 $ SIZES_SLICE=2/3 python docs/sizes.py mixed
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, Python 3.13.18, numpy 2.5.5; 4 CPUs
 mixed, a cost of the rare action that is fixed, complaints, a rare action at 2%, 10,000 users: target_better 0 met (at most 90), 393 without the rule of D031; target_worse 9 met (at most 90), 9 without the rule of D031; unreadable 0
 mixed, a cost of the rare action that differs from row to row, complaints, a rare action at 2%, 2,000 users: target_better 0 met (at most 90), 350 without the rule of D031; target_worse 9 met (at most 90), 9 without the rule of D031; unreadable 0
 mixed, a cost of the rare action that differs from row to row, complaints, a rare action at 5%, 10,000 users: target_better 3 met (at most 90), 114 without the rule of D031; target_worse 20 met (at most 90), 20 without the rule of D031; unreadable 0
@@ -530,7 +530,7 @@ mixed: 24 of 24 met
 mixed: 3,201 seconds
 
 $ SIZES_SLICE=3/3 python docs/sizes.py mixed
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, Python 3.13.18, numpy 2.5.5; 4 CPUs
 mixed, a cost of the rare action that is fixed, complaints, a rare action at 5%, 2,000 users: target_better 3 met (at most 90), 99 without the rule of D031; target_worse 18 met (at most 90), 18 without the rule of D031; unreadable 0
 mixed, a cost of the rare action that differs from row to row, complaints, a rare action at 2%, 10,000 users: target_better 0 met (at most 90), 375 without the rule of D031; target_worse 15 met (at most 90), 15 without the rule of D031; unreadable 0
 mixed, a cost of the others that is fixed, orders, a rare action at 2%, 2,000 users: target_better 12 met (at most 90), 12 without the rule of D031; target_worse 0 met (at most 90), 321 without the rule of D031; unreadable 0
@@ -547,7 +547,7 @@ mixed: 24 of 24 met
 mixed: 3,399 seconds
 
 $ SIZES_SLICE=1/4 python docs/sizes.py refunds
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 refunds, refunds in 0.3% of 1, sigma 1, actions that all users got often, 2,000 users: target_better 3 met (at most 120), 3 of them before the two rules too, 4 without the rule of D031; target_worse 27 met (at most 120), 27 of them before the two rules too, 78 without the rule of D031; unreadable 0
 refunds, refunds in 0.3% of 5, sigma 1, actions that all users got often, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 15 met (at most 120), 15 of them before the two rules too, 49 without the rule of D031; unreadable 0
 refunds, refunds in 1.0% of 1, sigma 1, actions that all users got often, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 21 met (at most 120), 21 of them before the two rules too, 65 without the rule of D031; unreadable 0
@@ -567,7 +567,7 @@ refunds: 26 of 26 met
 refunds: 1,377 seconds
 
 $ SIZES_SLICE=2/8 python docs/sizes.py refunds
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 refunds, refunds in 0.3% of 1, sigma 1, actions that all users got often, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 48 met (at most 120), 48 of them before the two rules too, 54 without the rule of D031; unreadable 0
 refunds, refunds in 1.0% of 1, sigma 1, actions that all users got often, 10,000 users: target_better 5 met (at most 120), 5 of them before the two rules too, 6 without the rule of D031; target_worse 40 met (at most 120), 40 of them before the two rules too, 43 without the rule of D031; unreadable 0
 refunds, half as many purchases more, and refunds in 2.0% of 1 more, sigma 1, actions that all users got often, 10,000 users: target_better 11 met (at most 120), 11 of them before the two rules too, 11 without the rule of D031; target_worse 39 met (at most 120), 39 of them before the two rules too, 50 without the rule of D031; unreadable 0
@@ -580,7 +580,7 @@ refunds: 14 of 14 met
 refunds: 3,211 seconds
 
 $ SIZES_SLICE=6/8 python docs/sizes.py refunds
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 refunds, refunds in 0.3% of 5, sigma 1, actions that all users got often, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 38 met (at most 120), 38 of them before the two rules too, 43 without the rule of D031; unreadable 0
 refunds, refunds in 1.0% of 5, sigma 1, actions that all users got often, 10,000 users: target_better 10 met (at most 120), 10 of them before the two rules too, 32 without the rule of D031; target_worse 36 met (at most 120), 36 of them before the two rules too, 38 without the rule of D031; unreadable 0
 refunds, half as many purchases more, and refunds in 0.4% of 5 more, sigma 1, actions that all users got often, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 20 met (at most 120), 20 of them before the two rules too, 21 without the rule of D031; unreadable 0
@@ -592,7 +592,7 @@ refunds: 12 of 12 met
 refunds: 2,431 seconds
 
 $ SIZES_SLICE=3/4 python docs/sizes.py refunds
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 refunds, refunds in 0.3% of 1, sigma 1, an action that half of the users got at 5%, 2,000 users: target_better 1 met (at most 120), 1 of them before the two rules too, 4 without the rule of D031; target_worse 0 met (at most 120), 0 of them before the two rules too, 39 without the rule of D031; unreadable 0
 refunds, refunds in 0.3% of 5, sigma 1, an action that half of the users got at 5%, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 1 without the rule of D031; target_worse 0 met (at most 120), 0 of them before the two rules too, 22 without the rule of D031; unreadable 0
 refunds, refunds in 1.0% of 1, sigma 1, an action that half of the users got at 5%, 2,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 1 met (at most 120), 1 of them before the two rules too, 100 without the rule of D031; unreadable 0
@@ -612,7 +612,7 @@ refunds: 26 of 26 met
 refunds: 1,122 seconds
 
 $ SIZES_SLICE=4/8 python docs/sizes.py refunds
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 refunds, refunds in 0.3% of 1, sigma 1, an action that half of the users got at 5%, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 45 met (at most 120), 45 of them before the two rules too, 128 without the rule of D031; unreadable 0
 refunds, refunds in 1.0% of 1, sigma 1, an action that half of the users got at 5%, 10,000 users: target_better 2 met (at most 120), 2 of them before the two rules too, 6 without the rule of D031; target_worse 34 met (at most 120), 34 of them before the two rules too, 81 without the rule of D031; unreadable 0
 refunds, half as many purchases more, and refunds in 2.0% of 1 more, sigma 1, an action that half of the users got at 5%, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 27 met (at most 120), 27 of them before the two rules too, 60 without the rule of D031; unreadable 0
@@ -625,7 +625,7 @@ refunds: 14 of 14 met
 refunds: 3,000 seconds
 
 $ SIZES_SLICE=8/8 python docs/sizes.py refunds
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 refunds, refunds in 0.3% of 5, sigma 1, an action that half of the users got at 5%, 10,000 users: target_better 0 met (at most 120), 0 of them before the two rules too, 0 without the rule of D031; target_worse 10 met (at most 120), 10 of them before the two rules too, 29 without the rule of D031; unreadable 0
 refunds, refunds in 1.0% of 5, sigma 1, an action that half of the users got at 5%, 10,000 users: target_better 1 met (at most 120), 1 of them before the two rules too, 59 without the rule of D031; target_worse 10 met (at most 120), 10 of them before the two rules too, 14 without the rule of D031; unreadable 0
 refunds, half as many purchases more, and refunds in 0.4% of 5 more, sigma 1, an action that half of the users got at 5%, 10,000 users: target_better 3 met (at most 120), 3 of them before the two rules too, 3 without the rule of D031; target_worse 12 met (at most 120), 12 of them before the two rules too, 23 without the rule of D031; unreadable 0
@@ -637,7 +637,7 @@ refunds: 12 of 12 met
 refunds: 2,960 seconds
 
 $ SIZES_SLICE=1/4 python docs/sizes.py right
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 right, 0.5 times the rewards, clicks in 30%, orders of 20 in 1%, a rare action at 5%, 2,000 users: 0 right directions, 0 before the two rules, and 105 with neither the breaks nor the 20 equal rewards, in 1,000 logs
 right, 0.5 times the rewards, clicks in 5%, orders of 20 in 2%, a rare action at 5%, 2,000 users: 0 right directions, 0 before the two rules, and 12 with neither the breaks nor the 20 equal rewards, in 1,000 logs
 right, 0.5 times the rewards, orders of 1 in 5%, of 10 in 0.1%, a rare action at 5%, 2,000 users: 0 right directions, 0 before the two rules, and 3 with neither the breaks nor the 20 equal rewards, in 1,000 logs
@@ -651,7 +651,7 @@ right, 1.2 times the purchases, refunds of 5% of the orders, 2,000 users: 10 rig
 right: 1,883 seconds
 
 $ SIZES_SLICE=3/4 python docs/sizes.py right
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 right, 2 times the rewards, clicks in 30%, orders of 20 in 1%, a rare action at 5%, 2,000 users: 264 right directions, 264 before the two rules, and 264 with neither the breaks nor the 20 equal rewards, in 1,000 logs
 right, 2 times the rewards, clicks in 5%, orders of 20 in 2%, a rare action at 5%, 2,000 users: 91 right directions, 91 before the two rules, and 91 with neither the breaks nor the 20 equal rewards, in 1,000 logs
 right, 2 times the rewards, orders of 1 in 5%, of 10 in 0.1%, a rare action at 5%, 2,000 users: 152 right directions, 152 before the two rules, and 152 with neither the breaks nor the 20 equal rewards, in 1,000 logs
@@ -665,7 +665,7 @@ right, 1.2 times the purchases, refunds of 20% of the orders, 2,000 users: 0 rig
 right: 1,879 seconds
 
 $ SIZES_SLICE=2/8 python docs/sizes.py right
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 right, 0.5 times the rewards, clicks in 30%, orders of 20 in 1%, a rare action at 5%, 10,000 users: 0 right directions, 0 before the two rules, and 107 with neither the breaks nor the 20 equal rewards, in 1,000 logs
 right, 0.5 times the rewards, orders of 1 in 5%, of 10 in 0.1%, a rare action at 5%, 10,000 users: 0 right directions, 0 before the two rules, and 12 with neither the breaks nor the 20 equal rewards, in 1,000 logs
 right, 1.5 times the purchases, refunds in 0.3%, sigma 1, actions that all users got often, 2,000 users: 21 right directions, 21 before the two rules, and 42 with neither the breaks nor the 20 equal rewards, in 1,000 logs
@@ -675,7 +675,7 @@ right: 1 of 1 met
 right: 2,110 seconds
 
 $ SIZES_SLICE=6/8 python docs/sizes.py right
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 right, 0.5 times the rewards, clicks in 5%, orders of 20 in 2%, a rare action at 5%, 10,000 users: 0 right directions, 0 before the two rules, and 17 with neither the breaks nor the 20 equal rewards, in 1,000 logs
 right, 0.5 times the rewards, orders of different sizes in 5%, a rare action at 5%, 10,000 users: 15 right directions, 51 before the two rules, and 15 with neither the breaks nor the 20 equal rewards, in 1,000 logs
 right, 2 times the purchases, refunds in 0.3%, sigma 1, actions that all users got often, 10,000 users: 467 met (at least 33% of 980) right directions, 467 before the two rules, and 980 with neither the breaks nor the 20 equal rewards, in 1,000 logs
@@ -685,7 +685,7 @@ right: 1 of 1 met
 right: 1,967 seconds
 
 $ SIZES_SLICE=4/8 python docs/sizes.py right
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 right, 2 times the rewards, clicks in 30%, orders of 20 in 1%, a rare action at 5%, 10,000 users: 274 right directions, 274 before the two rules, and 274 with neither the breaks nor the 20 equal rewards, in 1,000 logs
 right, 2 times the rewards, orders of 1 in 5%, of 10 in 0.1%, a rare action at 5%, 10,000 users: 137 right directions, 137 before the two rules, and 137 with neither the breaks nor the 20 equal rewards, in 1,000 logs
 right, 1.5 times the purchases, refunds in 0.3%, sigma 2, actions that all users got often, 2,000 users: 64 right directions, 65 before the two rules, and 90 with neither the breaks nor the 20 equal rewards, in 1,000 logs
@@ -694,7 +694,7 @@ right, half the purchases, refunds in 0.3%, sigma 1, an action that half of the 
 right: 1,846 seconds
 
 $ SIZES_SLICE=8/8 python docs/sizes.py right
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, BEFORE of commit a19a1f5feaab09c61eabc37b96515a5c974550c5, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, BEFORE of commit 3111a994076eb87df78d947114794536675eaf19, Python 3.13.18, numpy 2.5.5; 4 CPUs
 right, 2 times the rewards, clicks in 5%, orders of 20 in 2%, a rare action at 5%, 10,000 users: 94 right directions, 94 before the two rules, and 94 with neither the breaks nor the 20 equal rewards, in 1,000 logs
 right, 2 times the rewards, orders of different sizes in 5%, a rare action at 5%, 10,000 users: 121 right directions, 121 before the two rules, and 121 with neither the breaks nor the 20 equal rewards, in 1,000 logs
 right, 2 times the purchases, refunds in 0.3%, sigma 2, actions that all users got often, 10,000 users: 580 met (at least 33% of 889) right directions, 580 before the two rules, and 889 with neither the breaks nor the 20 equal rewards, in 1,000 logs
@@ -704,7 +704,7 @@ right: 2 of 2 met
 right: 2,578 seconds
 
 $ python docs/losses.py mixed
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, Python 3.13.18, numpy 2.5.5; 4 CPUs
 mixed, clicks and complaints, 1% for 5% of the users, 5% above and 1% below, 2,000 users: target_better 0 met (at most 45), 9 without the rule; target_worse 0 met (at most 45), 58 without the rule; unreadable 0
 mixed, clicks and complaints, 1% for 5% of the users, 5% above and 1% below, 10,000 users: target_better 0 met (at most 45), 15 without the rule; target_worse 1 met (at most 45), 43 without the rule; unreadable 0
 mixed, clicks and complaints, 1% for 15% of the users, 5% above and 1% below, 2,000 users: target_better 0 met (at most 45), 4 without the rule; target_worse 0 met (at most 45), 123 without the rule; unreadable 0
@@ -745,7 +745,7 @@ mixed: 72 of 72 met
 mixed: 4,775 seconds
 
 $ python docs/pitfalls.py late numbers units equal
-ope_checks of commit 564bfc3e1338740b3ecd3005798d7006bac614e8, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit 438ff7c902a6d6d26e782e87490ad85ae8e52a6f, Python 3.13.18, numpy 2.5.5; 4 CPUs
 late, read when it ends: {'target_worse': 500} of 500
 late, read ten days later: {'cannot_tell': 482, 'target_worse': 14, 'target_better': 4} of 500
 late: 132 seconds

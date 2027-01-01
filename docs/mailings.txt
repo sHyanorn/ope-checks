@@ -1,7 +1,7 @@
 A run on a shared machine of 4 CPUs, from a checkout of the commit that the first line names.
 
 $ python docs/pitfalls.py mailings
-ope_checks of commit 3faf0de4efa833e7be8931f393ead89e3dfc64e1, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit dec69d3a687543e3b3950310bd2229d3fef0a8fb, Python 3.13.18, numpy 2.5.5; 4 CPUs
 mailings, 8, the same effects in all, 2,000 users: a direction on 24 of 500 by users
 mailings, 8, the same effects in all, 10,000 users: a direction on 22 of 500 by users
 mailings, 56, the same effects in all, 2,000 users: a direction on 22 of 500 by users, 18 by days, 17 by both

@@ -2,7 +2,7 @@ Runs on a shared machine of 4 CPUs, each from a checkout of the commit that its 
 BEFORE is a checkout of the commit before D033, and PUSH_LAB one of push-lab.
 
 $ python docs/losses.py mirror mixed
-ope_checks of commit f3755e84e460794d8a8ca5a8a3892af2af0fa3e1, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit db708915bf5ff03eb50db3efcf93242b9af65f37, Python 3.13.18, numpy 2.5.5; 4 CPUs
 mirror, clicks: 3,000 logs, 814 with a direction and 81 held back by the rule: 0 met (at most 0) do not turn; 0 more have two most common rewards, a value and its negative, and 0 of them do not turn
 mirror, amounts: 3,000 logs, 583 with a direction and 34 held back by the rule: 0 met (at most 0) do not turn; 0 more have two most common rewards, a value and its negative, and 0 of them do not turn
 mirror, complaints: 3,000 logs, 772 with a direction and 72 held back by the rule: 0 met (at most 0) do not turn; 0 more have two most common rewards, a value and its negative, and 0 of them do not turn
@@ -56,7 +56,7 @@ mixed: 72 of 72 met
 mixed: 3,335 seconds
 
 $ python docs/losses.py each price
-ope_checks of commit f3755e84e460794d8a8ca5a8a3892af2af0fa3e1, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit db708915bf5ff03eb50db3efcf93242b9af65f37, Python 3.13.18, numpy 2.5.5; 4 CPUs
 each, clicks in 2%, 2,000 users: target_better 24, 27 without the rule; target_worse 4, 31 without the rule; unreadable 0
 each, clicks in 2%, 10,000 users: target_better 17, 17 without the rule; target_worse 7, 27 without the rule; unreadable 0
 each, clicks in 5%, 2,000 users: target_better 22, 24 without the rule; target_worse 2, 16 without the rule; unreadable 0
@@ -82,7 +82,7 @@ price, the new policy: 0.8 times the complaints, 10,000 users: 120 of 144 right 
 price: 715 seconds
 
 $ LOGS="rewards" python docs/losses.py before
-ope_checks of commit f3755e84e460794d8a8ca5a8a3892af2af0fa3e1, BEFORE of commit 4d4432d9c6898e6f81a874c2dbfef81c1802fd50, push-lab of commit 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit db708915bf5ff03eb50db3efcf93242b9af65f37, BEFORE of commit 3dcbc31915b1bf515bad77bf426cd63ccf1a75f3, push-lab of commit 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
 before, rewards: of 76,965 logs with rewards above the most common one alone 0 met (at most 0) have another result; of 3,419 with rewards below it 23; of 10,216 with rewards above and below it 254
   rewards, 1: hidden (0.01, 'normal') 0 0, log, 2,000 users, ours, rewards above and below: {'right to cannot_tell': 1}
   rewards, 2: both shown, normal, log, 1,000 users, ours, rewards above and below: {'cannot_tell to right': 1, 'cannot_tell to wrong': 1, 'right to cannot_tell': 8}
@@ -100,14 +100,14 @@ before: 1 of 1 met
 before: 4,175 seconds
 
 $ LOGS="kept own" python docs/losses.py before
-ope_checks of commit f3755e84e460794d8a8ca5a8a3892af2af0fa3e1, BEFORE of commit 4d4432d9c6898e6f81a874c2dbfef81c1802fd50, push-lab of commit 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit db708915bf5ff03eb50db3efcf93242b9af65f37, BEFORE of commit 3dcbc31915b1bf515bad77bf426cd63ccf1a75f3, push-lab of commit 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
 before, kept: of 5,000 logs with rewards above the most common one alone 0 met (at most 0) have another result; of 0 with rewards below it 0; of 0 with rewards above and below it 0
 before, own: of 4,400 logs with rewards above the most common one alone 0 met (at most 0) have another result; of 0 with rewards below it 0; of 0 with rewards above and below it 0
 before: 2 of 2 met
 before: 1,191 seconds
 
 $ LOGS="verdict segments factors faults blocks units" python docs/losses.py before
-ope_checks of commit f3755e84e460794d8a8ca5a8a3892af2af0fa3e1, BEFORE of commit 4d4432d9c6898e6f81a874c2dbfef81c1802fd50, push-lab of commit 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit db708915bf5ff03eb50db3efcf93242b9af65f37, BEFORE of commit 3dcbc31915b1bf515bad77bf426cd63ccf1a75f3, push-lab of commit 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
 before, verdict: of 3,060 logs with rewards above the most common one alone 0 met (at most 0) have another result; of 400 with rewards below it 0; of 0 with rewards above and below it 0
 before, segments: of 14,100 logs with rewards above the most common one alone 0 met (at most 0) have another result; of 0 with rewards below it 0; of 0 with rewards above and below it 0
 before, factors: of 12,792 logs with rewards above the most common one alone 0 met (at most 0) have another result; of 6,408 with rewards below it 52; of 0 with rewards above and below it 0
@@ -128,19 +128,19 @@ before: 6 of 6 met
 before: 4,005 seconds
 
 $ LOGS="rare" UNSEEN_SLICE=1/3 python docs/losses.py before
-ope_checks of commit f3755e84e460794d8a8ca5a8a3892af2af0fa3e1, BEFORE of commit 4d4432d9c6898e6f81a874c2dbfef81c1802fd50, push-lab of commit 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit db708915bf5ff03eb50db3efcf93242b9af65f37, BEFORE of commit 3dcbc31915b1bf515bad77bf426cd63ccf1a75f3, push-lab of commit 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
 before, rare: of 30,000 logs with rewards above the most common one alone 0 met (at most 0) have another result; of 0 with rewards below it 0; of 0 with rewards above and below it 0
 before: 1 of 1 met
 before: 2,743 seconds
 
 $ LOGS="rare" UNSEEN_SLICE=2/3 python docs/losses.py before
-ope_checks of commit f3755e84e460794d8a8ca5a8a3892af2af0fa3e1, BEFORE of commit 4d4432d9c6898e6f81a874c2dbfef81c1802fd50, push-lab of commit 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit db708915bf5ff03eb50db3efcf93242b9af65f37, BEFORE of commit 3dcbc31915b1bf515bad77bf426cd63ccf1a75f3, push-lab of commit 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
 before, rare: of 30,000 logs with rewards above the most common one alone 0 met (at most 0) have another result; of 0 with rewards below it 0; of 0 with rewards above and below it 0
 before: 1 of 1 met
 before: 2,774 seconds
 
 $ LOGS="rare" UNSEEN_SLICE=3/3 python docs/losses.py before
-ope_checks of commit f3755e84e460794d8a8ca5a8a3892af2af0fa3e1, BEFORE of commit 4d4432d9c6898e6f81a874c2dbfef81c1802fd50, push-lab of commit 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
+ope_checks of commit db708915bf5ff03eb50db3efcf93242b9af65f37, BEFORE of commit 3dcbc31915b1bf515bad77bf426cd63ccf1a75f3, push-lab of commit 2594ee2606c47a30c358262f0154e344e99146af, Python 3.13.18, numpy 2.5.5; 4 CPUs
 before, rare: of 30,000 logs with rewards above the most common one alone 0 met (at most 0) have another result; of 0 with rewards below it 0; of 0 with rewards above and below it 0
 before: 1 of 1 met
 before: 2,772 seconds
