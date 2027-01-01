@@ -22,9 +22,10 @@ MIN_BLOCKS = 12  # with fewer, 95% intervals covered less than 90% (docs/DECISIO
 # How far from 1 chance puts the mean weight (D014): this many standard errors, and at least
 # what rounding a probability can do; below 1 also this many of the largest weights the log allows.
 ERRORS, ROUNDING, UNSEEN = 5, 0.001, 10
-# For the note on rewarded rows twice in the log (D016): the most rows that may be rewarded and
-# the fewest copies.
-SELDOM, COPIES = 0.2, 5
+# For the note on rewarded rows twice in the log (D016): up to which share of rewarded rows copies
+# need only be most of the rows alike, the fewest copies, and above that share how many times as
+# often a rewarded row has to have one as another row has a row alike (D049).
+SELDOM, COPIES, TIMES = 0.2, 5, 50
 COPIED = "are exact copies of another"
 ASTRAY = "the mean weight is"
 
@@ -279,15 +280,15 @@ def astray(mean, low, high, column="target", where=""):
 
 def twice(name, log, impression, action):
     """What to say where rows alike in all but the reward are mostly pairs of rewarded ones with
-    the same reward, and rewards are too few for chance to pair them (docs/DECISIONS.md, D016
-    and D017). `impression` and `action` hold the code of each row, or None: without the
-    impressions no rows are alike. The estimate is divided by the mean of the reference, so
-    copies there move it the other way, as copies of amounts below 0 do.
+    the same reward, and rewards are too few for chance to pair them, or the other rows are hardly
+    ever alike (docs/DECISIONS.md, D016, D017 and D049). `impression` and `action` hold the code of
+    each row, or None: without the impressions no rows are alike. The estimate is divided by the
+    mean of the reference, so copies there move it the other way, as copies of amounts below 0 do.
 
     None where only the action of each row, which the log does not give, could tell copies from
     rows shown at one time (D030)."""
     rewarded = log.reward != 0
-    if impression is None or rewarded.mean() > SELDOM:
+    if impression is None:
         return []
     columns = [log.reward, log.weight, impression, log.time]
     if action is not None:
@@ -297,9 +298,13 @@ def twice(name, log, impression, action):
     alike, pair = np.logical_and.reduce(others), rewarded[order][1:]
     copies = alike & same & pair
     k, n = int(copies.sum()), int(rewarded.sum())
+    others = int(alike.sum()) - k
     if k < COPIES or k <= 0.01 * n:
         return []
-    if 2 * k <= alike.sum():
+    if n > SELDOM * len(log):
+        if k * (len(log) - n) <= TIMES * n * (others + 1):
+            return []
+    elif k <= others:
         return None if action is None else []
     adds = log.weight * log.reward
     high = (adds[order][1:][copies].mean() > adds.mean()) == (name == "log")

@@ -828,6 +828,19 @@ def test_copies_of_rewarded_rows_are_unreadable():
     assert got.verdict == "unreadable" and "are exact copies of another" in got.reason
 
 
+def test_copies_that_bring_the_rewards_above_a_fifth_of_the_rows_are_unreadable():
+    # opens on 17% of the rows, and a join with a table that holds those of one message twice as
+    # often turns the verdict
+    columns, _ = shop(effect=-0.3)
+    sent = columns["target"] > 0
+    more = 1 + (columns["reward"] > 0) * np.where(sent, 2, 1)
+    joined = {name: np.repeat(x, more) for name, x in columns.items()}
+    assert columns["reward"].mean() < 0.2 < joined["reward"].mean()
+    got = judged(joined)
+    assert min(got.ips.low, got.snips.low) > 0 > judged(columns).ips.difference
+    assert got.verdict == "unreadable" and "are exact copies of another" in got.reason
+
+
 def test_copies_among_items_shown_together_need_the_action():
     rng, visits = np.random.default_rng(0), 4_500
     item = (rng.integers(12, size=visits)[:, None] + np.arange(3)).ravel() % 12
