@@ -288,9 +288,10 @@ def test_a_log_with_rows_in_fewer_than_twelve_blocks_has_no_interval():
         time = (np.array(blocks)[:, None] * 10 + np.arange(10)).ravel() * MINUTE  # a row a minute
         return Log(reward=np.arange(len(time)) % 2, time=time)
 
-    # rows in 6 blocks, and in 6 of 16: the empty blocks between them do not count, and shorter
-    # ones would only cut what came at one time
-    for blocks, do in ((range(6), "Shorter blocks give"), (range(0, 16, 3), "Resample users")):
+    # rows in 6 blocks, and in 6 of 16: the empty blocks between them do not count, and what helps
+    # goes by whether the rows of a time come at once
+    apart = "a mailing, shorter blocks do not help: resample users, .* over hours or days, shorter"
+    for blocks, do in ((range(6), "Shorter blocks give"), (range(0, 16, 3), apart)):
         with pytest.raises(
             ValueError,
             match=r"the log has rows in 6 of its blocks of 10 minutes; block_interval needs "
@@ -375,7 +376,7 @@ def test_impressions_are_resampled_only_where_a_log_has_them():
         (
             {},
             {"impression": np.array([*range(599), float("nan")], dtype=object)},
-            r"impression\[599\] of the log is nan: a label must not be missing",
+            r"impression\[599\] of the log is nan: a label must not be missing\. Give each visitor",
         ),
         (
             {"reference": Log(**columns)},

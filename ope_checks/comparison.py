@@ -469,7 +469,8 @@ def _lacks(reward, usual, apart, units, side, near, longer, ask):
     count = min(count, rewards_seen if needed == REWARDS else count, needed - 1)
     total, like = np.count_nonzero(held), f"{count:.0f}"
     if total > round(count):
-        like = f"{total:,} {name}, which tell as much as about {like} of equal weight"
+        like = "less than 1" if count < 1 else f"about {like}"
+        like = f"{total:,} {name}, which tell as much as {like} of equal weight"
         like += " and size" * (held is counts[-1][-1] and len(counts) == 3)
     else:
         like += f" {name}"

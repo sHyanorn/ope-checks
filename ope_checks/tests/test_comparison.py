@@ -237,6 +237,18 @@ def test_the_rows_of_a_user_who_keeps_an_action_count_as_one():
     assert "differ, which tell as much as about 44 of equal weight, and 50" in got.reason
 
 
+def test_rewards_that_tell_as_much_as_none_are_said_to():
+    # one user has the 190 rows of the target's action, and 190 others one each of the other
+    columns = rows(np.arange(190) % 24 == 0, np.arange(190) % 24 == 0)
+    columns = {name: np.concatenate([x, np.repeat(x[-1:], 620)]) for name, x in columns.items()}
+    columns["impression"] = np.maximum(np.arange(1_000) - 189, 0)
+    now = 1 - columns["target"]
+    columns["target"][380:] = now[380:] = 0.5
+    got = judged(columns, current=now)
+    assert "it holds 16 rewards other than 0 where the two" in got.reason
+    assert "which tell as much as less than 1 of equal weight, and 20 are needed" in got.reason
+
+
 @pytest.mark.parametrize("minutes, unit", [("impressions", "users"), (60, "blocks of 60 minutes")])
 def test_a_log_that_is_only_short_is_not_unreadable(minutes, unit):
     """40 users with two rows each, or 40 hours."""
