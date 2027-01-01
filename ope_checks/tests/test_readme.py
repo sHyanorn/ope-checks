@@ -1088,9 +1088,11 @@ def test_the_figures_on_when_to_cap_are_those_of_their_record():
     assert f"{a + b} of {k:,} logs as they are and {c + d} with it. With fewer" in text
     a, b, *_, c, d, k = pooled(shops[1], 25, 50)
     assert f"it was {a + b} of {k} logs as they are and {c + d} with it between 25" in text
+    a, b, *_, c, d, k = pooled(shops[6], 50, 100)
+    assert f"from 50 to 100 orders {a + b} of {k} as they are and {c + d} with it." in text
     _, _, a, b, *_, k = pooled(shops[1], 50)
     assert f"with a cap at that one it was still {a + b} of {k:,}." in text
-    capped = f"Capped it was {min(after):.0%} to {max(after):.0%} in all eight shops."
+    capped = f"Capped: {min(after):.0%} to {max(after):.0%} in all eight.\n"
     assert capped in README.read_text(encoding="utf-8")
 
 
@@ -1119,7 +1121,7 @@ def test_the_figures_on_bulk_orders_are_those_of_their_record():
         assert f"  | {rate}, {sizes} | {users} | {equal} | {half} |\n" in text
     assert most[-1] == max(most)  # "is worse than both"
     assert (
-        f"got a direction on up to {max(most):.0%} of the logs in three shops with a few bulk "
+        f"got a direction on up to {max(most):.0%} of logs in three shops with a few bulk "
         "orders, and"
     ) in README.read_text(encoding="utf-8")
 
@@ -1146,7 +1148,7 @@ def test_the_figures_on_fewer_and_larger_orders_are_those_of_their_record():
     ) in text
     a, b = (f"{float(x[:-1]):.0f}%" for x in (ours, others))
     assert (
-        f"at {a} of that action's against {b} of the others, a policy that earned as much in all "
+        f"at {a} of that action's against {b} of others, a policy that earned as much in all "
         f"got `target_worse` on {worse} of {k} logs of {users} users."
     ) in README.read_text(encoding="utf-8")
 
