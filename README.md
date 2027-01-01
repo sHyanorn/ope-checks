@@ -32,10 +32,10 @@ You need ope-checks 0.7.0, Python 3.10 or later, and here pandas with pyarrow. W
 
 | Column | What it holds |
 |---|---|
-| `reward` | what the action brought: 1 for a click, an amount, or 0 |
+| `reward` | what came of the row: 1 for a click, an amount, or 0. Who got no mail can buy too: log that purchase |
 | `time` | when, as a datetime or in seconds |
 | `propensity` | the probability with which your policy took this row's action then. In a row without a mail it is that of sending none |
-| `target` | the probability with which the new policy would take this row's action. Use only what was known before the action. If it does not pick at random and `new_item` is its choice for the row: `(df.item_id == df.new_item) * 1.0` |
+| `target` | the probability with which the new policy would take this row's action. Use only what was known before the action. If it does not pick at random and `new_item` is its choice for the row: `(df.item_id == df.new_item).astype(float)` |
 | `action` | which action |
 | `impression` | the user's id. Give each visitor without an account one of their own |
 
@@ -67,7 +67,7 @@ for minutes in ("impressions", 60):
     print(f"difference {d.difference:+.5f}, interval {d.low:+.5f} to {d.high:+.5f}")
 ```
 
-The first lines show for each action the share of the rows in which it could be taken, about 1 if always. Well above 1 its `propensity` is too low, or rows with other actions are missing. Well below 1 it is too high. If your policy goes by groups of users, or changed during the log, look within each group or period: over all rows a wrong column can show 1 too, and it gave a wrong verdict on 200 of 200 logs. Keep the rows without a reward: with half of them gone the new policy seemed to earn 1.8 times what it does.
+The first lines show for each action the share of the rows in which it could be taken, about 1 if always. Well above 1 its `propensity` is too low, or rows with other actions are missing. Well below 1 it is too high, or the action is open to some users only: then look within each group. If your policy goes by groups of users, or changed during the log, look within each group or period: over all rows a wrong column can show 1 too, and it gave a wrong verdict on 200 of 200 logs. Keep the rows without a reward: with half of them gone the new policy seemed to earn 1.8 times what it does.
 
 For amounts, first cap the [large orders](#what-can-still-be-wrong), and give the check `reward=df.amount > 0`: it takes only 0 and 1. It notes last days without orders, but no week that is in the log twice or lacks some of its orders: count rows and orders by day.
 
@@ -89,8 +89,8 @@ Five more arguments of `compare_policies`:
 
 - `looks`: how often you will ask at most.
 - `segment`: the group of each row, where your policy used other probabilities for other users, or changed during the log.
-- `current`: the probability of each row's action by the policy that you run now. Give it if that policy changed during the log, or if the log is a test on some of the users: without it the new one is compared with the average of what made the log.
-- `cost`: what each row's action cost, known when you took it. `reward` must not hold it already.
+- `current`: the probability of each row's action by the policy that you run now. Give it if that policy changed during the log, or if the log is a test on some of the users: without it the new one is compared with the average of what made the log. Work it out for the rows before the change too: `df.pscore` is not it.
+- `cost`: what each row's action cost, known when you took it, in the unit of `reward`. `reward` must not hold it already.
 - `start`: where your policy drew an action once an hour or a day and kept it, resample blocks that long and start them at a draw.
 
 ## What the check says
