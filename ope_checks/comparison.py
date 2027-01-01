@@ -362,7 +362,9 @@ def _often(log, action, ids, by_time):
                 f"it below {high:.3f}. Look at the propensity column (too low there, as where a "
                 "row without a mail holds the probability of sending one), for rows with other "
                 "actions that are missing, such as those of users who got nothing, and at the "
-                "action column (one name for several actions)"
+                "action column (one name for several actions). If the logging policy drew an "
+                "action once and kept it for hours or days, resample blocks that long, with "
+                "`start` at a draw"
             ]
     return []
 

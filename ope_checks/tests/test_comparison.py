@@ -745,7 +745,7 @@ def test_an_action_that_the_log_shows_too_often_is_named(minutes, columns, least
     }
     assert sums[said[1]] == max(sums.values()) == pytest.approx(float(said[2]), abs=6e-4)
     assert least < float(said[2]) < 10 and 1 < float(said[3]) < float(said[2])
-    for cause in ("the propensity column", "rows with other actions that are missing"):
+    for cause in ("the propensity column", "actions that are missing", "one name for several"):
         assert cause in got.reason
     # only the action can tell, and no other fault is found
     assert judged(columns | {"action": None}, minutes).verdict != "unreadable"
