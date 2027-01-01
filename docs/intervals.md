@@ -55,7 +55,7 @@ It estimates what the target and the current policy earn a row, each by IPS and 
 - `current` is the current policy's probability of the logged action of each row, in [0, 1]. Without it the current policy is the one that made the log, whose weights are 1 and whose value is the mean reward.
 - `cost` is what the action of each row cost, 0 or more and known when it was taken. Every number is then of the reward less the cost, and the rewards are counted without it. Leave it out of `reward`: in there it counts as a small reward or loss of its own. A discount that is paid only with an order is known after it and belongs in `reward`.
 - `segment` is a label for each row: the group by which the logging policy chose its probabilities, such as the user's group at that time, or the period if the policy changed during the log. It must be fixed before the action is drawn. The mean weights are then judged in each segment too.
-- `looks` is how often at most you will ask this question, fixed before the first time, as when the log grows and you read it again. The interval of the difference is then one of 1 - 0.05 / `looks`, 99% with `looks=5`, so that the chances of a wrong direction at each look add up to those of one ([D038](DECISIONS.md)). Give the same number each time, and stop at the first direction. Several new policies that you compare with the current one count as well, if you had them before the log: three policies read twice are six looks. A policy that was made from the log needs [other users](#make-the-new-policy-from-other-users), and no number of looks makes up for that. With more looks than you said this no longer holds. With many looks raise `n_replicates`, since the ends then rest on few resamples.
+- `looks` is how often at most you will ask this question, fixed before the first time, as when the log grows and you read it again. The interval of the difference is then one of 1 - 0.05 / `looks`, 99% with `looks=5`, so that the chances of a wrong direction at each look add up to those of one ([D038](DECISIONS.md)). Give the same number each time, and stop at the first direction. Several new policies that you compare with the current one count as well, if you had them before the log: three policies read twice are six looks. It does not make up for [large orders](#compare_policies) that the log lacks, so cap amounts first. A policy that was made from the log needs [other users](#make-the-new-policy-from-other-users), and no number of looks makes up for that. With more looks than you said this no longer holds. With many looks raise `n_replicates`, since the ends then rest on few resamples.
 
 It returns `Comparison(verdict, reason, ips, snips, blocks, seed)`. `ips` and `snips` are each a `Difference(target, current, difference, low, high)`, whose last two are the ends of the interval of the difference, a 95% one without `looks`. SNIPS leaves out resamples without weight. `blocks` is the number of blocks or impressions that a replicate draws.
 
@@ -65,7 +65,7 @@ It returns `Comparison(verdict, reason, ips, snips, blocks, seed)`. `ips` and `s
    - The mean weight of a policy lies outside the range that right probabilities keep it in, on the log or in a segment ([below](#block_interval), [D023](DECISIONS.md)).
    - The intervals of one policy by IPS and by SNIPS do not overlap, or those of the difference lie on opposite sides of 0 in a log that holds enough for a direction. A factor on a policy's probabilities moves IPS and leaves SNIPS as it is.
    - The effective sample size of a policy is below 50 and below a tenth of the rows, so that a few rows with heavy weights decide what it earns.
-   - Rewarded rows are in the log more than once, as after a join with a table of order lines ([D017](DECISIONS.md)). A part of the log that was loaded twice, with its rows without a reward, is not found.
+   - Rewarded rows are in the log more than once, as after a join with a table of order lines ([D017](DECISIONS.md)). A part of the log that was loaded twice, with its rows without a reward, is not found. Nor is a last week that lacks most of its orders: only days without any bring a note of `coverage_check`. Count rows and orders by day.
    - `cost` is given and the most common reward is below 0, so that the cost is most likely taken off twice.
 2. "cannot_tell", where the log leaves it open:
    - The log gives no `action`, and some rewarded rows are either copies of others or items shown at the same time ([D030](DECISIONS.md)).
@@ -91,6 +91,8 @@ What it still gets wrong, and how often. Where no other run is named, the counts
   | Orders, sigma 1, an action at 5% for half | 61 | 191 | 83 |
   | Orders, sigma 1.5, an action at 2% for half | 23 | 51 | 35 |
   | The same, with a cap on each order | 56 | 121 | 63 |
+  | Orders in 10% of the rows, 1 in 100 of them 30 times as large, an action at 2% | 173 | 291 | 125 |
+  | The same, with a cap on each order, read from 50 orders of the action on | 27 | 83 | 44 |
 
   Wider intervals find a difference later. A new policy earned 20% less, and at each size it was called worse on so many of 500 logs with `looks=5` and without it:
 
@@ -109,17 +111,32 @@ What it still gets wrong, and how often. Where no other run is named, the counts
   | 2% | 14 of 2,000 | 56 of 2,000 | 118 of 2,000 | 79 of 1,000 |
 
   The shop of 100,000 users was added when the others had been seen. With "target_better" it had a direction on 88 of 1,000 logs, the most of these.
-- What a cap on the orders does. Where the action that the new policy prefers brought 50 orders or more, a cap at the 95th percentile of earlier orders left fewer wrong directions in each of five shops. Where it brought fewer, the cap made them more ([D039](DECISIONS.md)). So fix the cap before the log and from other orders, count the rows with an order of that action, and use the cap only from 50 on. In these shops both policies earn the same, and the action had a probability of 2%, in those with a sigma for half of the users. A direction came by users on so many logs ([caps.txt](caps.txt)):
+- Large orders, and what a cap on them does. A log can lack the few large orders of a rarely taken action, and its interval does not show it, since no resample holds an order that the log lacks. So fix a cap before the log, at the 95th percentile of other, earlier orders. Count the orders in the rows where your policy took the action that it seldom takes and the new one prefers, and cut all orders at the cap from 50 on ([D039, D044](DECISIONS.md)). In eight shops where both policies earn the same a direction came by users on so many logs, with fewer of these orders and with more. The action had a probability of 2%, or of 1% in the shops with orders 50 times as large, and "for half" means that the other users got it often ([caps.txt](caps.txt)):
 
   | The shop | Fewer than 50 orders of the action | 50 or more |
   |---|---|---|
   | Orders in 10% of the rows, 1 in 100 of them 30 times as large | 6 of 1,166, capped 38 | 161 of 1,234, capped 53 |
   | Orders in 5%, 1 in 50 of them 20 times as large | 38 of 1,172, capped 41 | 144 of 1,228, capped 68 |
-  | Orders in 5%, sigma 1 | 53 of 1,175, capped 61 | 63 of 825, capped 47 |
-  | Orders in 5%, sigma 1.5 | 18 of 1,161, capped 51 | 48 of 839, capped 43 |
+  | Orders in 5%, sigma 1, for half | 53 of 1,175, capped 61 | 63 of 825, capped 47 |
+  | Orders in 5%, sigma 1.5, for half | 18 of 1,161, capped 51 | 48 of 839, capped 43 |
   | The orders of the wholesaler | 22 of 1,348, capped 72 | 51 of 1,052, capped 47 |
+  | Orders in 10%, 1 in 200 of them 50 times as large | 2 of 775, capped 19 | 189 of 1,225, capped 57 |
+  | Orders in 5%, 2 in 25 of them 20 times as large | 40 of 1,173, capped 72 | 63 of 1,227, capped 63 |
+  | Orders in 5%, sigma 1, 1 in 200 of them 50 times as large, for half | 1 of 774, capped 30 | 7 of 426, capped 19 |
 
-  In the last two shops it hardly moved, and with a sigma of 1.5 the logs with 100 orders or more had 27 of 407 without the cap and 31 with it. The cap has to lie below the bulk orders. Where 1 in 50 is one, the 99th percentile lies among them, and with a cap there it was still 104 of 1,228. The verdict is then on income up to the cap: what larger orders bring above it is left out, so say so, and look at these orders by themselves.
+  From 50 on a cap did the most where a few orders are bulk orders and the action is rare for all users. In the seventh shop it did nothing, since the 95th percentile lies among the bulk orders there. In the second the 99th does, and with a cap at that one it was still 104 of 1,228. So put the cap below the bulk orders. In the last shop it left more wrong directions, though on fewer than 5 in 100 logs. In the three shops without bulk orders it changed little between 50 and 200 orders: 144 of 2,408 logs as they are and 132 with it. With fewer than 50 orders it made them more in every shop, but not in every group: in the second shop it was 32 of 427 logs as they are and 16 with it between 25 and 50. So below 50 neither way is safe: log more first.
+
+  A cap changes the question. The verdict is on income up to it, and what larger orders bring above it is left out. In a shop with orders in 10% of the rows and a sigma of 1.5 a new policy brought two thirds as many orders, each one and a half times as large, and earned the same. Of its orders 8.6% reached the cap, of the others 5.1%, and up to the cap it earned 0.887 times as much. So it was called worse, the more often the longer the log was. The counts are of `target_better` and `target_worse`:
+
+  | Users | As the orders are | With the cap |
+  |---|---|---|
+  | 5,000 | 1 / 5 of 400 | 0 / 27 of 400 |
+  | 10,000 | 1 / 9 of 400 | 2 / 42 of 400 |
+  | 20,000 | 3 / 27 of 400 | 2 / 61 of 400 |
+  | 50,000 | 3 / 27 of 400 | 0 / 91 of 400 |
+  | 200,000 | 2 / 11 of 200 | 0 / 149 of 200 |
+
+  So count first how many orders reach the cap, among those of that action and among the others. Where the shares differ, the verdict does not hold for all income. Say what the cap was, and look at the orders above it by themselves.
 
   A cap brings more right directions as well. On the orders of the wholesaler, each cut at the 99th percentile of earlier ones, with a new policy that always takes an action at 2%, users and hours both gave a direction on so many logs ([retail.txt](retail.txt)):
 
@@ -139,14 +156,15 @@ What it still gets wrong, and how often. Where no other run is named, the counts
   | 50,000, 1.5, 2% | 74 of 1,000, capped 64 | 375 of 500, capped 488 |
   | 100,000, 1.5, 2% | 88 of 1,000, capped 62 | 439 of 500, capped 500 |
 
-  Two shops with a few bulk orders have 20,000 users each, who all get the action that the new policy always takes at 2%. Each order was cut at the 99th or the 95th percentile of 1,000 earlier ones ([caps.txt](caps.txt)):
+  Three of the shops with bulk orders were read at one size too. Each order was cut at the 99th or the 95th percentile of 1,000 earlier ones ([caps.txt](caps.txt)):
 
-  | Orders in the rows, and their sizes | A direction, though both earn the same | Called worse, and it earns half |
-  |---|---|---|
-  | 10%, 1 in 100 of them 30 times as large | 348 of 2,000, capped 108 or 77 | 296 of 500, capped 488 or 500 |
-  | 5%, 1 in 50 of them 20 times as large | 292 of 2,000, capped 248 or 101 | 264 of 500, capped 347 or 500 |
+  | Orders in the rows, and their sizes | Users | A direction, though both earn the same | Called worse, and it earns half |
+  |---|---|---|---|
+  | 10%, 1 in 100 of them 30 times as large | 20,000 | 348 of 2,000, capped 108 or 77 | 296 of 500, capped 488 or 500 |
+  | 5%, 1 in 50 of them 20 times as large | 20,000 | 292 of 2,000, capped 248 or 101 | 264 of 500, capped 347 or 500 |
+  | 10%, 1 in 200 of them 50 times as large | 40,000 | 239 of 1,000, capped 40 or 36 | 332 of 500, capped 499 or 500 |
 
-  The first is the most of all shops tried. A policy with twice the orders was called better on all logs of the five simulated shops of the table before, capped or not.
+  The third was tried after the first two and is worse than both. Other shops can be worse still, so none of these is a bound. A policy with twice the orders was called better on all logs of the five simulated shops of the table before, capped or not.
 - What the rule on orders of different sizes holds back. A new policy earned less by an action at 2% for half of the users, with orders in 5% of the rows and a sigma of 1. It was called worse on so many of 1,000 logs, with the rule and without it ([orders.txt](orders.txt)):
 
   | The new policy earns | 2,000 users | 5,000 users | 10,000 users |
@@ -174,7 +192,7 @@ What it still gets wrong, and how often. Where no other run is named, the counts
 - Rewards that few users bring. Where 5% of the users clicked or complained in every row, every user kept an action and the new one had a probability of 5%, 3,899 of 4,455 right directions stayed with 10,000 users and 94 of 1,815 with 2,000 ([clumped.txt](clumped.txt)). In the small logs at most 3 users with the new action would bring a reward in the mean. If none did, that may be chance. Give the new action to more users, or try the policy on some of them.
 - Clicks and orders in one reward. Where the new policy prefers a rare action that has brought no order yet, its clicks do not stand in for one. With clicks in 30% of the rows, orders of 20 in 1% and 10,000 users, a new policy that earned half was called worse on 0 of 1,000 logs. It was 107 without this rule, and 347 without that of [D037](DECISIONS.md) as well ([orders.txt](orders.txt), [sizes.txt](sizes.txt)). In a shop where 2% of the orders are 10 times as large the trials of [D035](DECISIONS.md) lost all of 520 to 640 right directions in 1,000 logs. Compare clicks and orders in two calls, and act on the one for orders: where it cannot tell, a gain in clicks does not decide. Or cap the largest orders at an amount fixed before the log, below 5 times the usual order, and say that the numbers are of capped orders. From 5 times on they still count as a kind of their own.
 - Refunds of different sizes. With twice the purchases, refunds in 0.3% of the rows and 10,000 users, 239 to 580 of 1,000 logs got the right direction in 4 kinds of logs, and 487 to 980 without the count of 20 equal refunds. With half as many purchases more it was 31 to 129, and 84 to 521 ([orders.txt](orders.txt)). With 2,000 users there are fewer still. Log more users.
-- Propensities written as the actions' shares of the log while the policy went by a group, without `segment`: the mean weight is 1 and the verdict follows the wrong numbers, on 200 of 200 logs of 2,000 users. README sums 1 / `propensity` over the rows of each action and divides by the number of rows ([D040](DECISIONS.md)). With right probabilities that is the share of the rows in which the action could be taken. Over the whole log such shares give 1 for every action, so look within each group, where they do not. A sum well above 1 says that the action's probabilities are too low. One below 1 says that they are too high, or that the action could not always be taken, which only you know.
+- Propensities written as the actions' shares of the log while the policy went by a group, without `segment`: the mean weight is 1 and the verdict follows the wrong numbers, on 200 of 200 logs of 2,000 users. README sums 1 / `propensity` over the rows of each action and divides by the number of rows ([D040](DECISIONS.md)). With right probabilities that is the share of the rows in which the action could be taken. Over the whole log such shares give 1 for every action, so look within each group, where they do not. A sum well above 1 says that the action's probabilities are too low. One well below 1 says that they are too high, as where 0.02 was written as 0.2, or that the action could not always be taken, which only you know. Chance moves the sum of an action with few rows: with 40 rows expected at a probability of 1% it is 1.2 or more in 12% of the logs whose probabilities are right, and with 400 rows in fewer than 1 in 10,000.
 - The new policy's probabilities 5% too low, with 6,000 users: the right direction came on 83 of 1,200 logs, and with right probabilities on 504.
 - An action that a tenth of the users never got, beside another action at 1%: the rare one widens the range of the mean weight until the gap stays inside it. With 2,000 users the direction was wrong on 104 of 200 logs. push-lab-ope finds this with its column `propensity_target`, which this package does not have ([D022](DECISIONS.md)).
 - Effects of the actions that move every half hour, with users resampled: policies that earn the same got a direction on 50 of 1,000 logs of 2,000 users and on 118 of 1,000 of 10,000 users. With blocks of 60 minutes it was 36 and 38. `coverage_check` draws no such dependence, and it read "impressions" as under-covers on none of 20 such logs. So compare by users and by blocks of an hour, and act on a direction only if both give it. Policies that earn the same got one on so many of 500 logs ([pitfalls.txt](pitfalls.txt)):
@@ -210,7 +228,7 @@ What it still gets wrong, and how often. Where no other run is named, the counts
   | rewards joined by the user alone, so that all rows of a user have one | 2.85 times | 0.42 times |
   | 3 in 10 rewarded rows twice, the second at another time | 1.25 times | 1.25 times |
 
-- A new policy that sells fewer and larger: in 16 worlds where it earns the same it got a direction on 187 of 6,400 logs of 2,000 users. The most were 66 of 400, with 0.4 orders for one of the current policy and a longer tail than the log shows. With refunds in place of orders it is the other way round, and the new policy is called better.
+- A new policy that sells fewer and larger: in 16 worlds where it earns the same it got a direction on 187 of 6,400 logs of 2,000 users. The most were 66 of 400, with 0.4 orders for one of the current policy and a longer tail than the log shows. A cap on the orders makes it more in long logs, as shown above. With refunds in place of orders it is the other way round, and the new policy is called better.
 
 ## `block_interval`
 

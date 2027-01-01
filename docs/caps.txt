@@ -1,6 +1,7 @@
 Runs on a shared machine of 4 CPUs, from a checkout of the commit that the first line of each names.
 ZIP is online+retail+ii.zip. In `counted` a line holds the logs from its number of orders up to that
 of the next line of the shop. The first line holds those below 25.
+A line of `bulk` that names no number of users is for 20,000.
 
 $ python docs/caps.py bulk
 ope_checks of commit bd3bb203b6d29d90addfc4f2447025dd0b3e6aea, Python 3.13.18, numpy 2.5.5; 4 CPUs
@@ -52,3 +53,44 @@ counted, orders of docs/retail.py, 50 orders or more of the rare action: as they
 counted, orders of docs/retail.py, 100 orders or more of the rare action: as they are 2 / 17; at the 99th percentile 7 / 23; at the 95th 9 / 13; 376 logs
 counted, orders of docs/retail.py, 200 orders or more of the rare action: as they are 3 / 15; at the 99th percentile 5 / 6; at the 95th 2 / 3; 308 logs
 counted: 2,409 seconds
+
+$ python docs/caps.py bulk "orders in 10%, 1 in 200 of them 50 times as large"
+ope_checks of commit 537142c8c5dbbee4ce80f5ceaf9e97f867c999ca, Python 3.13.18, numpy 2.5.5; 4 CPUs
+bulk, orders in 10%, 1 in 200 of them 50 times as large, 40,000 users, the new policy earns half: as they are 0 / 332; at the 99th percentile 0 / 499; at the 95th 0 / 500; 500 logs
+bulk, orders in 10%, 1 in 200 of them 50 times as large, 40,000 users, the new policy earns as much: as they are 0 / 239; at the 99th percentile 14 / 26; at the 95th 14 / 22; 1,000 logs
+bulk: 2,975 seconds
+
+$ python docs/caps.py counted ZIP "orders in 10%, 1 in 200 of them 50 times as large"
+ope_checks of commit 537142c8c5dbbee4ce80f5ceaf9e97f867c999ca, Python 3.13.18, numpy 2.5.5; 4 CPUs
+counted, orders in 10%, 1 in 200 of them 50 times as large, 0 orders or more of the rare action: as they are 0 / 1; at the 99th percentile 0 / 11; at the 95th 0 / 12; 339 logs
+counted, orders in 10%, 1 in 200 of them 50 times as large, 25 orders or more of the rare action: as they are 1 / 0; at the 99th percentile 2 / 6; at the 95th 2 / 5; 436 logs
+counted, orders in 10%, 1 in 200 of them 50 times as large, 50 orders or more of the rare action: as they are 1 / 17; at the 99th percentile 12 / 11; at the 95th 10 / 11; 419 logs
+counted, orders in 10%, 1 in 200 of them 50 times as large, 100 orders or more of the rare action: as they are 0 / 88; at the 99th percentile 11 / 11; at the 95th 11 / 8; 406 logs
+counted, orders in 10%, 1 in 200 of them 50 times as large, 200 orders or more of the rare action: as they are 1 / 82; at the 99th percentile 9 / 10; at the 95th 7 / 10; 400 logs
+counted: 2,947 seconds
+
+$ python docs/caps.py counted ZIP "orders in 5%, 2 in 25 of them 20 times as large"
+ope_checks of commit 537142c8c5dbbee4ce80f5ceaf9e97f867c999ca, Python 3.13.18, numpy 2.5.5; 4 CPUs
+counted, orders in 5%, 2 in 25 of them 20 times as large, 0 orders or more of the rare action: as they are 2 / 12; at the 99th percentile 3 / 33; at the 95th 2 / 41; 751 logs
+counted, orders in 5%, 2 in 25 of them 20 times as large, 25 orders or more of the rare action: as they are 3 / 23; at the 99th percentile 3 / 26; at the 95th 2 / 27; 422 logs
+counted, orders in 5%, 2 in 25 of them 20 times as large, 50 orders or more of the rare action: as they are 2 / 12; at the 99th percentile 3 / 15; at the 95th 5 / 15; 421 logs
+counted, orders in 5%, 2 in 25 of them 20 times as large, 100 orders or more of the rare action: as they are 3 / 20; at the 99th percentile 4 / 22; at the 95th 5 / 18; 406 logs
+counted, orders in 5%, 2 in 25 of them 20 times as large, 200 orders or more of the rare action: as they are 9 / 17; at the 99th percentile 6 / 13; at the 95th 7 / 13; 400 logs
+counted: 2,900 seconds
+
+$ python docs/caps.py counted ZIP "orders in 5%, sigma 1, 1 in 200 of them 50 times as large, for half"
+ope_checks of commit 537142c8c5dbbee4ce80f5ceaf9e97f867c999ca, Python 3.13.18, numpy 2.5.5; 4 CPUs
+counted, orders in 5%, sigma 1, 1 in 200 of them 50 times as large, for half, 0 orders or more of the rare action: as they are 0 / 0; at the 99th percentile 0 / 19; at the 95th 0 / 15; 347 logs
+counted, orders in 5%, sigma 1, 1 in 200 of them 50 times as large, for half, 25 orders or more of the rare action: as they are 1 / 0; at the 99th percentile 2 / 18; at the 95th 3 / 12; 427 logs
+counted, orders in 5%, sigma 1, 1 in 200 of them 50 times as large, for half, 50 orders or more of the rare action: as they are 1 / 6; at the 99th percentile 2 / 19; at the 95th 4 / 14; 420 logs
+counted, orders in 5%, sigma 1, 1 in 200 of them 50 times as large, for half, 100 orders or more of the rare action: as they are 0 / 0; at the 99th percentile 1 / 0; at the 95th 1 / 0; 6 logs
+counted: 2,557 seconds
+
+$ python docs/caps.py fewer
+ope_checks of commit 537142c8c5dbbee4ce80f5ceaf9e97f867c999ca, Python 3.13.18, numpy 2.5.5; 4 CPUs
+fewer, orders in 10%, sigma 1.5, 5,000 users: as they are 1 / 5; at the 95th 0 / 27; 400 logs with 27 orders of its action in the mean; 8.7% of these reach the cap and 5.1% of the others; a row of its action brings 0.882 times the capped income of the others
+fewer, orders in 10%, sigma 1.5, 10,000 users: as they are 1 / 9; at the 95th 2 / 42; 400 logs with 52 orders of its action in the mean; 8.6% of these reach the cap and 5.1% of the others; a row of its action brings 0.883 times the capped income of the others
+fewer, orders in 10%, sigma 1.5, 20,000 users: as they are 3 / 27; at the 95th 2 / 61; 400 logs with 107 orders of its action in the mean; 8.6% of these reach the cap and 5.1% of the others; a row of its action brings 0.892 times the capped income of the others
+fewer, orders in 10%, sigma 1.5, 50,000 users: as they are 3 / 27; at the 95th 0 / 91; 400 logs with 267 orders of its action in the mean; 8.7% of these reach the cap and 5.1% of the others; a row of its action brings 0.895 times the capped income of the others
+fewer, orders in 10%, sigma 1.5, 200,000 users: as they are 2 / 11; at the 95th 0 / 149; 200 logs with 1066 orders of its action in the mean; 8.6% of these reach the cap and 5.1% of the others; a row of its action brings 0.887 times the capped income of the others
+fewer: 2,254 seconds
