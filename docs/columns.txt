@@ -431,3 +431,34 @@ cents, right, the same whole number of cents: 0 met (none) of 500, 0 without cen
 cents, right, whole cents beside losses of 1 to 5 cents: 0 met (none) of 500, 0 without cents
 cents: 7 of 7 met
 cents: 39 seconds
+
+With both cents beside a half counted:
+
+$ COLUMNS_SEED=20270122 python docs/columns.py cost cents
+ope_checks of commit 743d45b387218a21ed97fdb96f1bcebd19975962, Python 3.13.18, numpy 2.5.5; 4 CPUs
+cost, a cost that `reward` holds, clicks: 127, 134, 134 of 134
+cost, a cost that `reward` holds, orders: 122, 133, 133 of 133
+cost, a cost that `reward` holds, orders and refunds: 117, 133, 133 of 133
+cost, right, orders and refunds: 0, 0, 0 of 500
+cost, right, a profit or a loss in every row: 253, 0, 0 of 500
+cost, right, complaints as large as the cost: 0, 0, 0 of 500
+cost, right, a cost of its own in every row: 0, 0, 0 of 500
+cost, right, the same cost in most rows: 0, 0, 0 of 500
+cost, the most common reward of the rows with a cost is below 0: finds 366 NOT MET (all 400), and calls 253 NOT MET (none of 2,500) right ones so
+cost, most rows with a cost have a reward of minus that cost: finds 400 met (all 400), and calls 0 met (none of 2,500) right ones so
+cost, `compare_policies`: finds 400 met (all 400), and calls 0 met (none of 2,500) right ones so
+cost: 4 of 6 met
+cost: 51 seconds
+
+cents, 0.0125 for one action and 0.0625 for the other: 100 met (at least 99) of 100, 0 without cents
+cents, 0.0375 for one action alone: 100 met (at least 99) of 100, 0 without cents
+cents, one of three prices for one action alone: 100 met (at least 99) of 100, 0 without cents
+cents, a cost of its own in every row, from 0.6 to 5 cents: 100 met (at least 99) of 100, 0 without cents
+cents, 0.045 for one action alone, halves up: 100 met (at least 99) of 100, 0 without cents
+cents, one of 0.015, 0.045 and 0.125 in every row, halves up: 100 met (at least 99) of 100, 0 without cents
+cents, right, a cost of its own below half a cent: 0 met (none) of 500, 0 without cents
+cents, right, the same whole number of cents: 0 met (none) of 500, 0 without cents
+cents, right, whole cents beside losses of 1 to 5 cents: 0 met (none) of 500, 0 without cents
+cents, right, exactly 0.045 in every row: 0 met (none) of 500, 0 without cents
+cents: 10 of 10 met
+cents: 45 seconds
