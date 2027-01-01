@@ -1,0 +1,73 @@
+Runs on a shared machine of 4 CPUs, from a checkout of the commit that the first line names. A kind of log in the part
+`cost` has three counts: by the first form of D046, by the second, and by `compare_policies`.
+
+With the check of a cost as it was before D046:
+
+$ python docs/columns.py cost
+ope_checks of commit 85d514c7479696f7129b27078c76132628c24eb9, Python 3.13.18, numpy 2.5.5; 4 CPUs
+cost, a cost that `reward` holds, clicks: 131, 134, 15 of 134
+cost, a cost that `reward` holds, orders: 121, 133, 15 of 133
+cost, a cost that `reward` holds, orders and refunds: 125, 133, 17 of 133
+cost, right, orders and refunds: 0, 0, 0 of 500
+cost, right, a profit or a loss in every row: 242, 0, 272 of 500
+cost, right, complaints as large as the cost: 0, 0, 0 of 500
+cost, right, a cost of its own in every row: 0, 0, 0 of 500
+cost, right, the same cost in most rows: 0, 0, 0 of 500
+cost, the most common reward of the rows with a cost is below 0: finds 377 NOT MET (all 400), and calls 242 NOT MET (none of 2,500) right ones so
+cost, most rows with a cost have a reward of minus that cost: finds 400 met (all 400), and calls 0 met (none of 2,500) right ones so
+cost, `compare_policies`: finds 47 NOT MET (all 400), and calls 272 NOT MET (none of 2,500) right ones so
+cost: 2 of 6 met
+cost: 49 seconds
+
+With the check of D046:
+
+$ python docs/columns.py cost
+ope_checks of commit e7161be73ade6279d8e372523d7ca6874e3a09bc, Python 3.13.18, numpy 2.5.5; 4 CPUs
+cost, a cost that `reward` holds, clicks: 131, 134, 134 of 134
+cost, a cost that `reward` holds, orders: 121, 133, 133 of 133
+cost, a cost that `reward` holds, orders and refunds: 125, 133, 133 of 133
+cost, right, orders and refunds: 0, 0, 0 of 500
+cost, right, a profit or a loss in every row: 242, 0, 0 of 500
+cost, right, complaints as large as the cost: 0, 0, 0 of 500
+cost, right, a cost of its own in every row: 0, 0, 0 of 500
+cost, right, the same cost in most rows: 0, 0, 0 of 500
+cost, the most common reward of the rows with a cost is below 0: finds 377 NOT MET (all 400), and calls 242 NOT MET (none of 2,500) right ones so
+cost, most rows with a cost have a reward of minus that cost: finds 400 met (all 400), and calls 0 met (none of 2,500) right ones so
+cost, `compare_policies`: finds 400 met (all 400), and calls 0 met (none of 2,500) right ones so
+cost: 4 of 6 met
+cost: 49 seconds
+
+$ python docs/columns.py lacking
+ope_checks of commit e7161be73ade6279d8e372523d7ca6874e3a09bc, Python 3.13.18, numpy 2.5.5; 4 CPUs
+lacking, the probability of sending, 10%, in every row, 3,000 rows, by users: unreadable 100 met (at least 95) of 100, 100 of them by the rule; without it 0 unreadable, and 100 better and 0 worse
+lacking, the probability of sending, 10%, in every row, 3,000 rows, by blocks of 60 minutes: unreadable 100 met (at least 95) of 100, 100 of them by the rule; without it 0 unreadable, and 100 better and 0 worse
+lacking, the probability of sending, 10%, in every row, 20,000 rows, by users: unreadable 100 met (at least 95) of 100, 100 of them by the rule; without it 0 unreadable, and 100 better and 0 worse
+lacking, the probability of sending, 10%, in every row, 20,000 rows, by blocks of 60 minutes: unreadable 100 met (at least 95) of 100, 100 of them by the rule; without it 0 unreadable, and 100 better and 0 worse
+lacking, without the 50% that got nothing, 3,000 rows, by users: unreadable 100 met (at least 95) of 100, 100 of them by the rule; without it 0 unreadable, and 100 better and 0 worse
+lacking, without the 50% that got nothing, 3,000 rows, by blocks of 60 minutes: unreadable 100 met (at least 95) of 100, 100 of them by the rule; without it 0 unreadable, and 100 better and 0 worse
+lacking, without the 50% that got nothing, 20,000 rows, by users: unreadable 100 met (at least 95) of 100, 100 of them by the rule; without it 0 unreadable, and 100 better and 0 worse
+lacking, without the 50% that got nothing, 20,000 rows, by blocks of 60 minutes: unreadable 100 met (at least 95) of 100, 100 of them by the rule; without it 0 unreadable, and 100 better and 0 worse
+lacking, without the 90% that got nothing, 3,000 rows, by users: unreadable 100 met (at least 95) of 100, 100 of them by the rule; without it 0 unreadable, and 100 better and 0 worse
+lacking, without the 90% that got nothing, 3,000 rows, by blocks of 60 minutes: unreadable 100 met (at least 95) of 100, 100 of them by the rule; without it 0 unreadable, and 100 better and 0 worse
+lacking, without the 90% that got nothing, 20,000 rows, by users: unreadable 100 met (at least 95) of 100, 100 of them by the rule; without it 0 unreadable, and 100 better and 0 worse
+lacking, without the 90% that got nothing, 20,000 rows, by blocks of 60 minutes: unreadable 100 met (at least 95) of 100, 100 of them by the rule; without it 0 unreadable, and 100 better and 0 worse
+lacking, without the 50% that got neither a mail nor a text message, 3,000 rows, by users: unreadable 100 met (at least 95) of 100, 100 of them by the rule; without it 0 unreadable, and 100 better and 0 worse
+lacking, without the 50% that got neither a mail nor a text message, 3,000 rows, by blocks of 60 minutes: unreadable 100 met (at least 95) of 100, 100 of them by the rule; without it 0 unreadable, and 100 better and 0 worse
+lacking, without the 50% that got neither a mail nor a text message, 20,000 rows, by users: unreadable 100 met (at least 95) of 100, 100 of them by the rule; without it 0 unreadable, and 100 better and 0 worse
+lacking, without the 50% that got neither a mail nor a text message, 20,000 rows, by blocks of 60 minutes: unreadable 100 met (at least 95) of 100, 100 of them by the rule; without it 0 unreadable, and 100 better and 0 worse
+lacking, without the 10% that got neither a mail nor a text message, 3,000 rows, by users: unreadable 100 of 100, 100 of them by the rule; without it 0 unreadable, and 29 better and 0 worse
+lacking, without the 10% that got neither a mail nor a text message, 3,000 rows, by blocks of 60 minutes: unreadable 100 of 100, 100 of them by the rule; without it 0 unreadable, and 28 better and 0 worse
+lacking, without the 10% that got neither a mail nor a text message, 20,000 rows, by users: unreadable 100 of 100, 100 of them by the rule; without it 0 unreadable, and 94 better and 0 worse
+lacking, without the 10% that got neither a mail nor a text message, 20,000 rows, by blocks of 60 minutes: unreadable 100 of 100, 100 of them by the rule; without it 0 unreadable, and 93 better and 0 worse
+lacking: 16 of 16 met
+lacking: 202 seconds
+
+$ python docs/columns.py time
+ope_checks of commit e7161be73ade6279d8e372523d7ca6874e3a09bc, Python 3.13.18, numpy 2.5.5; 4 CPUs
+time, 200,000 rows of 20,000 users, 3 actions, one for each row: 10.9 seconds, 0.001 of them the rule
+time, 200,000 rows of 20,000 users, 3 actions, one for each user: 11.2 seconds, 0.002 of them the rule
+time, 200,000 rows of 20,000 users, 200 actions, one for each row: 11.4 seconds, 0.001 of them the rule
+time, 200,000 rows of 20,000 users, 200 actions, one for each user: 11.3 seconds, 0.041 of them the rule
+time, 200,000 rows of 20,000 users, 5,000 actions, one for each row: 11.3 seconds, 0.001 of them the rule
+time, 200,000 rows of 20,000 users, 5,000 actions, one for each user: 11.3 seconds, 0.001 of them the rule
+time: 69 seconds

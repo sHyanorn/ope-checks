@@ -54,6 +54,7 @@ import time
 from collections import Counter, defaultdict
 from dataclasses import replace
 from multiprocessing import Pool
+from unittest import mock
 
 import direction_rates
 import factor_rates
@@ -67,7 +68,7 @@ import verdict_rates
 from push_lab_ope import estimators as est
 
 import ope_checks
-from ope_checks import Log, compare_policies, coverage_check
+from ope_checks import Log, compare_policies, comparison, coverage_check
 from ope_checks.comparison import _astray
 from ope_checks.intervals import mean_weight
 
@@ -102,7 +103,8 @@ def column(weight, p):
 
 def in_columns(log, t=None, action=None):
     """The log of push-lab in this package. Without times `t` the rows come a minute apart, and
-    without `action` the group stands for it: only `coverage_check` reads the rates by action."""
+    without `action` the group stands for it: only `coverage_check` reads the rates by action, and
+    `ours` leaves out the rule of D047, which reads the propensities by action."""
     p = log.propensity
     t = np.arange(len(p)) if t is None else t
     action = log.segment if action is None else action
@@ -112,16 +114,17 @@ def in_columns(log, t=None, action=None):
 def ours(log, seed, t=None, minutes="impressions"):
     made = (log.current_weight == 1).all()  # whether the current policy made the log
     current = None if made else column(log.current_weight, log.propensity)
-    return compare_policies(
-        in_columns(log, t),
-        minutes=minutes,
-        current=current,
-        cost=log.cost,
-        segment=log.segment,
-        start=None if minutes == "impressions" else 0,
-        n_replicates=1_000,
-        seed=seed,
-    )
+    with mock.patch.object(comparison, "_often", lambda *_: []):
+        return compare_policies(
+            in_columns(log, t),
+            minutes=minutes,
+            current=current,
+            cost=log.cost,
+            segment=log.segment,
+            start=None if minutes == "impressions" else 0,
+            n_replicates=1_000,
+            seed=seed,
+        )
 
 
 def theirs(log, seed):

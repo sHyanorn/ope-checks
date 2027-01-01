@@ -224,6 +224,8 @@ def test_a_loss_in_a_row_with_a_cost_is_not_the_cost():
     for reward in (complaints, rng.normal(0, 1, n), -rng.uniform(0.5, 1.5, n)):
         got = judged(columns | {"reward": reward}, cost=np.full(n, 0.1))
         assert "taken off twice" not in got.reason
+    # nor is a reward of 0 a very small cost
+    assert "taken off twice" not in judged(columns, cost=np.full(n, 1e-9)).reason
 
 
 def test_a_log_with_too_few_rows_in_which_the_policies_differ_gives_no_direction():
@@ -751,7 +753,12 @@ def test_an_action_that_the_log_shows_too_often_is_named(minutes, columns, least
 
 def test_an_action_that_the_log_shows_seldom_or_by_chance_is_not_named():
     # rows of each action as often as its probability says
-    assert judged(mails((0.5, 0.5), lacking=False)).verdict != "unreadable"
+    columns = mails((0.5, 0.5), lacking=False)
+    assert judged(columns).verdict != "unreadable"
+    # where the mean weight shows the fault already, its text alone names it
+    got = judged(columns | {"propensity": columns["propensity"] / 2})
+    assert got.reason.startswith("the mean weight of the target policy is")
+    assert "too often" not in got.reason
     # an action that can be taken in some rows only: its sum is far below 1
     columns, group = shop()
     assert judged(columns | {"action": 3 * group + columns["action"]}).verdict == "target_better"
