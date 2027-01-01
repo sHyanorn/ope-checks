@@ -88,7 +88,7 @@ def any_log(r, part=1, **more):
         arguments["current"] = np.array([0.2, 0.5, 0.3])[a]
     if rng.random() < 0.3:
         arguments["segment"] = columns["impression"] % 3
-    # beside a cost the most common reward stays 0, since one below 0 is a fault of its own
+    # a cost goes only beside rewards of which the most common is 0
     if kind in KINDS[:5] and world["rate"] < 0.3 and rng.random() < 0.3:
         arguments["cost"] = rng.random(n) * 0.05
     arguments["minutes"] = "impressions" if rng.random() < 0.6 else 60
