@@ -2,7 +2,7 @@
 
 Notable changes to the package `ope_checks`, in the form of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.7.0] - 2027-01-08
 
 Code that ran with 0.6.0 needs no change, but for two cases under Changed:
 
@@ -88,6 +88,7 @@ Changes since 0.2.0. The first four entries can stop code that ran with 0.2.0 or
 - `coverage_check` refuses nan among the labels of `action` or `impression` in a column of objects, such as whole numbers with one missing, and names its row; it took one user's rows for several before.
 - `Log` takes a pandas column of pyarrow timestamps with a time zone, and `block_interval` takes `start` and `end` as datetimes, such as a pandas `Timestamp`, both in UTC; they raised `ValueError` ("got dtype object") before.
 
+[0.7.0]: https://github.com/sHyanorn/ope-checks/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/sHyanorn/ope-checks/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/sHyanorn/ope-checks/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/sHyanorn/ope-checks/compare/v0.2.0...v0.4.0
