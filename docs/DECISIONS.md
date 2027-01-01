@@ -710,6 +710,9 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   - Right logs: 500 of each of five kinds, 2,500 in all. Orders and refunds; a profit or a loss in every row; complaints as large as the cost, in up to 30% of the rows; a cost of its own in every row; and the same cost in 50% to 95% of the rows. The check calls none of them so
   - If neither form meets the rule, the check stays as it is, and this entry says so
 - Expected before the run: the first form fails on a profit or a loss in every row. All these rewards differ, the one nearest to 0 then counts as the most common, and it lies below 0 in about half of the logs. The check as it is does the same
+- Result 2027-01-01 ([columns.txt](columns.txt)): the second form meets the rule and stays. It found all 400 logs and called none of the 2,500 right ones so, in the script and in `compare_policies`
+  - The first form found 377 of 400. Where every row has a cost of its own no reward comes twice, and the one nearest to 0 can be what an order left over its cost. It called 242 of 500 right logs with a profit or a loss in every row wrong
+  - The check as it was found 47 of 400 and called 272 of those 500 right logs wrong. So some right logs that were "unreadable" are read now
 - What stays silent: a cost taken off twice where more than half of the rows with one brought something
 
 ## D047 An action that the log shows too often is called so
@@ -727,3 +730,15 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   - If a limit is missed the rule is taken out, the numbers stand here, and README's sentence has to do. No second rule is tried
   - Reported without a limit: how much longer a call takes; the worlds of `equal` in docs/pitfalls.py; an action kept for a user in a log without ids, by blocks of 60 minutes; and the rows of an action missing that 10% got
 - What it cannot know: an `action` that names a group of what the policy chose from, such as "mail" for ten different mails with a probability each, has a sum of ten with right probabilities. The log is then called unreadable, and the column to mend is `action`
+
+## D048 README says how to fill a row, `propensity`, `target` and `current` where users go wrong
+- Date: 2027-01-01
+- Where it comes from: a reader filled every column and option wrongly once, on made-up shops whose truth is known. These four ended in a firm wrong verdict and no word of it: no rows for those who got nothing, `target` or `propensity` as the probability of sending in every row, a `target` that knows the clicks, and a policy that changed during the log without `current`
+- Decision: README says in the place where each column is filled what it holds
+  - Doing nothing is an action too, and each user who got nothing has a row
+  - `propensity` and `target` are probabilities of this row's action, in a row without a mail that of sending none. For a policy that does not pick at random README gives the code, `(df.item_id == df.new_item) * 1.0`, which compares this row's action with the one that the policy takes
+  - `target` uses only what was known before the action
+  - `current` is the policy that you run now, and is needed where it changed during the log and where the log is a test on some of the users. Without it the new policy is compared with the average of what made the log
+  - A sum well above 1 in the first line of pandas has two causes, a propensity that is too low and rows with other actions that are missing
+  - Of "unreadable" README said that `reason` names the column to look at. Where a few heavy weights decide, or rows are in the log twice, there is no such column. It now says that `reason` says what looks wrong
+- What no rule sees: `target` as the probability of sending, where the new policy sends to as many as the old one. Its mean weight is 1, and the right column and the wrong one differ only in what they mean. Nor does one see a policy that changed, since only the user knows which of the two runs now. A `target` that knows the clicks has a mean weight above 1, and mostly by less than its range is wide
