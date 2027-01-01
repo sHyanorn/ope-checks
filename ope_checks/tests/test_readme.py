@@ -545,6 +545,20 @@ def test_the_figures_on_orders_a_join_repeats_are_those_of_their_record():
         assert f"none of {logs:,} " in text and f"on {noted} of {missed} " in text, name
 
 
+def test_the_figures_on_copies_among_many_rewards_are_those_of_their_record():
+    record = (DOCS / "joined.txt").read_text(encoding="utf-8")
+    text = (DOCS / "intervals.md").read_text(encoding="utf-8")
+    # the lines of the runs with the rule of D049, whose limits they name
+    joined = re.findall(r"^joined, .* named (\d+) met \(at least 198\) of 200$", record, re.M)
+    right = re.findall(r"^right, .* named on (\d+) met \(at most 3\), .* of 3,000$", record, re.M)
+    assert len(joined) == 56 and len(right) == 72 and "NOT MET" not in record
+    found, wrong = (sum(map(int, x)) for x in (joined, right))
+    assert (
+        f"on {found:,} of {200 * 56:,} logs with such times, and on {wrong} of {3_000 * 72:,} logs "
+        "without a copy"
+    ) in text
+
+
 def test_only_a_length_that_reads_adequate_is_passed_to_block_interval():
     text = README.read_text(encoding="utf-8")
     lines = dict(re.findall(r"^- ([a-z-]+): (.*)$", text, re.M))
