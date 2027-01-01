@@ -640,17 +640,15 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
 ## D040 A line of pandas shows whose propensity is wrong, and no rule does
 - Date: 2026-12-31
 - Where it comes from: a first user put four faults into real logs, and no `reason` spoke of them: 0.02 written as 0.2, the shares of the whole log for a policy that goes by groups, only the rows with an order, and no orders in the last two weeks
-- Decision: README sums 1 / propensity over the rows of each action, over all rows. With right probabilities that is the share of the rows in which the action could be taken, so about 1 where it always can be and never more. README says to do it within each group where the policy goes by groups. For amounts it says to give `coverage_check` whether each row has an order, since its note on the last days sees the fourth fault
-- Rationale: whether an action could always be taken only the user knows, so a sum below 1 can be right. A rule could judge a sum above 1 alone, and that would have found none of the four
-- Alternative, tried and not taken: "unreadable" where the sum of an action lies above the range of D014
-  - It came on none of 4,740 logs with right probabilities, and on all of 1,280 in which those of a rare action were half or a tenth of the right ones. The rule on the mean weight says "unreadable" on 741 of these already. Of the others 114 had a direction, all but one the right one, with numbers that are off
-  - The shares of the whole log give a sum of 1 for each action by construction. Of 640 logs that kept only the rows with an order none had a sum above its range
-- A week of rows that is in the log twice brings no note either, since `reason` knows a join by copies of rewarded rows alone. That user found no more wrong directions on 300 such logs, so nothing changes but the words
+- Decision: README sums 1 / propensity over the rows of each action, over all rows. With right probabilities that is the share of the rows in which the action could be taken, so about 1 where it always can be, give or take chance. README says to do it within each group where the policy goes by groups. For amounts it says to give `coverage_check` whether each row has an order, since its note on the last days sees the fourth fault
+- Rationale: whether an action could always be taken only the user knows, so a sum below 1 can be right. A rule could judge a sum above 1 alone, and none of the four is sure to have one. 0.2 for 0.02 lowers it, shares of the whole log give 1 by construction, a log of the rows with an order alone stays near 1 where the actions bring orders about as often, and lost orders change nothing
+- Alternative, not taken: "unreadable" where the sum of an action lies well above 1. It finds probabilities that are too low, and where the new policy takes that action often the rule on the mean weight finds them as well. With few rows of an action chance alone gives such sums
+- A week of rows that is in the log twice brings no note either, since `reason` knows a join by copies of rewarded rows alone. Nor does a last week that lacks a part of its orders, since the note on the last days looks for days without any. README says to count both by day
 
 ## D041 A few mailings tell of themselves alone
 - Date: 2026-12-31
 - Where it comes from: a first user has a shop that sends on Mondays at nine, for eight weeks. The second round of README's loop stopped with an error that asked for shorter blocks, and shorter blocks hold the same eight times
-- Decision: where the rows of the log lie far apart in fewer than 12 blocks, the error says to resample users, and that what comes out holds for these times. README says so, and to send to a part of the users each day where later mailings count
+- Decision: where the rows of the log lie far apart in fewer than 12 blocks, the error says to resample users if all rows of a time come at once, and that what comes out holds for these times. If they are spread over hours or days, as in a log of two parts a month apart, it says that shorter blocks give more of them. It first said that they do not help at all, and a reader had such a log. README says so, and to send to a part of the users each day where later mailings count
 - Rationale: users resampled at eight times hold the chance of the users and not that of the times. What the actions do from one mailing to the next stays in the difference, however many users there are
 - The run, without a line: `python docs/pitfalls.py mailings`. The effects of the actions move from one time to the next as much as in `units` they do from hour to hour
 - Result 2026-12-31 ([mailings.txt](mailings.txt)), as logs with a direction of 500, though both policies earn the same over many mailings
@@ -660,7 +658,7 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
 
 ## D042 What `reason` says of a log that is too short
 - Date: 2026-12-31
-- Decision: a count names both what the log holds and what that is worth, as in "it holds 26,615 rewards other than 0 where the two policies differ, which tell as much as about 1 of equal weight". It said "about 1 rewards other than 0", and a first user with that many clicks could not make sense of it. "Four times as many users would about halve it" is now said of amounts too, with the warning that it can take far more. D032 had left it out there, and the reader was left with an interval and no next step
+- Decision: a count names both what the log holds and what that is worth, as in "it holds 26,615 rewards other than 0 where the two policies differ, which tell as much as about 1 of equal weight". It said "about 1 rewards other than 0", and a first user with that many clicks could not make sense of it. "Four times as many users would about halve it" is now said of amounts too, with the warning that it can take far more. D032 had left it out there, and the reader was left with an interval and no next step. A count below 1 reads "less than 1", where it came out as "about 0"
 - No verdict and no number changes
 
 ## D043 A new policy is judged by users that it was not made from
@@ -689,3 +687,14 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   - `python docs/caps.py counted` with that shop, with one where 2 in 25 orders are bulk orders, so that the 95th percentile lies among them, and with one where half of the users get the action at 1% and the others often
   - `python docs/caps.py fewer`: two thirds as many orders, each one and a half times as large, with 5,000 to 200,000 users
   - `python docs/looks.py bulk`: the shop with 1 in 100 orders 30 times as large, read five times with `looks=5`, as it is and as README says to read it
+- Result 2027-01-01 ([caps.txt](caps.txt), [looks.txt](looks.txt)): the readers were right, and the decision stays
+  - With 40,000 users and 1 in 200 orders 50 times as large a direction came on 239 of 1,000 logs, all `target_worse`, and on 40 and 36 with a cap at the 99th and at the 95th percentile. Where the new policy earns half it was called worse on 332, 499 and 500 of 500. This is more than in any shop before, so README says "up to" and that others can be worse
+  - From 50 orders of the rare action on, without a cap and with the one at the 95th percentile: 189 and 57 of 1,225 in that shop, 63 and 63 of 1,227 with 2 in 25 bulk orders, and 7 and 19 of 426 in the shop for half of the users. With fewer: 2 and 19 of 775, 40 and 72 of 1,173, 1 and 30 of 774
+  - With these three shops the rule of D039 would name no number, since in the last one the cap leaves more wrong directions than none. README keeps 50 orders and the 95th percentile: in each of the eight shops a direction then came on at most 5.7 of 100 logs, and without a cap on up to 15.4
+  - Two thirds as many orders, each one and a half times as large: 8.6% of them reach the cap against 5.1% of the others, and with the cap the policy was called worse on 27, 42, 61 and 91 of 400 logs of 5,000, 10,000, 20,000 and 50,000 users, and on 149 of 200 of 200,000. Without it that was 5, 9, 27, 27 and 11. So README says to count first how many orders of each side reach the cap
+  - Five looks with `looks=5` at the shop with 1 in 100 orders 30 times as large: 3 `target_better` and 170 `target_worse` of 1,000 logs as it is, and 11 and 16 capped and read from 50 orders on. Without `looks` it was 14 and 277, and 28 and 55
+
+## D045 Two errors say which column is wrong and what to do
+- Date: 2027-01-01
+- Where it comes from: a reader gave `coverage_check` a table that held only the rows with an order, and it stopped with "too few impressions per minute" or "the estimate is the same in every resample". An id that was nan was "not a finite number"
+- Decision: where the check stops and every row has a reward, the error says that it needs the rows without one too. `Log` says that a label must not be missing, and to give each visitor without an account an id of their own. Where the check ran on such a table it still does, and no number changes

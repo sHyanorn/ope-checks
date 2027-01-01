@@ -694,7 +694,6 @@ def test_the_figures_on_wrong_directions_are_those_of_their_record():
         if cell.startswith("rewards, 11: ") and form == "ours"
     ]
     most = max(larger)
-    assert f"same earnings got one on up to {math.ceil(100 * most[0] / sum(most))}%" in readme
     assert (
         f"in {len(larger)} worlds where it earns the same it got a direction on "
         f"{sum(row[0] for row in larger)} of {sum(map(sum, larger)):,} logs of 2,000 users. "
@@ -967,6 +966,26 @@ def test_the_figures_on_orders_of_different_sizes_are_those_of_their_record():
     assert f"it was {often} with 2,000 users where" in text
 
 
+def test_how_far_chance_moves_the_sum_of_an_action_is_what_the_binomial_says():
+    def reaches(rows, n):  # the sum is 1.2 or more, where this many rows are expected at 1%
+        return 1 - sum(
+            math.exp(
+                math.lgamma(n + 1)
+                - math.lgamma(k + 1)
+                - math.lgamma(n - k + 1)
+                + k * math.log(0.01)
+                + (n - k) * math.log(0.99)
+            )
+            for k in range(round(1.2 * rows))
+        )
+
+    assert reaches(400, 40_000) < 1e-4
+    assert (
+        f"1.2 or more in {reaches(40, 4_000):.0%} of the logs whose probabilities are right, and "
+        "with 400 rows in fewer than 1 in 10,000"
+    ) in (DOCS / "intervals.md").read_text(encoding="utf-8")
+
+
 def test_the_figures_on_pitfalls_are_those_of_their_record():
     record = (DOCS / "orders.txt").read_text(encoding="utf-8")
     readme = README.read_text(encoding="utf-8")
@@ -1032,7 +1051,7 @@ def test_the_figures_on_when_to_cap_are_those_of_their_record():
         re.M,
     )
     shops = list(dict.fromkeys(row[0] for row in rows))
-    assert len(shops) == 5 and sum(int(row[-1]) for row in rows) == 11_200
+    assert len(shops) == 8 and sum(int(row[-1]) for row in rows) == 16_800
 
     def pooled(shop, least, below=math.inf):
         """As they are, at the 99th and at the 95th, better and worse for each, and the logs."""
@@ -1041,8 +1060,8 @@ def test_the_figures_on_when_to_cap_are_those_of_their_record():
         ]
         return [sum(x) for x in zip(*found, strict=True)]
 
-    def helps(least, i):  # the rule of D039
-        for counts in (pooled(shop, least) for shop in shops):
+    def helps(least, i, among=5):  # the rule of D039, for its five shops
+        for counts in (pooled(shop, least) for shop in shops[:among]):
             if not counts or sum(counts[i : i + 2]) > sum(counts[:2]):
                 return False
             if max(counts[i : i + 2]) > 0.06 * counts[-1]:
@@ -1051,47 +1070,84 @@ def test_the_figures_on_when_to_cap_are_those_of_their_record():
 
     steps = sorted({int(row[1]) for row in rows})
     assert next(n for n in steps if helps(n, 4)) == 50 and not any(helps(n, 2) for n in steps)
+    assert not any(helps(n, 4, 8) for n in steps)  # as D044 says
     text = (DOCS / "intervals.md").read_text(encoding="utf-8")
     shown = text.split("| Fewer than 50 orders of the action |")[1].split("\n\n")[0].splitlines()
-    before, after = [], []
+    moved, after = [], []  # how many more wrong directions with the cap, and their share
     for shop, line in zip(shops, shown[2:], strict=True):
         few, many = pooled(shop, 0, 50), pooled(shop, 50)
         a, b, c, d = (sum(x) for x in (few[:2], few[4:6], many[:2], many[4:6]))
         assert a < b and line.endswith(
             f" | {a} of {few[-1]:,}, capped {b} | {c} of {many[-1]:,}, capped {d} |"
         )
-        before.append(c / many[-1])
+        moved.append(d - c)
         after.append(d / many[-1])
-    assert (
-        f"in five shops wrong directions then came on {min(after):.0%} to {max(after):.0%} of logs "
-        f"in place of {min(before):.0%} to {max(before):.0%}. With fewer the cap made them more."
-    ) in README.read_text(encoding="utf-8")
+    assert max(moved[:6]) < 0 == moved[6] < moved[7] and after[7] < 0.05
+    plain = [pooled(shop, 50, 200) for shop in shops[2:5]]  # those without bulk orders
+    a, b, *_, c, d, k = (sum(x) for x in zip(*plain, strict=True))
+    assert f"{a + b} of {k:,} logs as they are and {c + d} with it. With fewer" in text
+    a, b, *_, c, d, k = pooled(shops[1], 25, 50)
+    assert f"it was {a + b} of {k} logs as they are and {c + d} with it between 25" in text
+    _, _, a, b, *_, k = pooled(shops[1], 50)
+    assert f"with a cap at that one it was still {a + b} of {k:,}." in text
+    capped = f"Capped it was {min(after):.0%} to {max(after):.0%} in all eight shops."
+    assert capped in README.read_text(encoding="utf-8")
 
 
 def test_the_figures_on_bulk_orders_are_those_of_their_record():
     found = re.findall(
-        r"^bulk, orders in (\d+%), (1 in \d+ of them \d+ times as large), the new policy earns "
-        r"(as much|half): as they are (\d+) / (\d+); at the 99th percentile (\d+) / (\d+); at the "
-        r"95th (\d+) / (\d+); ([\d,]+) logs$",
+        r"^bulk, orders in (\d+%), (1 in \d+ of them \d+ times as large), (?:([\d,]+) users, )?"
+        r"the new policy earns (as much|half): as they are (\d+) / (\d+); at the 99th percentile "
+        r"(\d+) / (\d+); at the 95th (\d+) / (\d+); ([\d,]+) logs$",
         (DOCS / "caps.txt").read_text(encoding="utf-8"),
         re.M,
     )
-    rows = {}
-    for rate, sizes, earns, *counts, logs in found:
+    rows, most = {}, []
+    for rate, sizes, users, earns, *counts, logs in found:
         better, worse = ([int(x) for x in counts[i::2]] for i in (0, 1))
         if earns == "as much":  # a direction of either kind is wrong
             worse = [a + b for a, b in zip(better, worse, strict=True)]
-        rows[rate, sizes, earns] = "{} of {}, capped {} or {}".format(worse[0], logs, *worse[1:])
+            most.append(worse[0] / int(logs.replace(",", "")))
+        rows[rate, sizes, users or "20,000", earns] = "{} of {}, capped {} or {}".format(
+            worse[0], logs, *worse[1:]
+        )
     text = (DOCS / "intervals.md").read_text(encoding="utf-8")
-    shops = {key[:2] for key in rows}
-    assert len(shops) == 2 and len(rows) == 4
-    for rate, sizes in shops:
-        equal, half = (rows[rate, sizes, earns] for earns in ("as much", "half"))
-        assert f"  | {rate}, {sizes} | {equal} | {half} |\n" in text
-    most = int(rows["10%", "1 in 100 of them 30 times as large", "as much"].split()[0])
+    shops = {key[:3] for key in rows}
+    assert len(shops) == 3 and len(rows) == 6
+    for shop in shops:
+        equal, half = (rows[(*shop, earns)] for earns in ("as much", "half"))
+        assert f"  | {' | '.join((', '.join(shop[:2]), shop[2]))} | {equal} | {half} |\n" in text
+    assert most[-1] == max(most)  # "is worse than both"
     assert (
-        f"on {most / 2_000:.0%} of the logs, mostly `target_worse`, in the worst shop tried: "
-        "20,000 users, orders in 10% of the rows, one in a hundred 30 times as large"
+        f"got a direction on up to {max(most):.0%} of the logs in three shops with a few bulk "
+        "orders, and"
+    ) in README.read_text(encoding="utf-8")
+
+
+def test_the_figures_on_fewer_and_larger_orders_are_those_of_their_record():
+    found = re.findall(
+        r"^fewer, .*, ([\d,]+) users: as they are (\d+) / (\d+); at the 95th (\d+) / (\d+); (\d+) "
+        r"logs with .*; ([\d.]+%) of these reach the cap and ([\d.]+%) of the others; .* brings "
+        r"([\d.]+) times the",
+        (DOCS / "caps.txt").read_text(encoding="utf-8"),
+        re.M,
+    )
+    text = (DOCS / "intervals.md").read_text(encoding="utf-8")
+    shown = text.split("| Users | As the orders are | With the cap |")[1].split("\n\n")[0]
+    assert shown.splitlines()[2:] == [
+        f"  | {users} | {a} / {b} of {k} | {c} / {d} of {k} |" for users, a, b, c, d, k, *_ in found
+    ]
+    assert len(found) == 5
+    # the largest log holds the most orders, so its shares are the surest
+    users, *_, worse, k, ours, others, times = found[-1]
+    assert (
+        f"Of its orders {ours} reached the cap, of the others {others}, and up to the cap it "
+        f"earned {times} times as much"
+    ) in text
+    a, b = (f"{float(x[:-1]):.0f}%" for x in (ours, others))
+    assert (
+        f"at {a} of that action's against {b} of the others, a policy that earned as much in all "
+        f"got `target_worse` on {worse} of {k} logs of {users} users."
     ) in README.read_text(encoding="utf-8")
 
 
@@ -1099,14 +1155,15 @@ def test_the_figures_on_several_looks_are_those_of_their_record():
     record = (DOCS / "looks.txt").read_text(encoding="utf-8")
     text = (DOCS / "intervals.md").read_text(encoding="utf-8")
     rows = re.findall(
-        r"^equal, .*: (\d+) / (\d+) .* with looks=5; (\d+) / (\d+) without; (\d+) / (\d+) at ",
+        r"^(?:equal|bulk), .*: (\d+) / (\d+) .* with looks=5; (\d+) / (\d+) without; "
+        r"(\d+) / (\d+) at ",
         record,
         re.M,
     )
     found = [[str(int(a) + int(b)) for a, b in zip(x[::2], x[1::2], strict=True)] for x in rows]
     shown = text.split("| Five looks, `looks=5` |")[1].split("\n\n")[0]
     assert re.findall(r"\| (\d+) \| (\d+) \| (\d+) \|$", shown, re.M) == [*map(tuple, found)]
-    assert len(found) == 7
+    assert len(found) == 9
     # a policy that earns 20% less, at each size
     late = re.findall(
         r"^right, .*, 0\.8 times: \[(.*)\] with looks=5, \[(.*)\] without$", record, re.M
@@ -1169,12 +1226,10 @@ def test_the_figures_on_policies_picked_from_their_log_are_those_of_their_record
         f"seemed to earn {gains[0]}% more in the median with 5,000 users and {gains[1]}% with "
         "20,000. More"
     ) in text
-    a, b = (f"{float(x):.0f}%" for x in gains)
-    assert f"seemed to earn {a} more with 5,000 users and {b} with 20,000, but earned the" in readme
     halves = [sum(found[half, "10", users, "1"][:2]) for users in sizes]
     assert (
         f"got `target_better` on {found[same, '10', '5,000', '1'][0]} of 1,000 logs that it was "
-        f"made from. By halves a direction came on up to {max(halves)}."
+        f"made from, and `reason` cannot see it. By halves a direction came on up to {max(halves)}."
     ) in readme
     anew, stays = (
         [found[f"an action {how}", "10", users, "1"][:2] for users in sizes]

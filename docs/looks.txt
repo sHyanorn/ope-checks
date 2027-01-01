@@ -37,6 +37,12 @@ width, orders, sigma 1.5, an action at 2% for half: 0.60 in the median, 0.31 to 
 width, orders, sigma 1.5, an action at 2% for half, capped: 0.68 in the median, 0.32 to 1.85 in 8 of 10
 width: 195 seconds
 
+$ python docs/looks.py bulk
+ope_checks of commit 537142c8c5dbbee4ce80f5ceaf9e97f867c999ca, Python 3.13.18, numpy 2.5.5; 4 CPUs
+bulk, bulk orders, as they are: 3 / 170 (no bound) with looks=5; 14 / 277 without; 7 / 118 at the last look alone, without
+bulk, bulk orders, capped and read from 50 on: 11 / 16 (no bound) with looks=5; 28 / 55 without; 14 / 30 at the last look alone, without
+bulk: 1,968 seconds
+
 $ python docs/orders.py same
 ope_checks of commit 3faf0de4efa833e7be8931f393ead89e3dfc64e1, BEFORE of commit 89ee45c1052cc41642484cbbfbbb1dbc444c0cdd, Python 3.13.18, numpy 2.5.5; 4 CPUs
 same, clicks: 0 met (at most 0) changed; {}
