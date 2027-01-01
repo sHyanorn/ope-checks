@@ -72,7 +72,8 @@ def growing(name, factor, r, sizes=USERS):
     for users in sizes:
         here = columns["impression"] < users
         orders = np.count_nonzero(columns["reward"] * columns["target"] * here)
-        yield None if name == BULK[1] and orders < 50 else {column: x[here] for column, x in columns.items()}
+        wait = name == BULK[1] and orders < 50
+        yield None if wait else {column: x[here] for column, x in columns.items()}
 
 
 def grown(task):
