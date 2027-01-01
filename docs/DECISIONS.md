@@ -170,7 +170,8 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   - Neither note came on any of 21,000 logs without a fault, 3,000 of each kind
   - Of the logs whose interval missed, the note came on all: 342 with 3 in 10 rewarded rows twice, 90 with the rewards of the last 12 hours missing and 248 with those of the last 36
   - Reported: 1 in 20 rewarded rows twice was named on 400 of 400 logs, 118 of which had an interval that missed, and the last 3 of 336 hours missing on 400 of 400
-- What stays silent: rows twice in a log without an id, with more than a fifth of the rows rewarded, or whose times are so coarse that most rows alike are not pairs of rewarded ones; rewards that come late one by one and thin out the end without emptying it; and a stretch in which fewer than 30 rewards would come
+- Changed by D049: the note comes in logs with a reward on more than a fifth of the rows too
+- What stays silent: rows twice in a log without an id, or whose times are so coarse that most rows alike are not pairs of rewarded ones; rewards that come late one by one and thin out the end without emptying it; and a stretch in which fewer than 30 rewards would come
 
 ## D017 `block_interval` notes orders that are in the log more than once
 - Date: 2026-12-24
@@ -357,7 +358,7 @@ Decisions about the package `ope_checks`, newest last. The studies record theirs
   - to keep the direction and only ask for the action in `reason`: whoever reads the verdict alone acts on a wrong one
   - to ask for `action` in every log: most logs show one item at a time, and copies are found there without it
   - to leave out only the rows without a label: those of an order that a join wrote twice can be among them
-- What stays silent: copies in a log with a reward on more than a fifth of its rows, as in D017, and copies in a log whose lost actions all have one label, such as "unknown". Rows with that label at one time are alike again. With three items at one time and the label on 20% of the rows a reader got a wrong direction on 33 of 60 logs, and with six items and 15% on 36 of 60
+- What stays silent: copies among items shown at one time in a log without `action` and with a reward on more than a fifth of its rows (D049), and copies in a log whose lost actions all have one label, such as "unknown". Rows with that label at one time are alike again. With three items at one time and the label on 20% of the rows a reader got a wrong direction on 33 of 60 logs, and with six items and 15% on 36 of 60
   - Tried and left out: "cannot_tell" where most of the rows that are alike and hold no reward have one label. It also stopped 118 of 120 logs of a trial without copies, with two actions, four rows a user and dates for times. There one of the two actions always has most of the rows alike, and the user could do nothing about it
 
 ## D031 No direction against a policy whose preferred rows are rare and brought few rewards

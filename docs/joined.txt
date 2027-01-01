@@ -61,3 +61,67 @@ joined, 50% rewarded, lines of both, times to seconds, 3,000 users: better 0, wo
 joined, 50% rewarded, lines of both, times to minutes, 600 users: better 0, worse 195, cannot_tell 4, unreadable 1, named 0 of 200
 joined, 50% rewarded, lines of both, times to minutes, 3,000 users: better 0, worse 55, cannot_tell 0, unreadable 145, named 0 of 200
 joined: 388 seconds
+
+$ python docs/joined.py right
+ope_checks of commit 15ca1485834db7251a6818d04dc0775105869311, Python 3.13.18, numpy 2.5.5; 4 CPUs
+right, apart, 10% rewarded, times to seconds: copies named on 0, the action asked for on 0 of 3,000
+right, apart, 10% rewarded, times to minutes: copies named on 0, the action asked for on 0 of 3,000
+right, apart, 10% rewarded, times to hours: copies named on 0, the action asked for on 0 of 3,000
+right, apart, 20% rewarded, times to seconds: copies named on 0, the action asked for on 0 of 3,000
+right, apart, 20% rewarded, times to minutes: copies named on 0, the action asked for on 0 of 3,000
+right, apart, 20% rewarded, times to hours: copies named on 0, the action asked for on 0 of 3,000
+right, apart, 30% rewarded, times to seconds: copies named on 0, the action asked for on 0 of 3,000
+right, apart, 30% rewarded, times to minutes: copies named on 0, the action asked for on 0 of 3,000
+right, apart, 30% rewarded, times to hours: copies named on 0, the action asked for on 0 of 3,000
+right, apart, 50% rewarded, times to seconds: copies named on 0, the action asked for on 0 of 3,000
+right, apart, 50% rewarded, times to minutes: copies named on 0, the action asked for on 0 of 3,000
+right, apart, 50% rewarded, times to hours: copies named on 0, the action asked for on 0 of 3,000
+right, together, 10% rewarded, times to seconds: copies named on 0, the action asked for on 0 of 3,000
+right, together, 10% rewarded, times to minutes: copies named on 0, the action asked for on 0 of 3,000
+right, together, 10% rewarded, times to hours: copies named on 0, the action asked for on 0 of 3,000
+right, together, 20% rewarded, times to seconds: copies named on 0, the action asked for on 0 of 3,000
+right, together, 20% rewarded, times to minutes: copies named on 0, the action asked for on 0 of 3,000
+right, together, 20% rewarded, times to hours: copies named on 0, the action asked for on 0 of 3,000
+right, together, 30% rewarded, times to seconds: copies named on 0, the action asked for on 0 of 3,000
+right, together, 30% rewarded, times to minutes: copies named on 0, the action asked for on 0 of 3,000
+right, together, 30% rewarded, times to hours: copies named on 0, the action asked for on 0 of 3,000
+right, together, 50% rewarded, times to seconds: copies named on 0, the action asked for on 0 of 3,000
+right, together, 50% rewarded, times to minutes: copies named on 0, the action asked for on 0 of 3,000
+right, together, 50% rewarded, times to hours: copies named on 0, the action asked for on 0 of 3,000
+right, many a day, 10% rewarded, times to seconds: copies named on 0, the action asked for on 0 of 3,000
+right, many a day, 10% rewarded, times to minutes: copies named on 0, the action asked for on 0 of 3,000
+right, many a day, 10% rewarded, times to hours: copies named on 0, the action asked for on 0 of 3,000
+right, many a day, 20% rewarded, times to seconds: copies named on 0, the action asked for on 0 of 3,000
+right, many a day, 20% rewarded, times to minutes: copies named on 0, the action asked for on 0 of 3,000
+right, many a day, 20% rewarded, times to hours: copies named on 0, the action asked for on 0 of 3,000
+right, many a day, 30% rewarded, times to seconds: copies named on 0, the action asked for on 0 of 3,000
+right, many a day, 30% rewarded, times to minutes: copies named on 0, the action asked for on 0 of 3,000
+right, many a day, 30% rewarded, times to hours: copies named on 0, the action asked for on 0 of 3,000
+right, many a day, 50% rewarded, times to seconds: copies named on 0, the action asked for on 0 of 3,000
+right, many a day, 50% rewarded, times to minutes: copies named on 0, the action asked for on 0 of 3,000
+right, many a day, 50% rewarded, times to hours: copies named on 0, the action asked for on 0 of 3,000
+right, all or none, 10% rewarded, times to seconds: copies named on 0, the action asked for on 0 of 3,000
+right, all or none, 10% rewarded, times to minutes: copies named on 0, the action asked for on 0 of 3,000
+right, all or none, 10% rewarded, times to hours: copies named on 0, the action asked for on 0 of 3,000
+right, all or none, 20% rewarded, times to seconds: copies named on 0, the action asked for on 0 of 3,000
+right, all or none, 20% rewarded, times to minutes: copies named on 0, the action asked for on 0 of 3,000
+right, all or none, 20% rewarded, times to hours: copies named on 0, the action asked for on 0 of 3,000
+right, all or none, 30% rewarded, times to seconds: copies named on 0, the action asked for on 0 of 3,000
+right, all or none, 30% rewarded, times to minutes: copies named on 0, the action asked for on 0 of 3,000
+right, all or none, 30% rewarded, times to hours: copies named on 0, the action asked for on 0 of 3,000
+right, all or none, 50% rewarded, times to seconds: copies named on 0, the action asked for on 0 of 3,000
+right, all or none, 50% rewarded, times to minutes: copies named on 0, the action asked for on 0 of 3,000
+right, all or none, 50% rewarded, times to hours: copies named on 0, the action asked for on 0 of 3,000
+right, no action, 10% rewarded, times to seconds: copies named on 0, the action asked for on 3000 of 3,000
+right, no action, 10% rewarded, times to minutes: copies named on 0, the action asked for on 3000 of 3,000
+right, no action, 10% rewarded, times to hours: copies named on 0, the action asked for on 3000 of 3,000
+right, no action, 20% rewarded, times to seconds: copies named on 0, the action asked for on 1508 of 3,000
+right, no action, 20% rewarded, times to minutes: copies named on 0, the action asked for on 1493 of 3,000
+right, no action, 20% rewarded, times to hours: copies named on 0, the action asked for on 1526 of 3,000
+right, no action, 30% rewarded, times to seconds: copies named on 0, the action asked for on 0 of 3,000
+right, no action, 30% rewarded, times to minutes: copies named on 0, the action asked for on 0 of 3,000
+right, no action, 30% rewarded, times to hours: copies named on 0, the action asked for on 0 of 3,000
+right, no action, 50% rewarded, times to seconds: copies named on 0, the action asked for on 0 of 3,000
+right, no action, 50% rewarded, times to minutes: copies named on 0, the action asked for on 0 of 3,000
+right, no action, 50% rewarded, times to hours: copies named on 0, the action asked for on 0 of 3,000
+right: 220 seconds
