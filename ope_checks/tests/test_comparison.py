@@ -221,6 +221,10 @@ def test_a_cost_taken_off_twice_shows_in_rewards_of_whole_cents():
     cost = np.where(columns["action"] == 1, 0.0625, 0.0125)
     got = judged(columns | {"reward": np.round(columns["reward"] - cost, 2)}, cost=cost)
     assert got.verdict == "unreadable" and "taken off twice" in got.reason
+    # SQL and Excel round 0.045 to 0.05, and numpy to 0.04
+    for cents in (0.04, 0.05):
+        held = columns | {"reward": columns["reward"] - cents}
+        assert "taken off twice" in judged(held, cost=np.full(len(cost), 0.045)).reason
     # rounded, a cost below half a cent is 0, as the reward of most rows
     assert "taken off twice" not in judged(columns, cost=cost / 20).reason
 

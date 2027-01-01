@@ -32,7 +32,7 @@ You need ope-checks 0.7.0, Python 3.10 or later, and here pandas with pyarrow. W
 
 | Column | What it holds |
 |---|---|
-| `reward` | what came of the row: 1 for a click, an amount, or 0. Who got no mail can buy too: log that purchase |
+| `reward` | what came of the row: 1 for a click, an amount, or 0. Who got no mail can buy too: count purchases the same way in every row, and not by the mail's link |
 | `time` | when, as a datetime or in seconds |
 | `propensity` | the probability with which your policy took this row's action then. In a row without a mail it is that of sending none |
 | `target` | the probability with which the new policy would take this row's action. Use only what was known before the action. If it does not pick at random and `new_item` is its choice for the row: `(df.item_id == df.new_item).astype(float)` |

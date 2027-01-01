@@ -131,9 +131,12 @@ CENTS = {
     "0.0375 for one action alone": ((0.0375,), True, 99),
     "one of three prices for one action alone": ((0.0125, 0.0225, 0.0475), True, 99),
     "a cost of its own in every row, from 0.6 to 5 cents": ((0.006, 0.05), None, 99),
+    "0.045 for one action alone, halves up": ((0.045,), True, 99),
+    "one of 0.015, 0.045 and 0.125 in every row, halves up": ((0.015, 0.045, 0.125), False, 99),
     "right, a cost of its own below half a cent": ((0.0005, 0.0049), None, 0),
     "right, the same whole number of cents": ((0.01, 0.02, 0.05), True, 0),
     "right, whole cents beside losses of 1 to 5 cents": ((0.01, 0.02, 0.05), False, 0),
+    "right, exactly 0.045 in every row": ((0.045,), False, 0),
 }
 
 
@@ -149,7 +152,7 @@ def cents_log(task):
     elif not least:
         cost = np.full(n, rng.choice(prices))
     else:
-        cost = np.array(prices)[1 * a] if not alone else rng.choice(prices, n)
+        cost = np.array(prices)[1 * a] if len(prices) == 2 else rng.choice(prices, n)
     if alone:
         cost = cost * a
     brings = rng.random(n) < rng.uniform(0.01, 0.3)
@@ -158,7 +161,9 @@ def cents_log(task):
         loses = ~brings & (rng.random(n) < rng.uniform(0.01, 0.3))
         reward = reward - loses * rng.integers(1, 6, n) / 100
     if least:
-        reward = np.round(reward - cost, 2)
+        reward = reward - cost
+        up = np.sign(reward) * np.floor(100 * np.abs(reward) + 0.5 + 1e-9) / 100
+        reward = up if name.endswith("halves up") else np.round(reward, 2)
     columns = {
         "reward": reward,
         "time": rng.random(n) * WEEK,
