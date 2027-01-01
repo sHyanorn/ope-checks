@@ -20,7 +20,8 @@ parameters add up to 2. The kinds of `right`:
 - many a day: 20 to 40 rows a user between 8 and 22 o'clock of one day, of 2 or 10 actions.
 - all or none: the visits of `together`, where each of the 4 rows has one of 2 actions and all rows
   of a visit are rewarded or none is.
-- no action: as together, in a log that does not give the action.
+- no action: as together, in a log that does not give the action, with a new policy that shows half
+  of the actions.
 
 Every interval takes 1,000 resamples, and every draw comes from a fixed seed.
 """
@@ -97,12 +98,15 @@ def right(task):
     else:
         actions = 2 if kind == "all or none" else actions
         action = rng.integers(actions, size=n)
+    target = rng.dirichlet(np.ones(actions))[action]
+    if kind == "no action":  # so that items shown at one time look alike
+        target = np.where(action < 5, 0.2, 0)
     luck = rng.random(len(of))[visit] if kind == "all or none" else rng.random(n)
     log = Log(
         reward=luck < chance[user],
         time=when[visit] // CUTS[cut] * CUTS[cut],
         propensity=np.full(n, 1 / actions),
-        target=rng.dirichlet(np.ones(actions))[action],
+        target=target,
         action=None if kind == "no action" else action,
         impression=user,
     )
