@@ -815,7 +815,7 @@ def test_copies_of_rewarded_rows_are_unreadable():
     assert got.verdict == "unreadable" and "are exact copies of another" in got.reason
 
 
-def test_copies_among_items_shown_together_need_the_action(monkeypatch):
+def test_copies_among_items_shown_together_need_the_action():
     rng, visits = np.random.default_rng(0), 4_500
     item = (rng.integers(12, size=visits)[:, None] + np.arange(3)).ravel() % 12
     reward = (rng.random(3 * visits) < 0.05).astype(float)
@@ -833,12 +833,12 @@ def test_copies_among_items_shown_together_need_the_action(monkeypatch):
     assert judged(joined).verdict == "unreadable"
     got = judged(joined | {"action": None})
     assert got.verdict == "cannot_tell" and got.reason.startswith("give `action` to `Log`")
-    # one action for all rows hides the copies, and shows too often itself
-    one = joined | {"action": 0 * joined["action"]}
-    assert judged(one).reason.startswith("the log shows action 0 too often")
-    # an action that the log gives is not asked for
-    monkeypatch.setattr(comparison, "_often", lambda *_: [])
-    assert judged(one).verdict == "target_better"
+    # an action that the log gives is not asked for, here the first item of a visit for all three
+    first = np.repeat(np.repeat(item[::3], 3), more)
+    assert judged(joined | {"action": first}).verdict == "target_better"
+    # one for all rows is no log of 12 items at 1 in 12 each
+    one = judged(joined | {"action": 0 * first})
+    assert one.reason.startswith("the log shows action 0 too often")
     # nor is one where something else is wrong
     wrong = joined | {"action": None, "propensity": joined["propensity"] / 2}
     assert judged(wrong).verdict == "unreadable"
